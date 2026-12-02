@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анафилактический шок — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+/* Локальный вид блока «Анафилаксия» (стартовый шаг) — уникальные классы, style.css не трогаем.
+   Замена сломавшемуся варианту на .timeline/.tl-chip: длинные фразы симптомов в узкой моно-пилюле
+   переносились на новую строку со «зависающей» стрелкой. Здесь — компактные группы-карточки
+   с цветной левой кромкой (как .edge) и коротким выводом-заголовком вместо отдельного .flag-абзаца. */
+.sym-group{border-left:3px solid var(--line-bright);border-radius:0 10px 10px 0;background:var(--bg-2);padding:12px 14px 4px;margin-bottom:10px;}
+.sym-group:last-of-type{margin-bottom:14px;}
+.sym-group.sym-danger{border-left-color:var(--danger);}
+.sym-group.sym-caution{border-left-color:var(--caution);}
+.sym-h{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:var(--ink);}
+.sym-dot{width:7px;height:7px;min-width:7px;border-radius:50%;background:var(--ink-dim);}
+.sym-danger .sym-dot{background:var(--danger);}
+.sym-danger .sym-h{color:var(--danger);}
+.sym-caution .sym-dot{background:var(--caution);}
+.sym-caution .sym-h{color:var(--caution);}
+.sym-group ul{margin:0 0 10px;padding-left:18px;}
+.sym-group li{font-size:13.5px;}
+  /* N-28 · .io-slot / .io-btn / .io-pane — кнопка, раскрывающая карточку ПРЯМО НА МЕСТЕ.
+     Вид кнопки при этом не меняется: три варианта адреналина — по-прежнему список
+     выбора, только читатель остаётся на карточке «Это анафилаксия» и видит соседние
+     варианты, не возвращаясь кнопкой «Назад». Содержимое подставляется из STEPS,
+     второй копии текста в файле нет. Узлы epi_* остаются отдельными ключами STEPS,
+     потому что на телефоне та же кнопка уводит на них экраном.
+     Глубокой ссылки N-25 у статьи НЕТ: якорь не читается ни при загрузке, ни в
+     hashchange, и в поиске главной статья стоит одной записью без якоря — прежний
+     комментарий про N-25 здесь был неверен (проверено 09.09.2026).
+     Кнопка и панель ОБЯЗАНЫ быть соседями внутри .io-slot: рамка раскрытой кнопки
+     продолжается вокруг панели, и любой элемент между ними разрывает её пополам.
+     Слоты здесь лежат внутри .body карточки (в .options, которая сама в теле), поэтому
+     селекторы .panel .body … до них дотягиваются и двойники не нужны. */
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+
+  /* Д-31 / T-17 — ссылка, уводящая читателя СО СТРАНИЦЫ: сплошная зелёная линия и стрелка ↗,
+     чтобы её нельзя было спутать с раскрывашкой в строке (та под белым пунктиром и дочитывается
+     на месте). Из общего style.css к .card-link прилетает text-decoration:underline dotted —
+     бордюр его не гасит, и под ссылкой встают две линии сразу; снимаем локально.
+     Селектор взят от .panel, а не от .panel .body: хвостовой блок «нет доступа к врачу»
+     на карточке «Это анафилаксия» движок кладёт ПОСЛЕ списка кнопок, вне .body карточки,
+     и правило от .panel .body до него не достаёт (тот же случай, что afterOptions
+     в «Химическом ожоге»). Плашка источников под правило не попадает — она по [target]
+     уходит в интернет, а не по сайту. */
+  .panel .card-link,
+  .panel a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* N-23 — кнопка-подготовка. Постоянный вход в блок подготовки на стартовой карточке
+     (Г-12, Г-13, Д-16; с 30.09.2026 — в самом низу карточки, над плашкой источников, решение владельца), копия реестра («Справочник элементов», 5.2). В общем style.css элемента
+     нет — задача T-8. Класс ставится парой, class="opt-btn prep-btn": обработчик перехода и
+     опора возврата находят её как обычную кнопку выбора. Размеры на телефоне — в медиаблоке. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый блок (Д-11), N-21 в редакции «Инсульта»:
+     рамка без заливки, цвет заголовка прямым потомком, префикс .panel — вход стоит и вне .body
+     (под кнопками «Это анафилаксия»), и в теле карточки подготовки. Прежний залитый вид снят
+     26.09.2026: на экране «Это анафилаксия» он был вторым залитым красным блоком рядом с плашкой
+     «НЕ давайте человеку резко вставать» (Д-3), а в карточке подготовки стал бы вторым тоже. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  .panel .body details.inline-callout.danger.accordion{margin-top:12px;}
+  /* T-38 — свёрнутая цветная плашка нажимается целиком: поля с коробки переезжают на summary,
+     стрелка ▸ сдвигается следом. Только для ЗАКРЫТОГО состояния: открытый блок выглядит как
+     прежде. Размеры на телефоне — в медиаблоке. */
+  .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Срочного выхода N-24 в статье нет — его правила не вставлены.
+     ====================================================================== */
+
+  /* N-28 внутри списка вариантов: слот лежит в .options, а не в теле карточки. */
+  .panel .options .io-slot{margin:0;}
+  .panel .options .io-slot + .io-slot{margin-top:0;}
+
+  /* Хвостовые аккордеоны стартовой карточки и «Это анафилаксия» (питомец, «нет доступа к врачу»)
+     стоят вне .body сразу под списком кнопок: отступ сверху задан классом, а не инлайном,
+     чтобы на телефоне сжать его до шага между кнопками (правка владельца 07.09.2026). */
+  .panel > .acc-list.tail-acc{margin-top:20px;}
+  .panel > details.tail-acc{margin-top:18px;}
+  /* Кнопка подготовки N-23 стоит в самом низу стартовой карточки — под хвостовым списком «питомец»,
+     над плашкой источников (замечание владельца 30.09.2026: «в самый низ»). Она вне .body: отступ
+     сверху — как у хвостового блока над ней, снизу — ноль, до плашки держит сама плашка. */
+  .panel > .prep-slot{margin:20px 0 0;}
+  /* Цветная сноска после списка внутри .expand-body стояла вплотную к последнему пункту:
+     общий style.css даёт и ul, и .inline-callout нулевые внешние отступы. Локальный отступ. */
+  .panel .body details.expand .expand-body ul + .inline-callout{margin-top:12px;}
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт с
+     спрятанным хвостом помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Хвосты,
+     стоящие подряд, — одна группа и одна метка; групп больше двух — одна метка в конце пункта
+     (data-wg="*"). Каждая метка раскрывает СВОЙ хвост. Отступы у метки — площадь касания,
+     отрицательные поля возвращают строке прежнюю ширину. Имя .is-on занято (чипы N-17), поэтому
+     состояние живёт на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. Метка из-под правила выведена
+     (:not(.why-mark), T-32): иначе оно гасило бы её левое поле — метку движок ставит
+     сразу за хвостом, то есть она и есть тот самый «+ *». */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка звонка ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка звонка ставится по полю tel:true карточки — там, где статья сама говорит
+     «звоните». Кнопки Г-16 в теле карточки (.call-row) на телефоне гасятся, чтобы на
+     экране была одна кнопка на одну цифру. */
+  .m-bar{display:none;}
+
+  /* Раскрывашка в строке (Б-5, Б-14) — канон «Укуса»: нейтральная редакция Д-31, подсветка триггера Д-34.
+     Заведена 29.09.2026 правкой владельца «внутрь фразы зашить определение»: «Подкожно и внутримышечно —
+     в чём разница и как понять?» в блоке «Повторная доза» карточки «Ампула + шприц». Контейнер .rst-reveal
+     дописан в фильтр касаний bindWhy (N-37). */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{display:inline;color:var(--ink-soft);font-weight:400;background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;margin-left:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Та же раскрывашка в хвостовом блоке «Если врача нет и не будет» на «Это анафилаксия»: блок стоит вне .body
+     (после списка кнопок), и правила от .panel .body до него не достают (третья проверка 16.11.2026). */
+  .panel > .tail-acc .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel > .tail-acc .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel > .tail-acc .rst-reveal.is-open > .rst-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel > .tail-acc .rst-reveal > .rst-reveal-body{display:none;}
+  .panel > .tail-acc .rst-reveal.is-open > .rst-reveal-body{display:inline;color:var(--ink-soft);font-weight:400;background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;margin-left:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Справка в строке внутри залитой красной плашки .hard-alarm (третья проверка 16.11.2026): общий вид
+     справки даёт серый текст и тёмную подложку, на красном его не прочесть. Цвет — от самой плашки. */
+  .panel .body .hard-alarm .rst-reveal-t{border-bottom-color:currentColor;}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-t{background:rgba(var(--t-shade-rgb),.16);}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-body{color:inherit;font-weight:600;background:rgba(var(--t-shade-rgb),.12);}
+
+  /* T-40 — рамки Д-33 на карточке «Автоинжектора и спрея нет» (29.09.2026, замечание владельца «текст лежит
+     на пустой подложке»): внутри открытой жёлтой рамки стоит раскрывашка «Если всё же даёте — какие».
+     Правила общего файла .inline-callout.accordion summary и …[open] summary::before написаны потомком
+     и протекают в её заголовок: моно-капс, стрелка absolute и повёрнутая у закрытого блока. Сброс от
+     .callout-body, как в «Растяжении»; размер и поля заголовка остаются от .expand. */
+  .panel .body .inline-callout.accordion > .callout-body details.expand > summary{position:static;font-family:inherit;text-transform:none;letter-spacing:normal;line-height:inherit;}
+  .panel .body .inline-callout.accordion > .callout-body details.expand > summary::before{position:static;transform:none;}
+  .panel .body .inline-callout.accordion > .callout-body details.expand[open] > summary::before{transform:rotate(90deg);}
+
+  /* Шкала пройденных шагов: общий style.css с 800 px делает её горизонтальной прокруткой
+     (overflow-x:auto, шаги nowrap), и при трёх-четырёх шагах «Начать заново» и сам текущий шаг
+     уезжают за край экрана — прокрутку на телефоне не видно. Локально, на том же пороге:
+     перенос строк вместо прокрутки, «Начать заново» прижата к правому краю своей строки. */
+  @media (max-width:800px){
+    .rail{flex-wrap:wrap;overflow:visible;row-gap:6px;}
+    .rail-reset{margin-left:auto;}
+  }
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:6px 12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:0;}  /* низ списка держат сами хвостовые блоки */
+    .panel .options .io-slot:last-child{margin-bottom:0;}
+    .panel > .acc-list.tail-acc, .panel > details.tail-acc{margin-top:8px;}
+    .panel > .prep-slot{margin:0;}  /* сверху держит низ списка «питомец» (.panel .acc-list, 18 px) */
+    .panel .body details.expand .expand-body ul + .inline-callout{margin-top:10px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    /* Слот N-28 внутри СПИСКА ВАРИАНТОВ своих полей не добавляет. Правило слоя
+       .panel .options .io-slot{margin:0} той же специфичности стоит выше по файлу и
+       проигрывает строке над этой: кнопки расходились на 18 px, а хвостовой блок под
+       ними стоял на 8 — симметрия ломалась. Отдельный слот в теле карточки поля сохраняет. */
+    .panel .body .options .io-slot{margin:0;}
+    .panel .body .io-pane.is-open{padding:12px 12px 13px;}
+    /* T-38 у плашки источников: отступ над заголовком — на summary, чтобы свёрнутая плашка
+       нажималась целиком, а не только строкой; стрелка ▸ сдвинута на ту же величину. Вид прежний. */
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* T-38 на телефоне: поля свёрнутой плашки — на summary (10 / 10), стрелка следом. */
+    .panel details.inline-callout.accordion:not([open]) > summary{padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(10px + .15em);}
+    .panel .body details.inline-callout.danger.accordion{margin-top:10px;}
+
+    /* --- местные блоки этой статьи --- */
+    .sym-group{padding:10px 12px 2px;margin-bottom:8px;}
+    .sym-group li{font-size:13px;}
+    .hard-alarm{padding:11px 13px;font-size:13.5px;}
+    .chips{gap:6px;}
+    /* кнопка звонка Г-16 в теле карточки: на телефоне звонит панель, цифра в тексте остаётся */
+    .panel .body .call-row{display:none;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+    /* T-35 — у карточки с одной кнопкой перехода (type:'auto', «Только кожа — лёгкая реакция») нижняя
+       панель остаётся: иначе «Симптомы усиливаются — это анафилаксия» на телефоне
+       не нажать. «Назад» там уже в .m-bar — в панели карточки скрыта, кнопка перехода во всю ширину.
+       Решение владельца 26.09.2026; приём — «Радиационное заражение» («Вёрстка», запись 39). */
+    .panel-actions.pa-next{display:flex;padding-top:16px;}
+    .panel-actions.pa-next > .btn-ghost,
+    .panel-actions.pa-next > span{display:none;}
+    .panel-actions.pa-next > .btn-primary{width:100%;justify-content:center;text-align:center;}
+
+    /* Порядок кнопок (07.09.2026): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливалась за правый край на 4 px: три элемента, два зазора по 8 и
+     боковые отступы по 10 не помещаются в строку. Тот же запрос, что во всех статьях со слоем. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+/* Только несонные (25.10.2026, перекрёстная проверка): от Супрастина, Тавегила и Диазолина клонит в сон,
+   а сонливость при анафилаксии легко принять за ухудшение (ASCIA 2026; RCUK 2021 — цетиризин вместо хлорфенамина). */
+const ANTIHIST_LIST = `<ul>
+  <li>Лоратадин</li>
+  <li>Цетиризин</li>
+  <li>Дезлоратадин</li>
+  <li>Фексофенадин</li>
+</ul>
+<p style="margin-top:8px;">Супрастин, Тавегил и Диазолин не берите: от них клонит в сон, а сонливость легко принять за ухудшение.</p>`;
+
+/* tel:true — карточка, где статья сама говорит «звоните»: в .m-bar на телефоне у неё стоит
+   кнопка 103. В этой теме вызов и есть ответ, поэтому поле стоит у всех карточек, кроме
+   «Лёгкой реакции»: там статья велит наблюдать, а не звонить. */
+/* Два пункта блока «оцените через 5 минут» одинаковы для укола и для впрыска и различаются
+   только словом действия и названием устройства. Собраны генератором, чтобы правка одного
+   не разошлась со вторым (В-12): текст живёт в одном месте. */
+const betterItem = (shot, device, again) => `<div class="acc-item sev-action">
+        <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Стало явно лучше</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Больница всё равно нужна</p>
+            <ul>
+              <li><span class="kv-b">Больница рядом и довезти быстрее, чем дождаться скорой,</span> — везите сами, но вдвоём: один за рулём, второй сидит рядом с пострадавшим. Вы один — ждите скорую.<br><span class="kv-b">На ноги его не ставьте:</span> до машины несите лёжа и уложите на заднее сиденье. Тяжело дышать — усадите полусидя; беременную уложите <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">на левый бок</span><span class="rst-reveal-body">— если она лежит на спине, матка пережимает крупную вену, и давление падает ещё сильнее</span></span>. Донести не можете — оставьте его в том же положении и ждите скорую. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Почему ему нельзя идти?</span><span class="rst-reveal-body">Если человек встанет, давление может упасть так резко, что сердце остановится, — даже когда после ${shot} стало легче.</span></span><br><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — остановитесь, вытащите его из машины на землю и начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.<br><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: пусть второй повернёт его на бок (беременную — на левый) и следит за дыханием.</li>
+              <li><span class="kv-b">Больница не рядом или скорая приедет быстрее — дождитесь скорой</span><span class="why">: после ${shot} опасность ещё не позади.</span></li>
+              <li><span class="kv-b">Возьмите с собой ${device}</span>, покажите врачам.</li>
+              <li><span class="kv-b">Запомните и назовите врачам время начала симптомов и время ${shot}.</span></li>
+              <li><span class="kv-b">Оставайтесь рядом и наблюдайте</span><span class="why">: у части людей симптомы возвращаются даже после явного улучшения — обычно в первые несколько часов, иногда позже. Именно поэтому нужно медицинское наблюдение, а не просто «отпустило и ладно».</span></li>
+              <li>Вернулись трудное дыхание, отёк горла или языка, слабость или головокружение — <span class="kv-b">${again}</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>`;
+
+const cprItem = () => `<div class="acc-item sev-danger">
+        <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Потерял сознание — не реагирует на вас</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Не дышит нормально — начинайте реанимацию немедленно</p>
+            <p style="margin:0 0 8px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Не дожидаясь скорой. Редкие судорожные всхлипы — это не нормальное дыхание.</p>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать. Продолжайте нажатия до приезда скорой или до появления признаков жизни.</p>
+            <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Дышит нормально — нажатия не нужны: поверните его на бок (беременную — на левый) и следите за дыханием, см. <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p>
+          </div>
+        </div>
+      </div>`;
+
+/* Вход «Если врача нет и не будет» (Г-14, Д-11) — красный свёрнутый блок, текст живёт ОДИН раз, здесь.
+   Стоит в двух местах: последним блоком карточки «Это анафилаксия» (под кнопками, вне .body) и
+   последним элементом карточки подготовки. Прежде был собран прямо в renderPanel, стоял только на
+   «Это анафилаксия» и назывался «нет доступа к врачу / нет адреналина» (переименован 26.09.2026). */
+const NODOC = `<details class="inline-callout danger accordion tail-acc">
+    <summary>Если врача нет и не будет</summary>
+    <div class="callout-body">
+      <p><span class="kv-b">Адреналин — единственное, что останавливает анафилаксию.</span> Надёжно заменить его нечем. Но вот что снижает риск, пока помощи ждать неоткуда:</p>
+      <ul>
+        <li><span class="kv-b">Есть просроченный автоинжектор, спрей или ампула — используйте</span>, если раствор прозрачный, без осадка и помутнения. Просроченный адреналин слабее, но намного лучше, чем ничего: через 4 года после конца срока в автоинжекторе остаётся около 84% действующего вещества.</li>
+        <li>Ещё раз поищите адреналин вокруг: в аптечках машин, у прохожих, в ближайшем медкабинете, в спортзале, школе, детском саду.</li>
+        <li>Уберите аллерген, если это безопасно и возможно (жало, остатки еды во рту).</li>
+        <li>Положение: лёжа, ноги приподняты; полусидя — если тяжело дышать; на бок — если рвота, даже если человек в сознании. Резко не поднимайте и не сажайте.</li>
+        <li>В сознании, свободно глотает и его не рвёт — дайте <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">антигистаминное</span><span class="rst-reveal-body">— лекарство от аллергии, например цетиризин («Зиртек»), лоратадин («Кларитин»), хлоропирамин («Супрастин») и другие. При аллергической реакции лучше первые два: от «Супрастина» клонит в сон, а сонливость легко спутать с падением давления при анафилаксии. Дозу смотрите на упаковке</span></span>: отёк горла и падение давления оно не остановит, но часть кожных симптомов снимет.</li>
+        <li>Есть у него ингалятор от астмы — помогите сделать 4 вдоха: это облегчит свистящее дыхание, но анафилаксию не остановит.</li>
+        <li>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — сразу начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</li>
+        <li>Не реагирует, но дышит нормально — поверните его на бок (беременную — на левый) и следите за дыханием, см. <a href="Потеря_сознания.html">«Потеря сознания»</a>.</li>
+      </ul>
+      <p style="margin-top:10px;">Часть реакций стихает сама, но заранее понять, какая именно, невозможно. Лучшая защита — не попасть в такую ситуацию: держать при себе две дозы адреналина, а не одну, и проверять срок годности хотя бы раз в месяц.</p>
+    </div>
+  </details>`;
+
+/* Раскрытый блок «Потерял сознание» — текст живёт ОДИН раз (В-12). Стоит на «Автоинжектора и спрея нет»
+   и с 25.10.2026 на «Ампула + шприц»: до этого ветка ампулы была единственной без выхода на СЛР. */
+const CPR_OPEN = `<details class="inline-callout danger accordion" open>
+      <summary>Потерял сознание — не реагирует на вас</summary>
+      <div class="callout-body"><p><span class="kv-b">Если человек не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию)</span>, как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. Продолжайте до приезда скорой.</p><p style="margin-top:8px;"><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок (беременную — на левый) и следите за дыханием, см. <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p></div>
+    </details>`;
+
+const STEPS = {
+  start: {
+    type:'choice', sev:'danger', badge:'Анафилаксия', tel:true,
+    title:'Есть хотя бы <span class="flag">один</span> из этих признаков?',
+    body:`<div class="inline-callout danger"><p style="margin:0;"><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — сразу начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. Адреналин уже в руках — введите и сразу начинайте нажатия; рядом второй человек — пусть вводит он, нажатия не прерывайте.</p></div>
+    <p>Проверьте симптомы — даже если причина неизвестна.<span class="why"> Чаще всего это еда, укус насекомого, лекарство или латекс, но нередко причину так и не находят.</span></p>
+    <div class="sym-group sym-danger">
+      <div class="sym-h"><span class="sym-dot"></span>Хотя бы один — это анафилаксия</div>
+      <ul>
+        <li>Отёк лица, губ, языка или горла, ощущение кома в горле, осиплый голос, трудно говорить или глотать</li>
+        <li>Затруднённое дыхание, свистящий вдох, кашель без остановки</li>
+        <li>Головокружение, слабость, обморок, резкое падение давления; маленький ребёнок вялый и бледный</li>
+        <li>После укуса пчелы, осы или шершня — рвота или сильная боль в животе, даже без сыпи</li>
+      </ul>
+    </div>
+    <div class="sym-group sym-caution">
+      <div class="sym-h"><span class="sym-dot"></span>Кожа и живот вместе — тоже анафилаксия</div>
+      <ul>
+        <li>Сыпь, крапивница, зуд, покраснение по всему телу</li>
+        <li>Тошнота, рвота, спазмы в животе</li>
+      </ul>
+    </div>
+<p class="lead-big">Действуйте, не дожидаясь ухудшения: счёт идёт на минуты.</p>`,
+    options:[
+      {label:'Есть признак из первого списка — или кожа и живот вместе', next:'severe_check'},
+      {label:'Только кожа — сыпь, зуд, крапивница, без прочего', next:'mild'}
+    ]
+  },
+
+  mild: {
+    type:'auto', sev:'caution', badge:'Только кожа — лёгкая реакция',
+    title:'Дайте антигистаминное и наблюдайте',
+    body:`<ul>
+      <li><span class="kv-b">Дайте <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">антигистаминное</span><span class="rst-reveal-body">— лекарство от аллергии, например цетиризин («Зиртек»), лоратадин («Кларитин»), хлоропирамин («Супрастин») и другие. При аллергической реакции лучше первые два: от «Супрастина» клонит в сон, а сонливость легко спутать с падением давления при анафилаксии. Дозу смотрите на упаковке</span></span></span>, если человек может свободно глотать.
+        <details class="expand"><summary>Какие подойдут</summary><div class="expand-body">${ANTIHIST_LIST}</div></details>
+      </li>
+      <li><span class="kv-b">Приложите холодный компресс</span> к зудящим местам.</li>
+      <li><span class="kv-b">Уберите аллерген или прекратите контакт с ним</span>, если он известен и это безопасно.</li>
+      <li><span class="kv-b">Не оставляйте человека одного ближайшие 2 часа</span> — следите за состоянием.</li>
+    </ul>
+    <div class="footnote"><p class="flag"><span class="hl-danger">ВНИМАНИЕ!</span> Лёгкая реакция может перейти в анафилаксию в течение минут или пары часов даже после спокойного начала. Если появились отёк лица или горла, затруднённое дыхание, головокружение или рвота — это уже анафилаксия: нажмите кнопку ниже.</p></div>`,
+    cta:'Симптомы усиливаются — это анафилаксия', next:'severe_check'
+  },
+
+  severe_check: {
+    type:'terminal', sev:'danger', badge:'Это анафилаксия', tel:true,
+    title:'Есть ли адреналин под рукой?',
+    body:`<div class="chips">
+      <button class="chip is-on" data-panel="adult">Если это взрослый</button>
+      <button class="chip" data-panel="child">Если это ребёнок</button>
+      <button class="chip" data-panel="pregnant">Если это беременная</button>
+    </div>
+    <div data-panel-for="adult" style="margin-top:14px;">
+      <div class="inline-callout caution"><strong>Взрослому</strong><p style="margin:0;"><span class="kv-b">Ищите в карманах и сумке пострадавшего <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">автоинжектор</span><span class="rst-reveal-body">— шприц-ручка размером с толстый маркер, внутри готовая доза адреналина и игла</span></span> (EpiPen 0,3 мг, Jext 300 мкг и подобные) или <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">назальный спрей</span><span class="rst-reveal-body">— белая коробочка размером с автомобильный ключ, с носиком сверху; на 2 мг — синяя полоса, на 1 мг — зелёная</span></span></span> — вводите немедленно.<span class="why"> Если есть только ампула адреналина — нажмите кнопку ниже: «Есть ампула адреналина (0,1%) + шприц».</span></p></div>
+    </div>
+    <div data-panel-for="child" style="display:none;margin-top:14px;">
+      <div class="inline-callout special">
+        <strong>Ребёнку</strong>
+        <p style="margin:0;"><span class="hl-calm">Если у ребёнка есть свой автоинжектор (EpiPen Jr, Jext 150 мкг и подобные) или назальный спрей — вводите немедленно.</span><span class="why"> Детская доза уже отмерена внутри устройства, ввести её может любой, не только врач. Промедление здесь опаснее укола.</span></p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">Своего нет — подойдёт чужой, даже взрослый.</span></p>
+        <details class="expand">
+          <summary>Какой взять и какая доза</summary>
+          <div class="expand-body">
+            <ul>
+              <li><span class="kv-b">Автоинжектор взрослый, 0,3 мг.</span> Ребёнку от 25 кг (примерно с 8 лет) это обычная доза, а если он легче — взрослая всё равно лучше, чем никакой.<span class="why"> Передозировку адреналина ребёнок переносит куда легче, чем анафилаксию без адреналина.</span></li>
+              <li><span class="kv-b">Назальный спрей: 2 мг — от 30 кг (примерно с 9–10 лет), 1 мг — от 15 до 30 кг (примерно с 3 лет).</span> Одно устройство, один впрыск в одну ноздрю.</li>
+            </ul>
+          </div>
+        </details>
+        <p style="margin:0;"><span class="hl-danger">Если подходит хотя бы один случай ниже — не вводите сами, сначала звоните <a class="tel-link" href="tel:103">103</a> и делайте, как скажет диспетчер.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Почему?</span><span class="rst-reveal-body">Для ребёнка такого веса доза слишком велика: от лишнего адреналина резко поднимается давление и может сбиться ритм сердца. Диспетчер скажет, вводить или ждать бригаду.</span></span></p>
+        <ul style="margin:6px 0 0;">
+          <li>автоинжектор на 500 мкг (0,5 мг), а ребёнок весит 20 кг или меньше (примерно до 5–6 лет);</li>
+          <li>чужой автоинжектор, а младенец легче 7,5 кг (примерно до полугода);</li>
+          <li>назальный спрей, а ребёнок легче 15 кг (примерно до 3 лет);</li>
+          <li>ампула со шприцем, а младенец легче 7,5 кг (примерно до полугода).</li>
+        </ul>
+        <p style="margin-top:8px;margin-bottom:0;">Есть только ампула со шприцем — нажмите кнопку ниже: «Есть ампула адреналина (0,1%) + шприц».</p>
+      </div>
+    </div>
+    <div data-panel-for="pregnant" style="display:none;margin-top:14px;">
+      <div class="inline-callout special">
+        <strong>Беременной</strong>
+        <p style="margin:0;"><span class="kv-b">Ищите в карманах и сумке пострадавшего взрослый <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">автоинжектор</span><span class="rst-reveal-body">— шприц-ручка размером с толстый маркер, внутри готовая доза адреналина и игла</span></span> (EpiPen 0,3 мг, Jext 300 мкг и подобные) или <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">назальный спрей</span><span class="rst-reveal-body">— белая коробочка размером с автомобильный ключ, с носиком сверху; на 2 мг — синяя полоса, на 1 мг — зелёная</span></span></span> — вводите немедленно, дозу не уменьшайте.<span class="why"> Беременность — не повод ждать или уменьшать дозу: без адреналина погибают оба, а надёжных данных о вреде укола для будущего ребёнка нет.</span></p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">Уложите на левый бок, а не на спину</span><span class="why"> — на большом сроке, если она лежит на спине, матка пережимает крупную вену, и давление падает ещё сильнее.</span> Тяжело дышать — полусидя.</p>
+      </div>
+    </div>
+    <div class="inline-callout fill info" style="margin-top:14px;">
+      <strong>Действуйте сейчас</strong>
+      <p style="margin:0 0 8px;"><span class="kv-b">Адреналин (эпинефрин) — единственное средство</span>, которое останавливает анафилаксию.<span class="why"> Антигистаминные и ингаляторы его не заменяют.</span></p>
+      <p style="margin:0;">Пока ищете адреналин, <span class="kv-b">уложите человека на спину, ноги приподнимите</span>. Если тяжело дышать — не укладывайте полностью: полусидя, ноги вытянуты. Рвота — на бок, даже если человек в сознании. Беременную — на левый бок.</p>
+    </div>
+    <div class="hard-alarm">НЕ давайте человеку резко вставать или садиться — при анафилаксии это может остановить сердце за секунды (<span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">синдром «пустой полой вены»</span><span class="rst-reveal-body">— при анафилаксии сосуды расширяются, и крови в них не хватает; если человек резко сядет или встанет, кровь уйдёт в ноги, крупная вена, по которой она идёт к сердцу, опустеет, и сердцу станет нечего качать</span></span>).</div>
+    <p class="lead-big" style="margin-top:26px;">ВЫБЕРИТЕ, ЧТО ЕСТЬ:</p>
+    <div class="options">
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="epi_yes" aria-expanded="false">Автоинжектор есть (EpiPen, Jext и др.)<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="io-pane" data-pane="epi_yes"></div>
+      </div>
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="epi_nasal" aria-expanded="false">Есть назальный спрей адреналина (neffy)<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="io-pane" data-pane="epi_nasal"></div>
+      </div>
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="epi_no" aria-expanded="false">Автоинжектора и спрея нет / не знаю, что это<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="io-pane" data-pane="epi_no"></div>
+      </div>
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="epi_ampoule" aria-expanded="false">Есть ампула адреналина (0,1%) + шприц<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="io-pane" data-pane="epi_ampoule"></div>
+      </div>
+    </div>`
+  },
+
+  epi_yes: {
+    type:'terminal', sev:'danger', badge:'Автоинжектор адреналина', tel:true,
+    title:'Введите немедленно',
+    body:`<div class="chips">
+      <button class="chip is-on" data-panel="adult">Если это взрослый</button>
+      <button class="chip" data-panel="child">Если это ребёнок</button>
+      <button class="chip" data-panel="pregnant">Если это беременная</button>
+    </div>
+    <div data-panel-for="adult" style="margin:14px 0;">
+      <div class="inline-callout caution"><strong>Взрослому</strong><p style="margin:0;"><span class="kv-b">Годится любой взрослый автоинжектор</span> — EpiPen 0,3 мг, Jext 300 мкг и подобные.</p></div>
+    </div>
+    <div data-panel-for="child" style="display:none;margin:14px 0;">
+      <div class="inline-callout special">
+        <strong>Ребёнку</strong>
+        <p style="margin:0;"><span class="kv-b">Детский автоинжектор (EpiPen Jr 0,15 мг, Jext 150 мкг) вводите как есть</span><span class="why"> — доза внутри уже отмерена, считать ничего не надо.</span> Детского нет — вводите взрослый (0,3 мг).</p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">Не вводите сами, сначала звоните <a class="tel-link" href="tel:103">103</a> и делайте, как скажет диспетчер, если:</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Почему?</span><span class="rst-reveal-body">Для ребёнка такого веса доза слишком велика: от лишнего адреналина резко поднимается давление и может сбиться ритм сердца. Диспетчер скажет, вводить или ждать бригаду.</span></span></p>
+        <ul style="margin:6px 0 0;">
+          <li>чужой автоинжектор, а младенец легче 7,5 кг (примерно до полугода);</li>
+          <li>устройство на 500 мкг (0,5 мг), а ребёнок весит 20 кг или меньше (примерно до 5–6 лет).</li>
+        </ul>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">Ребёнка положите и держите ногу неподвижно</span> — до укола и всё время, пока прижимаете автоинжектор.<span class="why"> Дети вырываются и брыкаются, а от движения игла рвёт ткани: в инструкции производителя описаны порезы, погнутые и оставшиеся в ноге иглы.</span> Держать ребёнка стоя или столбиком нельзя — только лёжа, например горизонтально у себя на коленях.</p>
+      </div>
+    </div>
+    <div data-panel-for="pregnant" style="display:none;margin:14px 0;">
+      <div class="inline-callout special">
+        <strong>Беременной</strong>
+        <p style="margin:0;"><span class="kv-b">Годится любой взрослый автоинжектор</span> — EpiPen 0,3 мг, Jext 300 мкг и подобные. Дозу уменьшать нельзя.</p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">После укола кладите на левый бок, а не на спину.</span> Тяжело дышать — полусидя.</p>
+      </div>
+    </div>
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Найдите, где игла:</span> она выходит из кончика, который прижимают к ноге.<br><span class="kv-b">EpiPen</span> — игла в оранжевом кончике, синий колпачок на другом конце.<br><span class="kv-b">Jext</span> — игла в чёрном кончике, жёлтый колпачок на другом конце.<br>Пальцы на кончик с иглой не кладите.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Снимите колпачок</span> — тяните прямо, не сгибая. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Зачем?</span><span class="rst-reveal-body">Колпачок — предохранитель, а не кнопка: пока он стоит, прибор не сработает. Кнопки нет — игла выходит сама, когда кончик с силой вдавливают в бедро.</span></span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Прижмите автоинжектор стороной с иглой к наружной поверхности бедра</span> под прямым углом (можно через одежду).</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">С силой вдавите его в бедро до щелчка.</span></div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Удерживайте:</span> EpiPen — 3 секунды, Jext — 10. Не знаете модель — держите 10 секунд<span class="why">, это безопасно для любой.</span> Затем разотрите место укола около 10 секунд.</div></div>
+    <div class="step-call"><div class="num">06</div><div class="tx"><span class="kv-b">Заметьте время введения.</span></div></div>
+    <p style="margin-top:14px;"><span class="kv-b">Сразу после укола звоните <a class="tel-link" href="tel:103">103</a></span><span class="why"> — даже если сразу стало легче.</span></p>
+    <div class="inline-callout info">
+      <strong>Пока ждёте эффекта</strong>
+      <p style="margin:0;"><span class="kv-b">Положите человека на спину, ноги приподнимите</span> (полусидя — если тяжело дышать; рвота — на бок, даже если человек в сознании); резко не поднимайте. Уберите аллерген, если он известен и это безопасно. При укусе пчелы уберите жало ногтем или пальцами — как быстрее. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Пальцами можно?</span><span class="rst-reveal-body">Да. Сжатое пальцами жало яда не добавляет: важно не чем его убрать, а как быстро.</span></span></p>
+    </div>
+    <p class="callout-caution" style="margin-top:14px;">Через 5 минут после укола — оцените состояние:</p>
+    <div class="acc-list" data-single="true" style="margin-top:14px;">
+      ${betterItem('укола','использованный автоинжектор','вводите вторую дозу')}
+      <div class="acc-item sev-caution">
+        <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Не изменилось или стало хуже</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Введите второй автоинжектор</p>
+            <p style="margin:0 0 10px;"><span class="kv-b">Второго нет</span> — громко спросите людей вокруг, нет ли у кого адреналина. Ни у кого нет — держите его лёжа, ноги приподняты, и ждите скорую.</p>
+            <div class="inline-callout caution"><strong>Когда вводить вторую дозу</strong><p style="margin:0;">Через 5 минут после первого укола <span class="kv-b">вводите вторую дозу</span>, если <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">симптомы не ушли</span><span class="rst-reveal-body">— то есть по-прежнему трудно дышать, есть отёк горла или языка, слабость или головокружение, или это вернулось после улучшения; остались только сыпь и зуд — второй укол не нужен</span></span>. Ребёнку и беременной — так же (ребёнку детским автоинжектором, если он есть; нет — взрослым).<span class="why"> Это прямая рекомендация Resuscitation Council UK (2021) и Европейской академии аллергологии, а не запасной вариант «на всякий случай».</span></p></div>
+            <ul>
+              <li><span class="kv-b">Второй укол — в другое бедро.</span></li>
+              <li><span class="kv-b">Повторите те же действия</span><span class="why">: снять колпачок, прижать к наружной поверхности бедра под прямым углом, держать столько же, сколько в первый раз.</span></li>
+              <li><span class="kv-b">Продолжайте удерживать положение лёжа, ноги приподняты</span> (или полусидя при трудном дыхании).</li>
+              <li>Если через 5 минут после второго укола улучшения всё ещё нет — <span class="kv-b">ждите скорую в том же положении</span>, будьте готовы к реанимации — пункт «Потерял сознание» ниже.</li>
+            </ul>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;"><span class="why">Вторая доза нужна примерно при каждой десятой анафилаксии — это частая, а не исключительная ситуация. </span>Не бойтесь вводить вторую дозу, если симптомы не проходят. Больше двух доз подряд дают только под наблюдением врачей.</p>
+          </div>
+        </div>
+      </div>
+      ${cprItem()}
+    `
+  },
+
+  epi_nasal: {
+    type:'terminal', sev:'danger', badge:'Назальный спрей адреналина', tel:true,
+    title:'Впрысните в нос немедленно',
+    body:`<div class="chips">
+      <button class="chip is-on" data-panel="adult">Если это взрослый</button>
+      <button class="chip" data-panel="child">Если это ребёнок</button>
+      <button class="chip" data-panel="pregnant">Если это беременная</button>
+    </div>
+    <div data-panel-for="adult" style="margin:14px 0;">
+      <div class="inline-callout caution"><strong>Взрослому</strong><p style="margin:0;"><span class="kv-b">Одно устройство на 2 мг — это полная доза.</span></p></div>
+    </div>
+    <div data-panel-for="child" style="display:none;margin:14px 0;">
+      <div class="inline-callout special">
+        <strong>Ребёнку</strong>
+        <p style="margin:0;"><span class="kv-b">От 30 кг (примерно с 9–10 лет) — устройство на 2 мг, от 15 до 30 кг (примерно с 3 лет) — на 1 мг.</span> Доза внутри уже отмерена, считать ничего не надо.</p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="hl-danger">Ребёнку легче 15 кг (примерно до 3 лет) спрей не подходит:</span> звоните <a class="tel-link" href="tel:103">103</a> и действуйте по указаниям диспетчера.</p>
+      </div>
+    </div>
+    <div data-panel-for="pregnant" style="display:none;margin:14px 0;">
+      <div class="inline-callout special">
+        <strong>Беременной</strong>
+        <p style="margin:0;"><span class="kv-b">Спрей на 2 мг — полная доза.</span> Уменьшать её нельзя.</p>
+        <p style="margin-top:8px;margin-bottom:0;"><span class="kv-b">После впрыска кладите на левый бок, а не на спину.</span> Тяжело дышать — полусидя.</p>
+      </div>
+    </div>
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Достаньте устройство из упаковки.</span> Поршень заранее не тяните и не нажимайте, спрей не проверяйте<span class="why"> — доза в нём одна, и пробное нажатие потратит её впустую.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Вставьте наконечник в одну ноздрю до упора</span> — пальцы упрутся в нос. Держите прямо, наконечником ко лбу, не наклоняя к перегородке или к наружной стенке<span class="why">: от наклона часть лекарства уйдёт мимо.</span> Насморк и заложенный нос не мешают.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Нажмите на поршень до упора.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Носом не втягивайте</span> — ни во время впрыска, ни после<span class="why">: при втягивании может всосаться меньше лекарства.</span> Вдыхать спрей не нужно, поэтому впрыснуть можно в любом положении, поднимать человека не надо. Втянули нечаянно — лекарство всё равно могло подействовать: через 5 минут оцените состояние, как сказано ниже.</div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Заметьте время впрыска.</span></div></div>
+    <p style="margin-top:14px;"><span class="kv-b">Сразу после впрыска звоните <a class="tel-link" href="tel:103">103</a></span><span class="why"> — даже если сразу стало легче.</span></p>
+    <div class="inline-callout info">
+      <strong>Пока ждёте эффекта</strong>
+      <p style="margin:0;"><span class="kv-b">Положите человека на спину, ноги приподнимите</span> (полусидя — если тяжело дышать; рвота — на бок, даже если человек в сознании); резко не поднимайте. Уберите аллерген, если он известен и это безопасно. При укусе пчелы уберите жало ногтем или пальцами — как быстрее. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Пальцами можно?</span><span class="rst-reveal-body">Да. Сжатое пальцами жало яда не добавляет: важно не чем его убрать, а как быстро.</span></span></p>
+    </div>
+    <p class="callout-caution" style="margin-top:14px;">Через 5 минут после впрыска — оцените состояние:</p>
+    <div class="acc-list" data-single="true" style="margin-top:14px;">
+      ${betterItem('впрыска','использованное устройство','впрысните вторую дозу')}
+      <div class="acc-item sev-caution">
+        <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Не изменилось или стало хуже</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Впрысните вторую дозу</p>
+            <p style="margin:0 0 10px;"><span class="kv-b">Второго спрея нет</span> — громко спросите людей вокруг, нет ли у кого адреналина. Ни у кого нет — держите его лёжа, ноги приподняты, и ждите скорую.</p>
+            <div class="inline-callout caution"><strong>Когда впрыскивать вторую дозу</strong><p style="margin:0;">Через 5 минут после первого впрыска <span class="kv-b">впрысните вторую дозу</span>, если <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">симптомы не ушли</span><span class="rst-reveal-body">— то есть по-прежнему трудно дышать, есть отёк горла или языка, слабость или головокружение, или это вернулось после улучшения; остались только сыпь и зуд — второй впрыск не нужен</span></span>. Если часть жидкости вытекла из носа, вторая доза может понадобиться: решайте по симптомам. Ребёнку и беременной — так же.<span class="why"> Повтор через 5 минут прямо прописан в инструкции к спрею (FDA, 2026) — это не запасной вариант «на всякий случай».</span></p></div>
+            <ul>
+              <li><span class="kv-b">Вторая доза — в ту же ноздрю, что и первая</span><span class="why">, и обязательно новым устройством: прежнее уже пустое.</span></li>
+              <li><span class="kv-b">Повторите те же действия</span><span class="why">: вставить наконечник до упора, нажать поршень, носом не втягивать.</span></li>
+              <li><span class="kv-b">Продолжайте удерживать положение лёжа, ноги приподняты</span> (или полусидя при трудном дыхании).</li>
+              <li>Если через 5 минут после второй дозы улучшения всё ещё нет — <span class="kv-b">ждите скорую в том же положении</span>, будьте готовы к реанимации — пункт «Потерял сознание» ниже.</li>
+            </ul>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Больше двух доз подряд дают только под наблюдением врачей. Не бойтесь впрыскивать вторую, если симптомы не проходят.</p>
+          </div>
+        </div>
+      </div>
+      ${cprItem()}
+    `
+  },
+
+  epi_no: {
+    type:'terminal', sev:'danger', badge:'Автоинжектора и спрея нет', tel:true,
+    title:'Звоните 103 прямо сейчас',
+    body:`<div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Звоните <a class="tel-link" href="tel:103">103</a> и чётко скажите «анафилаксия»</span><span class="why"> — так диспетчер быстрее отправит бригаду.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Громко спросите людей вокруг: «У кого есть адреналин — автоинжектор или спрей?»</span> <span class="kv-b">Нашли, даже чужой, — вводите сразу:</span> автоинжектор — в наружную поверхность бедра, можно через одежду; спрей — в одну ноздрю. Ребёнку тоже: детский (0,15 мг) — до 25 кг, взрослый (0,3 мг) — от 25 кг (примерно с 8 лет); нет детского — взрослый всё равно вводите. Исключения — сначала <a class="tel-link" href="tel:103">103</a>: устройство на 500 мкг (0,5 мг), а ребёнок весит 20 кг или меньше (примерно до 5–6 лет); чужой автоинжектор, а младенец легче 7,5 кг (примерно до полугода); назальный спрей, а ребёнок легче 15 кг (примерно до 3 лет).</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Рядом медпункт или медкабинет (в школе, на вокзале, в торговом центре) — пошлите туда за адреналином:</span> у медработника должна быть противошоковая укладка с адреналином. В обычной аптечке на стене адреналина нет.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Положение: на спине, ноги приподняты</span> (полусидя — если тяжело дышать; рвота — на бок, даже если человек в сознании; беременную — на левый бок). Резко вставать и садиться не давайте.</div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Ослабьте тесную одежду.</span> Уберите аллерген, если он известен и это безопасно.</div></div>
+    <details class="inline-callout caution accordion" open style="margin-top:14px;">
+      <summary>Антигистаминное и ингалятор — не замена адреналину</summary>
+      <div class="callout-body">
+        <p><span class="hl-danger">Антигистаминное здесь почти бесполезно</span><span class="why"> — оно снимает зуд и сыпь, но не действует на отёк горла и падение давления, то есть именно на то, что убивает.</span> Дать его можно, <span class="kv-b">только если человек в сознании, свободно глотает и его не рвёт, — и только если это никак не задерживает звонок и поиск адреналина</span>.<span class="why"> По современным рекомендациям (Resuscitation Council UK, 2021) антигистаминные не входят в экстренное лечение анафилаксии.</span></p>
+        <details class="expand"><summary>Если всё же даёте — какие</summary><div class="expand-body">${ANTIHIST_LIST}</div></details>
+        <p>Ингалятор от астмы может немного облегчить свистящее дыхание<span class="why">, но адреналин он тоже не заменяет.</span></p>
+      </div>
+    </details>
+    ${CPR_OPEN}`
+  },
+
+  /* call:true снят 26.09.2026 (T-36, решение владельца). 10.11.2026 по слову владельца сняты все большие
+     кнопки «Позвонить 103» статьи: звонят по цифре в тексте, на телефоне — кнопкой панели по tel:true.
+     Ребёнку из ампулы (10.11.2026, решение владельца после перекрёстной проверки): план аллерголога — по плану;
+     плана нет — решение за читателем, доза без счёта по весу, как у детского автоинжектора (FDA, AAP 2017). */
+  epi_ampoule: {
+    type:'terminal', sev:'danger', badge:'Ампула + шприц', tel:true,
+    title:'Подготовка и доза',
+    body:`<div class="inline-callout special">
+      <strong>Ребёнку — меньшая доза</strong>
+      <p style="margin:0 0 8px;"><span class="kv-b">Есть письменный план от аллерголога — вводите дозу из плана.</span> Если доза в плане указана в мг — набирайте столько же мл (в 1 мл раствора 1 мг); если в мкг — 150 мкг = 0,15 мл, 300 мкг = 0,3 мл.</p>
+      <p style="margin:0 0 8px;">Младенец легче 7,5 кг (примерно до полугода) — сначала звоните <a class="tel-link" href="tel:103">103</a>: дозу для такого ребёнка считают по весу, её назовёт диспетчер.</p>
+      <p style="margin:0 0 8px;"><span class="kv-b">Ребёнок от 7,5 кг, плана нет — решайте сами:</span> колоть до скорой или ждать её. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Что учесть?</span><span class="rst-reveal-body">Ждать опасно: по нормативу скорая едет до 20 минут, за городом дольше. При тяжёлой анафилаксии дыхание и сердце могут остановиться раньше, чем она приедет: у погибших это обычно случалось через 30 минут после еды, через 15 — после ужаления, через 5 — после укола лекарства. Колоть самому — тоже риск: в спешке дозу легко набрать неточно. Чуть больше нужного ребёнок переносит легко, а намного больше — опасно: резко поднимается давление, может сбиться ритм сердца. Американские педиатры советуют: сомневаетесь, нужен ли адреналин, — вводите.</span></span> Решили ждать — сразу звоните <a class="tel-link" href="tel:103">103</a>.</p>
+      <p style="margin:0 0 8px;"><span class="kv-b">Решили колоть — набирайте дозу не спеша</span> и сверьте отметку на шприце дважды. Доза — в шаге 02.</p>
+      <p style="margin:0;"><span class="hl-danger">За один укол ребёнку — не больше 0,3 мл, если в плане не сказано иное.</span></p>
+    </div>
+    <p><span class="kv-b">Как ввести:</span></p>
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Вскройте ампулу</span> с раствором адреналина гидрохлорида 0,1% (1 мг/мл).</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Наберите дозу:</span> взрослому — 0,5 мл (это 0,5 мг), ребёнку от 7,5 до 25 кг (примерно от полугода до 8 лет) — 0,15 мл, от 25 кг — 0,3 мл. Лучше всего — шприц на 2&nbsp;мл, взрослому подойдёт и на 5&nbsp;мл. Есть только другой, например инсулиновый, — <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">всё равно колите</span><span class="rst-reveal-body">— игла у него короткая и, скорее всего, не дойдёт до мышцы: подействует медленнее, но это лучше, чем ничего</span></span>. На инсулиновом шприце деления в единицах: взрослому наберите до отметки 50, если на шприце написано U-100, или до 20, если U-40. <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Как набрать дозу ребёнку?</span><span class="rst-reveal-body">От 7,5 до 25 кг (0,15 мл): шприцем на 1 мл — до отметки 0,15; на 2 мл — посередине между отметками 0,1 и 0,2; на инсулиновом U-100 — до 15, на U-40 — до 6. От 25 кг (0,3 мл): на 1 мл — до 0,3; на 2 мл — до отметки 0,3; на U-100 — до 30, на U-40 — до 12. Есть только шприц на 5 мл: до 25 кг — до первой отметки после нуля (0,2 мл); от 25 кг — посередине между отметками 0,2 и 0,4.</span></span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Удалите пузырьки воздуха</span>: поднимите шприц иглой вверх, постучите по шприцу ногтем, надавите на поршень до появления капли на конце иглы.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Введите в мышцу — в наружную поверхность бедра посередине между тазом и коленом.</span> Колите под прямым углом к коже и нажмите на поршень до конца. <span class="kv-b">Заметьте время.</span></div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Сразу после введения звоните <a class="tel-link" href="tel:103">103</a>.</span></div></div>
+    <div class="step-call"><div class="num">06</div><div class="tx"><span class="kv-b">Положение: лёжа на спине, ноги приподняты</span> (полусидя — если трудно дышать; рвота — на бок, даже если человек в сознании; беременную — на левый бок). Резко вставать и садиться нельзя.</div></div>
+    <div class="step-call"><div class="num">07</div><div class="tx">Прошло 5 минут, а <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">симптомы не ушли</span><span class="rst-reveal-body">— то есть по-прежнему трудно дышать, есть отёк горла или языка, слабость или головокружение, или это вернулось после улучшения</span></span> — <span class="kv-b">наберите вторую такую же дозу</span> (из остатка ампулы или из новой) <span class="kv-b">и введите в другое бедро</span>. Остались только сыпь и зуд — второй укол не нужен. Больше двух доз подряд дают только под наблюдением врачей.</div></div>
+    <p class="callout-caution" style="margin-top:14px;">Кому вводите?</p>
+    <details class="expand">
+      <summary>Доза для взрослого</summary>
+      <div class="expand-body">
+        <div class="kv-call"><span class="big">0,5 мл</span><span class="cap">раствора 0,1% — это 0,5 мг адреналина · фиксированная доза, не по весу</span></div>
+        <ul>
+          <li>Введите внутримышечно, как описано выше.</li>
+          <li>Заметьте время введения.</li>
+          <li>Беременной — та же доза, положение на левом боку.</li>
+        </ul>
+        <div class="inline-callout caution"><strong>Повторная доза</strong>Прошло 5 минут, а <span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">симптомы не ушли</span><span class="rst-reveal-body">— то есть по-прежнему трудно дышать, есть отёк горла или языка, слабость или головокружение, или это вернулось после улучшения</span></span> — вводите вторую такую же дозу, в другое бедро. Остались только сыпь и зуд — второй укол не нужен. Интервал в 5 минут — по действующим рекомендациям Resuscitation Council UK (2021) для внутримышечного введения. В старых инструкциях к ампулам встречается «10–20 минут», но это относится к подкожному введению, которое при анафилаксии сейчас не применяют.<p style="margin:8px 0 0;"><span class="rst-reveal"><span class="rst-reveal-t" onclick="rvToggle(this)">Подкожно и внутримышечно — в чём разница и как понять?</span><span class="rst-reveal-body">Внутримышечно — игла проходит кожу и жир и входит в мышцу бедра: оттуда адреналин всасывается быстрее, поэтому при анафилаксии колют только так. Подкожно — игла остаётся в жировом слое под кожей. Как понять: колите прямо, под прямым углом к коже, — игла шприца на 2 или 5&nbsp;мл так уйдёт в мышцу. Под наклоном и в собранную пальцами складку кожи не колите — так получится подкожно.</span></span></p></div>
+      </div>
+    </details>
+    <details class="expand">
+      <summary>Ребёнку</summary>
+      <div class="expand-body">
+        <div class="inline-callout critical"><strong>Ничего не высчитывайте по весу — берите одну из двух детских доз шага 02: 0,15 или 0,3 мл.</strong></div>
+        <ul>
+          <li>Есть письменный план от аллерголога — вводите дозу из плана.</li>
+          <li>Младенец легче 7,5 кг (примерно до полугода) — звоните <a class="tel-link" href="tel:103">103</a>, назовите возраст и примерный вес: дозу продиктуют по телефону.</li>
+          <li>Пока ждёте скорую — положение лёжа, ноги приподняты (или полусидя при трудном дыхании), не давайте резко вставать.</li>
+        </ul>
+      </div>
+    </details>
+    ${CPR_OPEN}`
+  },
+
+  /* ===================== ПОДГОТОВКА (Г-12, Г-13, раздел 5а регламента) =====================
+     Заведена 26.09.2026 решением владельца. Всё, кроме красного блока, свёрнуто на любой ширине (Д-8
+     с исключением 25.08.2026); последним — вход «Если врача нет и не будет» (Г-14). */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Что решается до реакции, а не во время неё',
+    body:`<div class="inline-callout critical"><strong>Была тяжёлая реакция — адреналин всегда с собой</strong>
+      <p><span class="kv-b">Носите с собой две дозы</span> — два автоинжектора или два назальных спрея, каждый день и везде.<span class="why"> Анафилаксия развивается за минуты: адреналин, оставленный дома, не поможет, а вторая доза нужна примерно при каждой десятой анафилаксии.</span></p>
+      <p><span class="kv-b">После первой тяжёлой реакции идите к аллергологу.</span> Он найдёт, на что реакция, выпишет адреналин и даст письменный план действий.</p>
+    </div>
+    <details class="inline-callout caution accordion"><summary>Где хранить адреналин и когда его менять</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Храните при комнатной температуре</span>, в заводском футляре или упаковке — не в холодильнике, не на солнце и не в машине.<span class="why"> Адреналин в автоинжекторе портится от света, жары и мороза.</span> <span class="kv-b">Автоинжектор</span> побывал на морозе или в сильной жаре — замените. <span class="kv-b">С замёрзшим спреем иначе:</span> он не брызнет, но, когда оттает, снова годен — менять его не нужно.</p>
+        <p><span class="kv-b">Раз в месяц смотрите срок годности и раствор в окошке автоинжектора.</span> Раствор должен быть прозрачным и бесцветным: порозовел, побурел, помутнел или появился осадок — замените. Новые покупайте до конца срока, а не после.</p>
+      </div></details>
+    <details class="inline-callout info accordion"><summary>Чему научиться самому и кого научить</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Потренируйтесь на учебном автоинжекторе</span> — без иглы и без лекарства; он лежит в упаковке EpiPen вместе с настоящими.</p>
+        <p><span class="kv-b">Покажите близким, где лежит адреналин и как его ввести,</span> — семье, коллегам, всем, с кем остаётся ваш ребёнок.<span class="why"> Во время реакции вы сами можете не справиться.</span></p>
+        <p><span class="kv-b">Запомните порядок: сначала адреналин, потом звонок в <a class="tel-link" href="tel:103">103</a>.</span> Антигистаминное не заменяет адреналин.</p>
+      </div></details>
+    <details class="inline-callout info accordion"><summary>Что держать на бумаге: план и браслет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Попросите у аллерголога письменный план:</span> на что аллергия, какой адреналин, какая доза и когда её вводить. Одна копия — рядом с адреналином, другие — в школе, в садике, на работе.</p>
+        <p><span class="kv-b">Носите медицинский браслет или жетон с надписью об аллергии.</span><span class="why"> Если вы не сможете говорить, по нему поймут, что с вами.</span></p>
+      </div></details>
+    <details class="inline-callout special accordion"><summary>Если аллергия у ребёнка или у питомца</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Предупредите воспитателя, учителя и медсестру</span> школы или садика: на что у ребёнка аллергия, где лежит адреналин и как его вводить. Оставьте им копию плана.</p>
+        <p><span class="kv-b">Ребёнок растёт — сверяйте дозу с врачом.</span> Детский автоинжектор (0,15 мг) рассчитан на вес до 25 кг, назальный спрей на 1 мг — до 30 кг.</p>
+        <p><span class="kv-b">У питомца уже была реакция на укус или прививку</span> — заранее спросите ветеринара, чем и в какой дозе помочь дома, и запишите номер круглосуточной ветклиники.</p>
+      </div></details>
+    ${NODOC}`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Симптомы', mild:'Лёгкая реакция', severe_check:'Тяжесть / средство',
+  epi_yes:'Автоинжектор', epi_nasal:'Назальный спрей', epi_no:'Нет средства', epi_ampoule:'Ампула + шприц',
+  prep:'Подготовка'
+};
+
+/* Общие куски разметки: стрелка кнопок и трубка кнопки звонка — те же svg, что стояли в файле
+   инлайном; вынесены в константы, чтобы панель N-39 рисовала их тем же кодом, что и карточка. */
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопки N-28 уводят на отдельный экран. Широкий экран всегда
+   «подробно» — там всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar;
+   выбор читателя держится до перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* ===================== СКВОЗНОЙ ВЫБОР ПОСТРАДАВШЕГО (чипы N-17) =====================
+   Взрослый / ребёнок / беременная — это не шаг маршрута, а факт о ситуации: он не меняется
+   от карточки к карточке. Поэтому выбор делается ОДИН раз и держится до конца чтения:
+   на «Это анафилаксия» читатель говорит, кто перед ним, и карточка «Автоинжектор» уже
+   открывается его случаем. Прежде чипы жили только на своей карточке, и специфика
+   (детская доза, левый бок беременной) терялась на первом же переходе.
+   Каждая карточка показывает блок [data-panel-for] текущего значения и прячет остальные;
+   все чипы на экране — в том числе внутри раскрытой панели N-28 — встают в это же положение.
+   В память браузера ничего не пишется: выбор живёт до перезагрузки страницы. */
+let victim = 'adult';
+
+function applyVictim(panel){
+  panel.querySelectorAll('[data-panel-for]').forEach(p => {
+    p.style.display = (p.dataset.panelFor === victim) ? '' : 'none';
+  });
+  panel.querySelectorAll('.chips .chip[data-panel]').forEach(c => {
+    c.classList.toggle('is-on', c.dataset.panel === victim);
+  });
+  /* смена случая меняет высоту содержимого — открытый пункт аккордеона пересчитывается */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+}
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14. В старом Safari вызов
+   без проверки бросал бы ошибку раньше render(false), и карточка оставалась пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки (в том числе чипы «взрослый / ребёнок»), заголовки
+   details и триггеры аккордеона касание не перехватывают.
+   Вешается ОДИН раз при старте: панель не пересоздаётся, только её innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .chip, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прокрутка движка — только мгновенная. В общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo({behavior:'auto'}) по спецификации берёт значение из CSS, то есть анимацию
+   на ~0,4 с: читатель всё это время смотрит на текст прежней карточки. Помощник гасит smooth
+   инлайновым стилем на время одного прыжка и возвращает как было. Строка void root.offsetHeight
+   обязательна — без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior, и на широком экране
+   прокрутка остаётся плавной. Значение 'instant' не годится: браузер, который его не знает,
+   молча читает его как 'auto' и возвращает ту же анимацию. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. getBoundingClientRect в момент
+   отрисовки врёт на 4 px: карточка ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+/* Цель прокрутки при переходе вперёд: на телефоне верх карточки минус 8, на широком — верх страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+let backAnchor = [null];      /* параллельно маршруту: где стояла опора, по которой ушли на эту карточку */
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора перехода — сама кнопка или ссылка, по которой ушли. Ищется только среди ВИДИМЫХ
+   элементов: закрытая панель N-28 держит в разметке тело соседней карточки целиком.
+   near — где опора стояла в момент ухода: по нему выбирается нужная из двух на один адрес. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница ставится не к верху карточки, а к той кнопке,
+   по которой читатель ушёл, примерно на треть экрана сверху. Заголовок и красный блок он читал
+   минуту назад; вернулся он за своим прошлым выбором и соседними вариантами.
+   Math.max не даёт подняться выше верха карточки; опоры нет — ведём себя как раньше. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+/* N-28 · заполнение панелей и переключение. Вызывается ВНУТРИ renderPanel: движок
+   заменяет panel.innerHTML при каждом переходе, и обработчик, повешенный снаружи,
+   теряется. Панель ищется внутри своего .io-slot, а не по всей панели, — иначе при
+   двух слотах с одинаковым data-pane открывался бы первый.
+   На телефоне та же кнопка уводит на карточку отдельным экраном — раскрытие на месте
+   удлиняло бы и без того длинную страницу. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('.io-pane[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`
+      + (s.call ? `<div class="acc-call"><a class="btn-call" href="tel:103">Позвонить 103</a></div>` : '');
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const s = btn.closest('.io-slot');
+      const pane = s && s.querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      s.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  });
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+/* Раскрывашка в строке (Б-5, Б-14). Раскрытие внутри пункта аккордеон-списка (вторая доза) меняет высоту
+   содержимого после того, как max-height зафиксирован, — без пересчёта раскрытый текст обрезался бы. */
+function rvToggle(t){
+  t.parentNode.classList.toggle('is-open');
+  const item = t.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+
+/* Пересчёт высоты открытого пункта аккордеона: содержимое могло сменить высоту после касания .why. */
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  if(panelEl && inner) panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    step.options.forEach((opt) => {
+      if(opt.review){
+        html += `<button class="opt-btn opt-btn-review" data-next="${opt.next}">
+          <span class="opt-btn-text"><span class="opt-label-strike">${opt.label}</span><span class="opt-review-note">${opt.reviewNote}</span></span>
+          ${ARROW}
+        </button>`;
+      } else {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}
+          ${ARROW}
+        </button>`;
+      }
+    });
+    html += '</div>';
+  }
+
+  if(id === 'start'){
+    html += `<div class="acc-list tail-acc">
+      <div class="acc-item sev-danger">
+        <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>🐾 Если это питомец, а не человек</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Везите к ветеринару немедленно</p>
+            <div class="body">
+              <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Отёк морды, затруднённое дыхание, рвота после укуса насекомого или вакцинации. Автоинжектор или назальный спрей человека животному не вводите без указания ветеринара.</p>
+              <details class="expand">
+                <summary>Если до ветеринара не добраться</summary>
+                <div class="expand-body">
+                  <ul>
+                    <li><span class="kv-b">Позвоните в любую ветклинику</span> — дозу по весу продиктуют по телефону, даже если приехать некуда.</li>
+                    <li><span class="kv-b">Автоинжектор или спрей человека — только по слову ветеринара по телефону.</span> Доза адреналина животному считается по весу (0,01 мг на 1 кг): детский автоинжектор (0,15 мг) — примерно на 15 кг, взрослый (0,3 мг) — на 30 кг и больше. Вводят в мышцу бедра задней лапы; нет улучшения — повторяют через 5–15 минут.</li>
+                    <li><span class="kv-b">Антигистаминное анафилаксию не останавливает</span>, но снимает отёк морды и крапивницу: собаке — димедрол (дифенгидрамин) внутрь, 2 мг на 1 кг веса, если она глотает и её не рвёт. Кошке — только то, что назовёт ветеринар: дозу ей считают иначе, а дифенгидрамин может вызвать возбуждение, а не успокоить.</li>
+                    <li><span class="kv-b">Покой и тепло</span>: не давайте бегать и прыгать; к ветеринару — как только появится возможность, даже если стало лучше.</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="prep-tx">Как подготовиться заранее?</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="body"><details class="src-fold fold-m"><summary>Проверено по официальным источникам</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Дозы и схема действий — AHA 2025, Part 10 (anaphylaxis) · <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001380" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Алгоритм, положение тела — ERC 2025 First Aid (anaphylaxis) · <a href="https://doi.org/10.1016/j.resuscitation.2025.110752" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Антигистаминные, повтор дозы — Resuscitation Council UK (2021) · <a href="https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis/emergency-treatment-anaphylactic-reactions" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          На боку при рвоте, младенец на коленях лёжа, несонные антигистаминные — ASCIA, Acute Management of Anaphylaxis 2026 · <a href="https://allergy.org.au/hp/anaphylaxis/acute-management-guidelines" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Возраст по весу ребёнка (примерно) — ВОЗ, нормы веса для возраста · <a href="https://www.who.int/tools/child-growth-standards/standards/weight-for-age" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Беременная: та же доза, левый бок — ASCIA 2024 · <a href="https://www.allergy.org.au/hp/anaphylaxis/acute-management-in-pregnancy-guidelines" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a> · NHS inform (MHRA) · <a href="https://www.nhsinform.scot/illnesses-and-conditions/immune-system/anaphylaxis/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Ребёнок без детского автоинжектора, 500 мкг при 20 кг и меньше — ASCIA, Adrenaline Devices FAQ 2026 · <a href="https://www.allergy.org.au/images/pc/ASCIA_PC_Adrenaline_Devices_FAQ_2026.pdf" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Ребёнок: держать ногу неподвижно, класть, а не держать стоя — инструкция производителя EpiPen / EpiPen Jr (FDA) · <a href="https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=7560c201-9246-487c-a13b-6295db04274a&amp;type=display" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a> · ASCIA, How to give EpiPen · <a href="https://www.allergy.org.au/hp/anaphylaxis/how-to-give-epipen" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Назальный спрей: доза по весу, вторая доза через 5 минут в ту же ноздрю, годность после заморозки — инструкция FDA (neffy) · <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/214697s004lbl.pdf" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a><br>
+          Подготовка: две дозы при себе, аллерголог, план и браслет — ACAAI, Epinephrine Auto-Injector · <a href="https://acaai.org/allergies/management-treatment/epinephrine-auto-injector/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a> · AAAAI, Anaphylaxis · <a href="https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/anaphylaxis" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a>; хранение и проверка раствора — DailyMed (NIH), EpiPen и EpiPen Jr: инструкция · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7560c201-9246-487c-a13b-6295db04274a" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a> и инструкции FDA выше<br>
+          Питомец: адреналин и антигистаминное по весу — Merck Veterinary Manual · <a href="https://www.merckvetmanual.com/integumentary-system/urticaria/urticaria-hives-wheals-in-animals" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline dotted;">открыть</a>
+        </div>
+      </div>
+    </details></div>`;
+  }
+
+  if(id === 'severe_check'){
+    html += NODOC;
+  }
+
+  html += '<div class="panel-actions' + (step.type === 'auto' ? ' pa-next' : '') + '">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}
+      ${ARROW}
+    </button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  bindInlineOpen(panel);
+
+  /* Чипы вешаются ПОСЛЕ bindInlineOpen: панели N-28 заполняются телом соседней карточки,
+     и свои чипы появляются в разметке только к этому моменту. Обработчик один на все группы —
+     значение общее для всей статьи, а не для своей карточки. */
+  panel.querySelectorAll('.chips .chip[data-panel]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      /* Смена случая — раскрытие на месте: нажатый чип остаётся там, где был на экране.
+         На ПК чипы стоят и в раскрытой панели N-28 («Автоинжектор есть», «Есть назальный спрей»),
+         а выбор меняет и блок случая НАД ней, на самой карточке «Это анафилаксия»: у ребёнка
+         он на 300+ px выше, чем у взрослого. Браузер это не гасит, и чип уезжал на +325 / −252 px
+         (исправлено 29.09.2026, замечание владельца). Сдвиг меряется по самому чипу и
+         возвращается одним мгновенным прыжком; чип наверху карточки не сдвигается — вызова нет. */
+      const before = chip.getBoundingClientRect().top;
+      victim = chip.dataset.panel; applyVictim(panel);
+      const shift = chip.getBoundingClientRect().top - before;
+      if(Math.abs(shift) >= 1) jumpTo(window.scrollY + shift);
+    });
+  });
+
+  panel.querySelectorAll('.acc-list').forEach(list => {
+    const single = list.dataset.single === 'true';
+    list.querySelectorAll('.acc-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.acc-item');
+        const accPanel = item.querySelector('.acc-panel');
+        const opening = !item.classList.contains('open');
+        if(single && opening){
+          list.querySelectorAll('.acc-item.open').forEach(o => {
+            o.classList.remove('open');
+            o.querySelector('.acc-panel').style.maxHeight = '0px';
+          });
+        }
+        item.classList.toggle('open', opening);
+        accPanel.style.maxHeight = opening ? accPanel.scrollHeight + 'px' : '0px';
+        /* на телефоне раскрытый пункт подводится к верху экрана; анимация max-height обрезает
+           первую прокрутку на короткой странице — повторяется по её окончании */
+        if(opening && isNarrow()){
+          const toItem = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+          toItem();
+          accPanel.addEventListener('transitionend', toItem, {once:true});
+        }
+      });
+    });
+  });
+  /* вложенный <details> внутри пункта аккордеона меняет высоту содержимого после того, как
+     max-height зафиксирован, — без пересчёта раскрытый текст обрезался бы */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyVictim(panel);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка 103 по полю tel карточки. На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('#panel .acc-item.open').forEach(refreshAccordionHeight);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вода — сколько нужно, запас, обезвоживание</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ. В общем style.css их пока нет — см. «Вёрстка: дефекты
+     и техдолг». Копии правил идентичны исходникам; переносить в style.css только целиком.
+     Все селекторы начинаются с .panel и написаны от .panel .body: в статье выполнена T-14,
+     afterOptions рендерится ВНУТРИ .body. */
+
+  /* N-21 (задача T-1) — красная сноска БЕЗ заливки. Нужна там, где стоп-сигналов
+     в карточке больше одного, а заливка по Д-3 разрешена только одному блоку. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger strong{color:var(--danger);}
+  .panel .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* .art-link — кнопка-переход в ДРУГУЮ статью сайта. Копия из «Пожара» вместе
+     с фиксом иконки (.art-link > svg), без которого SVG растягивается по высоте кнопки. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  /* T-3 у кнопки-ссылки: a.art-link — inline-flex со своим верхним отступом и без нижнего,
+     а у .inline-callout margin-top:0. Блок под кнопкой иначе слипается с ней. */
+  .panel .body a.art-link + .inline-callout,
+  .panel .body a.art-link + details{margin-top:16px;}
+  /* Строка таких кнопок: без обёртки они растягиваются на всю ширину (.panel — flex-колонка
+     со stretch), внутри .art-row остаются «таблетками». */
+  .panel .body .art-row{display:flex;flex-wrap:wrap;gap:0 8px;}
+
+  /* Д-31 (задача T-17): сплошная линия и стрелка ↗ — «уйдёшь отсюда»; пунктир зарезервирован
+     за раскрывашкой. text-decoration:none гасит пунктир, который прилетает из общего
+     style.css. Половина канона с .panel .card-link не вставлена: переходов к карточке этой же
+     статьи из текста в ней нет ни одного. .art-link исключена — у неё свой вид кнопки;
+     плашка источников не попадает под правило по [target]; tel: — по [href$=".html"]. */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     номер стоит и в красной сноске, и в сером подвале, и берёт цвет соседнего текста.
+     Нажимаемость показывает подчёркивание. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* N-23 — кнопка-подготовка, вариант .prep-stock для статьи-запаса (Г-13, Д-16):
+     синий --info, иконка-ящик, подпись «Краткий чек-лист». Класс ставится тройкой
+     class="opt-btn prep-btn prep-stock": бордюр, шрифт и флекс наследуются от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+
+  /* T-13 — второе условие Ж-1: у .options есть верхний отступ и нет нижнего, и первый
+     перенесённый под кнопки блок встаёт вплотную к последней кнопке выбора. */
+  .panel .options{margin-bottom:24px;}
+
+  /* .opt-cap — подпись группы кнопок выбора. Имя каноническое (engine.css, поле opt.group,
+     «Справочник элементов», раздел 5.66), а не своё: раньше подпись стояла инлайновым
+     стилем прямо в renderPanel. Разметка проще N-29: печатается тем же циклом, что и кнопки. */
+  .panel .options .opt-cap{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-soft);margin:4px 0 2px;}
+  .panel .options .opt-cap.next{margin-top:18px;}
+
+  /* Задача T-3, применённая локально: у .duo / .check-call / .timeline / .kv-call в общем
+     CSS нет внешних отступов, и всё, что стоит под ними, налезает. */
+  .panel .body .check-call,
+  .panel .body .duo,
+  .panel .body .timeline{margin-bottom:14px;}
+  .panel .body .check-call:last-child,
+  .panel .body .duo:last-child,
+  .panel .body .timeline:last-child{margin-bottom:0;}
+  .panel .body .kv-call + p{margin-top:12px;}
+
+  /* Список внутри цветной сноски: у .body ul верхний отступ всего 2 px, и список
+     слипается с выводом над ним (Д-15). */
+  .panel .body .inline-callout > ul{margin-top:9px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39, N-43). Всё ниже — локально,
+     общий style.css не тронут. Идея одна: на узком экране карточка показывает
+     СКЕЛЕТ — команду, красное, жёлтое, цифры, ссылки, — а «почему» и подробности
+     лежат в одно нажатие. На широком экране из правил ниже работают только
+     .src-fold и .fold-flat, и обе формы повторяют прежний вид блока.
+     НЕ вставлено за отсутствием адресата: копия N-24 (.urgent-exit — срочной
+     ветки в теме нет, Ж-2), правила N-28 (.io-slot / .io-pane), details.expand,
+     details.subfold, .acc-call, .emergency-strip, .panel .card-link,
+     .fold-flat других модификаторов, кроме .info.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). Селектор
+     от .panel .body: в этой статье afterOptions завёрнут в .body (T-14 выполнена). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-43 — плоская цветная сноска, свёрнутая на телефоне. На широком экране summary
+     повторяет правило .inline-callout strong знак в знак, поэтому вид прежний;
+     стрелка и нажимаемость появляются только в медиаблоке ниже. */
+  .panel .inline-callout.fold-flat > summary{
+    display:block;list-style:none;cursor:auto;margin-bottom:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:bolder;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--danger);}
+  .panel .inline-callout.fold-flat > summary::-webkit-details-marker{display:none;}
+  .panel .inline-callout.info.fold-flat > summary{color:var(--info);}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call > .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Меток
+     больше двух — ни одной на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает
+     СВОЙ хвост; касание по тексту пункта вне метки раскрывает и сворачивает все. Отступы у метки —
+     площадь касания, отрицательные поля возвращают строке прежнюю ширину. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) в хвосте — T-32: без него правило гасит левое поле самой метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     Своего CSS у него нет: атрибут open ставит и снимает движок (applyMode). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и кнопка
+     службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана. Кнопка службы
+     появляется по тому же условию (call), что и штатная, — дубля на одной цифре нет (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка и шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26: шкала на узком экране переносится на строки, «Начать заново» не уезжает за край. */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    /* от .panel, а не от .options: у статьи своё правило .panel .options (T-13). */
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* длинный аккордеон-список сжимается самим пунктом, а не отступами карточки */
+    .panel .acc-list{gap:8px;}
+    .panel .acc-item > .acc-trigger{padding:12px 13px;font-size:14.5px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    /* два самых высоких блока статьи на узком экране: пара «можно / нельзя» и чек-лист.
+       Оба — протокол, прятать в них нечего, поэтому сжимаются полями и кеглем. */
+    .panel .body .duo{gap:8px;}
+    .panel .body .duo > div{padding:9px 10px;font-size:12.5px;}
+    .panel .body .check-call{padding:10px 11px;}
+    .panel .body .check-call label{font-size:13px;padding:4px 0;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* N-43 на телефоне: стрелка, нажимаемый заголовок, отступы закрытого блока. */
+    .panel .inline-callout.fold-flat > summary{position:relative;padding-left:17px;cursor:pointer;margin-bottom:4px;}
+    .panel .inline-callout.fold-flat > summary::before{
+      content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+      display:inline-block;transition:transform .15s ease;}
+    .panel .inline-callout.fold-flat[open] > summary::before{transform:rotate(90deg);}
+
+    /* T-38 — у свёрнутой плашки нажимается вся площадь, а не строка заголовка: отступы
+       переезжают с блока на summary, и только у закрытого; стрелка ▸ опускается на ту же
+       величину, иначе она уезжает выше своей строки. Высота блока при этом не меняется. */
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:10px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 10px);}
+    .panel details.inline-callout.fold-flat:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary{margin-bottom:0;padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(.15em + 12px);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте. На старте, где спрятаны обе, место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* Пара «Назад» + трёхзначный номер не помещается на 360 px при канонических полях. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* Кнопка-подготовка — последний блок стартовой карточки: подпись-вопрос под ней убрана
+     (правка владельца 23.10.2026). Её нижнее поле не складывается с верхним полем .options. */
+  .panel .body > .prep-slot:last-child{margin-bottom:0;}
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Вода</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. Если человеку плохо — звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<script>
+/* Иконки объявлены ДО STEPS: шаблонные строки в STEPS вычисляются в момент
+   определения объекта, поэтому константы, которые в них подставляются,
+   должны существовать раньше. */
+const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV_SVG  = '<svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const DOC_SVG   = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>';
+/* Иконка-ящик кнопки-подготовки N-23, вариант .prep-stock (Д-16). */
+const BOX_SVG   = '<svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+const LINE = '<div style="border-top:1px dashed var(--line);margin-top:24px;"></div>';
+
+/* Ссылки на три соседние статьи о воде — этот файл про воду, которая уже есть
+   или будет; поиск источников и обеззараживание живут там. */
+const L_CITY  = '<a class="art-link" href="Вода_город_деревня.html">Где взять воду: город и деревня' + ARROW_SVG + '</a>';
+const L_WILD  = '<a class="art-link" href="Вода_в_дикой_природе.html">Где взять воду: дикая природа' + ARROW_SVG + '</a>';
+const L_CLEAN = '<a class="art-link" href="Фильтрация_воды.html">Как сделать воду безопасной' + ARROW_SVG + '</a>';
+
+/* Плашка источников за одной строкой: .src-fold + fold-m (N-38). Подпись ушла из <b> в
+   summary, пунктирный разделитель — на самом .src-fold вместо прежнего div-распорки LINE. */
+const SOURCES = '<details class="src-fold fold-m"><summary>Проверено по официальным источникам (ноябрь 2026)</summary>' +
+  '<div class="src-box">' + DOC_SVG +
+  '<div class="tx">' +
+    'Норма запаса, тара, ротация раз в 6 месяцев — <a href="https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html" target="_blank" rel="noopener">CDC, How to Create and Store an Emergency Water Supply</a>.<br>' +
+    'Запас на несколько суток, «не нормируйте питьё» — <a href="https://www.ready.gov/water" target="_blank" rel="noopener">Ready.gov, Water</a>.<br>' +
+    'Реальная потребность 7,5–15 л/сутки — <a href="https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/environmental-health-in-emergencies/humanitarian-emergencies" target="_blank" rel="noopener">WHO, Environmental health in emergencies</a>.<br>' +
+    'Запрет на воду и что можно из-под крана — <a href="https://www.cdc.gov/water-emergency/about/drinking-water-advisories-an-overview.html" target="_blank" rel="noopener">CDC, Drinking Water Advisories: an overview</a>.<br>' +
+    'Посуда, зубы, купание, животные при запрете — <a href="https://www.cdc.gov/cryptosporidium/prevention/crypto-home-boil-water.html" target="_blank" rel="noopener">CDC, At Home During a Boil Water Advisory</a>.<br>' +
+    'Признаки обезвоживания и когда нужна помощь — <a href="https://medlineplus.gov/ency/article/000982.htm" target="_blank" rel="noopener">MedlinePlus, Dehydration</a>.<br>' +
+    'Чем поить, если раствора нет — <a href="https://www.cdc.gov/cholera/treatment/index.html" target="_blank" rel="noopener">CDC, Treating Cholera</a>.<br>' +
+    'Вода при запрете «не пить» — <a href="https://www.cdc.gov/water-emergency/about/how-to-find-clean-water-in-an-emergency.html" target="_blank" rel="noopener">CDC, How to Find Clean Water in an Emergency</a>.<br>' +
+    'Что считается за жидкость — <a href="https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/" target="_blank" rel="noopener">NHS, Water, drinks and hydration</a>.<br>' +
+    'Лекарства от поноса детям — <a href="https://www.healthychildren.org/English/health-issues/conditions/abdominal/Pages/Diarrhea.aspx" target="_blank" rel="noopener">AAP, Diarrhea in Children</a>.<br>' +
+    'Раствор для регидратации (6 ч. л. сахара + ½ ч. л. соли на 1 л) — ВОЗ / ЮНИСЕФ.' +
+  '</div></div></details>';
+
+const STEPS = {
+
+  /* ===================== ВХОД ===================== */
+  /* Ж-1: стартовая карточка — развилка. Над кнопками только кнопка-подготовка (Г-12);
+     подпись-вопрос «Что вас интересует?» убрана правкой владельца 23.10.2026 — группы кнопок
+     и так подписаны («Прямо сейчас», «Планирую заранее»); разбор «эта статья не о том, где взять воду» уехал в afterOptions. */
+  start: {
+    type:'choice', sev:'info', badge:'Вопросы по воде',
+    title:'Вода: сколько нужно, как растянуть, как запасти',
+    body:`<div class="prep-slot">
+      <button class="opt-btn prep-btn prep-stock" data-next="prep">${BOX_SVG}<span class="prep-tx">Краткий чек-лист</span>${ARROW_SVG}</button>
+    </div>`,
+    options:[
+      {label:'Человеку плохо: похоже на нехватку воды', next:'dehydration', group:'Прямо сейчас'},
+      {label:'Воды мало — как её растянуть?', next:'ration', group:'Прямо сейчас'},
+      {label:'Объявили: воду не пить или кипятить', next:'advisory', group:'Прямо сейчас'},
+      {label:'Сколько воды нужно на человека в день?', next:'norm', group:'Планирую заранее'}
+    ],
+    /* N-43: на ПК это прежний плоский блок пиксель в пиксель, на телефоне — свёрнутая сноска. */
+    afterOptions: `<details class="inline-callout info fold-m fold-flat" open>
+      <summary>Эта статья — не о том, где взять воду</summary>
+      <p>Здесь то, что нужно знать про воду, которая у вас уже есть или будет: сколько её требуется человеку, как расходовать остатки, как собрать запас заранее и как понять, что человеку не хватает жидкости.</p>
+      <p>Если воды нет вовсе — вам в соседние статьи, кнопки под этим блоком: где её искать в городе и в деревне, где в дикой природе и как сделать найденное безопасным.</p>
+    </details>
+    <div class="art-row">${L_CITY}${L_WILD}${L_CLEAN}</div>` + SOURCES
+  },
+
+  /* ===================== ОБЕЗВОЖИВАНИЕ ===================== */
+  dehydration: {
+    type:'terminal', sev:'danger', badge:'Человеку плохо: похоже на нехватку воды', call:'103',
+    title:'Похоже, человеку не хватает воды',
+    /* Д-14: красный блок первым. Залитый красным на карточке один (Д-3). */
+    body:`<div class="inline-callout critical">
+      <strong>Когда пить уже недостаточно</strong>
+      <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a> и ищите помощь любой ценой, если есть хоть что-то из этого:</span> человек не понимает, где он; сильная сонливость; обморок; частое сердцебиение и дыхание; мочи нет 8 часов и больше; запавшие глаза; кожа на животе не расправляется после щипка; человек не может пить сам или его рвёт после каждого глотка. Это тяжёлое обезвоживание, здесь нужна капельница.</p>
+      <p><span class="kv-b">Не вливайте воду в рот тому, кто не реагирует или едва в сознании</span>, — он захлебнётся. Если человек не реагирует, но дышит нормально, <span class="kv-b">уложите его на бок</span> и ищите помощь; как укладывать, показано в статье <a href="../block_01_pervaya_pomosh/Потеря_сознания.html">«Потеря сознания»</a>. Если человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами), <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию)</span>, как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</p>
+    </div>
+
+    <details class="inline-callout caution accordion fold-m" open>
+      <summary>Ранние признаки — уже повод действовать</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Жажда и сухость во рту. Жажда — это сигнал, а не «нормальное состояние, которое можно перетерпеть».</li>
+          <li>Мочи мало, она тёмная и резко пахнет. Ориентир простой: <span class="kv-b">светло-жёлтая моча — норма, тёмная — пора пить.</span></li>
+          <li>Головная боль, слабость, раздражительность, трудно сосредоточиться.</li>
+          <li>Головокружение при вставании.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion fold-m" open>
+      <summary>Дети, младенцы (до 1 года) и пожилые — признаки другие</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Мокрых подгузников меньше обычного; подгузник сухой больше 3 часов подряд — тревожно.</li>
+          <li>Плачет без слёз.</li>
+          <li>Запавшие глаза, у младенца — запавший родничок на макушке.</li>
+          <li>Вялый, не играет, спит больше обычного — или, наоборот, беспрерывно капризничает.</li>
+          <li><span class="kv-b">У пожилых жажда притуплена:</span> <span class="why">человек уже обезвожен, а пить не хочет.</span> Не спрашивайте «хочешь пить?» — <span class="kv-b">предлагайте питьё понемногу в течение всего дня</span> и смотрите на мочу.</li>
+          <li>У пожилых первым признаком часто бывает не жажда: человек становится необычно сонным или перестаёт понимать, где он.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion" open>
+      <summary>Что делать прямо сейчас</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Поите часто и малыми глотками.</span> <span class="why">Залпом много — вырвет, особенно если человека уже тошнило.</span> Ребёнка, которого рвёт, <span class="kv-b">поите раствором с ложки или из шприца без иглы:</span> младенца — по 1–2 чайные ложки каждые 5 минут, ребёнка старше года — по 2–3 чайные ложки. Рвоты нет 4 часа — давайте больше.</li>
+          <li><span class="kv-b">Уведите в тень и прохладу,</span> снимите лишнюю одежду, прекратите нагрузку.</li>
+          <li><span class="kv-b">При поносе или рвоте поите солевым раствором</span> — рецепт ниже. <span class="why">С жидкостью организм теряет и соли, раствор возвращает и то и другое.</span> <span class="kv-b">Раствора пока нет — поите водой, не ждите.</span> Младенцу до полугода вместо воды — грудь или детская смесь.</li>
+          <li>После пота на жаре <span class="kv-b">хватит воды и обычной еды.</span> Потели много часов подряд и почти не ели — пейте тот же раствор. Больное сердце или врач велел ограничивать соль — после долгого пота <span class="kv-b">раствор не пейте и покажитесь врачу.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout calm">
+      <strong>Раствор для регидратации — рецепт ВОЗ</strong>
+      <p>На <span class="hl-calm">1 литр кипячёной остывшей воды или воды из запечатанной бутылки — 6 чайных ложек сахара и половина чайной ложки соли; ложки ровные, без горки.</span> Размешать до полного растворения; пить часто, малыми глотками. После каждого жидкого стула — ещё: ребёнку до 2&nbsp;лет — 50–&#8288;100&nbsp;мл, от 2 до 10&nbsp;лет — 100–&#8288;200&nbsp;мл, старше 10&nbsp;лет и взрослому — сколько хочет. Поить, пока понос не прекратится.</p>
+      <ul>
+        <li><span class="hl-danger">Мерьте ложкой, а не на глаз:</span> избыток соли опаснее нехватки, особенно у детей. <span class="why">Лишняя соль тянет воду в кишечник: понос усиливается, и обезвоживание растёт. У ребёнка избыток соли может вызвать судороги.</span></li>
+        <li><span class="kv-b">Проверка на вкус:</span> раствор должен быть чуть солоноватым, примерно как слёзы. Ощутимо солёный — вылить и сделать заново.</li>
+        <li>Сахар нужен не для вкуса: <span class="why">без него соль и вода усваиваются заметно хуже.</span></li>
+        <li>Готовьте свежий раствор каждый день, вчерашний выливайте.</li>
+        <li><span class="kv-b">Аптечный порошок для регидратации точнее и удобнее</span> — если он есть, используйте его.</li>
+        <li>Ребёнка продолжайте кормить, грудного — прикладывайте к груди чаще обычного.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout danger accordion">
+      <summary>Чем не поить</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Алкоголь — ускоряет потерю жидкости.</li>
+          <li>Сладкая газировка и неразбавленный сок могут усилить понос у ребёнка.</li>
+          <li>Средства от поноса (например, лоперамид) — <span class="kv-b">не давать при высокой температуре, крови в стуле или чёрном стуле:</span> они запирают инфекцию внутри, а чёрный стул бывает от кровотечения. Детям их дают только по назначению врача.</li>
+          <li>Только чистую воду, литрами, при сильном поносе — если раствор сделать можно. <span class="why">С поносом уходят и вода, и соль, а чистая вода соль не возвращает. Соли в крови становится мало: начинаются слабость и судороги, человек может перестать понимать, где он.</span> Сделать раствор не из чего — <span class="kv-b">поить водой можно.</span></li>
+        </ul>
+      </div>
+    </details>`,
+    afterOptions: LINE + `<div class="options" style="margin-top:16px;">
+      <button class="opt-btn" data-next="ration">Воды мало — как её растянуть?${ARROW_SVG}</button>
+    </div>
+    <p>Если человеку плохо от жары, а не от нехватки питья, разбор в статье <a href="../block_01_pervaya_pomosh/Тепловой_удар.html">«Тепловой удар»</a>.</p>`
+  },
+
+  /* ===================== ВОДЫ МАЛО ===================== */
+  ration: {
+    type:'terminal', sev:'caution', badge:'Воды мало — как её растянуть?',
+    title:'Как растянуть воду, которой мало',
+    body:`<div class="inline-callout calm">
+      <strong>Экономят на чём угодно, кроме питья</strong>
+      <p>Не урезайте себе питьё «чтобы хватило подольше». <span class="kv-b">Пейте столько, сколько нужно сегодня</span> (ориентир — светло-жёлтая моча), а силы тратьте на поиск воды на завтра: <span class="why">обезвоженный человек хуже соображает, хуже ищет и чаще ошибается.</span> Единственное исключение — прямое указание властей о нормировании.</p>
+    </div>
+
+    <span class="section-label">Порядок трат — от первого к последнему</span>
+    <div class="step-call"><div class="num">1</div><div class="tx"><b>Питьё, лекарства, детская смесь.</b> Сюда же раствор при поносе и рвоте. Это то, на чём не экономят никогда.</div></div>
+    <div class="step-call"><div class="num">2</div><div class="tx"><b>Приготовление еды.</b> Пока воды мало, выбирайте то, что не требует варки: консервы, хлеб, крупы быстрого приготовления, а не макароны и сухие бобовые.</div></div>
+    <div class="step-call"><div class="num">3</div><div class="tx"><b>Мытьё рук.</b> <span class="why">Не про комфорт: кишечная инфекция отнимет воды в разы больше, чем вы сбережёте, отказавшись от мытья рук.</span></div></div>
+    <div class="step-call"><div class="num">4</div><div class="tx"><b>Посуда и зубы.</b></div></div>
+    <div class="step-call"><div class="num">5</div><div class="tx"><b>Мытьё тела и стирка.</b></div></div>
+    <div class="step-call"><div class="num">6</div><div class="tx"><b>Смыв в туалете.</b> <span class="why">Самая прожорливая статья расхода — и первая, под которую идёт техническая вода: из ванны, бочки, дождя.</span></div></div>
+
+    <span class="section-label">Как тратить меньше</span>
+    <div class="acc-list">
+
+      <div class="acc-item sev-action">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Готовка</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <ul>
+            <li>Варите в минимуме воды и <span class="kv-b">не выливайте отвар</span> — он идёт в суп, в кашу или просто выпивается: <span class="why">это чистая вода, которую вы уже прокипятили.</span></li>
+            <li><span class="kv-b">Пар вместо кипятка:</span> <span class="why">на пару овощам и крупам нужно в разы меньше воды.</span> Налейте воду на дно кастрюли, поставьте подставку или дуршлаг так, чтобы еда не касалась воды, и плотно закройте крышкой.</li>
+            <li>Остывшая вода от варки картошки или макарон отлично моет посуду <span class="why">— крахмал работает как мягкое моющее.</span></li>
+            <li>Одна кастрюля на всё блюдо — меньше посуды, меньше воды на мытьё.</li>
+            <li>Консервы и жидкость из них — это тоже еда и питьё, а не отход.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item sev-action">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Посуда</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <p class="acc-lead">Половина воды на посуду уходит на смывание жира — уберите его насухо заранее.</p>
+          <ul>
+            <li>Протирайте тарелки бумагой, салфеткой или тряпкой до мытья.</li>
+            <li>Мойте в тазу, а не под струёй. Два таза: мыльный и для ополаскивания.</li>
+            <li>Если вода сомнительная, добавьте третий шаг: подержать посуду не меньше минуты в растворе — <span class="kv-b">1 чайная ложка жидкой хлорки без отдушек (5–9 % гипохлорита натрия) на 4 литра</span> тёплой воды — и высушить на воздухе, не вытирая полотенцем.</li>
+            <li>Одноразовая посуда, а также плёнка или пакет, натянутые на тарелку, экономят больше воды, чем любые приёмы мытья.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item sev-action">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Руки, зубы, тело</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <ul>
+            <li><span class="kv-b">Руки:</span> бутылка с маленькой дыркой в крышке даёт тонкую струйку <span class="why">— на полноценное мытьё с мылом уходит меньше стакана.</span></li>
+            <li>Спиртовой антисептик для рук (от 60 % спирта) — замена, когда воды нет совсем. <span class="hl-caution">Если руки заметно грязные, он почти не работает</span> — сначала ототрите грязь.</li>
+            <li><span class="kv-b">Зубы:</span> полстакана воды в кружке вместо открытого крана.</li>
+            <li>Вместо душа — обтирание влажной тканью из таза: лицо, шея, подмышки, пах, ноги, в таком порядке, не меняя воду в тазу.</li>
+            <li><span class="kv-b">Голова:</span> сухой шампунь, а без него — крахмал, детская присыпка или мука, втереть и тщательно вычесать.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item sev-caution">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Вторая жизнь воды</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <p class="acc-lead">Вода после рук, тела, посуды и стирки годится только на смыв и полив.</p>
+          <ul>
+            <li>Воду после ополаскивания посуды и последнего полоскания белья собирайте в ведро — это смыв.</li>
+            <li><span class="hl-danger">Не храните такую воду дольше суток:</span> <span class="why">она быстро протухает и начинает пахнуть.</span></li>
+            <li>Мыльной водой и водой с хлоркой не поливайте грядки и зелень, которую собираетесь есть.</li>
+            <li>Никогда не возвращайте такую воду к питью, еде и посуде — даже после кипячения: <span class="why">там уже не только микробы, но и моющее.</span></li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item sev-caution">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Туалет</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <ul>
+            <li>Смывайте не каждый раз: мочу — раз в несколько посещений, кал — сразу.</li>
+            <li>Смыв ведром работает без бачка: вылить 5–8 литров резко и с высоты прямо в чашу.</li>
+            <li>Если технической воды нет совсем — плотный пакет в ведро, каждый раз присыпать наполнителем, золой, опилками или землёй, держать под крышкой и выносить регулярно.</li>
+            <li><span class="hl-danger">Не смывайте, если канализация повреждена или подтоплена</span> <span class="why">— содержимое вернётся в квартиру или к соседям.</span></li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item sev-info">
+        <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>Стирка</span>${CHEV_SVG}</button>
+        <div class="acc-panel"><div class="acc-panel-inner">
+          <ul>
+            <li>Стирайте только то, что касается кожи: бельё, носки, футболки. Верхней одежде хватает проветривания и просушки на солнце.</li>
+            <li>Ручная стирка в тазу расходует в несколько раз меньше воды, чем цикл машины.</li>
+            <li>Мыла и порошка кладите вдвое меньше обычного: чем больше пены, тем больше воды на полоскание.</li>
+          </ul>
+        </div></div>
+      </div>
+
+    </div>
+
+    <div class="inline-callout critical" style="margin-top:22px;">
+      <strong>Чего нельзя, даже когда воды мало</strong>
+      <ul>
+        <li>Пить меньше, чем требует организм, растягивая запас.</li>
+        <li>Заменять воду пивом, вином или крепким алкоголем — это ускоряет обезвоживание и портит способность соображать.</li>
+        <li>Пить «по чуть-чуть» морскую воду, воду из бассейна, отопления, лужи. <span class="why">Морская вода обезвоживает: на вывод соли уходит больше воды, чем в ней было. Химии в бассейне слишком много для питья, от воды из батарей отопления можно заболеть, а из лужи легко подхватить кишечную инфекцию.</span></li>
+        <li>Экономить на воде для детской смеси и для раствора при поносе.</li>
+        <li>Экономить на <a href="Фильтрация_воды.html">обеззараживании</a>: кишечная инфекция отнимет больше воды, чем вы сберегли на кипячении.</li>
+      </ul>
+    </div>`,
+    afterOptions: LINE + `<div class="options" style="margin-top:16px;">
+      <button class="opt-btn" data-next="dehydration">Человеку плохо: похоже на нехватку воды${ARROW_SVG}</button>
+      <button class="opt-btn" data-next="norm">Сколько воды нужно на человека в день?${ARROW_SVG}</button>
+    </div>
+    <p>Где взять ещё воды — в статье <a href="Вода_город_деревня.html">«Где взять воду: город и деревня»</a>.</p>`
+  },
+
+  /* ===================== ЗАПРЕТ НА ВОДУ ===================== */
+  advisory: {
+    type:'terminal', sev:'caution', badge:'Объявили: воду не пить или кипятить',
+    title:'Объявили: воду не пить или кипятить',
+    body:`<div class="inline-callout critical">
+      <strong>Сначала поймите, что именно объявили</strong>
+      <p><span class="kv-b">«Кипятить воду»</span> — в воде микробы: <span class="why">авария на сети, падение давления, прорыв канализации, подтопление.</span> Кипячение решает вопрос полностью.</p>
+      <p><span class="kv-b">«Воду не пить»</span> — в воду попали химия, топливо или радиоактивные вещества. <span class="kv-b">Кипятить бесполезно и вредно:</span> <span class="why">часть воды уходит паром, а концентрация вредного в оставшейся растёт.</span> Нужна вода из <a href="Вода_город_деревня.html">другого источника</a> — бутилированная или подвоз. <span class="kv-b">Мыться и стирать водой из крана — только если службы это разрешили.</span> Если объявили «воду не использовать вовсе» — <span class="kv-b">не берите её ни для чего,</span> кроме того, что службы разрешат отдельно, <span class="kv-b">и не набирайте впрок:</span> вредное в ней опасно для кожи, глаз и лёгких.</p>
+      <p>Если формулировка непонятна и объяснить некому — ведите себя как при «не пить». <span class="why">Осторожность здесь ничего не стоит.</span></p>
+    </div>
+
+    <div class="inline-callout danger">
+      <strong>Наберите воду прежде, чем она кончится</strong>
+      <p><span class="why">Запрет на воду обычно означает очередь у пунктов раздачи и пустые полки с бутилированной водой уже к вечеру первого дня.</span> Объявили «воду не использовать вовсе» — из крана не набирайте, а сразу запасите бутилированную. В остальных случаях наполните ёмкости сразу, как услышали объявление, — пока вода в кране ещё есть, пусть и некипячёная.</p>
+      <p>Велели «кипятить» — набранная вода годится на смыв и стирку как есть, мыться ею можно, стараясь не глотать.</p>
+      <p>Велели «не пить» — набранная вода годится на смыв; мыться и стирать ею — только если службы разрешили.</p>
+    </div>
+
+    <span class="section-label">Пока воду велят кипятить</span>
+    <div class="duo">
+      <div class="yes"><span class="h">Можно из-под крана</span>
+        <ul>
+          <li>Мыть руки с мылом — если службы не сказали иначе.</li>
+          <li>Стирать.</li>
+          <li>Мыть полы, смывать в туалете, поливать растения и огород.</li>
+          <li>Мыться и принимать душ, стараясь не глотать воду. Маленьких детей лучше обтирать губкой.</li>
+        </ul>
+      </div>
+      <div class="no"><span class="h">Только кипячёная или бутилированная</span>
+        <ul>
+          <li>Питьё, приготовление еды, мытьё овощей и фруктов.</li>
+          <li>Чистка зубов.</li>
+          <li>Лёд — и из формочек, и из льдогенератора холодильника.</li>
+          <li>Вода для животных: <span class="why">они болеют от того же и разносят заразу по дому.</span></li>
+          <li>Детская смесь. <span class="why">Надёжнее всего в такие дни грудное вскармливание или готовая жидкая смесь.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="inline-callout calm accordion" open>
+      <summary>Как кипятить</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Мутную воду <span class="kv-b">сначала процедите</span> через плотную ткань или бумажный фильтр.</li>
+          <li>Доведите до <span class="kv-b">бурного кипения и кипятите 1 минуту</span>. Выше 2000 м над уровнем моря — 3 минуты.</li>
+          <li><span class="kv-b">Остудите под крышкой,</span> перелейте в чистую тару с крышкой.</li>
+          <li>Вкус «варёной» воды поправляется переливанием между двумя чистыми ёмкостями <span class="why">— вода снова насыщается воздухом.</span></li>
+          <li>Если кипятить нечем — хлорка, таблетки и фильтры в статье <a href="Фильтрация_воды.html">«Как сделать воду безопасной»</a>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m" open>
+      <summary>Фильтр-кувшин и фильтр под мойкой не заменяют кипячение</summary>
+      <div class="callout-body">
+        <p>Бытовые фильтры рассчитаны на воду, которая и так безопасна: они убирают вкус, хлор и часть примесей, но не бактерии и вирусы. <span class="kv-b">Воду после них всё равно кипятят</span> — и сам картридж после отмены запрета меняют.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion" open>
+      <summary>Посуда</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Посудомойка годится, если у неё есть режим санитарной обработки или финальное полоскание не ниже 66 °C.</li>
+          <li>Вручную: помыть и ополоснуть как обычно, затем опустить не меньше чем на минуту в раствор — <span class="kv-b">1 чайная ложка жидкой хлорки без отдушек (5–9 % гипохлорита натрия) на 4 литра тёплой воды</span> — и высушить на воздухе, не вытирая полотенцем.</li>
+          <li>Детские бутылочки и соски — <span class="kv-b">стерилизовать:</span> разобрать, залить водой и кипятить 5&nbsp;минут.</li>
+          <li>Проще всего на эти дни перейти на одноразовую посуду.</li>
+        </ul>
+      </div>
+    </details>
+
+    <span class="section-label">Когда запрет снимут</span>
+    <p>Вода в ваших трубах и приборах чистой сама не станет — её надо вытеснить. <span class="kv-b">Промывайте так, как сказал водоканал, объявляя отмену.</span> Не сказал — после «кипятить» по списку ниже, а после «не пить» и «не использовать вовсе» спросите водоканал и до ответа воду из крана не пейте. <span class="why">Этот список — для микробов. После химии или радиоактивных веществ промывать бывает нужно иначе и дольше: это зависит от вещества и от труб.</span></p>
+    <div class="check-call">
+      <label><input type="checkbox"><span>Пролить холодные краны, каждый не меньше 5 минут, начиная с ближнего к вводу воды. В частном доме с длинной разводкой и в высотке — дольше.</span></label>
+      <label><input type="checkbox"><span>Пролить горячие краны так же, не меньше 5 минут. Если горячая вода идёт из своего водонагревателя с баком — лить, пока она не пойдёт прохладной: так бак сменит воду целиком.</span></label>
+      <label><input type="checkbox"><span>Выбросить весь лёд. Льдогенератор: три партии подряд в мусор, бункер (контейнер) протереть.</span></label>
+      <label><input type="checkbox"><span>Заменить картриджи всех фильтров, работавших во время запрета: в кувшине, под мойкой, в холодильнике.</span></label>
+      <label><input type="checkbox"><span>Прогнать посудомойку вхолостую один цикл.</span></label>
+      <label><input type="checkbox"><span>Вылить воду из увлажнителей, кулеров, аппаратов для дыхания и промыть их.</span></label>
+      <label><input type="checkbox"><span>Пролить садовый шланг, если из него поливают зелень или поят животных.</span></label>
+    </div>
+
+    <details class="inline-callout info accordion fold-m" open>
+      <summary>Мутная или ржавая вода в первые минуты — обычное дело</summary>
+      <div class="callout-body">
+        <p>По сети прошёл удар давления и поднял осадок. Дайте стечь. Если через 15–20 минут вода не светлеет, <span class="kv-b">не пейте её и сообщите в водоканал.</span></p>
+      </div>
+    </details>`,
+    afterOptions: LINE + `<div class="options" style="margin-top:16px;">
+      <button class="opt-btn" data-next="norm">Сколько воды нужно на человека в день?${ARROW_SVG}</button>
+      <button class="opt-btn" data-next="prep">Краткий чек-лист${ARROW_SVG}</button>
+    </div>
+    <p>Если в воду попала химия или радиоактивная пыль, запрет объясняют статьи <a href="../block_03_kriticheskie_ugrozy/Химическая_угроза.html">«Химическая угроза»</a> и <a href="../block_03_kriticheskie_ugrozy/Радиационное_заражение.html">«Радиационное заражение»</a>.</p>`
+  },
+
+  /* ===================== НОРМА ===================== */
+  norm: {
+    type:'terminal', sev:'action', badge:'Сколько воды нужно на человека в день?',
+    title:'Сколько воды нужно человеку в день',
+    /* Подготовительный режим (блок 05, Д-8): открытым стоит только цифра, остальное свёрнуто. */
+    body:`<div class="kv-call"><span class="big">4 литра</span><span class="cap">в сутки на человека — минимум, на котором строят аварийный запас</span></div>
+    <p>Это норма американских служб CDC и FEMA — один галлон: примерно 2 литра — питьё, остальное — приготовление еды, зубы, руки. Столько нужно, чтобы <span class="kv-b">продержаться</span>, а не чтобы жить нормально.</p>
+
+    <details class="inline-callout info accordion">
+      <summary>Если считать по-настоящему: 7,5–15 литров</summary>
+      <div class="callout-body">
+        <p>Гуманитарный стандарт ВОЗ на человека в сутки:</p>
+        <ul>
+          <li><span class="kv-b">2,5–3 л</span> — питьё и вода в еде. В жару и при физической работе больше.</li>
+          <li><span class="kv-b">3–6 л</span> — приготовление еды.</li>
+          <li><span class="kv-b">2–6 л</span> — базовая гигиена.</li>
+        </ul>
+        <p>Итого <span class="kv-b">7,5–15 литров</span>. 15 л на человека в сутки — то, к чему стремятся службы в зоне бедствия; 7,5 л — нижняя граница, на которой можно прожить какое-то время без ущерба для здоровья. Всё, что ниже, — режим экономии, и он не бесконечен.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Кому нужно больше</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Жара, физическая работа, тяжёлая одежда — расход может вырасти вдвое.</li>
+          <li>Понос, рвота, высокая температура: потери идут быстрее, чем обычное питьё их покрывает.</li>
+          <li>Беременные и кормящие.</li>
+          <li>Дети: запас жидкости в теле меньше, теряют быстрее.</li>
+          <li>Пожилые: жажда с возрастом притупляется — ориентироваться на неё нельзя, пить нужно понемногу в течение всего дня.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Животные: 50–60 мл на килограмм веса</summary>
+      <div class="callout-body">
+        <p>Собака 20 кг — около 1,2 литра в сутки, кошка 4 кг — около четверти литра. В жару и на сухом корме больше. Считайте их сразу вместе с людьми, а не «по остатку».</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Считается ли чай, кофе, суп, сок?</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Да.</span> В норму идёт всё выпитое: вода, чай, кофе, молоко, суп, компот. <span class="why">Кофеин в обычных количествах выводит меньше воды, чем её в самой чашке.</span></li>
+          <li>Еда тоже даёт воду — овощи, фрукты, каши, супы, примерно пятую часть суточной нормы.</li>
+          <li><span class="kv-b">Алкоголь не считается</span> <span class="why">— он усиливает потерю жидкости.</span></li>
+          <li>Сладкая газировка и соки жажду утоляют хуже, а у ребёнка могут усилить понос.</li>
+          <li>Морская вода, рассол, крепкий солёный бульон — не питьё: <span class="why">на выведение соли уходит больше воды, чем поступило.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion">
+      <summary>Не урезайте питьё «про запас»</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Пейте столько, сколько нужно сегодня,</span> и ищите, чем пополнить запас, а не растягивайте остатки. Исключение — прямое указание властей о нормировании.</p>
+      </div>
+    </details>`,
+    afterOptions: LINE + `<div class="options" style="margin-top:16px;">
+      <button class="opt-btn" data-next="prep">Краткий чек-лист${ARROW_SVG}</button>
+      <button class="opt-btn" data-next="ration">Воды мало — как её растянуть?${ARROW_SVG}</button>
+    </div>`
+  },
+
+  /* ===================== ЗАПАС (карточка подготовки, Г-12 / Г-13) ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Краткий чек-лист',
+    title:'Запас воды: сколько, в чём, где и как обновлять',
+    /* Д-8: карточка подготовки — открыт только красный блок, остальное свёрнуто. */
+    body:`<details class="inline-callout danger accordion">
+      <summary>Первое действие при отключении — не из запаса, а в запас</summary>
+      <div class="callout-body">
+        <p>Как только объявили аварию или отключение, <span class="kv-b">наберите всё, что можно:</span> кастрюли и бутылки — на питьё, ванну и вёдра — на смыв. Давление падает не сразу, и эти несколько минут дороже любых заготовок.</p>
+        <p>Объявили «воду не использовать вовсе» — из крана не набирайте. Объявили «не пить» — набранную воду не пейте, она годится на смыв. <span class="kv-b">В остальных случаях воду, набранную во время аварии, по возможности вскипятите перед питьём, даже если «кипятить» не объявляли.</span> <span class="why">При аварии грязь может попасть в трубы раньше, чем об этом объявят.</span></p>
+        <p>Кипятить нечем — хлорка, таблетки и фильтры в статье <a href="Фильтрация_воды.html">«Как сделать воду безопасной»</a>.</p>
+        <p>Что ещё осталось в доме — бак нагревателя, трубы, бачок — в статье <a href="Вода_город_деревня.html">«Где взять воду: город и деревня»</a>.</p>
+      </div>
+    </details>
+
+    <span class="section-label">На сколько дней</span>
+    <div class="timeline">
+      <span class="tl-chip"><b>3 суток</b> абсолютный минимум</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>2 недели</b> реальная цель</span>
+    </div>
+
+    <details class="inline-callout info accordion fold-m" open>
+      <summary>Сколько это в литрах и что из этого реально</summary>
+      <div class="callout-body">
+        <p>Семья из четырёх человек по минимальной норме 4 л: <span class="kv-b">48 литров на трое суток</span> и <span class="kv-b">около 220 литров на две недели.</span> 220 литров — это 220 килограммов и одиннадцать двадцатилитровых канистр: столько дома держат единицы.</p>
+        <p>Отсюда вывод: полный двухнедельный запас питьевой воды — цель для частного дома с кладовкой. В квартире разумнее <span class="kv-b">3–7 суток бутилированной воды плюс способ добыть и обеззаразить остальное</span> — фильтр, хлорка, таблетки, канистры под техническую воду.</p>
+      </div>
+    </details>
+
+    <span class="section-label">В чём хранить</span>
+    <div class="duo">
+      <div class="yes"><span class="h">Годится</span>
+        <ul>
+          <li>Заводская бутилированная вода в запечатанной упаковке — самый надёжный вариант из всех.</li>
+          <li>Пищевой пластик с плотной крышкой: ПЭТ-бутылки из-под воды, канистры для питьевой воды.</li>
+          <li>Узкое горло удобнее широкого: <span class="why">из него наливают, а не черпают руками.</span></li>
+        </ul>
+      </div>
+      <div class="no"><span class="h">Не годится</span>
+        <ul>
+          <li>Тара из-под молока и сока: <span class="why">белок и сахар не отмываются, вода зацветёт.</span></li>
+          <li>Любая тара из-под бытовой химии, топлива, растворителей, пестицидов <span class="why">— пластик впитал их и отдаст обратно в воду.</span></li>
+          <li>Стекло как основа запаса: бьётся, а босиком в темноте это отдельная беда.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="inline-callout calm accordion">
+      <summary>Подготовить тару перед первой закладкой</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Помойте с мылом,</span> ополосните.</li>
+          <li>Разведите <span class="kv-b">1 чайную ложку жидкой хлорки без отдушек (5–9 % гипохлорита натрия) на 1 литр воды.</span></li>
+          <li><span class="kv-b">Закройте и взболтайте</span> так, чтобы раствор коснулся всех стенок и крышки изнутри, затем подождите не меньше 30 секунд.</li>
+          <li><span class="kv-b">Раствор вылейте</span> — он не для питья, — дайте таре высохнуть на воздухе.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Где держать</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Прохладно и темно,</span> ориентир от +10 до +21 °C. Не на солнце и не в машине летом: жара разрушает пластик.</li>
+          <li>Подальше от бензина, растворителей и бытовой химии — пластик пропускает пары, и вода наберёт запах.</li>
+          <li><span class="kv-b">Часть запаса держите в другом месте:</span> гараж, дача, родственники. Если до дома не добраться, идеально собранный запас окажется бесполезен.</li>
+          <li>Внизу, а не на антресоли: снимать сверху 20-килограммовую канистру — травма.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Обновление: раз в 6 месяцев</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Воду, которую налили сами, меняйте <span class="kv-b">раз в 6 месяцев.</span> <span class="kv-b">Подписывайте дату</span> прямо на таре.</li>
+          <li><span class="kv-b">Заводская бутилированная — по дате на этикетке.</span> Сама вода в запечатанной бутылке не портится: дата отвечает за вкус и состояние тары, а не за безопасность.</li>
+          <li>Привяжите смену к чему-то запоминающемуся — началу и концу дачного сезона, дню рождения. Иначе «раз в полгода» на практике превращается в «раз в три года».</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Что лежит рядом с водой</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Бутылка жидкой хлорки без отдушек (5–9 %) — на <a href="Фильтрация_воды.html">обеззараживание</a> воды, тары и посуды. Хлорка со временем слабеет, её тоже меняют.</li>
+          <li>Пустые канистры и вёдра под техническую воду: в момент аварии набирать будет не во что.</li>
+          <li>Чем везти: тележка, санки, детская коляска. <span class="kv-b">20 литров — это 20 килограммов</span>, на руках их далеко не унести.</li>
+          <li>Остальные запасы дома — еда, свет, лекарства — в статье <a href="Запасы.html">«Запасы»</a>.</li>
+        </ul>
+      </div>
+    </details>`,
+    afterOptions: LINE + `<div class="options" style="margin-top:16px;">
+      <button class="opt-btn" data-next="norm">Сколько воды нужно на человека в день?${ARROW_SVG}</button>
+      <button class="opt-btn" data-next="ration">Воды мало — как её растянуть?${ARROW_SVG}</button>
+    </div>`
+  }
+};
+
+/* В шкалу слева попадают только реальные экраны. Подписи короткие — Г-8. */
+const RAIL_LABELS = {
+  start:'Вопрос',
+  ration:'Воды мало',
+  dehydration:'Обезвоживание',
+  advisory:'Запрет на воду',
+  norm:'Норма на человека',
+  prep:'Запас и хранение'
+};
+
+/* Совместимость со старыми ссылками вида Вода.html?step=norm — раньше файл
+   это умел, ссылки могли остаться в других статьях и заметках. */
+const params = new URLSearchParams(location.search);
+const initStep = params.get('step');
+let history = (initStep && STEPS[initStep]) ? ['start', initStep] : ['start'];
+/* Список опор перехода идёт параллельно маршруту: для каждой карточки здесь лежит
+   место кнопки, по которой на неё ушли (T-31). Длины обязаны совпадать всегда. */
+let backAnchor = history.map(() => null);
+
+const NARROW = 600;
+function isNarrow(){ return window.innerWidth <= NARROW; }
+
+/* T-30. Прокрутка движка только мгновенная: в общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo уводит страницу плавно — читатель полсекунды смотрит на прежнюю карточку.
+   Строка void root.offsetHeight обязательна: без неё браузер читает ещё не снятое smooth. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+/* Цель перехода вперёд: на телефоне верх карточки, на широком экране верх страницы. */
+function cardTopPos(){ return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0; }
+
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39, N-43) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы,
+   в память браузера ничего не пишется. Ширину читает та же isNarrow(), что и движок, — своего
+   matchMedia слой не заводит, поэтому подписка из T-44 здесь не нужна и её отсутствие не пропуск. */
+const SERVICE_TEL = '103';                 /* номер в статье один (Г-15) */
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (isNarrow() ? 'compact' : 'full'); }
+
+/* Высота раскрытого пункта аккордеон-списка задана числом в max-height, поэтому её надо
+   пересчитывать всякий раз, когда содержимое пункта сменило высоту: смена режима, хвост. */
+function refreshAccHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  if(panelEl && inner) panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+/* Разметка режима на уже отрисованной панели. Зовётся после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Хвосты, стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух —
+     ни одной метки на месте, одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост,
+     и в метку: по нему метка раскрывает СВОЙ хвост. В «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (N-38, N-43) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+/* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+function setMode(mode){ modeUser = mode; applyMode(); }
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают;
+   раскрывашек в строке в статье нет, поэтому их контейнера в фильтре нет — адресата у него нет.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+/* N-43: на широком экране плоская сноска открыта всегда, и касание её заголовка ничего не делает. */
+function bindFlatFold(panel){
+  panel.addEventListener('click', (e) => {
+    if(!isNarrow() && e.target.closest('details.fold-flat > summary')) e.preventDefault();
+  });
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, и кнопка службы,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом, и дубля кнопки
+   на одну цифру не возникает (Г-16). Кнопка службы — по решению КАРТОЧКИ: поле call стоит там,
+   где статья сама говорит «звоните». Место под неё держится и на карточках без неё, чтобы
+   «Назад» не прыгала; на стартовой карточке, где спрятаны обе, место не держится. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.call;
+  bar.innerHTML =
+    '<button class="mb-back" type="button"' + (canBack ? '' : ' hidden') + '>' + ARROW_SVG + 'Назад</button>' +
+    '<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>' +
+    '<a class="mb-call" href="tel:' + SERVICE_TEL + '"' + (canCall ? '' : ' hidden') + '>' + SERVICE_TEL + PHONE_SVG + '</a>';
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+function navigate(id, from){
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+/* Переход из текста карточки: goToCard('id') оставлен ради старых ссылок. */
+function goToCard(id, from){ navigate(id, from); }
+
+/* Опора, к которой возвращает «Назад»: кнопка, по которой ушли с этой карточки.
+   near — её прежнее место; если одинаковых кнопок несколько, берём ближайшую к нему. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+/* «Назад» — это ВОЗВРАТ, а не приход: страница встаёт к прежнему выбору читателя,
+   примерно на треть экрана сверху. Math.max не даёт подняться выше верха карточки. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1);
+        backAnchor = backAnchor.slice(0, i+1);
+        render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => {
+    history = ['start'];
+    backAnchor = [null];
+    render(true);
+  });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+/* Аккордеон-список N-19: пункты не уводят на отдельный экран. Классы acc-* —
+   общие, лежат в style.css, копировать CSS в статью не нужно. Панель
+   перерисовывается целиком на каждом шаге, поэтому обработчик вешается заново. */
+function initAccLists(root){
+  root.querySelectorAll('.acc-list').forEach(list => {
+    const single = true;
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('.acc-trigger'); if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const panelEl = item.querySelector('.acc-panel');
+      const opening = !item.classList.contains('open');
+      if(single && opening){
+        list.querySelectorAll('.acc-item.open').forEach(o => {
+          o.classList.remove('open');
+          o.querySelector('.acc-trigger').setAttribute('aria-expanded','false');
+          o.querySelector('.acc-panel').style.maxHeight = '0px';
+        });
+      }
+      item.classList.toggle('open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      panelEl.style.maxHeight = opening ? panelEl.scrollHeight + 'px' : '0px';
+      /* Третья механика прокрутки: раскрытие на месте экран не меняет. На широком
+         экране не двигается ничего, на телефоне к своему верху подтягивается
+         только раскрытый пункт аккордеон-списка. */
+      if(opening && isNarrow()){
+        /* Прыжок повторяется по transitionend: анимация max-height двигает страницу
+           ещё 300 мс после касания, и одиночная прокрутка недоезжает. */
+        const pull = () => jumpTo(Math.max(0, docTop(item) - 8));
+        pull();
+        panelEl.addEventListener('transitionend', pull, {once:true});
+      }
+    });
+  });
+}
+
+let wasNarrow = isNarrow();
+window.addEventListener('resize', () => {
+  const now = isNarrow();
+  if(now !== wasNarrow){ wasNarrow = now; modeUser = null; applyMode(); }
+  document.querySelectorAll('.acc-item.open .acc-panel').forEach(p => {
+    p.style.maxHeight = p.scrollHeight + 'px';
+  });
+});
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title){ html += `<h2>${step.title}</h2>`; }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    let lastGroup = null;
+    step.options.forEach((opt) => {
+      if(opt.group && opt.group !== lastGroup){
+        const isFirst = lastGroup === null;
+        html += `<div class="opt-cap${isFirst ? '' : ' next'}">${opt.group}</div>`;
+        lastGroup = opt.group;
+      }
+      html += `<button class="opt-btn${opt.primary ? ' btn-primary' : ''}" data-next="${opt.next}">${opt.label}${ARROW_SVG}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* T-14 — обязательное условие Ж-1: afterOptions рендерится ВНУТРИ .body, иначе до
+     перенесённого под кнопки текста не дотягивается ни одно правило вида .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW_SVG}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW_SVG}</button>`;
+  }
+  /* Большая кнопка «Позвонить» на ПК снята решением владельца 15.11.2026 (Г-16, дополнение
+     04.10.2026): звонят по цифре в тексте карточки; на телефоне — кнопка .m-bar по полю call. */
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  initAccLists(panel);
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+  renderBar(step);
+  applyMode();
+}
+
+bindWhy(document.getElementById('panel'));
+bindFlatFold(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

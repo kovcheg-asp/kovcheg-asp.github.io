@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аптечка — что должно быть</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент:
+     общего класса под это в style.css пока нет. Скопировано из «Укуса…» вместе
+     с фиксом размера иконки. Селектор узкий, на собственном имени .art-link. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* ПОДБЛОК внутри цветной сноски (.subfold). Главное остаётся открытым,
+     подробности уходят под раскрытие внутри того же блока — правило Д-10 регламента.
+     Своего фона и рамки нет: только линия-разделитель и заголовок цветом родителя.
+     Имя уникальное, общий style.css не затрагивается. Кандидат на перенос в style.css
+     как N-22 — порядок переноса в документе «контракт статей и движка». */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);
+  }
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;
+  }
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  /* заголовок подблока наследует цвет своего блока */
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* КРАСНОЕ НА КРАСНОМ. Внутри .critical заголовок подблока красный на красном фоне,
+     и «здесь можно нажать» не читается. Два контрастных знака жёлтым (Д-13 регламента):
+     стрелка слева и слово-подсказка в конце строки. Слово даёт вторую точку опоры тем,
+     кто не опознаёт раскрывающийся текст как элемент управления, — они ищут кнопку.
+     Только для .critical: у остальных модификаторов контраст с фоном есть и так. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);
+  }
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* Точка «особый случай» для аккордеона-списка N-19: в style.css есть
+     sev-danger / caution / action / info, но нет варианта на токене --special,
+     а по семантике цвета дети, беременные и животные — именно фиолетовые.
+     Одно правило на существующем токене, ничего в проекте не задевает. */
+  .acc-item.sev-special .acc-dot{background:var(--special);}
+
+  /* ПОДБЛОК ВНУТРИ СВЁРНУТОЙ СНОСКИ. Глобальное правило
+     .inline-callout.accordion[open] summary::before написано через пробел, то есть ловит
+     ЛЮБОЙ summary внутри раскрытого аккордеона — включая summary вложенного .subfold.
+     Из-за этого стрелка свёрнутого «Для чего» разворачивалась на 90° вместе с родителем
+     и свёрнутый подблок выглядел раскрытым. Двумя правилами стрелка подблока привязывается
+     обратно к его собственному состоянию. Селекторы содержат .inline-callout.accordion,
+     поэтому старые подблоки внутри НЕсвёрнутых красных сносок не задеты. */
+  .panel .body .inline-callout.accordion details.subfold > summary::before{transform:none;}
+  .panel .body .inline-callout.accordion details.subfold[open] > summary::before{transform:rotate(90deg);}
+
+  /* РАЗДЕЛИТЕЛЬ МЕЖДУ КНОПКАМИ ВЫБОРА (.opt-sep). Механизм общий: флаг sepAfter
+     у варианта в STEPS ставит пунктир под ним (см. renderPanel). Сейчас в статье
+     не используется — кнопку чек-листа отделяет собственный вид .prep-slot (N-23),
+     а не пунктир. Правило и код оставлены: следующему списку они могут пригодиться.
+     Имя уникальное, в общем style.css не занято, ничего в проекте не задевает. */
+  .panel .options .opt-sep{height:0;border-top:1px dashed var(--line-bright);margin:3px 0;}
+
+  /* N-23 · КНОПКА-ПОДГОТОВКА (.prep-slot / .prep-btn / .prep-stock).
+     Одна и та же кнопка во всех статьях: «Как подготовиться заранее?» у угроз,
+     «Краткий чек-лист» у статей-запасов. Отличается от обычного варианта выбора
+     СОБСТВЕННЫМ ВИДОМ, а не пунктиром сверху и снизу: полоса слева нарисована
+     внутренней тенью и не занимает ни пикселя, подложка — существующий токен.
+     Экономия против прежнего пунктирного обрамления — примерно 45 px по высоте.
+     Ширина и высота заданы слоту, а не месту вставки: кнопка выглядит одинаково
+     и внутри .body (там max-width:58ch), и снаружи. Имя .prep- в общем style.css
+     и в _styleguide.html свободно — проверено grep-ом. Кандидат в style.css как N-23. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  /* вариант «запасы»: тот же корпус, синий токен и коробка вместо щита —
+     чтобы список вещей не путался с подготовкой навыками и действиями */
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+
+  /* Д-31 (T-17) · ССЫЛКА НА ДРУГУЮ СТАТЬЮ: сплошная линия и стрелка ↗ — «уйдёшь отсюда».
+     Пунктир зарезервирован за раскрывашкой в строке, поэтому text-decoration гасится.
+     Для читателя уход на статью и уход на карточку — одно событие, вид у них один.
+     Исключены: .art-link (у неё свой вид кнопки со своей стрелкой) и всё с [target] —
+     под него попадают внешние ссылки плашки источников, которые остаются прежними.
+     Селектор от .panel, а не от .panel .body: afterOptions в этой статье не завёрнут
+     в .body, и правило должно доставать и туда. Класса .card-link в статье нет —
+     половина канонического селектора не вставлена, правило без адресата не переносится. */
+  .panel a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий
+     style.css не тронут. Идея одна: на узком экране карточка показывает
+     СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки), а «почему» и
+     «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+
+     ЧЕГО ЗДЕСЬ НЕТ И ПОЧЕМУ (правило без адресата не вставляется):
+     — копии N-24 .urgent-exit: срочной ветки в теме нет, Ж-2 прямо
+       запрещает назначать срочный выход «чтобы был»;
+     — правил .io-slot / .io-pane и их двойников: кнопок N-28 в статье нет;
+     — медиаправил .step-call, details.expand, .emergency-strip: этих
+       элементов в статье нет вовсе.
+     ПРЕФИКС .panel, а не .panel .body: renderPanel подставляет afterOptions
+     БЕЗ обёртки .body, и плашка источников лежит снаружи .body. T-14 здесь
+     не применяется намеренно — у .body стоит max-width:58ch, и обёртка
+     сузила бы плашку на широком экране («Электротравма», 10.09.2026).
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* T-40 — правило общего файла .inline-callout.accordion summary написано ПОТОМКОМ
+     и дотягивается до summary вложенного .subfold. Вид совпадает с собственным
+     правилом статьи, но зависеть от совпадения нельзя: три свойства закреплены
+     явно прямым ребёнком, вид при этом не меняется ни на пиксель. */
+  .panel .body .inline-callout.accordion details.subfold > summary{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;padding:10px 0 0 17px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Меток
+     больше двух — ни одной на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает
+     СВОЙ хвост: касание по тексту пункта вне метки раскрывает и сворачивает все. Отступы у метки —
+     площадь касания, отрицательные поля возвращают строке прежнюю ширину (T-32).
+     Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+  /* T-32 — буфер касания слева у метки не гасится соседним правилом. */
+  body.m-compact .has-why > .why:not(.why-on) + .why-mark{margin-left:-3px;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: атрибут open ставит и снимает движок по режиму (applyMode).
+     Адресат в этой статье ровно один — плашка источников: все цветные сноски статьи
+     УЖЕ свёрнуты на обоих экранах, и перевод их в fold-m раскрыл бы их на ПК,
+     то есть нарушил бы «вид прежний» («Переохлаждение», 13.09.2026). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     место под кнопку службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка и шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;margin-left:auto;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    /* стрелка ▸ у .subfold стоит на абсолютном top в пикселях: отступ заголовка и
+       положение метки вносятся ПАРОЙ, иначе метка уезжает со своей строки (T-38). */
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .body .inline-callout.accordion details.subfold > summary{padding-top:8px;}
+
+    /* --- список кнопок и аккордеон-список --- */
+    /* margin-bottom у .options НЕ задаётся: .panel раскладывает детей флексом, отступы
+       флекс-элементов не схлопываются, и 18 px сложились бы с margin-top плашки
+       источников в 42 px вместо ритма карточки (T-37, «Химическая угроза»). */
+    .options{gap:8px;margin-top:14px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel .acc-list{gap:8px;}
+    .panel .acc-item > .acc-trigger{padding:12px 13px;font-size:14.5px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel details.src-fold{margin-top:16px;padding-top:0;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 — у свёрнутой плашки нажимается только строка заголовка: отступы стоят на
+       блоке, а не на summary. У ЗАКРЫТОГО блока они переезжают на summary, у открытого
+       всё остаётся как было. Пара «padding-top у summary + top у ::before» вносится
+       вместе, иначе стрелка ▸ уезжает со своей строки. Длинная запись padding
+       обязательна: сокращённая сбрасывает padding-left:17px из общего файла, и текст
+       наезжает на стрелку («Радиационное заражение», 20.09.2026). */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 0 12px 17px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 10px);}
+    .panel details.src-fold:not([open]) > summary{padding:12px 0 0 17px;}
+    .panel details.src-fold:not([open]) > summary::before{top:calc(.15em + 12px);}
+    .panel .body details.subfold:not([open]) > summary{padding-bottom:8px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (07.09.2026): переключатель слева, «Назад» по центру, место под
+       службу справа — через order, разметка и движок прежние. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте. В этой статье номера службы нет ни на одной
+       карточке, и резерв всегда пуст — но без него «Назад» прижимается к правому краю,
+       к позиции, которую задача T-24 признала неудобной для левшей («Подавился»). */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px пара «Назад» + резерв переливалась за правый край: сужаются и поля
+     панели, и поля самих кнопок (редакция 16.09.2026). */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* ---- раскрывашка в строке (Б-14, Д-20, Д-29, Д-31, Д-34) — канон «Укуса», редакция «Кровотечения» ----
+     Заведена 03.11.2026 (перекрёстная проверка, пп. 2–4): до этого справок под пунктиром в статье не было.
+     Триггер — слово, вопрос или команда; справка дописывается в ту же строку. Сброс касания на телефоне
+     для .rst-reveal-t уже стоит в style.css (блок 29.09.2026 (3)); наведение — только мышью (T-52).
+     Между триггером и справкой — невидимый &#8203;, чтобы слово не перескакивало на новую строку. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый блок под кнопками старта (Д-11, Д-14),
+     N-21 в редакции «Укуса»: рамка без заливки. Заведён 14.11.2026 по замечанию владельца вместо кнопки
+     «Врача не будет долго — что это меняет?». Блок стоит в afterOptions внутри обёртки .body, чтобы до него
+     доставали правила .subfold и раскрывашки в строке; отступ от последней кнопки — у обёртки, а не
+     margin-bottom у .options (T-37). Внутри — подблоки .subfold, а не вложенные аккордеоны (Д-30). */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger details.subfold > summary{color:var(--danger);}
+  .panel .options + .body{margin-top:24px;}
+  @media (max-width:600px){ .panel .options + .body{margin-top:14px;} }
+  .panel .body details.inline-callout.danger.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* Абзац сразу под списком внутри сноски отделён от списка (замечание владельца 14.11.2026:
+     «Промывайте саму рану…», «Что легко перепутать: средство от диареи…», «Личных лекарств держите запас…»).
+     Список в сноске стоит без нижнего поля (style.css), и абзац прилипал к последнему пункту. */
+  .panel .body .callout-body > ul + p{margin-top:12px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Раскрывашка в строке (.rst-reveal, Б-14) — та же, что в «Кровотечении». bold — жирный триггер.
+   Внутри справки хвостов .why нет: на телефоне его некому раскрыть. */
+const rst = (trigger, body, bold) => `<span class="rst-reveal"><span class="rst-reveal-t${bold ? ' kv-b' : ''}" onclick="this.parentNode.classList.toggle('is-open')">${trigger}</span>&#8203;<span class="rst-reveal-body">${body}</span></span>`;
+/* Что такое «таблетки, разжижающие кровь», и почему с ними ибупрофен — только с разрешения врача
+   (FDA, Ibuprofen Drug Facts; перекрёстная проверка 03.11.2026, п. 2). Одна справка на два места. */
+const THIN_BODY = '— варфарин, ривароксабан («Ксарелто»), апиксабан («Эликвис»), дабигатран («Прадакса»), клопидогрел, а также аспирин, который пьют каждый день для сердца. Вместе с ибупрофеном они чаще вызывают кровотечение из желудка, чем без него, а пользу аспирина для сердца ибупрофен может снизить';
+
+/* Справки, которые повторяются в нескольких наборах «Краткого чек-листа» и на других экранах: каждый набор —
+   своя точка входа, и определения в нём дублируются (Б-2). Текст справки живёт в одном месте (14.11.2026). */
+const TQ_BODY = '(нужен, когда кровь из руки или ноги бьёт струёй, лужа растёт на глазах или повязка промокает насквозь. По рекомендациям 2024 года его накладывают сразу, а не «когда всё остальное не помогло». Как накладывать — в статье <a href="../block_01_pervaya_pomosh/Кровотечение.html">«Кровотечение»</a>)';
+const ESM_BODY = 'Резиновую ленту растягивают и закрепляют двумя руками — на собственную руку её почти не наложить, а турникет с воротком затягивают одной. Резина со временем теряет упругость и трескается, на морозе дубеет и может порваться при натяжении. Резиновый жгут трудно затянуть достаточно туго, а недотянутый пережимает только вены — и кровь из раны идёт сильнее.';
+const KERCH_BODY = '(большой треугольный платок из плотной ткани: им подвешивают руку при переломе или вывихе и держат повязку на голове, плече или колене)';
+const KERCH2_BODY = '(каждая — большой треугольный платок из плотной ткани: косынкой подвешивают руку при переломе или вывихе и держат повязку на голове, плече или колене)';
+const CHX_BODY = '(бесцветный, неспиртовой: им промывают рану струёй прямо из флакона. На большую грязную рану одного флакона не хватит — дальше промывайте чистой водой. Спиртовой хлоргексидин в рану не лейте: он жжёт и повреждает ткани. Глаза хлоргексидином не промывают — только водой или физраствором)';
+const PARA_BODY = '— от боли и температуры, есть детская форма. Осторожно при болезнях печени и ежедневном алкоголе. Не принимайте его вместе с порошками «от простуды», не прочитав состав: в них часто тот же парацетамол, и доза незаметно складывается';
+const IBU_BODY = '— от боли, температуры и воспаления. Не принимайте при язве желудка и тяжёлой болезни почек, а также с 20-й недели беременности; если пьёте таблетки, разжижающие кровь, — только с разрешения врача. Детям — с 6 месяцев и только в детской форме';
+const ORS_BODY = '— из всей аптечки он спасает больше всего жизней и стоит копейки. Если врач велел ограничивать соль или воду (больное сердце, почки), спросите у него, сколько пить';
+const BLANKET_BODY = '— укрыть пострадавшего, чтобы он не замёрз, пока ждёте помощи';
+const BATT_BODY = '— храните их рядом с фонариком, а не в нём: в фонарике, который месяцами не включают, они могут потечь и разъесть контакты';
+/* Нитроглицерин и таблетки для эрекции (решение владельца 14.11.2026; этикетка FDA на нитроглицерин под язык:
+   с ингибиторами ФДЭ-5 противопоказан; сроки 24 и 48 часов — British Heart Foundation). */
+const NITRO_BODY = '(таблетка или спрей под язык при приступе боли в груди — тому, кому его назначил врач). Не принимайте его, если в последние 24 часа принимали силденафил («Виагра») или варденафил, а в последние 48 часов — тадалафил («Сиалис»): вместе с ними нитроглицерин опасно роняет давление';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Аптечка',
+    title:'Что должно быть в аптечке',
+    body:`<details class="inline-callout calm accordion">
+      <summary>С чего начинать: три задачи аптечки</summary>
+      <div class="callout-body">
+      <p>Собирайте аптечку под три задачи: <span class="kv-b">остановить кровь, снять боль и сбить температуру, дотянуть до врача.</span> Всё остальное второстепенно.</p>
+      <p><span class="kv-b">Сначала купите расходники на перевязку</span> и те лекарства, которыми вы уже умеете пользоваться. Дорогое и редкое докупите потом.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Коробка не лечит — лечат руки</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Разберите аптечку заранее,</span> пока ничего не случилось: прочитайте, что в ней лежит, и потренируйтесь этим пользоваться.</p>
+      <p><span class="kv-b">Остановить кровотечение, промыть рану, обездвижить перелом, повернуть человека на бок и согреть</span> — эти навыки спасают чаще, чем самая полная аптечка в руках того, кто не знает, что с ней делать.</p>
+      <p>Разборы по конкретным ситуациям — в разделе <a href="../block_01_pervaya_pomosh/Блок_01_Первая_помощь.html">«Первая помощь»</a>.</p>
+      </div>
+    </details>
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn prep-stock" data-next="checklist"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3.2l8 4v9.6l-8 4-8-4V7.2l8-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.2l8 4 8-4M12 11.2v9.6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="prep-tx">Краткий чек-лист</span>${ARROW}</button>
+    </div>
+
+    <p class="opts-q">Выберите ниже, что вам нужно сейчас.</p>`,
+    options:[
+      {label:'Собираю аптечку с нуля — что купить в первую очередь?', next:'base'},
+      {label:'У нас дети, беременность, хроническая болезнь или животные', next:'special'},
+      {label:'Аптечка уже есть — как хранить и что обновлять?', next:'store'}
+    ],
+    /* Д-11, Д-14: «врача нет» — последним в карточке, под кнопками и над плашкой источников (14.11.2026).
+       Прежде это был отдельный экран за кнопкой «Врача не будет долго — что это меняет?». Залитый красный
+       «Сначала — прямой ответ про антибиотики» внутри красного блока стал обычным текстом (Д-32), красная
+       строка о заражении крови — белым жирным (Д-27), «Самое полезное вложение» снят: на этом же экране его
+       дословно повторяет «Коробка не лечит — лечат руки». */
+    afterOptions:`<div class="body"><details class="inline-callout danger accordion">
+      <summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Общей схемы «что от чего пить» нет:</span> антибиотик подбирают под болезнь. Где без него не обойтись, схема на крайний случай стоит в статье об этой болезни, в её блоке «Если врача нет и не будет». Подобранный без анализа антибиотик — всё равно угадывание: ошиблись — потеряли и время, и упаковку, а инфекция ушла дальше.</p>
+      <p>Если антибиотики у вас всё-таки есть и врача нет вообще, решение остаётся за вами. Помните о трёх вещах: применяйте их только при явных признаках бактериальной инфекции, до первой таблетки выясните, нет ли аллергии, и доводите курс до конца.</p>
+      <details class="subfold">
+        <summary>Почему антибиотик без врача — крайняя мера</summary>
+        <div class="subfold-body">
+          <ul>
+            <li>Без анализа не узнать, какая это бактерия и подействует ли на неё то, что у вас есть. Пока препарат не работает, время идёт, а второй упаковки не будет.</li>
+            <li>Большинство простуд, кашля, соплей и поносов вызваны вирусами. Антибиотик там не помогает, а запас тратится впустую.</li>
+            <li>Аллергия на антибиотик может дойти до анафилаксии (за минуты отекают лицо, губы, язык или горло, трудно дышать), а без врача рядом адреналина обычно нет — и попытка вылечить пустяк может стоить жизни.</li>
+            <li>Каждый приём антибиотика, особенно лишний или беспорядочный, помогает бактериям стать устойчивыми — и в следующий раз лекарство может не сработать уже ни у кого рядом. Так растёт устойчивость к антибиотикам, которую ВОЗ называет одной из главных угроз здоровью в мире.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="subfold">
+        <summary>Когда бросать всё и искать врача</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Есть рана — осматривайте её каждый день.</span> Ищите врача, если появилось хоть что-то из этого:</p>
+          <ul>
+            <li>краснота расползается от раны, особенно красными полосами вверх по руке или ноге;</li>
+            <li>температура, озноб, спутанность сознания, частое дыхание, резкая слабость;</li>
+            <li>боль усиливается со второго-третьего дня, а не стихает;</li>
+            <li>гной, дурной запах, чернеющие края раны.</li>
+          </ul>
+          <p><span class="why">Так выглядит инфекция, вышедшая за пределы раны.</span> <span class="kv-b">Заражение крови даже в больнице убивает примерно каждого пятого, а без лечения — гораздо чаще.</span> Поэтому врача ищите на любом расстоянии и любой ценой.</p>
+        </div>
+      </details>
+      <details class="subfold">
+        <summary>Чем запасаться вместо антибиотиков</summary>
+        <div class="subfold-body">
+          <ul>
+            <li>Копите расходники на перевязку. <span class="why"><span class="kv-b">Промывание и чистая повязка не дают ране загноиться — это надёжнее, чем лечить начавшееся воспаление наугад.</span></span></li>
+            <li><span class="kv-b">Держите большой запас порошков для регидратации</span> (солевая смесь, которую разводят в воде и пьют при поносе и рвоте):<span class="why"> обезвоживание убивает быстрее и чаще, чем сама инфекция.</span></li>
+            <li>Запасайте мыло, чистую воду и перчатки. <span class="why">Без врача гигиена — тоже лечение.</span> Сколько воды запасать — в статье <a href="Вода.html">«Вода»</a>.</li>
+            <li>Берите обезболивающее и жаропонижающее с расчётом на несколько человек и на несколько недель, а не на одну простуду.</li>
+          </ul>
+        </div>
+      </details>
+      </div>
+    </details></div>
+
+    <details class="src-fold fold-m">
+      <summary>Проверено по официальным источникам (сентябрь — декабрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Состав аптечки, остановка кровотечения, аспирин при боли в груди — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, Guidelines for First Aid 2024</a> · <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines/tables-and-figures/major-concepts/minimum-contents-for-american-red-cross-first-aid-kit" target="_blank" rel="noopener">Minimum Contents for American Red Cross First Aid Kit</a>.<br>
+          Домашняя аптечка — <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/anatomy-of-a-first-aid-kit.html" target="_blank" rel="noopener">American Red Cross, Anatomy of a First Aid Kit</a>.<br>
+          Запас лекарств на случай ЧС — <a href="https://www.ready.gov/kit" target="_blank" rel="noopener">Ready.gov, Build a Kit</a> · <a href="https://www.ready.gov/collection/tips-for-medications" target="_blank" rel="noopener">Ready.gov, Tips for Medications</a>.<br>
+          Обработка ран и заражение крови — <a href="https://www.mayoclinic.org/first-aid/first-aid-cuts/basics/art-20056711" target="_blank" rel="noopener">Mayo Clinic, Cuts and scrapes: First aid</a> · <a href="https://www.cdc.gov/sepsis/about/index.html" target="_blank" rel="noopener">CDC, About Sepsis</a>.<br>
+          Ожоги — <a href="https://www.nhs.uk/conditions/burns-and-scalds/" target="_blank" rel="noopener">NHS, Burns and scalds</a>.<br>
+          Регидратация и цинк при поносе — <a href="https://www.unicef.org/supply/oral-rehydration-salts-ors-and-zinc" target="_blank" rel="noopener">UNICEF / WHO, ORS and zinc</a> · <a href="https://www.who.int/tools/elena/interventions/zinc-diarrhoea" target="_blank" rel="noopener">WHO eLENA, Zinc supplementation in the management of diarrhoea</a>.<br>
+          Средство от диареи при температуре — <a href="https://medlineplus.gov/druginfo/meds/a682280.html" target="_blank" rel="noopener">MedlinePlus, Loperamide</a>.<br>
+          Турникет на ногу двумя руками — <a href="https://truerescue.com/blogs/knowledge/how-to-apply-cat-tourniquet" target="_blank" rel="noopener">C-A-T Resources, How to Apply a Combat Application Tourniquet</a>.<br>
+          Сорбенты и «вызвать рвоту» — <a href="https://www.poison.org/articles/activated-charcoal" target="_blank" rel="noopener">Poison Control, Activated charcoal</a> · <a href="https://www.poison.org/articles/ipecac-do-not-use-it" target="_blank" rel="noopener">Poison Control, Ipecac: don't use it</a>.<br>
+          Хранение, просроченные лекарства, парацетамол — <a href="https://www.fda.gov/drugs/safe-disposal-medicines/dont-be-tempted-use-expired-medicines" target="_blank" rel="noopener">FDA, Don't Be Tempted to Use Expired Medicines</a> · <a href="https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen" target="_blank" rel="noopener">FDA, Acetaminophen</a>.<br>
+          Ибупрофен и другие НПВС при беременности — <a href="https://www.fda.gov/drugs/drug-safety-and-availability/fda-recommends-avoiding-use-nsaids-pregnancy-20-weeks-or-later-because-they-can-result-low-amniotic" target="_blank" rel="noopener">FDA, Avoid NSAIDs in Pregnancy at 20 Weeks or Later</a>.<br>
+          Аспирин детям и синдром Рея — <a href="https://www.aafp.org/afp/2009/1215/p1472" target="_blank" rel="noopener">AAFP, Aspirin Use in Children for Fever or Viral Syndromes</a> (сводка позиций CDC, FDA и Американской академии педиатрии) · <a href="https://www.nhs.uk/conditions/reyes-syndrome/" target="_blank" rel="noopener">NHS, Reye's syndrome</a>.<br>
+          Устойчивость к антибиотикам — <a href="https://www.who.int/europe/news-room/fact-sheets/item/antimicrobial-resistance" target="_blank" rel="noopener">WHO, Antimicrobial resistance</a> · <a href="https://www.cdc.gov/antibiotic-use/index.html" target="_blank" rel="noopener">CDC, Be Antibiotics Aware</a>.<br>
+          Человеческие лекарства животным — <a href="https://www.fda.gov/animal-veterinary/animal-health-literacy/get-facts-about-pain-relievers-pets" target="_blank" rel="noopener">FDA, Get the Facts about Pain Relievers for Pets</a> · намордник при рвоте — <a href="https://ebusiness.avma.org/files/ProductDownloads/mcm-client-brochures-pet-first-aid-2025.pdf" target="_blank" rel="noopener">AVMA, Pet First Aid</a>.<br>
+          Ибупрофен с таблетками, разжижающими кровь, и ребёнку, который теряет воду, — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89" target="_blank" rel="noopener">DailyMed (NIH), Advil (ибупрофен 200 мг): Drug Facts</a> · <a href="https://nctr-crs.fda.gov/fdalabel/services/spl/set-ids/9d56e64d-7860-4fd1-88d2-c537e50079d8/spl-doc" target="_blank" rel="noopener">FDA Label, Children's Ibuprofen</a>.<br>
+          Хранение инсулина и автоинжектора — <a href="https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency" target="_blank" rel="noopener">FDA, Insulin Storage in an Emergency</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7560c201-9246-487c-a13b-6295db04274a" target="_blank" rel="noopener">DailyMed (NIH), EpiPen и EpiPen Jr: инструкция</a> · спрей адреналина — <a href="https://www.neffy.com/about/" target="_blank" rel="noopener">ARS Pharmaceuticals, neffy</a>.<br>
+          Промывание раны водным хлоргексидином 0,05 % — <a href="https://www.medicines.org.uk/emc/product/1811/smpc" target="_blank" rel="noopener">Baxter, Chlorhexidine Acetate 0.05% for Irrigation (SmPC)</a>.<br>
+          Нитроглицерин и таблетки для эрекции — <a href="https://prescriberpoint.com/therapies/nitroglycerin-fa789d6" target="_blank" rel="noopener">FDA Label, Nitroglycerin Sublingual Tablets</a> · <a href="https://gpnotebook.com/pages/urology/erectile-dysfunction-ed-and-coronary-artery-disease" target="_blank" rel="noopener">GPnotebook, ED and coronary artery disease</a>.<br>
+          Антигистаминное при укусе насекомого — <a href="https://www.mayoclinic.org/diseases-conditions/bee-stings/diagnosis-treatment/drc-20353874" target="_blank" rel="noopener">Mayo Clinic, Bee stings</a>.<br>
+          Капли в нос не дольше 3 дней — <a href="https://www.nationwidechildrens.org/family-resources-education/family-resources-library/take-care-with-nasal-decongestant-sprays" target="_blank" rel="noopener">Nationwide Children's, Nasal Decongestant Sprays</a>.<br>
+          Регидратация при ограничении жидкости — <a href="https://uihcib.staywellsolutionsonline.com/Library/Encyclopedia/216,zc1341" target="_blank" rel="noopener">University of Iowa Health Care, Oral Rehydration</a>.<br>
+          Отпуск рецептурных лекарств — <a href="https://legalacts.ru/doc/prikaz-minzdrava-rossii-ot-07032025-n-100n-ob-utverzhdenii/" target="_blank" rel="noopener">Минздрав России, приказ № 100н от 07.03.2025</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== КРАТКИЙ ЧЕК-ЛИСТ ===================== */
+  /* Четыре набора, каждый свёрнут: человек раскрывает только тот, который собирает сейчас.
+     Позиции и определения между наборами намеренно дублируются (Б-2). Подблоков «Для чего» нет с 14.11.2026:
+     их содержание зашито в слова пунктов раскрывашками в строке (Б-14). Четвёртый набор — тревожный
+     рюкзак, перенесён сюда с удалённого экрана «В машину, в рюкзак, на эвакуацию» (решение владельца). */
+  checklist: {
+    type:'terminal', sev:'action', badge:'Краткий чек-лист — что где лежит?',
+    title:'Четыре аптечки: что лежит в каждой',
+    body:`<p>Позиции в наборах повторяются намеренно: <span class="kv-b">дешёвые расходники дублируйте</span>, дорогое и редкое держите дома.</p>
+
+    <details class="inline-callout calm accordion">
+      <summary>Аптечка для дома</summary>
+      <div class="callout-body">
+      <p>${rst('Соберите основную аптечку дома', '(под три задачи — остановить кровь, снять боль и сбить температуру, дотянуть до врача)', true)}:</p>
+      <ul>
+        <li>${rst('Фабричный турникет', TQ_BODY, true)} — жгут-закрутка, который затягивают воротком: CAT, SOF-T и аналоги, не ремень и не резиновый жгут (жгут Эсмарха). ${rst('Почему жгут Эсмарха — плохой выбор?', ESM_BODY)}</li>
+        <li><span class="kv-b">Перевязочные материалы ${rst('с большим запасом', '— расходники кончаются первыми и всегда', true)}:</span> стерильные марлевые салфетки, бинты разных размеров, рулонный пластырь и бактерицидные пластыри, полоски для стягивания краёв раны, эластичный бинт, ${rst('две треугольные косынки', KERCH2_BODY)}. ${rst('Сколько?', 'Красный Крест советует на семью из 4&nbsp;человек не меньше: 2&nbsp;большие повязки 13×23&nbsp;см, 10&nbsp;стерильных салфеток (по 5&nbsp;размером 7,5×7,5 и 10×10&nbsp;см), 2&nbsp;бинта шириной 7,5 и 10&nbsp;см, 25&nbsp;пластырей разных размеров, рулон пластыря шириной 2,5&nbsp;см. Это запас на обычную жизнь. Если врача может долго не быть, берите больше: повязку на ране меняют каждый день, и запас кончается быстро.')}</li>
+        <li><span class="kv-b">Ножницы с тупым концом,</span> режущие одежду и ремень, пинцет, несколько пар перчаток.</li>
+        <li>${rst('Водный хлоргексидин 0,05 % во флаконе с насадкой', CHX_BODY, true)} и ${rst('запас чистой воды', '(промывание — главное лечение раны, когда врача рядом нет)')}.</li>
+        <li>Готовая шина или пара плоских дощечек для фиксации переломов.</li>
+        <li><span class="kv-b">Пять лекарств:</span> ${rst('парацетамол', PARA_BODY)}, ${rst('ибупрофен', IBU_BODY)}, ${rst('порошок для регидратации (солевая смесь от обезвоживания при поносе и рвоте)', ORS_BODY)}, ${rst('антигистаминное', '— лекарство от аллергии, например цетиризин («Зиртек»), лоратадин («Кларитин»), хлоропирамин («Супрастин») и другие: при сыпи, зуде и отёке от аллергии или укуса насекомого. Лучше первые два: от «Супрастина» клонит в сон сильнее. Если после приёма тянет спать, за руль не садитесь. Анафилаксию оно не останавливает: там нужен только адреналин')}, ${rst('аспирин, чтобы разжевать', '— обычный, в таблетках 300 или 500 мг. «Кардио»-аспирин в оболочке, которая растворяется в кишечнике, держите только запасным: оболочка не даёт ему подействовать быстро. Аспирин нужен на один случай — подозрение на инфаркт, и даёт его тот, кто уже вызвал скорую. Детям и подросткам младше 19 лет аспирин не дают')}.</li>
+        <li>${rst('Два термометра', '— один ломается или врёт как раз тогда, когда нужен')}, ${rst('шприц-дозатор или мерная ложка из упаковки', '— отмерять лекарство: «на глазок» в дозе ошибаются в разы, особенно с детским лекарством')}.</li>
+        <li>${rst('Спасательное одеяло (тонкая фольга)', BLANKET_BODY)}, ${rst('холодный компресс', '— одноразовый охлаждающий (гипотермический) пакет из аптеки. Сожмите его, чтобы внутри лопнул отсек с водой, — и пакет станет холодным без морозилки. Прикладывайте через ткань к ушибу или растяжению на 10–20 минут, чтобы снять боль и отёк')}, ${rst('рулон пищевой плёнки', '— накрыть <a href="../block_01_pervaya_pomosh/Ожоги.html">ожог</a> после охлаждения. Мази и пантенол на свежий ожог не нужны')}.</li>
+        <li>Маркер, фонарик, блокнот, карандаш и ${rst('запасные батарейки', BATT_BODY)}.</li>
+        <li><span class="kv-b">Бумажный лист внутри аптечки:</span> аллергии каждого члена семьи, хронические болезни, постоянные лекарства с дозами, группа крови, телефоны врачей и близких. ${rst('Зачем на бумаге?', 'В стрессе аллергии и дозы легко забыть, а телефон разряжается или остаётся в другой комнате.')}</li>
+        <li>Личное по назначению врача: ингалятор, автоинжектор адреналина, спрей адреналина, инсулин, ${rst('нитроглицерин', NITRO_BODY)}. <span class="kv-b">Если от препарата зависит жизнь — по два экземпляра.</span></li>
+        <li>Держите аптечку ${rst('в одном месте, о котором знает вся семья', '— в прохладном, сухом и тёмном, не в ванной и не над плитой: там лекарства портятся быстрее всего. От детей и животных подальше, но так, чтобы взрослый нашёл аптечку в темноте и в панике')}.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Аптечка в рюкзак</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Держите ${rst('лёгкий набор в герметичном пакете', '— лёгкий, чтобы носить его с собой каждый день, и в пакете: намокшая аптечка уже не аптечка', true)}</span> — для похода, прогулки и работы:</p>
+      <ul>
+        <li>Пластыри, в том числе от мозолей, бинт и стерильные салфетки.</li>
+        <li>Антисептик для рук и перчатки.</li>
+        <li>Обезболивающее: ${rst('парацетамол', PARA_BODY)} или ${rst('ибупрофен', IBU_BODY)}.</li>
+        <li>${rst('Порошок для регидратации (солевая смесь от обезвоживания при поносе и рвоте)', ORS_BODY)}.</li>
+        <li>Свои личные лекарства.</li>
+        <li>Пинцет — достать занозу или клеща.</li>
+        <li>Средство от насекомых и клещей.</li>
+        <li><span class="kv-b">Если уходите далеко от людей,</span> добавьте ${rst('турникет', TQ_BODY)} и ${rst('треугольную косынку', KERCH_BODY)}<span class="why">: до помощи там может быть несколько часов.</span></li>
+        <li>Турникет берите фабричный — жгут-закрутку, который затягивают воротком: CAT, SOF-T и аналоги, не ремень и не резиновый жгут (жгут Эсмарха). ${rst('Почему жгут Эсмарха — плохой выбор?', ESM_BODY)}</li>
+        <li><span class="kv-b">Проверяйте набор раз в полгода</span> вместе с домашним<span class="why">: аптечка «на всякий случай» живёт в рюкзаке годами и тихо просрочивается.</span></li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Аптечка в машину</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Дополните ${rst('штатную автомобильную аптечку', '— её собирают под формальное требование, а не под то, что реально происходит в аварии. Главные угрозы в машине — сильное кровотечение и переохлаждение, а не насморк', true)}:</span></p>
+      <ul>
+        <li>${rst('Перевязочные материалы с запасом', '— стерильные салфетки, бинты разных размеров, пластыри: при сильном кровотечении их уходит много')}.</li>
+        <li>${rst('Турникет', TQ_BODY)} — жгут-закрутка, который затягивают воротком: CAT, SOF-T и аналоги, не ремень и не резиновый жгут (жгут Эсмарха). ${rst('Почему жгут Эсмарха — плохой выбор?', ESM_BODY)}</li>
+        <li>Ножницы, режущие одежду и ремень безопасности.</li>
+        <li>Перчатки.</li>
+        <li>${rst('Спасательное одеяло (тонкая фольга)', BLANKET_BODY)}.</li>
+        <li>Фонарик и ${rst('запасные батарейки', BATT_BODY)}.</li>
+        <li>Держите аптечку ${rst('в салоне, а не в багажнике', '— после удара сзади багажник иногда не открыть, а выйти из машины получается не всегда')} и ${rst('закрепите её', '— в аварии незакреплённая коробка летит по салону и может ранить тех, кто внутри')} или уберите в бардачок либо под сиденье.</li>
+        <li><span class="kv-b">Лекарства в машине постоянно не держите:</span><span class="why"> летом салон раскаляется, зимой промерзает.</span> Таблетки берите в дорогу и забирайте домой, а инсулин, нитроглицерин, автоинжектор или спрей адреналина возите при себе.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Аптечка в тревожный рюкзак — на эвакуацию</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Соберите отдельный комплект и не растаскивайте его</span><span class="why">: он должен уехать с вами за минуту, без сборов.</span></p>
+      <ul>
+        <li>Личные лекарства с запасом <span class="kv-b">минимум на 7 дней, лучше на месяц</span>, в заводской упаковке с инструкциями.</li>
+        <li>Копия бумажного листа из домашней аптечки: диагнозы, дозы, аллергии.</li>
+        <li>Перевязочные материалы.</li>
+        <li>Обезболивающее: ${rst('парацетамол', PARA_BODY)} или ${rst('ибупрофен', IBU_BODY)}.</li>
+        <li>${rst('Порошок для регидратации (солевая смесь от обезвоживания при поносе и рвоте)', ORS_BODY)}.</li>
+        <li>Антисептик для рук, влажные салфетки, маска, запасные очки или линзы.</li>
+        <li>Отдельно — то, что нужно детям и животным.</li>
+      </ul>
+      <p>Что легко перепутать: <span class="kv-b">рецептурное лекарство отпустят только по рецепту</span> — фото рецепта или упаковка его не заменят. <span class="kv-b">Возьмите сам рецепт,</span> если он у вас на руках, а упаковку и назначение врача — в любом случае: по ним новому врачу проще выписать то же лекарство.</p>
+      <p>Остальное содержимое тревожного рюкзака — в статье <a href="Запасы.html">«Запасы»</a>.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== СОБИРАЮ С НУЛЯ ===================== */
+  /* Д-27, исключение по слову владельца 14.11.2026: внутри жёлтых сносок «Расходники для ран» и «Лекарства»
+     красным — «Не заливайте в рану…», «с 20-й недели беременности…» и оба запрета пункта «Взрослый аспирин»,
+     жёлтым — «Только с разрешения врача — если пьёте таблетки, разжижающие кровь». */
+  base: {
+    type:'terminal', sev:'action', badge:'Собираю аптечку с нуля',
+    title:'Начните с того, чем останавливают кровь',
+    body:`<div class="inline-callout critical">
+      <strong>Турникет — то, в чём ошибаются чаще всего</strong>
+      <p>Турникет (жгут-закрутка, который затягивают воротком) нужен, когда кровь из руки или ноги <span class="kv-b">бьёт струёй, лужа растёт на глазах или повязка промокает насквозь.</span></p>
+      <p>Покупайте ${rst('в аптеке или у официального продавца', '(у подделок под известные модели вороток может сломаться прямо во время наложения)')} фабричный турникет с воротком — CAT, SOF-T и аналоги, <span class="kv-b">а не ремень и не резиновый жгут (жгут Эсмарха).</span> ${rst('Почему жгут Эсмарха — плохой выбор?', ESM_BODY)}</p>
+      <details class="subfold">
+        <summary>Когда накладывать, чего с ним не делать, что взять в дополнение</summary>
+        <div class="subfold-body">
+          <p>Что изменилось: раньше учили накладывать жгут в последнюю очередь. По действующим рекомендациям Американской кардиологической ассоциации и Красного Креста (2024) при таком кровотечении давят прямо на рану и накладывают турникет сразу, как только он окажется под рукой — а не «когда всё остальное не помогло».</p>
+          <p>Ремень, верёвка, провод и шнур — не жгут: узкая полоса режет кожу и пережимает только вены (а нужно пережать и артерии: они лежат глубже, и до них узкая полоса не дожимает). По артериям кровь продолжает притекать к ране, по венам уже не оттекает — и кровотечение становится сильнее.</p>
+          <p>Потренируйтесь накладывать турникет на себя: на руку — <span class="kv-b">одной рукой</span> (вторая может быть занята или ранена), ${rst('на бедро — двумя', '(когда ранена нога, обе руки свободны. Ленту обводят вокруг толстого бедра, продевают в пряжку и затягивают как можно туже. Одной рукой её легко недотянуть, а недотянутый турникет пережимает только вены, и кровь идёт сильнее)')}. Затяните ленту, закрутите вороток, закрепите его <span class="kv-b">и сразу снимите турникет</span>.</p>
+          <p>Что легко перепутать: наложенный турникет не ослабляют и не снимают, «чтобы рука или нога отдохнула». Запишите время наложения маркером прямо на коже пострадавшего или на самом турникете: маркер держите рядом с турникетом.</p>
+          <p>Если бюджет позволяет, добавьте гемостатическую марлю (бинт с кровоостанавливающей пропиткой) — ею тампонируют раны на шее, в паху и под мышкой, куда турникет наложить нельзя.</p>
+        </div>
+      </details>
+      <a class="art-link danger" href="../block_01_pervaya_pomosh/Кровотечение.html">Открыть «Кровотечение»${ARROW}</a>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Расходники для ран — то, что кончается первым</summary>
+      <div class="callout-body">
+      <ul>
+        <li>Возьмите с большим запасом стерильные марлевые салфетки, бинты разных размеров и рулонный пластырь. <span class="why"><span class="kv-b">Расходники кончаются первыми и всегда.</span></span></li>
+        <li>Добавьте бактерицидные пластыри разных размеров, полоски для стягивания краёв раны, эластичный бинт и две треугольные косынки<span class="why"> (косынка работает и как повязка, и как поддержка для руки).</span></li>
+        <li>Купите ножницы с тупым концом, которые режут одежду и ремень, пинцет и несколько пар перчаток.</li>
+        <li>Запасите ${rst('водный хлоргексидин 0,05 % во флаконе с насадкой', CHX_BODY)} и много чистой воды: <span class="kv-b">промывание — главное лечение раны, когда врача рядом нет.</span></li>
+        <li><span class="kv-b">Положите готовую шину или пару плоских дощечек:</span><span class="why"> обездвижить перелом оказывается нечем чаще, чем кажется.</span> Как наложить шину — в статье <a href="../block_01_pervaya_pomosh/Травма_Перелом.html">«Травма / Перелом»</a>.</li>
+      </ul>
+      <p><span class="kv-b">Промывайте саму рану чистой водой или водным хлоргексидином,</span> а мылом мойте кожу вокруг неё. <span class="hl-danger">Не заливайте в рану перекись водорода, йод или зелёнку</span> — они повреждают живые ткани и замедляют заживление. Йодом смазывайте только целую кожу по краям.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Лекарства: пять позиций закрывают почти всё</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Парацетамол</span> — от боли и температуры, есть детская форма. Он входит в состав множества порошков «от простуды», поэтому не принимайте два средства с парацетамолом одновременно.<span class="why"> Доза складывается незаметно и бьёт по печени.</span> Взрослому без врача — не больше 3000 мг в сутки (6 таблеток по 500 мг) из всех источников вместе. При болезнях печени и ежедневном алкоголе — меньше: сколько, скажет врач.</li>
+        <li><span class="kv-b">Ибупрофен</span> — от боли, температуры и воспаления. Не принимайте при язве желудка и тяжёлой болезни почек, а <span class="hl-danger">с 20-й недели беременности не принимайте вовсе.</span> <span class="hl-caution">Только с разрешения врача — если пьёте ${rst('таблетки, разжижающие кровь', THIN_BODY)}.</span></li>
+        <li><span class="kv-b">Порошок для регидратации</span> (солевая смесь, которую разводят в воде и пьют при поносе и рвоте). <span class="why">Из всей аптечки он спасает больше всего жизней и стоит копейки.</span> Если порошка нет, размешайте в 1 литре чистой воды 6 чайных ложек сахара и половину чайной ложки соли, всё без горки<span class="why"> — это домашний вариант той же смеси по рецепту ВОЗ.</span></li>
+        <li>${rst('Антигистаминное', '(лекарство от аллергии, например цетиризин («Зиртек»), лоратадин («Кларитин»), хлоропирамин («Супрастин») и другие; лучше первые два: от «Супрастина» клонит в сон, а сонливость легко спутать с падением давления при анафилаксии)', true)} — при сыпи и зуде от аллергии, при отёке и зуде от укуса насекомого. Что легко перепутать: при анафилаксии (за минуты отекают лицо, губы, язык или горло, трудно дышать или глотать) оно не спасает, там нужен только адреналин — см. <a href="../block_01_pervaya_pomosh/Анафилактический_шок.html">«Анафилактический шок»</a>.</li>
+        <li><span class="kv-b">Аспирин</span> — при подозрении на <a href="../block_01_pervaya_pomosh/Инфаркт.html">инфаркт</a>. Если у взрослого давит в груди и он в сознании, сначала вызовите скорую, а потом дайте ему разжевать <span class="kv-b">162–325 мг</span>: половину таблетки 500 мг, одну таблетку 300 мг или 2–3 таблетки по 100 мг. <span class="hl-danger">Не давайте, если у него аллергия на аспирин или врач раньше запретил его принимать.</span> <span class="hl-danger">Если аспирина нет, не заменяйте его другими таблетками от боли:</span> аспирин здесь дают не от боли, а чтобы тромб не рос.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Бумажка, которая стоит дороже половины аптечки</summary>
+      <div class="callout-body">
+      <p>Положите внутрь аптечки лист бумаги, а не заметку в телефоне: <span class="kv-b">аллергии каждого члена семьи, хронические болезни, постоянные лекарства с дозами, группа крови, телефоны врачей и близких.</span></p>
+      <p>В стрессе это могут забыть, а телефон разряжается или остаётся в другой комнате.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout accordion">
+      <summary>Инструменты и мелочи</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Положите два термометра:</span><span class="why"> один ломается или врёт как раз тогда, когда нужен.</span></li>
+        <li><span class="kv-b">Держите шприц-дозатор или мерную ложку из упаковки</span><span class="why"> — «на глазок» в дозе ошибаются в разы, особенно с детским лекарством.</span></li>
+        <li>Добавьте спасательное одеяло (тонкая фольга) и холодный компресс.</li>
+        <li><span class="kv-b">Положите фонарик и запасные батарейки:</span><span class="why"> при авариях и ЧС свет часто отключается.</span> Батарейки храните рядом с фонариком, а не в нём<span class="why">: в фонарике, который месяцами не включают, они могут потечь и разъесть контакты.</span></li>
+        <li>Держите в аптечке блокнот и карандаш и записывайте, что и когда дали.</li>
+        <li>Возьмите рулон пищевой плёнки — ею накрывают ожог после охлаждения. Мази и пантенол на свежий ожог не нужны: <span class="kv-b">20 минут прохладной проточной воды</span> дают больше, чем любой крем. Подробнее — в статье <a href="../block_01_pervaya_pomosh/Ожоги.html">«Ожоги»</a>.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Уголь, Энтеросгель, Полисорб — когда помогают, а когда нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Человек отравился едой</span> и в ясном сознании — сорбент принять можно: уголь, а если угля нет, Полисорб или Энтеросгель. <span class="kv-b">Лечит при этом питьё:</span> раствор порошка для регидратации.</p>
+        <p><span class="kv-b">При отравлении ядами, химией, лекарствами, ядовитыми растениями и грибами</span> дома сорбент почти не помогает: не связывает кислоты и щёлочи, бензин и растворители, спирты, железо и литий; чем позже его дают, тем слабее он работает; и он опасен для человека, который спит, заторможен или без сознания<span class="why"> — такой может им захлебнуться.</span></p>
+        <p><span class="kv-b">Что действительно меняет исход:</span> как можно быстрее понять, чем именно отравился человек, сохранить упаковку и найти врача. Порядок действий — в статье <a href="../block_01_pervaya_pomosh/Отравление.html">«Отравление»</a>.</p>
+        <p><span class="kv-b">Рвотный сироп (ипекакуану) и любые средства, чтобы «вызвать рвоту», из аптечки уберите.</span> <span class="why">Вызывать рвоту при отравлении больше не рекомендуют: яд она удаляет не весь, а нормальному лечению мешает.</span></p>
+      </div>
+    </details>
+
+    <details class="inline-callout accordion">
+      <summary>Полезные дополнения, если есть место и бюджет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Это не обязательный список,</span> а то, что стоит докупить, когда основное уже собрано:</p>
+        <ul>
+          <li>Средство от изжоги и боли в желудке; отдельно слабительное и отдельно средство от диареи.</li>
+          <li>Спазмолитик (дротаверин и аналоги).</li>
+          <li>${rst('Капли в нос', '— сосудосуживающие, с ксилометазолином или оксиметазолином: снимают заложенность носа. Капайте не дольше 3 дней подряд, иначе нос начнёт закладывать сильнее. Детям младше 6 лет — только по совету врача')}, ${rst('средство от кашля', '— от сухого кашля, который мешает спать. Детям младше 4 лет средства от кашля без врача не дают')}, ${rst('пастилки от горла', '— с обезболивающим или антисептиком: на время снимают боль в горле')}.</li>
+          <li>${rst('Глазные капли-увлажнители', '(«искусственная слеза») — от сухости и рези в глазах после ветра, дыма или долгой работы за экраном')} и ${rst('физраствор для промывания глаз', '(0,9 % раствор соли во флаконе) — смыть пыль или соринку: лейте струёй от носа к виску')}.</li>
+          <li><span class="kv-b">Мазь с антибиотиком или простой вазелин на мелкие ранки:</span><span class="why"> они держат поверхность влажной и уменьшают рубец.</span></li>
+          <li>${rst('Гидрогелевые повязки', '— пропитаны гелем на водной основе: их кладут на небольшой ожог или ссадину — они охлаждают, снимают боль и не прилипают к ране. Свежий ожог сначала охлаждают проточной водой 20 минут')}.</li>
+          <li>Средство от насекомых и клещей, крем от солнца.</li>
+          <li><span class="kv-b">Таблетки глюкозы или пакетик сахара</span><span class="why"> — на случай резкого падения сахара у диабетика.</span></li>
+          <li>Личное по назначению врача: ингалятор при астме, автоинжектор или спрей адреналина, инсулин, ${rst('нитроглицерин', NITRO_BODY)}. <span class="kv-b">Если от препарата зависит жизнь, одного экземпляра мало — держите два.</span></li>
+        </ul>
+        <p>Что легко перепутать: средство от диареи (лоперамид) нельзя давать при температуре выше 38 °C или крови в стуле — оно запирает инфекцию внутри. Нельзя его давать и при чёрном стуле: так бывает при кровотечении в желудке. В этих случаях давайте только раствор для регидратации и ищите врача. Детям младше 6 лет средство от диареи дают только по назначению врача.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ХРАНЕНИЕ И ОБНОВЛЕНИЕ ===================== */
+  store: {
+    type:'terminal', sev:'action', badge:'Как хранить и что обновлять',
+    title:'Аптечка живёт, пока её обслуживают',
+    body:`<details class="inline-callout caution accordion">
+      <summary>Где хранить</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Держите аптечку в прохладном, сухом и тёмном месте.</span> <span class="hl-caution">Ванная — худшее место:</span><span class="why"> пар и перепады температуры разрушают лекарства быстрее всего.</span> Шкаф над плитой почти так же плох.</li>
+        <li><span class="kv-b">Возите инсулин, нитроглицерин, автоинжектор или спрей адреналина с собой,</span> а не оставляйте их в машине:<span class="why"> летом салон раскаляется, зимой промерзает, и они этого не переносят.</span> В машине пусть живут расходники, а таблетки там постоянно не держите — берите в дорогу и забирайте домой.</li>
+        <li><span class="kv-b">Уберите аптечку от детей и животных</span> — но так, чтобы взрослый нашёл её в темноте и в панике. Договоритесь в семье, где она лежит:<span class="why"> аптечка, которую ищут двадцать минут, при кровотечении бесполезна.</span></li>
+        <li>Разложите содержимое по подписанным отсекам: «раны», «лекарства», «личное». <span class="why">Так в спешке не придётся перебирать всё подряд.</span></li>
+        <li>Храните лекарства в заводской упаковке вместе с инструкцией:<span class="why"> без коробки не восстановить ни дозу, ни срок годности.</span></li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout accordion">
+      <summary>Что делать раз в полгода</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Привяжите проверку к началу весны и осени</span> или к другим датам, которые вы точно не пропустите.</li>
+        <li>Выбросьте просроченное, пополните израсходованное, проверьте, что фонарик светит и батарейки живы.</li>
+        <li><span class="kv-b">Пересмотрите личные лекарства:</span><span class="why"> дозы меняются, дети растут и вырастают из детских сиропов.</span></li>
+        <li>Перепишите бумажку с аллергиями, диагнозами и телефонами, если что-то изменилось.</li>
+        <li><span class="kv-b">Проверьте заодно аптечки в машине и в рюкзаке</span><span class="why"> — они просрочиваются тише всего, потому что о них не вспоминают.</span></li>
+      </ul>
+      <p>Личных лекарств держите запас <span class="kv-b">минимум на 7 дней, лучше на месяц</span>, и покупайте следующую упаковку заранее, а не в день, когда кончилась прежняя.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout accordion">
+      <summary>Что делать с просроченным</summary>
+      <div class="callout-body">
+        <p>Позиция регуляторов (в том числе FDA США) простая: <span class="kv-b">просроченные лекарства не принимают.</span> <span class="why">Дата на упаковке — это последний день, когда производитель отвечает за полную силу препарата.</span></p>
+        <p>В обычной жизни этого достаточно. Если же выбора нет вообще, полезно понимать разницу: сухие таблетки в целой герметичной упаковке чаще всего просто слабеют, а <span class="kv-b">жидкие формы, глазные и ушные капли, разведённые суспензии антибиотиков, инсулин, нитроглицерин, автоинжектор и спрей адреналина</span> портятся по-настоящему<span class="why"> и могут не сработать тогда, когда от них зависит жизнь.</span></p>
+        <p>Что легко перепутать: срок годности рассчитан на правильное хранение. <span class="why">Лекарство, пролежавшее год в ванной или в бардачке, бывает испорчено задолго до даты на коробке.</span></p>
+        <p>Всё, что помутнело, изменило цвет или запах, слиплось, рассыпалось или вздулось, выбрасывайте независимо от даты.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ОСОБЫЕ СЛУЧАИ ===================== */
+  special: {
+    type:'choice', sev:'caution', badge:'Дети, беременность, болезнь, животные',
+    optionsMode:'accordion',
+    /* Заголовка нет — замечание владельца 14.11.2026; renderPanel не рисует пустой h2. */
+    title:'',
+    body:`<details class="inline-callout special accordion">
+      <summary>Кому в доме нужен свой набор</summary>
+      <div class="callout-body">
+      <p>У каждого, кто живёт в доме, в аптечке должно быть что-то своё. Ниже — те категории, о которых забывают чаще всего.</p>
+      </div>
+    </details>
+
+    <p>Выберите, кто есть у вас.</p>`,
+    options:[
+      {label:'Дети', next:'s_kids'},
+      {label:'Беременность', next:'s_preg'},
+      {label:'Хроническая болезнь', next:'s_chronic'},
+      {label:'Пожилые', next:'s_old'},
+      {label:'Домашние животные', next:'s_pets'}
+    ]
+  },
+
+  s_kids: {
+    sev:'special', title:'Доза по весу, а не по возрасту',
+    body:`<ul>
+      <li>Считайте дозу детского лекарства ${rst('по весу ребёнка', '(в инструкции к детскому лекарству есть таблица доз по весу; веса не знаете — берите дозу по возрасту из той же таблицы)', true)}, а отмеряйте только шприцем-дозатором или мерной ложкой из упаковки:<span class="why"> на глазок и столовой ложкой ошибаются в разы.</span></li>
+      <li><span class="kv-b">Держите детские формы парацетамола и ибупрофена</span> — сироп или свечи. Взрослую таблетку делить нельзя. Ибупрофен дают с 6 месяцев, а младенцу до 3 месяцев любое жаропонижающее — только после разговора с врачом. Ребёнок плохо пьёт или теряет много воды с рвотой или поносом — <span class="kv-b">ибупрофен без врача не давайте,</span> сбивайте температуру парацетамолом. ${rst('Почему?', 'Когда воды в организме мало, ибупрофен может повредить почки — это сказано в инструкции к детскому ибупрофену.')}</li>
+      <li><span class="kv-b">Купите порошок для регидратации</span> (солевая смесь от обезвоживания) — для ребёнка он важнее всего остального в аптечке:<span class="why"> при поносе и рвоте обезвоживание убивает детей чаще, чем сама инфекция.</span></li>
+      <li><span class="kv-b">Добавьте цинк для детей от 6 месяцев до 5 лет:</span> ВОЗ рекомендует давать его при поносе <span class="kv-b">по 20 мг в день</span> 10–14 дней. Так понос проходит быстрее и легче. Сколько цинка в одной таблетке, написано на упаковке.</li>
+      <li>Сбивайте ребёнку температуру парацетамолом или ибупрофеном в детской форме. <span class="hl-danger">Аспирин детям и подросткам младше 19 лет не давайте вообще — ни при температуре, ни при простуде, ни при ветрянке:</span> <span class="why">он может вызвать синдром Рея — редкое, но смертельно опасное поражение печени и мозга.</span> Читайте состав комбинированных порошков и «шипучек» — аспирин прячется и там, и в цитрамоне: в составе он записан как «ацетилсалициловая кислота».</li>
+      <li><span class="kv-b">Уберите всю аптечку так, чтобы ребёнок до неё не добрался:</span><span class="why"> отравление детей домашними лекарствами — одна из самых частых причин обращений к токсикологам.</span></li>
+    </ul>`
+  },
+
+  s_preg: {
+    sev:'special', title:'Что меняется во второй половине беременности',
+    body:`<ul>
+      <li><span class="kv-b">Снимайте боль и сбивайте температуру парацетамолом</span> — он остаётся основным средством при беременности. Принимайте его коротким курсом и в минимальной дозе, которая помогает.</li>
+      <li><span class="hl-caution">С 20-й недели беременности не принимайте ибупрофен и другие НПВС</span> (нестероидные противовоспалительные средства: ибупрофен, напроксен, диклофенак, аспирин в обычных дозах). <span class="why">По предупреждению FDA они могут нарушить работу почек ребёнка и уменьшить количество околоплодных вод.</span></li>
+      <li><span class="kv-b">Продолжайте принимать низкодозный аспирин,</span> если его назначил врач по конкретному поводу:<span class="why"> это единственное исключение, и из-за этой статьи отменять его не нужно.</span></li>
+      <li><span class="kv-b">Соберите отдельный пакет с обменной картой,</span> результатами анализов и телефоном вашего врача и держите пакет рядом с аптечкой.</li>
+      <li>Что легко перепутать: многие комбинированные средства «от простуды» содержат ибупрофен или аспирин. <span class="kv-b">Читайте состав, а не название на коробке.</span></li>
+    </ul>`
+  },
+
+  s_chronic: {
+    sev:'danger', title:'Один экземпляр — это не запас',
+    body:`<ul>
+      <li>Держите запас личных лекарств <span class="kv-b">минимум на 7 дней, лучше на месяц</span>, и всегда в двух местах — дома и в тревожном рюкзаке.</li>
+      <li><span class="kv-b">Берите новый рецепт и покупайте лекарство заранее,</span> а не в день, когда упаковка кончилась.</li>
+      <li>Если от препарата зависит жизнь, заведите <span class="kv-b">второй ингалятор, второй автоинжектор или спрей адреналина, второй глюкометр с полосками.</span> При риске анафилаксии (за минуты отекают лицо, губы, язык или горло, трудно дышать) носите с собой оба автоинжектора или оба спрея.<span class="why"> Это не перестраховка: так советуют и Европейское агентство лекарств, и американские аллергологи.</span></li>
+      <li><span class="kv-b">Носите карточку с диагнозом, дозами и аллергиями в кошельке,</span> а не только в телефоне.</li>
+      <li>Что легко перепутать: <span class="kv-b">инсулин, автоинжектор и спрей адреналина боятся и жары, и мороза,</span> но возят их по-разному. При комнатной температуре (до +30 °C) инсулин держится около 4 недель — точный срок в инструкции. В жару везите его в сумке-холодильнике, обернув тканью, и ${rst('не кладите его вплотную к аккумулятору холода', '(замёрзший инсулин испорчен, даже когда оттает)', true)}. <span class="kv-b">Автоинжектор и спрей держите при комнатной температуре и при себе</span> — ${rst('в холодильник и к аккумулятору холода не кладите', '(от холода у автоинжектора может отказать механизм, замёрзший спрей не брызгает, а производители велят хранить оба при температуре от +20 до +25 °C)')}.</li>
+    </ul>`
+  },
+
+  s_old: {
+    sev:'caution', title:'Главная опасность — путаница, а не сама болезнь',
+    body:`<ul>
+      <li><span class="kv-b">Соберите все препараты в одну коробку</span> и разложите по таблетнице на неделю:<span class="why"> при пяти и более лекарствах их легко перепутать. Когда пожилого человека кладут в больницу из-за лекарств, в двух случаях из трёх это случайная передозировка его же препаратов.</span></li>
+      <li><span class="kv-b">Распечатайте список лекарств с дозами крупным шрифтом</span> и положите в аптечку:<span class="why"> у скорой это первый вопрос.</span></li>
+      <li><span class="kv-b">Проверьте, что тонометр работает</span> и батарейки в нём живы, а запасные очки лежат там, где их найдут.</li>
+      <li>Что легко перепутать: <span class="kv-b">многие пожилые постоянно принимают ${rst('таблетки, разжижающие кровь', THIN_BODY)}.</span> У таких людей кровотечение останавливается дольше — прижимать рану надо дольше обычного и следить, не открылось ли оно снова через час-другой. <span class="kv-b">Ибупрофен им — только с разрешения врача.</span></li>
+      <li>Добавьте запас личных лекарств на месяц:<span class="why"> в ЧС пожилому человеку труднее всех добраться до аптеки.</span></li>
+    </ul>`
+  },
+
+  s_pets: {
+    sev:'special', title:'Отдельная аптечка и отдельные правила',
+    body:`<ul>
+      <li><span class="kv-b">Соберите животному отдельную аптечку:</span> бинт и самофиксирующийся бинт, стерильные салфетки, антисептик без спирта, пинцет и выкручиватель клещей, средство от клещей и блох, шприц без иглы для выпаивания, постоянные лекарства животного.</li>
+      <li>Положите намордник или полосу мягкой ткани: <span class="kv-b">от боли кусается даже самое спокойное животное.</span> <span class="hl-danger">Не надевайте намордник и не обматывайте морду, если у животного рвота, ему трудно дышать, у него травма морды или ему жарко</span><span class="why">: рвота может попасть в дыхательные пути, а в жару животное остывает, только учащённо дыша с открытой пастью.</span></li>
+      <li>Обезболивание животному подбирает только ветеринар и только в ветеринарной дозе. <span class="hl-danger">Человеческие обезболивающие животным не давайте:</span> <span class="why">парацетамол смертелен для кошек даже в детской дозе, а ибупрофен опасен и для кошек, и для собак.</span></li>
+      <li><span class="kv-b">Запишите телефон ветклиники и круглосуточной ветпомощи</span> на ту же бумажку, где остальные контакты.</li>
+      <li><span class="kv-b">Если готовитесь к эвакуации,</span> положите корм, воду, миску, переноску и копию ветпаспорта с прививками:<span class="why"> без документа о прививках животное не пустят во многие места.</span></li>
+    </ul>`
+  },
+
+};
+
+/* Подписи левой шкалы шагов. Пункты аккордеона (s_kids и т.д.) сюда не входят
+   намеренно: аккордеон разворачивается внутри карточки и в историю шагов не попадает. */
+const RAIL_LABELS = {
+  start:'Аптечка',
+  checklist:'Чек-лист',
+  base:'С нуля',
+  store:'Хранение',
+  special:'Особые случаи'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении.
+   Селектор пунктов — li, p: элемента .step-call в этой статье нет. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Хвосты, стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух —
+     ни одной метки на месте, одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост,
+     и в метку: по нему метка раскрывает СВОЙ хвост. В «подробно» меток нет в разметке вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   Проверка на addEventListener обязательна: у MediaQueryList он есть только с Safari 14,
+   а в Safari 13 и старше вызов роняет весь скрипт статьи на верхнем уровне (T-44). */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают;
+   раскрывашки в строке в статье нет, её имени в фильтре тоже нет.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* T-30 · Прыжок вместо полёта: в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Значение 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* T-31 · Параллельно маршруту: где стояла опора, по которой ушли на эту карточку. */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Переход к другой карточке ЭТОЙ же статьи прямо из текста. Переходов .card-link в статье
+   сейчас нет; функция оставлена под прежним именем и переведена на navigate. */
+function goToCard(id, from){ navigate(id, from); }
+
+/* Опора возврата: кнопка выбора или кнопка подготовки, по которой ушли на карточку id.
+   Слотов N-28 и переходов .card-link в статье нет, поэтому в селекторе только .opt-btn[data-next] —
+   кнопка подготовки N-23 носит и класс .opt-btn, и data-next, и находится им без правки.
+   Видимость проверяется по всей цепочке родителей: закрытая сноска прячется не display,
+   и offsetParent её содержимое не отсекает. */
+function shown(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    const st = getComputedStyle(n);
+    if(st.display === 'none' || st.visibility === 'hidden') return false;
+    if(n.classList.contains('acc-panel') && !n.closest('.acc-item.open')) return false;
+  }
+  return true;
+}
+function anchorTarget(el){
+  let n = el;
+  while(n && n !== document.body && !shown(n)){
+    const host = n.closest('details:not([open])') || n.closest('.acc-item');
+    if(!host || host === n) { n = n.parentElement; continue; }
+    n = host.querySelector('summary, .acc-trigger') || host;
+    if(shown(n)) return n;
+    n = host.parentElement;
+  }
+  return n && n !== document.body ? n : null;
+}
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')];
+  if(!list.length) return null;
+  const pick = (near == null || list.length === 1) ? list[0]
+    : list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+  return anchorTarget(pick) || pick;
+}
+
+/* T-31 · «Назад» — это ВОЗВРАТ, а не приход: страница встаёт к той опоре, по которой читатель
+   ушёл, примерно на треть экрана сверху, но не выше верха карточки. Заголовок и первый блок он
+   читал минуту назад, а вернулся за своим прошлым выбором и соседними вариантами. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const ARROW_SVG = ARROW;
+
+/* Аккордеон-список — глобальный элемент N-19 (.acc-list / .acc-item / acc-*).
+   CSS живёт в style.css, в статью копируется только эта механика раскрытия. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  if(step.callTop){
+    html += `<a class="btn-call standalone" href="tel:${step.callTop}">${PHONE_SVG}Позвонить ${step.callTop}</a>`;
+  }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW_SVG}</button>`;
+        /* sepAfter — пунктирная черта под вариантом, чтобы отделить его от остальных. */
+        if(opt.sepAfter){ html += '<div class="opt-sep" aria-hidden="true"></div>'; }
+      });
+      html += '</div>';
+    }
+  }
+
+  /* afterOptions — произвольный HTML после кнопок шага и перед панелью действий
+     (здесь: плашка источников N-20). Часть движка decision-tree. */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW_SVG}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW_SVG}</button>`;
+  } else if(step.call){
+    html += `<a class="btn-call" href="tel:${step.call}">Позвонить ${step.call}${PHONE_SVG}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, плюс переключатель
+   «Кратко / Подробно». Кнопка службы не рисуется ни на одной карточке: номера службы в теме нет
+   (Г-15 действует там, где есть кому звонить), место под неё держится пустым — см. CSS.
+   На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW_SVG}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:${step.tel || ''}"${canCall ? '' : ' hidden'}>${step.tel || ''}${PHONE_SVG}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+/* Раскрывашка в строке внутри раскрытого пункта аккордеон-списка меняет его высоту уже после того,
+   как она зафиксирована: пересчёт по нажатию, в обоих режимах. Вешается один раз: #panel не пересоздаётся. */
+document.getElementById('panel').addEventListener('click', (e) => {
+  if(!e.target.closest('.rst-reveal-t')) return;
+  const item = e.target.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+});
+render(false);
+</script>
+
+</body>
+</html>

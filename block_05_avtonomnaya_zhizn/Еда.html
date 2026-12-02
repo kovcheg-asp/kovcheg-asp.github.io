@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Еда — что можно есть и как её сохранить</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент:
+     общего класса под это в style.css пока нет, поэтому правило живёт здесь.
+     Селектор узкий и на собственном имени .art-link — ничего в проекте не задевает.
+     Перенесено без изменений из «Укус потенциально опасного животного.html». */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+  /* несколько ссылок подряд — чтобы не слипались в одну строку без просветов */
+  .panel .body a.art-link + a.art-link{margin-left:8px;}
+
+  /* a.brn-tel (Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся: в подвале
+     номер берёт цвет соседнего текста, нажимаемость показывает подчёркивание. Форма «Пожара». */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* .rst-reveal — раскрывашка в строке (Б-14, Д-29, Д-31, Д-34): касание по слову дописывает справку
+     в тот же абзац. Копия из «Растяжения», нейтральная редакция (реестр для апгрейда движка, раздел 3а);
+     разделитель-тире — в ::after триггера, тело справки начинается сразу со слова. Касание ловит
+     bindReveal в скрипте статьи: внутри пункта аккордеон-списка он пересчитывает высоту пункта. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+    border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t::after{content:" — ";}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39, N-43). Всё ниже — локально, общий style.css не тронут.
+     На узком экране карточка показывает СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки),
+     а «почему» и подробности лежат в одно касание. На широком экране вид прежний.
+     Нет адресата и потому не вставлено: N-24 (.urgent-exit — блок Ж на блок 05 не действует),
+     N-28 (.io-slot / .io-pane), .prep-slot, .subfold, .acc-call, .emergency-strip,
+     .mb-call и резерв места под неё (номера службы на карточках нет), T-26 (маршрут в два шага).
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Селекторы от .panel, а не от .panel .body:
+     afterOptions в этой статье в .body не заворачивается, и T-14 не применялась намеренно —
+     обёртка сузила бы плашку до 58ch. Пунктир стоит на самом .src-fold вместо прежнего
+     div-разделителя. Отступ над заголовком — на summary, а не на блоке (T-38): так нажимается
+     вся полоса плашки. open ставит applyMode: на широком экране открыта, на телефоне свёрнута. */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;padding-top:14px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:calc(14px + .15em);font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-43 — плоская цветная сноска, свёрнутая на телефоне (канон — справочник 5.63). На ПК это
+     прежний div со strong-заголовком пиксель в пиксель: summary повторяет правило
+     .inline-callout strong, касание заголовка гасит bindFlatFold. Атрибут open ставит applyMode.
+     Цвета — только для модификаторов, которые в статье есть: caution, calm, special. */
+  .panel .inline-callout.fold-flat > summary{display:block;list-style:none;cursor:auto;margin-bottom:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:bolder;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--danger);}
+  .panel .inline-callout.fold-flat > summary::-webkit-details-marker{display:none;}
+  .panel .inline-callout.caution.fold-flat > summary{color:var(--caution);}
+  .panel .inline-callout.calm.fold-flat > summary{color:var(--action);}
+  .panel .inline-callout.special.fold-flat > summary{color:var(--special);}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это просто текст.
+     На телефоне в режиме «кратко» он спрятан; на его месте метка .why-mark («…»), которую
+     вписывает applyMode — только в «кратко». Метка раскрывает СВОЙ хвост, касание по тексту
+     пункта вне метки — все хвосты пункта. Имя .is-on занято (N-36) — состояние на .why-on.
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) обязателен (T-32): метка стоит сразу за хвостом, и без исключения правило
+     гасило бы её отрицательное поле. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у модификатора нет — это метка для движка (applyMode ставит и снимает open). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): переключатель «Кратко / Подробно», «Назад»
+     и кнопка службы «112» ВМЕСТО нижней .panel-actions, которая на телефоне спрятана. Кнопка
+     службы — только на карточках с полем tel:true: «Сомневаюсь…» (пункт «Домашние заготовки»
+     велит звонить 112 при ботулизме), «Младенцы, дети…» (пункт «Больной, пожилой, беременная»
+     — при потере сознания у диабетика) и «Еды нет» (03.11.2026: 112 при срыве после голода).
+     Добавлена 27.09.2026, форма «Пожара». */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка и шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    /* .options без margin-bottom (T-37): зазор до плашки источников держит один margin-top
+       у .src-fold, иначе флекс-отступы сложатся. */
+    .options{gap:8px;margin-top:14px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* строки сверх канона «Пожара» — элементы, которых там не было (записи «Воды»,
+       «Консервации», «Электричества»): подписи разделов, пара «да / нет», плашки-цифры */
+    .panel .body .section-label{margin:13px 0 7px;}
+    .panel .body .duo{gap:8px;}
+    .panel .body .duo > div{padding:9px 10px;font-size:12.5px;}
+    .panel .body .kv-call{padding:11px 13px;margin-bottom:8px;}
+    .panel .body .kv-call > .big{font-size:28px;}
+
+    /* .src-fold на телефоне: отступ заголовка 12, стрелка на его строке (T-38) */
+    .panel details.src-fold{margin-top:16px;}
+    .panel details.src-fold > summary{padding-top:12px;}
+    .panel details.src-fold > summary::before{top:calc(12px + .15em);}
+
+    /* N-43 на телефоне: заголовок-кнопка со стрелкой; у закрытого блока отступы переезжают
+       с блока на summary (T-38) — нажимается вся плашка, высота прежняя. */
+    .panel .inline-callout.fold-flat > summary{position:relative;padding-left:17px;cursor:pointer;margin-bottom:4px;}
+    .panel .inline-callout.fold-flat > summary::before{content:"\25B8";position:absolute;left:0;top:.15em;
+      font-size:10px;display:inline-block;transition:transform .15s ease;}
+    .panel .inline-callout.fold-flat[open] > summary::before{transform:rotate(90deg);}
+    .panel details.inline-callout.fold-flat:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary{margin-bottom:0;padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary::before{top:calc(10px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    /* порядок T-24: переключатель у левого края, «Назад» за ним */
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* Запрос ≤370 px в редакции 16.09.2026: пара «Назад» + «112» держится только вместе с полями кнопок. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+  /* ======================================================================
+     ПОРЯДОК В ВЁРСТКЕ 23.10.2026 (замечание владельца: текст лежит «на подложке», лишний белый).
+     Голый текст карточек и пунктов списка стоит в рамках (Д-33, дополнение 15.09.2026; образец —
+     «Пожар»): подпись раздела — заголовок открытой цветной рамки, абзац или список без подписи —
+     цветная рамка без заголовка. Цвет — по Д-1. .callout-light не ставится: решение владельца
+     «перебор белого» (15.10.2026) — белым только зачин, остальное серым.
+     ====================================================================== */
+  /* N-21 — красная рамка без заливки: второй красный на экране (Д-3, Д-32). Копия из «Консервации». */
+  .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .inline-callout.danger strong{color:var(--danger);}
+  .inline-callout.danger.accordion summary{color:var(--danger);}
+  /* Внутри рамки: абзац под списком — со своим полем (Е-2); у последнего абзаца нет хвостового
+     поля 10 px — иначе низ рамки 22 px против 12 у соседних. */
+  .panel .body .callout-body > ul + p{margin-top:12px;}
+  .panel .body .inline-callout > p:last-child,
+  .panel .body .callout-body > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .timeline{margin:10px 0;}
+  /* Е-2 / Е-3: блок под парой «да / нет» не прилипает к ней — на «Экономии» плашка «2000 ккал»
+     стояла вплотную, 0 px. */
+  .panel .body .duo{margin-bottom:14px;}
+  .panel .body .duo:last-child{margin-bottom:0;}
+  /* T-38 у рамок Д-33: закрытая читателем рамка нажимается целиком (форма «Консервации», все ширины). */
+  .panel details.inline-callout.accordion:not([open]){padding:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+  /* Номер службы в тексте карточки — красный (решение владельца 06.10.2026, «Пожар»): до этого
+     цифра брала зелёный цвет ссылки и читалась как переход на другую страницу. Подвал не задет. */
+  .panel .body a.brn-tel{color:var(--danger);}
+  /* .art-row — ряд кнопок «Открыть …» вплотную к своему тексту (Е-4, решение владельца «подтяни
+     кнопку к тексту», 18.10.2026): под абзацем 6 px, на телефоне 4; под рамкой 10 px, на телефоне 6.
+     Поле −4 px складывается с нижним полем соседа сверху; две кнопки переносятся с зазором 8 px. */
+  .panel .body .art-row{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0;}
+  .panel .body .art-row > a.art-link,
+  .panel .body .art-row > a.art-link + a.art-link{margin:0;}
+  @media (max-width:600px){
+    .panel .body .duo{margin-bottom:10px;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+  }
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Еда</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки.
+     Стоит до скрипта (T-48): иначе при первой отрисовке панели ещё нет и она пуста. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Разметка слоя «кратко / подробно» (N-37): <span class="why">…</span> — хвост пункта, спрятанный
+   на телефоне в режиме «кратко»; details.fold-m (N-38) — блок, открытый на широком экране и
+   свёрнутый на телефоне; .fold-flat (N-43) — плоская цветная сноска в той же роли. */
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Еда',
+    title:'Если света нет — не открывайте холодильник',
+    body:`<div class="inline-callout caution"><strong>Первое действие, пока вы читаете это</strong>
+      <p style="margin:0"><span class="kv-b">Открывайте холодильник и морозилку, только чтобы достать еду, — и сразу закрывайте.</span> <span class="why">Каждое открывание съедает часы из тех, что ниже.</span> Наполовину пустая морозилка держит холод вдвое меньше полной — 24 часа.</p></div>
+
+    <div class="kv-call"><span class="big">4 часа</span><span class="cap">холодильник · дверь закрыта</span></div>
+    <div class="kv-call"><span class="big">48 часов</span><span class="cap">полная морозилка · дверь закрыта</span></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Порядок: что есть первым</summary><div class="callout-body"><p>Порядок, в котором едят запасы, всегда один и тот же<span class="why">: сначала то, что испортится первым, потом то, что тает, и только потом то, что лежит годами.</span></p>
+      <div class="timeline">
+        <span class="tl-chip"><b>1</b> холодильник</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>2</b> морозилка</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>3</b> шкаф и консервы</span>
+      </div>
+      <p>Отдельно про запас на будущее — сколько чего держать дома заранее — в статье <a href="Запасы.html">«Запасы»</a>. Здесь только то, что делать с едой, которая уже есть.</p></div></details>
+
+    <p class="lead-warn opts-q">Что у вас за ситуация?</p>`,
+    options:[
+      {label:'Нет света — что спасать и в каком порядке', next:'nopower'},
+      {label:'Сомневаюсь: это ещё можно есть?', next:'check'},
+      {label:'Экономия. Мало еды — как растянуть', next:'ration'},
+      {label:'Еды нет совсем', next:'nofood'},
+      {label:'Младенцы, дети, больные, животные', next:'special'}
+    ],
+    afterOptions:`<details class="src-fold fold-m">
+      <summary>Проверено по официальным источникам (ноябрь 2026).</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Отключение света и потоп — <a href="https://www.fda.gov/food/buy-store-serve-safe-food/food-and-water-safety-during-power-outages-and-floods" target="_blank" rel="noopener">FDA, Food and Water Safety During Power Outages and Floods</a>.<br>
+          Сроки и таблица «выбросить / оставить» — <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" target="_blank" rel="noopener">FoodSafety.gov, Food Safety During Power Outage</a> · <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies" target="_blank" rel="noopener">USDA FSIS, Keep Your Food Safe During Emergencies</a> · USDA FSIS, Shelf-Stable Food Safety · <a href="https://www.cdc.gov/staph-food-poisoning/about/index.html" target="_blank" rel="noopener">CDC, About Staph Food Poisoning</a> · <a href="https://www.usda.gov/node/14596" target="_blank" rel="noopener">USDA, Ensure Food Safety When the Power Goes Out (2011)</a>.<br>
+          Плесень и зерно — <a href="https://www.fda.gov/food/natural-toxins-food/mycotoxins" target="_blank" rel="noopener">FDA, Mycotoxins</a>.<br>
+          Еда в ЧС, готовка, экономия — <a href="https://www.ready.gov/food" target="_blank" rel="noopener">Ready.gov, Food</a> · FEMA, Food and Water in an Emergency (FEMA&nbsp;477).<br>
+          Консервы и ботулизм — <a href="https://www.cdc.gov/botulism/prevention/home-canned-foods.html" target="_blank" rel="noopener">CDC, Home-Canned Foods</a> · <a href="https://cdc.gov/botulism/prevention/index.html" target="_blank" rel="noopener">CDC, Botulism Prevention</a> · <a href="https://www.cdc.gov/botulism/treatment/" target="_blank" rel="noopener">CDC, Treatment of Botulism</a> · <a href="https://nchfp.uga.edu/how/can/general-information/identifying-and-handling-spoiled-canned-food/" target="_blank" rel="noopener">NCHFP, Identifying and Handling Spoiled Canned Food</a>.<br>
+          Кормление младенцев в ЧС — <a href="https://www.cdc.gov/infant-feeding-emergencies-toolkit/php/powdered-infant-formula.html" target="_blank" rel="noopener">CDC, Infant and Young Child Feeding in Emergencies</a> · <a href="https://www.fda.gov/consumers/consumer-updates/infant-formula-safety-dos-and-donts" target="_blank" rel="noopener">FDA, Infant Formula: Safety Do's and Don'ts</a> · <a href="https://cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html" target="_blank" rel="noopener">CDC, Infant Formula Preparation and Storage</a> · <a href="https://www.cdc.gov/infant-feeding-emergencies-toolkit/php/cup-feeding.html" target="_blank" rel="noopener">CDC, Cup Feeding Infants During Emergencies</a> · <a href="https://www.cdc.gov/cronobacter/about/index.html" target="_blank" rel="noopener">CDC, About Cronobacter</a> · <a href="https://www.fda.gov/food/infant-formula-homepage/infant-formula-information-parents-caregivers" target="_blank" rel="noopener">FDA, Infant Formula Information for Parents &amp; Caregivers</a>.<br>
+          Обезвоживание у детей — <a href="https://www.healthychildren.org/english/health-issues/injuries-emergencies/pages/dehydration.aspx" target="_blank" rel="noopener">AAP (HealthyChildren.org), Signs of Dehydration in Infants &amp; Children</a> · <a href="https://www.healthychildren.org/English/ages-stages/baby/diapers-clothing/Pages/Diarrhea-in-Babies.aspx" target="_blank" rel="noopener">AAP (HealthyChildren.org), Diarrhea in Babies</a>.<br>
+          Низкий сахар при диабете — <a href="https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html" target="_blank" rel="noopener">CDC, Treatment of Low Blood Sugar</a> · <a href="https://diabetes.org/sites/default/files/2025-04/Severe-Hypoglycemia-Patient-2025-4-22-25.pdf" target="_blank" rel="noopener">ADA, Hypoglycemia Guidelines (2025)</a>.<br>
+          Возвращение еды после голода — ASPEN, Consensus Recommendations for Refeeding Syndrome (Nutrition in Clinical Practice, 2020).
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== НЕТ СВЕТА ===================== */
+  nopower: {
+    type:'terminal', sev:'action', badge:'Нет света — что спасать',
+    title:'Сначала холодильник, потом морозилка, потом шкаф',
+    body:`<div class="step-call"><span class="num">1</span><div class="tx"><span class="kv-b">Еду из холодильника съешьте в первые 4 часа.</span> Всё, что портится быстрее всего: готовая еда, молочное, открытые банки, нарезанные овощи и фрукты. <span class="why">Это ваша ближайшая еда, а не то, что вы будете беречь.</span></div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><span class="kv-b">Морозилка — следом.</span> Не открывайте её, пока не доели холодильник. Мясо и рыбу, <span class="kv-b">в которых ещё есть кристаллы льда</span>, готовьте сразу и полностью — недоготовленное «на потом» опаснее всего. <span class="kv-b">Льда не осталось, а термометра в морозилке нет или он показывает выше +4&nbsp;°C, — выбросьте.</span></div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><span class="kv-b">Консервы и сухое — в последнюю очередь.</span> Они никуда не денутся. Тратить их, пока в холодильнике пропадает еда, — самая частая ошибка первых суток.</div></div>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Что выбросить и когда</summary>
+    <div class="callout-body"><ul>
+      <li>Свет вернулся <span class="kv-b">меньше чем через 4 часа</span>, дверь не открывали — всё в порядке, ничего выбрасывать не нужно.</li>
+      <li>Света не было <span class="kv-b">дольше 4 часов</span> — скоропортящееся из холодильника выбрасывают: мясо, птица, рыба, яйца, молоко и молочное, готовая еда и остатки, нарезанные овощи и фрукты, мягкие сыры.</li>
+      <li>Любой скоропортящийся продукт, простоявший <span class="kv-b">2 часа при комнатной температуре</span> (в жару выше 32 °C — 1 час), считается испорченным.</li>
+      <li>Из морозилки: <span class="hl-calm">в продукте остались кристаллы льда или термометр в морозилке показывает +4 °C и ниже</span> — можно готовить или заморозить снова<span class="why"> (вкус пострадает, безопасность — нет).</span> Льда не осталось, а термометра нет или он показывает выше +4 °C, — выбросить<span class="why">: на ощупь +3 °C не отличить от +10 °C.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Не пробуйте еду на вкус, чтобы проверить</strong>
+      <p style="margin:0">Опасные бактерии и их токсины часто не меняют ни запах, ни вкус, ни вид. <span class="why">Разогрев и кипячение убивают бактерии, но <span class="kv-b">не разрушают часть токсинов</span>, которые те уже успели выделить, — и даже этой части хватает, чтобы отравиться.</span> Переварить испорченное «до безопасности» невозможно. Сомневаетесь — выбрасывайте.</p></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Как растянуть холод</summary>
+    <div class="callout-body"><ul>
+      <li>Пока свет есть, заполните пустое место в морозилке бутылками с водой — <span class="kv-b">полная морозилка держит холод вдвое дольше полупустой</span><span class="why">, а лёд потом станет питьевой водой.</span></li>
+      <li>Пока свет есть, <span class="kv-b">сдвиньте продукты в морозилке в плотную кучу</span> — так они охлаждают друг друга.</li>
+      <li>Если света не будет больше 4 часов — <span class="kv-b">переложите скоропортящееся в сумку-холодильник</span> (или термопакет) со льдом или замёрзшими бутылками из морозилки и берите еду оттуда, а большой холодильник не открывайте.</li>
+      <li>Термометр внутри холодильника (+4 °C и ниже) и морозилки (−18 °C и ниже) — единственный надёжный способ понять, что происходит внутри, не открывая дверь надолго.</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Что переживёт отключение, а что выбросить</summary><div class="callout-body"><div class="duo">
+      <div class="yes"><span class="h">Переживёт отключение</span>Масло и маргарин, твёрдые сыры, хлеб и выпечка без крема и без начинки из мяса, творога или яиц, свежие целые овощи и фрукты, сухофрукты и орехи, джемы, мёд, кетчуп, горчица, соленья, растительное масло, крупы, консервы в целых банках (кроме пресервов — сельди и кильки в банках из холодильника).</div>
+      <div class="no"><span class="h">Выбросить после 4 часов</span>Мясо, птица, рыба, морепродукты, яйца и всё с яйцом, молоко, творог, сметана, мягкий сыр, готовые блюда и остатки, открытые банки, нарезанные овощи и фрукты, тесто, торты, пирожные и пироги с кремом, мясом, творогом или яйцом.</div>
+    </div></div></details>
+
+    <details class="expand"><summary>Зима за окном — можно вынести на балкон?</summary>
+      <div class="expand-body">
+        <p>Можно, но с оговорками. Балкон — не холодильник: солнце через стекло нагревает его даже в мороз, а ночью температура падает. Еда, которая то оттаивает, то замерзает, портится быстрее.</p>
+        <p>Работает так: держите в тени и на сквозняке, в закрытой таре (иначе до еды доберутся птицы, грызуны, кошки). Замороженное проверяйте так же, как в морозилке: в продукте есть кристаллы льда — можно готовить или заморозить снова; <span class="hl-danger">льда не осталось — выбросить.</span></p>
+        <p><span class="kv-b">Надёжнее морозить на балконе не еду, а воду:</span> выставьте пластиковые бутылки с водой, налитой не до горлышка, или кастрюли с водой, а замёрзшие бутылки и лёд перекладывайте в холодильник или морозилку разом, за одно быстрое открывание<span class="why"> — так еда лежит в закрытом холоде, без солнца и перепадов, и до неё не доберутся животные.</span></p>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Мангал, угольный гриль, туристическая горелка и генератор в помещении убивают угарным газом</strong>Даже в гараже, даже при открытом окне. Используйте их только на улице.</div>
+    <div class="art-row"><a class="art-link" href="../block_02_chs/Массовое_отключение_электричества.html">Открыть «Массовое отключение электричества»${ARROW}</a></div>`
+  },
+
+  /* ===================== МОЖНО ЛИ ЭТО ЕСТЬ ===================== */
+  check: {
+    type:'choice', sev:'caution', tel:true, badge:'Сомневаюсь: это ещё можно есть?',
+    title:'Правило одно: сомневаетесь — выбрасывайте',
+    body:`<div class="inline-callout critical"><strong>Никогда не пробуйте на вкус</strong>
+      <p style="margin:0">Токсин ботулизма нельзя увидеть, унюхать или распознать по вкусу, а <span class="kv-b">даже крошечная проба может убить.</span> Это касается и заводских консервов, и домашних банок. <span class="why">Проверка «лизнуть и решить» не работает ни для чего.</span></p></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Почему не верить запаху и виду</summary><div class="callout-body"><p>Нормальный запах и вид ещё не значат, что еду можно есть. <span class="why">Часть опасных бактерий не меняет ни цвет, ни запах, а часть безобидных изменений (потемневший срез, помутневший рассол от специй) пугает зря.</span> Поэтому ориентируйтесь на признаки ниже, а не на ощущения.</p></div></details>
+
+    <p class="lead-warn">Что именно вызывает сомнение?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🥫 Консервная банка', next:'c_can'},
+      {label:'🫙 Домашние заготовки', next:'c_home'},
+      {label:'🥩 Мясо, рыба, молочное, готовая еда', next:'c_perish'},
+      {label:'🍞 Плесень, крупы, хлеб, мука', next:'c_dry'},
+      {label:'🌊 Еду залило водой', next:'c_flood'}
+    ]
+  },
+
+  c_can: {type:'terminal', sev:'danger', badge:'Консервы',
+    title:'Целая банка консервов — безопасна годами. Повреждённая — нет',
+    body:`<details class="inline-callout danger accordion" open><summary>Выбросить, не открывая и не пробуя, если банка:</summary>
+    <div class="callout-body"><ul>
+      <li>вздулась — крышка или дно выпуклые, пружинят под пальцем;</li>
+      <li>подтекает, есть прокол, трещина, сорванный шов;</li>
+      <li>проржавела насквозь (поверхностный налёт ржавчины, который стирается, — не страшно);</li>
+      <li>помята по шву, с острым заломом или так глубоко, что во вмятину ложится палец;</li>
+      <li>при открывании шипит, брызжет, пенится;</li>
+      <li>внутри плесень, чужой цвет, странный запах.</li>
+    </ul></div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Что с целыми банками</summary><div class="callout-body"><p>На банке написано «хранить в холодильнике» или указана температура хранения не выше +5 °C (например, «от −8 до 0 °C», «от 0 до +5 °C») — это не консервы, а пресервы.<span class="why"> Их не стерилизуют; чаще всего это сельдь или килька в масле или рассоле.</span> <span class="kv-b">Оценивайте их как скоропортящееся:</span> 2 часа в тепле (в жару — час) или 4 часа в холодильнике без света — выбросить.</p>
+    <p>Всё остальное — рабочий запас. Заводские консервы в целой банке остаются безопасными очень долго<span class="why">: срок на банке — это про вкус, цвет и витамины, а не про безопасность. Лучшее качество держится 1–1,5 года у кислых консервов (томаты, фрукты) и 2–5 лет у мяса, рыбы и овощей, дальше еда просто становится скучнее.</span></p></div></details>
+    <details class="inline-callout caution accordion fold-m" open><summary>После вскрытия</summary><div class="callout-body">Открытая банка живёт по правилам обычной еды: в тепле — 2 часа, в холоде — как готовое блюдо. <span class="kv-b">Не оставляйте еду в открытой жестяной банке надолго</span> — переложите в стекло или пластик.</div></details>`},
+
+  c_home: {type:'terminal', sev:'danger', badge:'Домашние банки',
+    title:'Главный источник ботулизма — домашние заготовки',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Какие заготовки опасны и что с ними делать</summary><div class="callout-body"><p>Опасны прежде всего <span class="kv-b">малокислотные заготовки</span>: грибы, мясо, рыба, тушёные овощи, кабачковая икра, фасоль, зелёный горошек. В сладком и кислом (варенье, компоты, маринады с уксусом) ботулизм почти не встречается.</p>
+    <ul>
+      <li>Вздулась или сорвана крышка, банка «стрельнула», рассол помутнел и пузырится без причины, есть плесень или чужой запах — <span class="hl-danger">выбросить, не пробуя и по возможности не вскрывая.</span></li>
+      <li><span class="kv-b">Не давайте подозрительное животным</span> — для них это так же смертельно.</li>
+      <li>Разлилось — наденьте перчатки и залейте пятно раствором: 1 стакан отбеливателя без отдушки (5% гипохлорита натрия) на 5 стаканов воды. Через 30 минут вытрите бумажными полотенцами и выбросьте их, руки вымойте с мылом.</li>
+    </ul></div></details>
+    <details class="inline-callout caution accordion" open><summary>Правило, которое спасает жизнь без всяких приборов</summary><div class="callout-body"><p>Банку закатывали без <span class="rst-reveal"><span class="rst-reveal-t">автоклава</span><span class="rst-reveal-body">аппарата для консервирования, где банки под давлением нагреваются до 116–121 °C (в кастрюле с водой — не выше 100 °C)</span></span>, или вы не уверены, что в автоклаве её держали столько, сколько велит рецепт, — грибы, мясо, рыбу, тушёные овощи, кабачковую икру, фасоль и горошек <span class="kv-b">не ешьте даже после кипячения.</span> <span class="rst-reveal"><span class="rst-reveal-t">Почему?</span><span class="rst-reveal-body">без автоклава — или в автоклаве, но меньше нужного, — банка не прогревается так, чтобы погибли споры ботулизма: они прорастают, и бактерии копят в банке токсин. Кипячение перед едой — запасная защита для банок, закатанных правильно, а не главная.</span></span></p>
+    <p>Заготовки, закатанные в автоклаве строго по рецепту, и домашние томаты перед едой <span class="kv-b">кипятят 10 минут</span> — даже если банка выглядит идеально. Кипячение разрушает токсин ботулизма, но это запасная защита, а не главная. Высоко в горах добавляйте по минуте на каждые 300 метров над уровнем моря.</p></div></details>
+    <div class="inline-callout danger"><strong>Признаки отравления ботулизмом</strong>
+      <p>Двоится в глазах, опускаются веки, сухость во рту, трудно глотать и говорить, нарастающая слабость. Это не «пищевое расстройство», а <span class="kv-b">неотложное состояние — счёт идёт на часы.</span> Заметили хоть один признак — <span class="kv-b">сразу звоните <a class="brn-tel" href="tel:112">112</a></span>: лекарство от ботулизма останавливает паралич, но не возвращает то, что уже отнялось.</p></div>
+    <div class="art-row"><a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a>
+    <a class="art-link" href="Консервация.html">Открыть «Консервация»${ARROW}</a></div>`},
+
+  c_perish: {type:'terminal', sev:'caution', badge:'Скоропортящееся',
+    title:'Здесь решает не вид, а время в тепле',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Когда выбрасывать</summary><div class="callout-body"><ul>
+      <li>Простояло <span class="kv-b">2 часа и больше в тепле</span> (в жару — час) — выбросить, как бы хорошо оно ни выглядело.</li>
+      <li>Провело <span class="kv-b">больше 4 часов</span> в холодильнике без света — выбросить.</li>
+      <li>Слизь на поверхности, серый или зеленоватый оттенок мяса, запах аммиака, кислый или тухлый дух, вздувшаяся упаковка — выбросить сразу, независимо от времени.</li>
+      <li>Молоко свернулось, творог горчит, сметана расслоилась и пахнет кисло-горько — выбросить.</li>
+    </ul></div></details>
+    <details class="inline-callout caution accordion" open><summary>Чего делать нельзя</summary><div class="callout-body">Нельзя «переварить» сомнительное мясо или суп до безопасности: часть токсинов кипячение не разрушает, и даже её хватает, чтобы отравиться. Нельзя проверять на вкус. Нельзя скармливать испорченное собаке или кошке — <span class="kv-b">то, что опасно вам, опасно и им.</span></div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Оттаявшее — готовить или выбросить</summary><div class="callout-body"><p>Размораживали в работающем холодильнике — это обычная разморозка, готовьте как всегда. Света не было: в продукте ещё есть кристаллы льда или термометр в морозилке показывает +4 °C и ниже — приготовьте продукт прямо сейчас, целиком, и съешьте. Льда не осталось, а термометра нет или он показывает выше +4 °C — выбросьте: ни готовка, ни повторная заморозка его не спасут.</p></div></details>`},
+
+  c_dry: {type:'terminal', sev:'info', badge:'Сухое и плесень',
+    title:'С плесенью правило простое: мягкое — целиком в мусор',
+    body:`<details class="inline-callout caution accordion fold-m" open><summary>Плесень: что выбросить, что срезать</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Мягкое и влажное</span> — хлеб, выпечка, мягкий сыр, творог, йогурт, варенье, готовые блюда, мясо: плесень уходит вглубь невидимыми нитями. Выбрасывать весь продукт, а не срезать пятно.</li>
+      <li><span class="kv-b">Плотное и твёрдое</span> — твёрдый сыр, морковь, капуста, свёкла: можно срезать плесень с запасом <span class="kv-b">не меньше 2,5 см вокруг и вглубь,</span> нож не должен касаться самой плесени.</li>
+      <li><span class="kv-b">Не нюхайте заплесневевшее вблизи</span> — споры попадают в дыхательные пути.</li>
+    </ul></div></details>
+    <details class="inline-callout info accordion fold-m" open><summary>Крупы, мука, макароны</summary>
+    <div class="callout-body"><ul>
+      <li>Жучки, личинки, паутинка, комки, сырость, затхлый запах — выбросить.</li>
+      <li>Прогорклый запах (овсянка, пшено, цельнозерновая мука, орехи, старое масло) — это окислившийся жир. Скорее противно, чем опасно<span class="why">, но такая еда теряет витамины и портит вкус всего блюда.</span></li>
+      <li>Признаков порчи нет — готовьте как обычно. Испорченную крупу не спасти ни просеиванием, ни долгой варкой<span class="why">: яды плесени варка не убирает.</span></li>
+    </ul></div></details>`},
+
+  c_flood: {type:'terminal', sev:'danger', badge:'Залило водой',
+    title:'Вода из потопа — это канализация, топливо и химия',
+    body:`<details class="inline-callout danger accordion" open><summary>Всё, что не в герметичной таре и контактировало с водой, — выбросить</summary>
+    <div class="callout-body"><ul>
+      <li>Не спасти банки и бутылки с крышками-закрутками, защёлками, кольцами-открывашками, обжимными пробками, а также картонные упаковки соков, молока и детского питания, мешки с крупой, домашние банки. Их невозможно отмыть по-настоящему.</li>
+      <li>Можно спасти: неповреждённые заводские банки из цельного металла и герметичные <span class="rst-reveal"><span class="rst-reveal-t">реторт-пакеты</span><span class="rst-reveal-body">мягкие запаянные пакеты из фольги с едой долгого хранения: соком, рыбой, готовыми кашами</span></span>.</li>
+    </ul></div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Как спасти уцелевшие банки</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Снять этикетки</span>, стереть грязь и ил.</li>
+      <li><span class="kv-b">Вымыть с мылом</span>, ополоснуть чистой водой.</li>
+      <li>Продезинфицировать: <span class="kv-b">прокипятить 2 минуты</span> либо замочить на 15 минут в растворе — 250 мл (стакан) отбеливателя без отдушки (5% гипохлорита натрия) на 19 литров воды (почти два ведра по 10 литров).</li>
+      <li><span class="kv-b">Просушить на воздухе не меньше часа</span>, подписать маркером, что внутри, и срок годности. Съесть в первую очередь.</li>
+    </ul></div></details>
+    <details class="inline-callout caution accordion fold-m" open><summary>Не забудьте про посуду</summary><div class="callout-body">Кастрюли, тарелки, столовые приборы и <span class="kv-b">консервный нож</span> тоже вымыть и продезинфицировать: 1 столовая ложка (15 мл) отбеливателя на 4 литра воды, 15 минут. Грязной открывалкой вы заносите всё обратно в чистую банку.</div></details>
+    <div class="art-row"><a class="art-link" href="Вода.html">Открыть «Вода»${ARROW}</a>
+    <a class="art-link" href="Фильтрация_воды.html">Открыть «Фильтрация воды»${ARROW}</a></div>`},
+
+  /* ===================== ЕДЫ МАЛО ===================== */
+  ration: {
+    type:'terminal', sev:'action', badge:'Экономия',
+    title:'Еду делить можно. Воду — нет',
+    body:`<div class="duo">
+      <div class="yes"><span class="h">Еду — можно</span>Здоровый взрослый при сниженной активности долго держится на половине привычного рациона. Делить и растягивать еду — нормальная стратегия.</div>
+      <div class="no"><span class="h">Питьевую воду — нет</span>Не урезайте себе питьё, чтобы «хватило подольше». Пейте столько, сколько нужно сегодня, и параллельно ищите воду. Беречь воду — значит меньше двигаться и не перегреваться, а не терпеть жажду.</div>
+    </div>
+
+    <div class="kv-call"><span class="big">2000 ккал</span><span class="cap">обычная норма взрослого в сутки</span></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Как растянуть еду</summary><div class="callout-body"><ul>
+      <li>Считайте <span class="kv-b">калории на этикетках, а не тарелки.</span> <span class="why">Полка макарон и полка овощных консервов дают совершенно разное количество энергии.</span></li>
+      <li>Хотя бы раз в день ешьте полноценно<span class="why">: организму нужна не только энергия, но и белок с жиром.</span></li>
+      <li>Первым едят то, что портится, а не то, что вкуснее. Это единственный способ ничего не потерять.</li>
+      <li><span class="hl-caution">Детям, беременным, кормящим и больным порции не урезают.</span> <span class="why">У них нет запаса, на котором можно продержаться, и последствия наступают за дни, а не за недели.</span></li>
+      <li>Меньше двигаться, не мёрзнуть и не перегреваться — это экономит и еду, и воду.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Если воды мало — меньше солёного, жирного и белкового</summary><div class="callout-body">Соль, много белка и много жира <span class="kv-b">увеличивают потребность в воде.</span> Когда воды в обрез, выигрывают консервы с жидкостью, супы, каши, овощи, несолёные крекеры и цельнозерновые хлопья. Сухой солёный паёк без воды работает против вас.</div></details>
+
+    <details class="expand"><summary>Что не стоит готовить, когда воды мало</summary>
+      <div class="expand-body">
+        <p>Макароны, сухая крупа и бобовые съедают воду дважды: сначала на варку, потом на мытьё посуды. Если воду брать неоткуда — это худший выбор в запасе, каким бы дешёвым он ни был.</p>
+        <p>Что работает вместо них: консервы, которые едят прямо из банки, каши и пюре быстрого приготовления (заливаются малым объёмом кипятка), готовые супы, сухофрукты, шоколад. <span class="kv-b">Воду от варки не выливайте</span> — это бульон и питьё.</p>
+        <p>Одноразовая посуда, фольга и пакеты для варки экономят воду не хуже, чем выбор продуктов: посуду можно не мыть вообще.</p>
+      </div>
+    </details>
+
+    <div class="inline-callout info"><p>Сколько именно запасать заранее и в каких пропорциях — в «Запасах». Где взять воду, когда своя кончилась, — в «Воде».</p>
+    <div class="art-row"><a class="art-link" href="Запасы.html">Открыть «Запасы»${ARROW}</a>
+    <a class="art-link" href="Вода.html">Открыть «Вода»${ARROW}</a></div></div>`
+  },
+
+  /* ===================== ЕДЫ НЕТ ===================== */
+  nofood: {
+    type:'terminal', sev:'caution', tel:true, badge:'Еды нет',
+    title:'Голод переносится дольше, чем кажется. Жажда — нет',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Расставьте приоритеты правильно</summary><div class="callout-body">Здоровый человек живёт без еды много дней и сохраняет способность действовать. Без воды — считанные. <span class="kv-b">Пока нет еды, главное — вода, тепло и безопасность,</span> а не поиск пропитания любой ценой.</div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Где еда появляется первой</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Люди рядом.</span> Соседи, родня, подъезд, двор. Общий котёл на несколько семей выгоднее, чем несколько тайных заначек<span class="why">: экономится топливо, вода и время, а еда съедается до того, как испортится.</span></li>
+      <li><span class="kv-b">Пункты выдачи и штабы.</span> Школы, спорткомплексы, храмы, администрация. Где они, скажет радиоприёмник на батарейках, даже когда интернета и связи нет.</li>
+      <li><span class="kv-b">Магазины.</span> Ближайший работает и дорога безопасна — сходите. В очередь у дальнего магазина, не зная, осталась ли там еда, не вставайте<span class="why">: потеряете день и силы.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Чего не делать от голода</strong>
+      Не пробовать незнакомые растения и грибы наугад — без врача отравление добьёт быстрее голода. Не подбирать павших и явно больных животных. Не есть вздутые банки и найденную еду неизвестного происхождения. <span class="kv-b">Голодный человек склонен рисковать сильнее обычного</span> — помните об этом.</div>
+
+
+    <details class="expand"><summary>Почти не ели 5 дней и дольше — как снова начинать есть</summary>
+      <div class="expand-body">
+        <p><span class="hl-danger">После долгого голода первые дни нормального питания опаснее самого голода.</span> Организм перестроился, и резкий обильный приём пищи вызывает срыв обмена веществ — это состояние убивает людей уже после спасения.</p>
+        <p>Что делать, когда еда появилась: начинать с малого. Маленькие порции простой тёплой еды каждые несколько часов, а не «наесться наконец». Первые дни — жидкое и лёгкое: бульон, разваренная каша. <span class="rst-reveal"><span class="rst-reveal-t kv-b">Сахар и сладкое специально не добавляйте</span><span class="rst-reveal-body">они, как и любые углеводы, съеденные помногу за раз (каша и хлеб тоже), запускают этот срыв: организм уводит в клетки калий и фосфор, которых после голода и так мало, и отсюда сбои сердца и дыхания. Поэтому и кашу дают понемногу</span></span>. Наращивать объём постепенно, в течение нескольких дней.</p>
+        <p>Тревожные признаки в первые дни после начала еды: человек не понимает, где он, сильная слабость мышц, одышка, отёки ног и лица, судороги, перебои в сердце. <span class="kv-b">Заметили хоть один признак — звоните <a class="brn-tel" href="tel:112">112</a></span>; связи нет — везите к врачу, если есть хоть какой-то.</p>
+        <p>Осторожнее всего — с детьми, пожилыми и очень истощёнными. Им еду возвращают медленнее всех. <span class="kv-b">Человек почти не ел больше недели или очень истощён — покажите его врачу как можно скорее,</span> не дожидаясь тревожных признаков, а пока врача нет, кормите по правилам выше. <span class="rst-reveal"><span class="rst-reveal-t">Зачем, если ему пока хорошо?</span><span class="rst-reveal-body">срыв начинается без предупреждения в первые дни еды. Врач проверит по анализу крови калий и фосфор и даст витамин B1 (тиамин): после голода его почти не остаётся, а еда расходует его быстро.</span></span></p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ОСОБЫЕ КАТЕГОРИИ ===================== */
+  special: {
+    type:'choice', sev:'info', tel:true, badge:'Младенцы, дети, больные, животные',
+    title:'Кому нельзя «то же, что всем»',
+    body:`<details class="inline-callout special accordion fold-m" open><summary>Это те, кого забывают первыми</summary><div class="callout-body">В любой чрезвычайной ситуации взрослые распределяют еду по привычке «поровну». Для четырёх категорий ниже «поровну» означает вред. Их запас планируйте отдельно и урезайте последним.</div></details>
+
+    <p class="lead-warn">Кого кормим?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'👶 Младенец до года', next:'s_baby'},
+      {label:'🧒 Ребёнок от года до школы', next:'s_child'},
+      {label:'🤒 Больной, пожилой, беременная', next:'s_ill'},
+      {label:'🐕 Кошка или собака', next:'s_pet'}
+    ]
+  },
+
+  s_baby: {type:'terminal', sev:'danger', badge:'Младенец',
+    title:'Грудное молоко — самое безопасное, что есть в ЧС',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Как кормить младенца</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Кормите грудью и кормите чаще.</span> <span class="why">Стресс не «сжигает» молоко: чем чаще ребёнок у груди, тем больше молока вырабатывается. Молоко не требует ни воды, ни посуды, ни кипятка и защищает от кишечных инфекций именно тогда, когда вокруг грязно.</span></li>
+      <li>Если приложить к груди невозможно — <span class="kv-b">сцеживайте руками</span>, этому можно научиться за несколько попыток.</li>
+      <li><span class="kv-b">Готовая жидкая смесь безопаснее порошковой.</span> Она стерильна и не требует воды. Детям младше 2 месяцев, недоношенным и ослабленным в ЧС она особенно нужна: порошок не стерилен.</li>
+      <li>Порошковую смесь разводят только бутилированной или прокипячённой и остуженной водой, строго по инструкции на упаковке. Исключение — ребёнок младше 2 месяцев, недоношенный или ослабленный: для него вскипятите воду, подождите около 5 минут и разведите порошок, пока вода ещё горячая, затем остудите бутылочку под холодной водой — капля на запястье должна быть тёплой, а не горячей.</li>
+      <li><span class="kv-b">Холодильника нет — разводите смесь перед каждым кормлением.</span> Разведённую смесь скормите в течение 2 часов. Ребёнок начал есть из бутылочки — докормите из неё в течение часа, но не позже 2 часов после разведения. Остатки после кормления выбросьте<span class="why">: смесь со слюной ребёнка — среда для бактерий, на потом её не оставляют.</span></li>
+    </ul></div></details>
+    <div class="inline-callout critical"><strong>Никогда не разбавляйте смесь сильнее, чем написано</strong>
+      Попытка растянуть банку водой — одна из самых частых смертельных ошибок в ЧС. Лишняя вода вымывает натрий: <span class="kv-b">судороги, отёк мозга, кома, смерть.</span> Плюс ребёнок недополучает калории и слабеет. Лучше меньше кормлений полноценной смесью, чем много разбавленной.</div>
+    <details class="inline-callout caution accordion" open><summary>И не готовьте смесь сами</summary><div class="callout-body">«Домашние смеси» из молока, круп и сахара не покрывают потребности младенца и приводят к тяжёлым осложнениям. Коровье и козье молоко, каша, бульон и вода — не замена смеси до года. Своей марки нет — подойдёт другая марка, если совпадают возраст и <span class="rst-reveal"><span class="rst-reveal-t">вид смеси</span><span class="rst-reveal-body">основа: обычную молочную меняют на обычную молочную, соевую — на соевую</span></span>. <span class="kv-b">Врач назначил ребёнку лечебную смесь — обычной её не заменяйте</span>: может навредить. Ищите такую же лечебную смесь и врача. <span class="rst-reveal"><span class="rst-reveal-t">Как понять, что смесь лечебная?</span><span class="rst-reveal-body">её дают при аллергии на белок коровьего молока или при болезни обмена веществ; на банке обычно написано «лечебное» или «специализированное питание».</span></span></div></details>
+    <details class="expand"><summary>Если бутылочку нечем вымыть</summary>
+      <div class="expand-body">
+        <p>Бутылочка и соска, которые нечем как следует отмыть, заражают ребёнка <span class="rst-reveal"><span class="rst-reveal-t">кишечной инфекцией</span><span class="rst-reveal-body">понос и рвота, а от них младенец обезвоживается за часы. Ребёнку младше 2&nbsp;месяцев, недоношенному или ослабленному грозит ещё и редкая, но смертельно опасная бактерия кронобактер: она вызывает заражение крови (сепсис) и воспаление оболочек мозга (менингит), и примерно каждый пятый заболевший младенец умирает</span></span>. Замена, которую советуют врачи, — <span class="kv-b">кормление из чашки.</span> Подходит детям любого возраста, включая новорождённых и недоношенных.</p>
+        <p>Как: маленькая чистая чашечка или рюмка, ребёнок полусидя на руках, край чашки касается нижней губы, чашку наклоняют, пока молоко не коснётся губ, — и ждут. <span class="hl-danger">Не вливать в рот</span> — ребёнок сам лакает и глотает в своём темпе. Одноразовый стаканчик после кормления выбрасывают.</p>
+      </div>
+    </details>`},
+
+  s_child: {type:'terminal', sev:'caution', badge:'Ребёнок',
+    title:'Порции не урезают, еду выбирают знакомую',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Как кормить ребёнка</summary><div class="callout-body"><ul>
+      <li>У ребёнка нет запаса, на котором можно продержаться неделю. Его порция — последнее, что урезают в семье.</li>
+      <li><span class="kv-b">Знакомая еда важнее правильной.</span> <span class="why">В стрессе дети отказываются от незнакомого наотрез. Печенье, которое ребёнок ест, полезнее в этот момент, чем идеальная каша, которую он не ест.</span></li>
+      <li>Поить чаще и понемногу. Дети обезвоживаются быстрее взрослых и не всегда просят пить.</li>
+      <li>Еда — это ещё и режим: привычное время приёмов пищи заметно снижает панику у ребёнка.</li>
+    </ul></div></details>
+    <div class="inline-callout critical"><strong>Понос и рвота у маленького ребёнка — не «расстройство»</strong>
+      Обезвоживание развивается за часы. Тревожно, если есть хоть что-то из этого: сухой рот и язык, нет слёз при плаче, редкое мочеиспускание (сухой подгузник 6+ часов), запавшие глаза или родничок, вялость. <span class="kv-b">Отпаивать понемногу и постоянно</span> — по 1–2 чайные ложки (5–10 мл) каждые 5 минут, лучше <span class="rst-reveal"><span class="rst-reveal-t">раствором от обезвоживания</span><span class="rst-reveal-body">это не просто подсоленная вода. Лучше всего — порошок из аптеки (например, «Регидрон»), разведённый строго по инструкции на пакете. Аптечного нет — на 1 литр кипячёной остывшей воды или воды из запечатанной бутылки 6 чайных ложек сахара и половину чайной ложки соли, всё без горки</span></span>. Ребёнок стал очень сонным, руки и ноги похолодели или он не может пить — <span class="kv-b">сразу звоните <a class="brn-tel" href="tel:112">112</a></span>; связи нет — везите к врачу. <span class="rst-reveal"><span class="rst-reveal-t">Почему это срочно?</span><span class="rst-reveal-body">это признаки тяжёлого обезвоживания: ребёнку нужна капельница, дома её не поставить, а счёт идёт на часы.</span></span></div>
+    <div class="art-row"><a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a></div>`},
+
+  s_ill: {type:'terminal', sev:'caution', badge:'Больной и пожилой',
+    title:'Диета в ЧС не отменяется — она становится ещё важнее',
+    body:`<details class="inline-callout special accordion" open><summary>Диабет, аллергия, пожилые, беременные</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Диабет.</span> Пропуск еды при введённом инсулине или принятых таблетках может вызвать гипогликемию — опасно низкий сахар в крови. Признаки: дрожь, холодный пот, человек не понимает, где он, теряет сознание. Еда по расписанию важнее её состава. Быстрый сахар держите отдельно и всегда под рукой. Есть дрожь, холодный пот или человек не понимает, где он, а при этом он в сознании и может глотать, — <span class="kv-b">сразу дайте взрослому 1 столовую ложку сахара, растворённого в воде, или 120 мл сока (полстакана)</span>; ребёнку — столько, сколько велел его врач (обычно меньше). Через 15 минут не полегчало — дайте ещё столько же. Не легче и после второй порции — звоните <a class="brn-tel" href="tel:112">112</a>. Полегчало — пусть поест. <span class="rst-reveal"><span class="rst-reveal-t">Есть глюкометр?</span><span class="rst-reveal-body">измерьте сахар через 15 минут: ниже 3,9 ммоль/л — дайте ещё порцию, даже если полегчало.</span></span> Человек без сознания или не может глотать — звоните <a class="brn-tel" href="tel:112">112</a> и ничего не давайте ему в рот.</li>
+      <li><span class="kv-b">Аллергии и непереносимость.</span> <span class="why">Реакция на орехи, глютен, лактозу в ЧС не становится слабее.</span> Проверяйте состав всего, что приносят из пунктов выдачи.</li>
+      <li><span class="kv-b">Пожилые и лежачие.</span> <span class="why">Часто не просят ни еды, ни питья.</span> Предлагайте сами, регулярно, малыми порциями. Мягкая и жидкая еда — супы, каши, пюре, соки.</li>
+      <li><span class="kv-b">Беременные и кормящие.</span> Порции не урезают, воды нужно заметно больше обычного.</li>
+      <li>При рвоте и поносе главное — не еда, а питьё маленькими глотками, лучше <span class="rst-reveal"><span class="rst-reveal-t">раствором от обезвоживания</span><span class="rst-reveal-body">это не просто подсоленная вода. Лучше всего — порошок из аптеки (например, «Регидрон»), разведённый строго по инструкции на пакете. Аптечного нет — на 1 литр кипячёной остывшей воды или воды из запечатанной бутылки 6 чайных ложек сахара и половину чайной ложки соли, всё без горки</span></span>.</li>
+    </ul></div></details>
+    <div class="inline-callout info"><p>Запас лекарств постоянного приёма важнее запаса еды<span class="why">: при большинстве хронических болезней еда — вторая линия, а таблетки — первая.</span> Об этом отдельно в статье <a href="Запасы.html">«Запасы»</a> и в «Аптечке».</p>
+    <div class="art-row"><a class="art-link" href="Аптечка.html">Открыть «Аптечка»${ARROW}</a></div></div>`},
+
+  s_pet: {type:'terminal', sev:'info', badge:'Животные',
+    title:'Кошке голодать опаснее, чем собаке',
+    body:`<details class="inline-callout special accordion fold-m" open><summary>Корм и вода для кошки и собаки</summary><div class="callout-body"><ul>
+      <li><span class="hl-caution">Кошка, которая не ест несколько дней подряд, рискует получить тяжёлое поражение печени</span> — липидоз. <span class="why">Особенно если кошка была упитанной. Это не «проголодается — поест»: состояние само себя поддерживает и без лечения может убить.</span> Корм для кошки — приоритет, а не остаток.</li>
+      <li>Собаки переносят голод легче, но воды им нужно много: ориентир — около 60 мл на килограмм веса в сутки. Собаке весом 20 кг — примерно 1,2 литра, кошке — 200–300 мл.</li>
+      <li>Резкая смена корма даёт понос<span class="why"> — а понос без ветеринара и при нехватке воды опасен сам по себе.</span> Меняйте корм постепенно, если есть чем.</li>
+      <li><span class="kv-b">Не поите животных водой из потопа и луж</span> и не давайте им заведомо испорченную еду.</li>
+    </ul></div></details>
+    <div class="inline-callout critical"><strong>Со стола — не всё</strong>
+      Для кошек и собак ядовиты: <span class="kv-b">лук и чеснок, шоколад, виноград и изюм, ксилит</span> (подсластитель в жвачке и «диетических» продуктах), <span class="kv-b">кофе, алкоголь.</span> Кости варёной птицы дают осколки. Солёное и жирное со стола вызывает панкреатит.</div>
+    <div class="inline-callout info"><p>Официальная рекомендация — держать дома двухнедельный запас корма и воды на каждое животное, отдельно от человеческого. Подробнее — в <a href="Запасы.html">«Запасах»</a>.</p></div>`}
+};
+
+/* Подписи для шкалы слева. Пункты аккордеона (c_can, s_baby и т.д.) сюда не входят
+   намеренно: аккордеон разворачивается внутри карточки и в историю шагов не попадает. */
+const RAIL_LABELS = {
+  start:'Еда',
+  nopower:'Нет света',
+  check:'Проверка',
+  ration:'Экономия',
+  nofood:'Еды нет',
+  special:'Особый случай'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39, N-43) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). Донор кода — «Пожар». */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Хвосты, стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух —
+     ни одной метки на месте, одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост,
+     и в метку: по нему метка раскрывает СВОЙ хвост. В режиме «подробно» метки не вставляются. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (плашка источников и N-43) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   Подписка с проверкой (T-44): у MediaQueryList метод addEventListener есть только с Safari 14,
+   в старых браузерах вызов без проверки роняет скрипт до первой отрисовки. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и пункты аккордеона касание
+   не перехватывают. Вешается ОДИН раз при старте: панель не пересоздаётся, меняется только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+/* N-43: на широком экране заголовок плоской сноски не сворачивает её — там это прежний div. */
+function bindFlatFold(panel){ panel.addEventListener('click', e => { if(!isNarrow() && e.target.closest('details.fold-flat > summary')) e.preventDefault(); }); }
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует именно его — страница летит к новой карточке около 0,4 с. Помощник
+   гасит smooth инлайновым стилем на время одного прыжка и возвращает как было. Строка
+   void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+/* Верх новой карточки: на телефоне — сама карточка, на ПК — верх страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход вперёд (кнопка выбора, шаг шкалы, «Начать заново»): страница встаёт
+   к верху новой карточки, иначе новая карточка открывалась бы там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Только среди видимых;
+   двух опор на один адрес в статье нет, near оставлен на случай, если они появятся. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ (T-31): страница встаёт к той кнопке, по которой читатель ушёл,
+   примерно на треть экрана сверху, но не выше верха карточки. Одинаково в панели телефона
+   и в действиях карточки на ПК. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение». */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы. На широком экране панель скрыта CSS-ом.
+   tel:true — карточка, где статья сама решает звонить: здесь две развилки, чьи пункты велят
+   звонить 112, и карточка «Еды нет» (с 03.11.2026; форма «Пожара»; урок «Пандемии» — развилка получает поле по тексту пунктов). */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Аккордеон-список — общие классы N-19 (.acc-*) из style.css, локального CSS не требует. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+bindFlatFold(document.getElementById('panel'));
+/* Раскрывашка в строке (.rst-reveal): касание по слову открывает и закрывает справку. Дописанный текст
+   меняет высоту пункта аккордеон-списка, а она зафиксирована, — без пересчёта справка обрезалась бы. */
+document.getElementById('panel').addEventListener('click', e => {
+  const t = e.target.closest('.rst-reveal-t');
+  if(!t) return;
+  t.parentNode.classList.toggle('is-open');
+  const item = t.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+});
+render(false);
+</script>
+
+</body>
+</html>

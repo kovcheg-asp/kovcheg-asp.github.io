@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Самозащита — что взять и как применять — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ. Копии из «Пожара» и «Защиты от режима»; в общем style.css их нет,
+     переносить только целиком. Блок 06: prep, nohelp и N-24 не заводятся — адресата нет (журнал 20.09.2026).
+     Пересборка 25.09.2026: экран = средство защиты, три блока на экране; N-21 и .subfold сняты — в статье их нет.
+     26.09.2026: экран про собак и зверей (узел animals) снят по решению владельца — до его решения, как подать тему бережнее к животным.
+     17.10.2026, правка после проверки (замечания владельца): .callout-light снят со всех рамок-списков; «Как применять» и три блока
+     «…чем опасны» свёрнуты на всех ширинах (fold-m у них снят); «где опасны», «кому опасен», «чем опасны» в заголовках красным —
+     исключение владельца. 23.10.2026: заголовок экрана gun — «Из огнестрельного оружия для самообороны…» (ответ владельца). */
+
+
+
+  /* a.brn-tel (Г-15) — номер прямо в строке, цвет наследуется, нажимаемость показывает подчёркивание. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* Список внутри цветной сноски слипается с выводом над ним (Д-15). */
+  .panel .body .inline-callout > ul{margin-top:9px;}
+
+  /* Задача T-13: у .options нет нижнего отступа, и плашка из afterOptions встаёт вплотную к кнопкам. */
+  .panel .options{margin-bottom:24px;}
+
+  /* .opt-cap — подпись группы кнопок выбора (копия из «Воды» / «Защиты от режима»). */
+  .panel .options .opt-cap{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft);padding:4px 0 2px;}
+  .panel .options .opt-cap.next{margin-top:18px;}
+
+  /* Раскрывашка в строке (Б-5, Д-20) в редакции Д-31 и Д-34: пунктир белый, подложка раскрытой части
+     нейтральная, триггер после раскрытия подсвечен ярче тела справки. Разделитель — отступ, не тире. */
+  .panel .body .fr-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .fr-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .fr-reveal.is-open > .fr-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .fr-reveal > .fr-reveal-body{display:none;}
+  .panel .body .fr-reveal.is-open > .fr-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .fr-alt — та же раскрывашка отдельной строкой со знаком ↳: фраза-«антоним» под советом (В-16). */
+  .panel .body .fr-alt{display:block;margin-top:7px;}
+  .panel .body .fr-alt > .fr-reveal-t::before{content:"\21B3 ";color:var(--ink-soft);}
+
+  /* Д-31 (T-17): ссылка на другую статью — сплошная линия и стрелка ↗; пунктир зарезервирован
+     за раскрывашкой. Плашка источников не попадает под правило по [target]. */
+  .panel .body .card-link,
+  .panel .body a[href$=".html"]:not([target]){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body .card-link::after,
+  .panel .body a[href$=".html"]:not([target])::after{content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):hover{color:var(--ink);}
+
+  /* Задача T-46: полоса срочности переносила правый элемент под текст на 1000–1200 px. */
+  .emergency-strip .bar{flex-wrap:nowrap;}
+  .emergency-strip .bar > span{flex:1 1 auto;min-width:0;}
+
+  /* .src-fold — плашка источников за одной строкой; атрибут open ставит движок по ширине экрана. */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-17 · панели чипов «На улицу: травматика / Дома: …» в карточке оружия. .chips и .chip — в style.css, здесь только панели
+     и отступы (справочник, N-17, второй адрес). Переключение — bindChips, раскрытие на месте без прокрутки. */
+  .panel .body .varbox .chips{margin:2px 0 12px;}
+  .panel .body .varpane{display:none;}
+  .panel .body .varpane.is-on{display:block;}
+  .panel .body .varpane > p{margin:10px 0 0;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Копия из «Пожара» без N-24, N-28, N-23 и аккордеон-списка —
+     в этой статье их нет. На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     ====================================================================== */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .options .opt-cap.next{margin-top:12px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* T-38 (форма «Пожара» и «Боевых действий»): у закрытой плашки отступы блока переезжают на summary —
+       нажимается вся плашка, а не одна строка заголовка; высота закрытого блока прежняя. Только телефон:
+       на ПК вид прежний, мёртвая полоса там — дефект общего style.css. */
+    .panel details.inline-callout.accordion:not([open]){padding:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+
+    .panel-actions{display:none;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Кнопки службы у темы нет (call:false везде); место под неё держится, чтобы «Назад» стояла
+       на одном месте на всех карточках. На старте, где спрятаны обе, место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_06_Знание.html">блок 06</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Нападают прямо сейчас? Не читайте: бегите к людям и свету, кричите и звоните.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ===================== СЛОВАРЬ НОРМ (Б-14, дополнение 20.09.2026) =====================
+   Триггером раскрывашки служит само название статьи или закона; определение лежит здесь один раз
+   и звучит одинаково во всех карточках. Тексты перенесены из редакции 23.09.2026 без изменений. */
+const LAW = {
+  uk37:  ['статья 37 УК', 'Необходимая оборона. Вред нападающему не считается преступлением, если нападение было насилием, опасным для жизни, или прямой угрозой такого насилия — тогда способ защиты любой. Если угрозы жизни не было, защита должна быть соразмерной: умышленный вред, явно не соответствующий опасности нападения, — превышение пределов обороны. Испуг и внезапность учитываются: если вы не могли оценить опасность, превышения нет. Убегать, звать на помощь или ждать полицию закон не обязывает.'],
+  uk108: ['статьи 108 и 114 УК', 'Убийство при превышении пределов необходимой обороны — до 2 лет лишения свободы (статья 108). Умышленный тяжкий вред здоровью при превышении пределов обороны — до 1 года (статья 114). По этим статьям судят тех, кто защищался, но ударил больше, чем требовалось, чтобы остановить нападение.'],
+  koap611: ['статья 6.1.1 КоАП', 'Побои — удары или другие насильственные действия, причинившие боль без вреда здоровью: штраф от 5 000 до 30 000 ₽, арест до 15 суток или обязательные работы. Баллончик или шокер, применённые к тому, кто не нападал, квалифицируют так или как мелкое хулиганство (статья 20.1 КоАП).'],
+  zak6:  ['статья 6 закона «Об оружии»', 'Что запрещено в гражданском обороте: кастеты, кистени, метательное оружие и другие предметы, приспособленные для удара или броска (кроме спортивных снарядов); газовое оружие с веществами, не разрешёнными Минздравом; электрошокеры иностранного производства и мощнее установленных норм. Запрещено также носить оружие на митингах, шествиях и других публичных мероприятиях.'],
+  zak13: ['статья 13 закона «Об оружии»', 'Кто и что может купить. Баллончики и отечественные шокеры — с 18 лет, без лицензии и регистрации. Газовые пистолеты — с 18 лет по лицензии. Травматическое, охотничье и гладкоствольное оружие самообороны — с 21 года по лицензии; с 18 лет — тем, кто служит или служил в армии. Лицензию не дадут при неснятой или непогашенной судимости за умышленное преступление, а за тяжкое, насильственное, террористическое или связанное с незаконным оборотом оружия — и при снятой или погашенной. Не дадут и тому, кого осудили дважды и больше, и тому, кто сейчас подозреваемый или обвиняемый по умышленному преступлению, а тому, кого суд освободил от ответственности за него, но не оправдал, — 2 года после того, как решение суда вступило в силу. Нужны постоянная регистрация, медзаключение 002-О/у и проверенный сейф. После двух административных нарушений порядка за год лицензию не дадут год, а после пьяной езды, наркотиков или нарушения, за которое можно получить арест (мелкое хулиганство, побои), — два года, и хватит одного раза. Срок считают с того дня, как наказание исполнено.'],
+  zak24: ['статья 24 закона «Об оружии»', 'Правила применения оружия гражданами. Применять можно только своё законное оружие — для защиты жизни, здоровья и имущества, в состоянии необходимой обороны или крайней необходимости. Перед применением — чётко выраженное предупреждение; без него — только когда промедление опасно для жизни или грозит другими тяжкими последствиями. Вред посторонним недопустим. Огнестрельное нельзя применять против женщин, людей с явными признаками инвалидности и несовершеннолетних, если возраст очевиден или известен, — кроме вооружённого или группового нападения. Носить оружие пьяным запрещено. О каждом случае применения — сообщить в полицию и в Росгвардию незамедлительно, не позднее суток.'],
+  vs19:  ['постановление Пленума Верховного суда № 19', 'Разъяснение судам по необходимой обороне (27.09.2012, в редакции 09.12.2025). Обороняться можно и когда нападение только начинается — угроза высказана, и обстановка даёт основания ей верить. Незаконное проникновение в жилище против воли живущих само по себе даёт право на оборону. Если жизни при этом не угрожают, защита должна быть соразмерной; но ночное вторжение суд может признать внезапным — тогда превышения нет. Обороняющемуся не ставят в вину, что он не убежал и не позвал на помощь. Если нападавший выронил оружие или оружие у него отобрали, нападение ещё не считается оконченным, пока остаётся угроза, что он нападёт снова: например, он сильнее вас или нападавших несколько.'],
+  zak150: ['закон «Об оружии» № 150-ФЗ', 'Федеральный закон от 13.12.1996 № 150-ФЗ «Об оружии». Статья 3: газовые баллончики и электрошокеры отечественного производства — гражданское оружие самообороны. Статья 24: применять оружие можно только для защиты жизни, здоровья и собственности при необходимой обороне или крайней необходимости; применению должно предшествовать чётко выраженное предупреждение, кроме случаев, когда промедление создаёт непосредственную опасность для жизни людей или может повлечь иные тяжкие последствия. <a href="https://www.consultant.ru/document/cons_doc_LAW_12679/" target="_blank" rel="noopener">Текст закона</a>.']
+};
+const TERM = {
+  oc:   ['OC', 'Oleoresin capsicum — экстракт жгучего перца, действующее вещество «перцовых» баллончиков. Жжёт глаза, кожу и дыхательные пути; действует и на пьяных, и на людей под наркотиками.'],
+  cs:   ['CS и CR', 'Синтетические слезоточивые вещества «газовых» баллончиков (CS — то же, что в полицейском газе). Дают слёзы и кашель, но человек в сильном опьянении или в ярости может их почти не заметить; CR сильнее CS и держится дольше.'],
+  ooop: ['ОООП', 'Огнестрельное оружие ограниченного поражения — «травматика»: пистолет или револьвер под резиновые пули, дульная энергия не выше 91 Дж, только российского производства. Единственное огнестрельное, которое закон разрешает носить с собой.']
+};
+/* Дополнено 25.09.2026 (правка владельца: «конкретный закон, ссылку и чем грозит»). */
+LAW.zak24 = [LAW.zak24[0], LAW.zak24[1] + ' <a href="https://www.consultant.ru/document/cons_doc_LAW_12679/" target="_blank" rel="noopener">Текст закона</a>.'];
+LAW.late = ['пункт 7 постановления Пленума Верховного суда № 19', 'Если вред причинён после того, как нападение отражено, пресечено или окончено и необходимость защищаться явно отпала — и обороняющийся это понимал, — это уже не оборона: отвечают на общих основаниях. За убийство — от 6 до 15 лет лишения свободы (статья 105 УК), за умышленный тяжкий вред здоровью — до 8 лет (статья 111 УК). <a href="https://www.consultant.ru/document/cons_doc_LAW_135861/" target="_blank" rel="noopener">Текст постановления</a>.'];
+function rv(t, b, tcls, cls){
+  return `<span class="fr-reveal${cls ? ' ' + cls : ''}"><span class="fr-reveal-t${tcls ? ' ' + tcls : ''}" onclick="this.parentNode.classList.toggle('is-open')">${t}</span><span class="fr-reveal-body">${b}</span></span>`;
+}
+/* Точка в конце справки, если строка после неё продолжается (знак препинания, «)», тире или строчная буква),
+   при раскрытии давала «..», «.:», «. и…». Снимается при отрисовке; тексты словарей не трогаются (третья проверка, 29.11.2026). */
+function fixDots(root){
+  const BLOCK = 'li, p, .tx, .callout-body, .src-box, summary, .varpane';
+  root.querySelectorAll('.fr-reveal-body').forEach(body => {
+    const tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    let last = null; for(let n = tw.nextNode(); n; n = tw.nextNode()) if(n.nodeValue.trim()) last = n;
+    if(!last || !/[^.]\.\s*$/.test(last.nodeValue) && last.nodeValue.trim() !== '.') return;
+    const rvEl = body.parentNode, blk = rvEl.closest(BLOCK) || root;
+    const r = document.createRange(); r.setStartAfter(rvEl); r.setEnd(blk, blk.childNodes.length);
+    const after = r.toString();
+    if(/^(\s*[.,:;)—–]|\s+[а-яёa-z(])/.test(after)) last.nodeValue = last.nodeValue.replace(/\.(\s*)$/, '$1');
+  });
+}
+function law(key, text, tcls){ const d = LAW[key]; return rv(text || d[0], d[1], tcls); }
+function term(key, text, tcls){ const d = TERM[key]; return rv(text || d[0], d[1], tcls); }
+function alt(t, b){ return rv(t, b, 'kv-b', 'fr-alt'); }
+
+/* ===================== ОБЩИЕ БЛОКИ (В-12: одна копия на несколько карточек) =====================
+   Пересборка 25.09.2026 по решению владельца: экран = средство защиты, на каждом три блока —
+   «Какой брать», «Чем отличаются и где опасно», «Как применять — и что сразу после». */
+
+/* «в полицию» с зашитым пояснением к номеру (правка владельца 25.09.2026: «112 — это же общий номер?»). */
+const POLICE = rv('в полицию', 'Номер 112 — это и полиция: диспетчер соединит с ней и сам вызовет скорую, если кто-то пострадал. Звонок бесплатный.');
+
+/* Первый час после применения — баллончик, шокер, травматика, руки (Г-18). */
+const AFTER_LIST = `<ul>
+  <li><span class="kv-b">Отойдите и не преследуйте.</span> <span class="why">Догнать и добавить — уже не оборона, а нападение: ваш второй удар суд оценит отдельно от первого удара нападавшего.</span></li>
+  <li><span class="kv-b">Позвоните ${POLICE} сами — <a class="brn-tel" href="tel:112">112</a>:</span> где вы, что на вас напали и вы защищались, нужна ли кому-то скорая. <span class="why">Звонок фиксирует время и ваш рассказ — первое доказательство, что защищались именно вы.</span></li>
+  <li><span class="kv-b">Дождитесь полиции поблизости, если это безопасно;</span> средство не прячьте, никому, кроме полиции, не отдавайте и ничего не подбирайте. <span class="why">Уход с места и спрятанное средство выглядят как бегство и сокрытие улик.</span></li>
+  <li><span class="kv-b">Приехала полиция — положите средство перед собой, если оно в руке, и держите руки на виду;</span> к нему больше не тянитесь, велят отдать — сделайте это. ${rv('Почему?', 'Полиция ещё не знает, кто из вас напал, и видит человека с оружием. Её законные требования обязательны, а того, кто отказывается сдать оружие, закон разрешает задерживать с применением оружия.')}</li>
+  <li><span class="kv-b">Соберите свидетелей и записи камер:</span> телефоны очевидцев, камеры магазинов и подъездов, точное время. <span class="why">Очевидцы через час разойдутся, а записи камер нередко стирают уже через несколько дней.</span></li>
+  <li><span class="kv-b">Снимите побои в травмпункте в тот же день:</span> справка — доказательство, что нападение было.</li>
+  <li><span class="kv-b">В объяснении напишите, что делал он и чего боялись вы</span> — замахнулся, достал нож, их было двое, — коротко и без прикрас; подробные показания давайте с адвокатом. ${alt('Если требуют показаний сразу, а адвоката нет', 'По статье 51 Конституции никто не обязан свидетельствовать против себя и близких: отказ отвечать до прихода адвоката — не признание и не помеха следствию. Скажите: «Дам показания в присутствии защитника». Как вести себя при задержании и что такое протокол — в статье <a href="Защита_от_режима.html">«Защита от режима»</a>.')}</li>
+</ul>`;
+const AFTER = `<details class="inline-callout caution accordion"><summary>Первый час после: позвонить самому, собрать свидетелей, снять побои</summary>
+  <div class="callout-body">${AFTER_LIST}</div>
+</details>`;
+
+/* Нападавший упал — два адреса (В-18), отдельной строкой после цепочки шагов (Д-24). */
+const DOWN = `<p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright);"><span class="kv-b">Нападающий упал и не встаёт:</span> не реагирует, но дышит нормально — поверните его на бок, дальше <a href="../block_01_pervaya_pomosh/Потеря_сознания.html">«Потеря сознания»</a>.<br>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</p>`;
+
+/* Дом и соразмерность — справка к пункту «Ломятся в квартиру» (третья проверка, 29.11.2026; статья 37 УК, ч. 1, 2, 2.1; постановление Пленума ВС № 19, п. 3, 4, 14). */
+const HOME_WHY = 'Даже если вломились к вам домой, защита не должна быть явно сильнее нападения: если ни вашей, ни чужой жизни не угрожали ни делом, ни прямой угрозой, убийство или тяжёлую рану суд может признать превышением пределов обороны (' + law('uk37') + '). Спрашивать вломившегося, собирается ли он вас убить, закон всё же не требует: если вломились внезапно, например ночью, и вы от испуга не могли понять, насколько это опасно, превышения нет.';
+
+/* Граница обороны — одна на все средства, под кнопками старта (Д-8: свёрнуто). */
+const LIMITS = `<details class="inline-callout caution accordion"><summary>Защищаться можно, пока нападают; догонять и добивать — уже преступление</summary>
+  <div class="callout-body"><ul>
+    <li><span class="kv-b">Нападение опасно для жизни</span> — у нападающего нож или палка либо вас душат: защищаться можно любым способом (${law('uk37')}).</li>
+    <li><span class="kv-b">Не опасно для жизни</span> — толкнул, ударил ладонью: отвечайте соразмерно. Нож или травматика в ответ на пощёчину — превышение пределов обороны (${law('uk108')}).</li>
+    <li><span class="kv-b">Их несколько или он намного сильнее вас</span> — суд может учесть это в вашу пользу, когда будет решать, не превысили ли вы пределы обороны.</li>
+    <li><span class="kv-b">Нападение кончилось — остановитесь:</span> он убежал или лежит и не встаёт. Догнать и добить — уже нападение с вашей стороны.</li>
+    <li><span class="kv-b">Напали внезапно, и вы не могли понять, насколько это опасно,</span> — превышения нет. Убегать закон не обязывает.</li>
+    <li><span class="kv-b">К тому, кто только кричит или спорит,</span> средство не применяйте: это побои (${law('koap611')}). Кричит «убью» и бросается на вас, замахивается или достаёт нож — это уже нападение: <span class="kv-b">первого удара ждать не нужно</span> (${law('vs19')}). В идеале. А на практике — … Решайте по ситуации и оценивайте её трезво.</li>
+    <li><span class="kv-b">Ломятся в квартиру</span> — само вторжение в жилище даёт право обороняться (${law('vs19')}; но закон обязывает ${rv('обороняться соразмерно', HOME_WHY)}).</li>
+  </ul></div>
+</details>`;
+
+/* Где носить нельзя — баллончик и шокер (правка владельца 25.09.2026). */
+const BAN_SPRAY = '1. На митингах, шествиях и других массовых мероприятиях: участникам закон запрещает иметь при себе оружие, а баллончик по закону — оружие самообороны.<br>2. На стадионах и концертах — отберут на входе: баллончики в списке запрещённых предметов.<br>3. В школах и детских садах — тоже в списке запрещённых.<br>4. В самолёте — ни в салоне, ни в багаже.';
+const BAN_SHOCK = '1. На митингах, шествиях и других массовых мероприятиях: участникам закон запрещает иметь при себе оружие, а шокер по закону — оружие самообороны.<br>2. На стадионах и концертах — отберут на входе: шокеры в списке запрещённых предметов.<br>3. В школах и детских садах — тоже в списке запрещённых.<br>4. В самолёте — в салоне нельзя; в сдаваемом багаже — только если разрешит авиакомпания.';
+/* Условия покупки оружия — одна копия на три вкладки «Что брать» травматики и ружья. */
+const GUN_COND = '1. Возраст — с 21 года; с 18 — если служите или служили в армии.<br>2. Нет неснятой или непогашенной судимости за умышленное преступление. Если оно было тяжким, насильственным, террористическим или связанным с незаконным оборотом оружия, лицензию не дадут и после того, как судимость снята или погашена. Не дадут и тому, кого осудили дважды и больше, и тому, кто сейчас подозреваемый или обвиняемый по умышленному преступлению. Если суд освободил от ответственности за умышленное преступление, но не оправдал (например, назначил судебный штраф или прекратил дело в связи с примирением с потерпевшим), — не дадут 2 года после того, как решение суда вступило в силу.<br>3. Не было двух административных нарушений порядка за год (например, дважды штраф за распитие на улице) и ни одного за два года — за пьяную езду, наркотики или нарушение, за которое можно получить арест (мелкое хулиганство, побои). Срок считают с того дня, как наказание исполнено: штраф оплачен, арест отбыт, права вернули.<br>4. Есть постоянная регистрация.<br>5. Медзаключения: № 002-О/у — нет противопоказаний (психиатр, нарколог, окулист) и № 003-О/у — нет наркотиков в организме; оба действуют год.<br>6. Пройдено обучение безопасному обращению с оружием и сдана проверка знаний.<br>7. Дома есть сейф или металлический шкаф с замком — его проверит сотрудник Росгвардии.';
+
+/* Первое ружьё — ограничение первых двух лет (статья 13, часть 5), одна строка на две вкладки (правка 02.11.2026). */
+const FIRST_GUN = '<li><span class="kv-b">Покупаете ружьё впервые — по закону можно только одноствольное или двуствольное, без магазина.</span> Ружьё с магазином или барабаном (помповое или полуавтоматическое) можно купить не раньше чем через 2 года после покупки первого.</li>';
+
+/* Сообщить в Росгвардию — баллончик и шокер (статья 24, часть 2; правка 02.11.2026 по проверке). */
+const ROSG_SPRAY = 'Баллончик по закону — оружие, а ' + law('zak24') + ' велит о каждом применении оружия сообщать и в полицию, и в Росгвардию, даже если никто не пострадал. Обязанность сообщить — ваша, а не полиции. Выпустить баллончик на пробу — не применение: по закону применение — это защита жизни, здоровья или имущества, и о пробе сообщать не нужно.';
+const ROSG_SHOCK = 'Электрошокер по закону — оружие, а ' + law('zak24') + ' велит о каждом применении оружия сообщать и в полицию, и в Росгвардию, даже если никто не пострадал. Обязанность сообщить — ваша, а не полиции. Разряд в воздух на пробу — не применение: по закону применение — это защита жизни, здоровья или имущества, и о пробе сообщать не нужно.';
+/* Предел разряда шокера — 3 секунды (МАРТ ГРУПП; NIJ), одна справка на два места (правка 10.11.2026). */
+const SHOCK_3S = 'Изготовитель запрещает держать разряд дольше 3 секунд: долгий разряд опасен для жизни.';
+function ROSG(why){ return '<span class="kv-b">Сразу, как сможете, и не позднее суток сообщите о применении и в Росгвардию</span> — в её отделение по месту, где это случилось; адрес спросите в полиции. ' + rv('Почему и туда?', why); }
+
+/* Подписи кнопок и бейджи целевых карточек — одна строка на узел (Г-1, Г-11). */
+const LBL = {
+  spray:   'Баллончик — какой брать и как применять?',
+  shocker: 'Электрошокер — какой брать и как применять?',
+  gun:     'Травматический пистолет или огнестрельное ружьё — что брать и как применять?'
+};
+
+const STEPS = {
+
+  /* ===================== СТАРТ: что для чего, затем выбор средства ===================== */
+  start: {
+    type:'choice', sev:'neutral', badge:'Самозащита',
+    title:'Не знаете, что взять, — берите перцовый баллончик',
+    body:`<div class="inline-callout calm"><strong>Что для чего — коротко</strong>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Перцовый баллончик</span> — без лицензии, с 18 лет. Струйный и гелевый бьют в одного: струя долетает на 3–4 метра, а надёжно действует с расстояния 1–1,5 м; аэрозольный и струйно-аэрозольный — облаком, сразу в нескольких, но против ветра и в тесноте накрывает и вас.</li>
+        <li><span class="kv-b">Электрошокер</span> — без лицензии, с 18 лет. Контактный бьёт только вплотную, дистанционный — на несколько метров, но один раз; оба — против одного нападающего.</li>
+        <li><span class="kv-b">Нож и кастет</span> — не берите: кастет запрещён, а удар ножом суд легко признает превышением пределов обороны.</li>
+        <li><span class="kv-b">Травматический пистолет</span> — по лицензии, с 21 года, оформление 2–3 месяца. Бьёт дальше всех, но в голову или в упор может убить.</li>
+        <li><span class="kv-b">Фонарь, ультразвуковые отпугиватели</span> — без разрешений и всегда под рукой: ослепить, ${rv('напугать', 'Отпугиватель пищит так, что слышат собаки, а люди — нет. Спокойную собаку он может отогнать, а злую или уже бросившуюся обычно не остановит: в испытаниях ни один такой прибор не отогнал всех собак даже с метра.')}. Действуют относительно хорошо и без вреда для животных (тех, у кого лапки).</li>
+      </ul></div>
+    </div>`,
+    options:[
+      {label:LBL.spray,   next:'spray',   group:'Против человека'},
+      {label:LBL.shocker, next:'shocker'},
+      {label:LBL.gun,     next:'gun'}
+    ],
+    afterOptions:`${LIMITS}
+    <details class="src-fold fold-m"><summary>Проверено по источникам (сентябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Что можно купить и носить, с какого возраста, правила применения — <a href="https://www.consultant.ru/document/cons_doc_LAW_12679/" target="_blank" rel="noopener">Федеральный закон «Об оружии» № 150-ФЗ</a>, статьи 3, 6, 13, 24.<br>
+          Необходимая оборона и её превышение — <a href="https://www.consultant.ru/document/cons_doc_LAW_10699/" target="_blank" rel="noopener">УК РФ</a>, статьи 37, 108, 114 · <a href="https://www.consultant.ru/document/cons_doc_LAW_135861/" target="_blank" rel="noopener">Постановление Пленума Верховного суда № 19 от 27.09.2012</a> (в редакции от 09.12.2025).<br>
+          Побои и мелкое хулиганство — <a href="https://www.consultant.ru/document/cons_doc_LAW_34661/" target="_blank" rel="noopener">КоАП РФ</a>, статьи 6.1.1, 20.1.<br>
+          Электрошокер: только отечественный, с 18 лет, без лицензии — <a href="https://t-j.ru/ask/stun-gun/" target="_blank" rel="noopener">«Т—Ж»</a>; до 3 Вт, классы мощности, контактный и дистанционный — <a href="https://ichip.ru/sovety/pokupka/vybiraem-luchshij-elektroshoker-kakoj-luchshe-kupit-dlya-samozashchity-848062" target="_blank" rel="noopener">CHIP (ichip.ru)</a>; почему полицейский стреляющий шокер валит с ног, а контактный — нет, — <a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/595242/Medical_Statement_on_the_TASER_X2_system.pdf" target="_blank" rel="noopener">медицинское заключение по TASER X2, правительство Великобритании</a>. Где нельзя носить травматику — <a href="https://profile.ru/society/strelyaj-i-begi-pochemu-travmaticheskoe-oruzhie-opasno-dlya-teh-kto-ego-primenyaet-905386/amp/" target="_blank" rel="noopener">«Профиль»</a>. Лицензия — <a href="https://www.gosuslugi.ru/help/faq/license_weapon/101619" target="_blank" rel="noopener">Госуслуги, «Как получить лицензию на приобретение оружия»</a>; пошлина 5 000 ₽ за любую лицензию, кроме газового оружия, — <a href="https://www.mos.ru/otvet-dokumenti/kak-priobresti-oruzhie/" target="_blank" rel="noopener">mos.ru, «Как приобрести оружие»</a>; как получить лицензию на травматику, пошлина и сроки — <a href="https://ppt.ru/art/litsenzii/kak-poluchit-litsenziyu-razreshenie-na-travmaticheskoe-oruzhie" target="_blank" rel="noopener">ППТ.ру, 2026</a>; ружьё для самообороны — «без права ношения» — <a href="https://72.rosguard.gov.ru/uploads/2022/12/perechen_gosuslug_clrr.pdf" target="_blank" rel="noopener">Росгвардия, перечень услуг</a>; гладкоствол для самообороны, охоты или спорта — <a href="https://www.mos.ru/otvet-dokumenti/kak-priobresti-gladkostvolnoe-ili-pnevmaticheskoe-oruzhie/" target="_blank" rel="noopener">mos.ru</a>.<br>
+          Резиновые пули: смерти и увечья от попаданий в голову и шею — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5736036/" target="_blank" rel="noopener">Haar и соавт., BMJ Open, 2017</a>.<br>
+          Перцовый баллончик: куда направлять, колпачок от случайного нажатия, гель без облака — <a href="https://www.sabrered.com/how-to-use-pepper-spray/" target="_blank" rel="noopener">SABRE</a>, <a href="https://www.sabrered.com/blog/which-sabre-pepper-spray-pattern-works-best-you" target="_blank" rel="noopener">SABRE, типы распыления</a>; не предупреждать и не показывать заранее, виды распыления — <a href="https://t-j.ru/gas-experiment/" target="_blank" rel="noopener">«Т—Ж», «Как пользоваться перцовым аэрозолем»</a>; промывание — <a href="https://www.poison.org/first-aid-for-poisonings" target="_blank" rel="noopener">Poison Control</a>; тяжёлые реакции на перец — <a href="https://www.poison.org/articles/how-dangerous-is-pepper-spray-201" target="_blank" rel="noopener">Poison Control, How dangerous is pepper spray</a>; дальность и время распыления — <a href="https://techcrim.ru/?page_id=12095" target="_blank" rel="noopener">«Техкрим», характеристики баллончика «Боец»</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== БАЛЛОНЧИК ===================== */
+  spray: {type:'terminal', sev:'caution', badge:LBL.spray,
+    title:'Берите перцовый — струйный или гелевый — и держите под рукой, а не на дне сумки',
+    body:`<details class="inline-callout calm accordion" open><summary>Какой брать</summary>
+      <div class="callout-body"><ul>
+        <li>${rv('На улицу', 'Струю и гель ветер почти не сносит и не несёт обратно на вас, а на улице он есть почти всегда.', 'kv-b')} — струйный или гелевый, 50–75 мл, в карман куртки. Лучше ${rv('с защитным колпачком', 'Колпачок или откидная крышка закрывают кнопку: в кармане и в сумке баллончик не сработает от случайного нажатия.')}.</li>
+        <li><span class="kv-b">Где носить нельзя:</span> ${rv('митинг, стадион, школа, самолёт', BAN_SPRAY)}.</li>
+        <li><span class="kv-b">В подъезд, лифт, машину</span> (закрытое помещение) — гелевый: он ${rv('почти не разлетается', 'Даже струя в полёте частично дробится на брызги и мелкое облако, а в тесноте оно оседает и на том, кто нажимал. Гель летит сплошным жгутом и в воздухе почти не распыляется.')} и не отлетает назад — в вас.</li>
+        <li><span class="kv-b">Домой</span> — гелевый, от 100 мл: дома размер не мешает, а нажатий в нём больше. Держите его у входной двери, там, где его не достанут дети.</li>
+        <li><span class="kv-b">Сразу купите запасной</span> и выпустите его на пробу — на улице, по ветру. <span class="why">Так вы узнаете, как снимается предохранитель и куда на самом деле бьёт струя: в момент нападения узнавать поздно.</span></li>
+        <li><span class="kv-b">Аэрозольный и струйно-аэрозольный</span> ${rv('лучше не брать', 'Облако аэрозольного ветер и тесное помещение возвращают на вас, и из строя выходите вы вместе с нападающим. Струйно-аэрозольный — середина между струёй и облаком, и беда у него та же, только слабее. Против нескольких надёжнее струя или гель: пройдитесь по лицам по очереди.')}.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Перец или газ, струя или облако — чем отличаются и <span class="hl-danger">где опасны</span></summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">«Газовый» и «перцовый»</span> по закону одно и то же: аэрозольное устройство, с 18 лет, без лицензии и регистрации (${law('zak13')}). Разница — в веществе: ${term('oc')} действует почти на всех, ${term('cs')} — заметно хуже, чем OC.</li>
+        <li><span class="kv-b">Струя</span> долетает на 3–4 м, но надёжно действует ближе — с расстояния 1–1,5 м. Ветер ей почти не мешает, но в глаза надо попасть.</li>
+        <li><span class="kv-b">Гель</span> летит так же далеко, липнет к лицу и почти не отлетает назад — годится и на улице, и в помещении.</li>
+        <li><span class="kv-b">Облако</span> (аэрозоль) — попасть легче всего, но против ветра, в лифте, машине и тесном подъезде накрывает и вас.</li>
+        <li><span class="kv-b">Объём</span> — баллончик пустеет за секунды: 100 мл выходит примерно за 2,5 секунды, это около 5 коротких нажатий, ${rv('меньший — ещё быстрее', 'Не всегда: время зависит и от клапана. У баллончика поменьше клапан бывает меньше, и нажатий может выйти больше, чем у большого')}. В лес и в поход — от 100 мл. Точное время распыления написано на баллончике.</li>
+        <li><span class="kv-b">Мороз и жара:</span> при −10 °C и холоднее баллон может не распылиться — зимой носите его во внутреннем кармане; в машине на солнце он может лопнуть.</li>
+        <li><span class="kv-b">Срок годности</span> — на дне баллона; просроченный замените. <span class="why">Давление со временем падает, и струя перестаёт долетать.</span></li>
+        <li><span class="kv-b">В лицо тому, кто кричит, но не нападает и не бросается на вас,</span> — нельзя: это побои (${law('koap611')}).</li>
+        <li><span class="kv-b">Дома</span> держите баллончик там, где его не достанут дети: струя перца в лицо ребёнку — жгучая боль и кашель, возможна аллергическая реакция.</li>
+        <li><span class="kv-b">После перца у любого может начаться тяжёлая реакция</span> — у нападающего, прохожего, у вас самих: свист в груди, удушье, отёк лица и губ. Опаснее всего перец для астматиков и аллергиков. Звоните <a class="brn-tel" href="tel:112">112</a>; отёк лица и губ или сыпь — дальше <a href="../block_01_pervaya_pomosh/Анафилактический_шок.html">«Анафилактический шок»</a>, свист и хрип без отёка — <a href="../block_01_pervaya_pomosh/Задыхается.html">«Задыхается, хрипит, синеет»</a>.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Как применять — и что сразу после</summary>
+      <div class="callout-body">
+        <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Возьмите баллончик в руку и снимите предохранитель (если есть),</span> как только человек или компания вас насторожили, — но держите руку в кармане или у бедра. Чётко попросите не приближаться и не трогать вас. <span class="why">Нападение занимает секунды, и со дна сумки за это время баллончик не достать.</span></span></div>
+        <div class="step-call"><span class="num">2</span><span class="tx"><span class="hl-danger">Не предупреждайте о баллончике и не показывайте его заранее</span> (хотя по закону вы обязаны предупредить нападающего ${rv('о применении оружия', 'Баллончик по закону ' + law('zak150', '№ 150-ФЗ «Об оружии»') + ' — оружие самообороны, поэтому при нападении вы обязаны предупредить нападающего, что примените его, — например, крикнуть: «Стой, применю баллончик!» Без предупреждения можно, только когда промедление опасно для жизни или грозит другими тяжкими последствиями: например, у него нож или палка, вас душат или бьют ногами.')} — решайте по ситуации). Перец действует, только если попал в лицо: предупреждённый закроет лицо руками или отвернётся — и баллончик почти не сработает. <span class="kv-b">Достали — сразу распыляйте.</span></span></div>
+        <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Распыляйте в лицо с 1–1,5 метра (это два шага), коротко — на полсекунды.</span> Струю и гель ведите поперёк глаз, от уха до уха; облако — сверху вниз по центру лица. На одежду перец не действует; промахнулись — нажмите ещё раз.</span></div>
+        <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Сразу шагните в сторону и уходите к людям.</span> <span class="why">Ослеплённый ещё несколько секунд может идти на голос и бить наугад.</span> Уйти не можете — встаньте за машину, дверь или стол и держите баллончик наготове: пойдёт на вас снова — нажмите ещё раз.</span></div>
+        <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Позвоните ${POLICE} — <a class="brn-tel" href="tel:112">112</a>,</span> когда отошли в безопасное место.<br>${ROSG(ROSG_SPRAY)}</span></div>
+      </div>
+    </details>
+
+    ${AFTER}
+
+    <details class="inline-callout info accordion"><summary>Попало на вас или на прохожего — промывайте глаза водой 15–20 минут</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Выйдите на воздух, снимите линзы и не трите глаза;</span> промывайте глаза водой комнатной температуры 15–20 минут, кожу — водой с мылом, без крема и масла. <span class="why">Крем и масло только размазывают перец.</span> Подробный разбор — в статье <a href="../block_03_kriticheskie_ugrozy/Химическая_угроза.html">«Химическая угроза»</a>.</p>
+        <p><span class="kv-b">Свист в груди, трудно дышать, боль в груди или через час после промывания болят глаза</span> — звоните <a class="brn-tel" href="tel:112">112</a>.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ШОКЕР ===================== */
+  shocker: {type:'terminal', sev:'caution', badge:LBL.shocker,
+    title:'Берите российский контактный шокер на 3 Вт и держите его наготове, а не на виду',
+    body:`<details class="inline-callout calm accordion" open><summary>Какой брать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Только российского производства</span> — с паспортом изделия и сертификатом; продаётся с 18 лет, без лицензии. Иностранный — Taser и китайские с маркетплейсов — запрещён (${law('zak6')}).</li>
+        <li><span class="kv-b">Где носить нельзя:</span> ${rv('митинг, стадион, школа, самолёт', BAN_SHOCK)}.</li>
+        <li><span class="kv-b">Контактный</span> бьёт, только когда прижат к телу, зато попадать не нужно и разрядов сколько угодно. <span class="kv-b">Дистанционный</span> стреляет двумя электродами на проводах на несколько метров, но ${rv('выстрел у него один', 'Промахнулись — второго выстрела не будет, а нападающий уже рядом. Такой шокер оправдан, только если вы уверены в меткости и не хотите подпускать нападающего вплотную. Taser и его копии — иностранные и в России запрещены; российский берите только с сертификатом.')}.</li>
+        <li><span class="kv-b">Для большинства</span> — контактный с фонарём. <span class="why">Фонарь слепит в темноте, а вещь в руке не сразу воспринимается как электрошокер.</span></li>
+        <li><span class="kv-b">Сравнивайте мощность</span> в ваттах из паспорта: «миллионы вольт» на коробке — реклама.</li>
+        <li><span class="kv-b">Какую мощность выбрать:</span> ${rv('3 Вт — самый сильный из разрешённых', 'Гражданам разрешено до 3 Вт; всё мощнее — только для полиции и Росгвардии.<br><br><span class="kv-b">3 Вт (первый класс)</span> — дуга около 90 тысяч вольт, самый сильный разряд из разрешённых.<br><br><span class="kv-b">До 2 Вт (второй класс)</span> — около 60 тысяч вольт: только сбивает с толку, крупный или пьяный человек может разряд почти не почувствовать.<br><br><span class="kv-b">Слабее (третий класс)</span> — против человека не годится.<br><br>В паспорте ищите три вещи: российского производителя, мощность в ваттах и сертификат соответствия.')}.</li>
+        <li><span class="kv-b">Берите с ремешком</span> на запястье и ${rv('с предохранителем', 'Пока предохранитель включён, кнопка разряда не работает: шокер не сработает в кармане и не ударит вас самого.')}: ремешок не даст выбить шокер из руки.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Шокер не валит с ног: что он может, где подводит и <span class="hl-danger">кому опасен</span></summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Контактный шокер</span> даёт резкую боль и секунды замешательства, а не паралич. <span class="why">В кино показывают стреляющий полицейский шокер с электродами на проводах — ${rv('он работает иначе', 'Его электроды впиваются в тело минимум в 10 сантиметрах друг от друга, и ток идёт через крупные мышцы: их сводит, и человек падает. У контактного электроды в 3–4 сантиметрах, ток проходит только по коже — это резкая боль, и только. Мощность у полицейских моделей тоже выше, но главное — расстояние между электродами.')}.</span></li>
+        <li><span class="kv-b">Треск в воздух</span> чаще только предупреждает человека, а не останавливает его.</li>
+        <li><span class="kv-b">Против двоих и больше</span> — слабое средство: пока держите одного 2–3 секунды, второй свободен. Против компании берите баллончик.</li>
+        <li><span class="kv-b">Пуховик и мокрая одежда</span> ослабляют разряд: прижимайте шокер туда, где одежда тоньше, — к бедру ниже куртки. Дольше 3 секунд подряд не держите. ${rv('Почему не дольше?', SHOCK_3S)}</li>
+        <li><span class="kv-b">На морозе</span> аккумулятор садится, и разряд слабеет: заряжайте раз в месяц, зимой носите во внутреннем кармане.</li>
+        <li><span class="kv-b">Беременной и человеку с кардиостимулятором</span> шокер лучше не носить: случайно ударить себя током в борьбе опасно. Тут лучше подойдёт баллончик.</li>
+        <li><span class="kv-b">Разряд тому, кто не нападал,</span> — побои (${law('koap611')}).</li>
+        <li><span class="kv-b">Дома</span> держите шокер там, где его не достанут дети: разряд в шею или грудь ребёнку опасен для жизни.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Как применять — и что сразу после</summary>
+      <div class="callout-body">
+        <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Возьмите шокер в руку и снимите предохранитель (если есть),</span> как только почувствовали угрозу, — но держите руку в кармане или у бедра. Чётко попросите не приближаться и не трогать вас.</span></div>
+        <div class="step-call"><span class="num">2</span><span class="tx"><span class="hl-danger">Не показывайте шокер и не трещите им заранее</span> (хотя по закону вы обязаны предупредить нападающего ${rv('о применении оружия', 'Электрошокер по закону ' + law('zak150', '№ 150-ФЗ «Об оружии»') + ' — оружие самообороны, поэтому при нападении вы обязаны предупредить нападающего, что примените его, — например, крикнуть: «Стой, применю шокер!» Без предупреждения можно, только когда промедление опасно для жизни или грозит другими тяжкими последствиями: например, у него нож или палка, вас душат или бьют ногами.')} — решайте по ситуации). Контактный работает только вплотную: предупреждённый перехватит руку или отскочит. <span class="kv-b">Прижимайте неожиданно.</span></span></div>
+        <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Пахнет бытовым газом или бензином — шокер не включайте:</span> искра может поджечь газ или пары бензина.<br><span class="kv-b">Прижмите электроды к крупной мышце</span> — бедру, ягодице, боку, плечу — <span class="kv-b">и держите 2–3 секунды, не дольше.</span> ${rv('Почему не дольше?', SHOCK_3S)} <span class="why">Короткий тычок можно стерпеть, а 2–3 секунды сбивают нападающего с толку.</span></span></div>
+        <div class="step-call"><span class="num">4</span><span class="tx"><span class="hl-danger">Внимание! Если прижать шокер к голове, шее или груди или выстрелить туда,</span> у человека с больным сердцем разряд может вызвать остановку сердца. За смерть нападающего даже при самообороне нередко дают срок тому, кто защищался (${law('uk108')}). Если нападающий всё же умер — как вести себя с полицией, читайте в статье <a href="Защита_от_режима.html">«Защита от режима»</a>.</span></div>
+        <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Сразу отходите и уходите к людям.</span> <span class="why">Замешательство длится секунды — за них надо оторваться.</span> Уйти не можете — встаньте спиной к стене или за преграду и держите шокер наготове: пойдёт на вас снова — повторите.</span></div>
+        <div class="step-call"><span class="num">6</span><span class="tx"><span class="kv-b">Позвоните ${POLICE} — <a class="brn-tel" href="tel:112">112</a>,</span> когда отошли в безопасное место.<br>${ROSG(ROSG_SHOCK)}</span></div>
+        ${DOWN}
+      </div>
+    </details>
+
+    ${AFTER}`
+  },
+
+  /* ===================== ТРАВМАТИКА И РУЖЬЁ (переделан 25.09.2026 по правкам владельца; выбор — чипы N-17) ===================== */
+  gun: {type:'terminal', sev:'caution', badge:LBL.gun,
+    title:'Из огнестрельного оружия для самообороны носить с собой можно только травматический пистолет',
+    body:`<details class="inline-callout calm accordion" open><summary>Что брать</summary>
+      <div class="callout-body">
+        <p>Травматический пистолет по закону — тоже огнестрельное оружие, только ${term('ooop', 'ограниченного поражения')}: стреляет резиновыми пулями. Ружьё — полноценное огнестрельное: дробь, картечь или пуля.</p>
+        <div class="varbox">
+          <div class="chips"><button type="button" class="chip is-on" data-var="trauma">На улицу: травматика</button><button type="button" class="chip" data-var="sd">Дома: ружьё для самообороны</button><button type="button" class="chip" data-var="hunt">Дома: охотничье ружьё</button></div>
+          <div class="varpane is-on" data-var="trauma"><ul>
+            <li><span class="kv-b">На улицу — травматический пистолет:</span> единственное огнестрельное оружие, которое можно носить с собой для самообороны.</li>
+            <li><span class="kv-b">Когда и где носить нельзя:</span> ${rv('пьяным, на митинге, в школе и ночном баре', '1. В любом состоянии опьянения.<br>2. На митингах, шествиях и любых массовых мероприятиях.<br>3. На территории школ, колледжей и вузов.<br>4. В барах, клубах и ресторанах, которые работают ночью и продают алкоголь.')}.</li>
+            <li><span class="kv-b">Условия приобретения:</span> ${rv('с 21 года, без судимости, со справками и сейфом', GUN_COND)}.</li>
+            <li><span class="kv-b">Как приобрести:</span> ${rv('лицензия через Госуслуги, потом покупка и регистрация', '1. Пройдите обучение и проверку знаний в аккредитованной организации.<br>2. Получите медзаключения № 002-О/у и № 003-О/у.<br>3. Поставьте дома сейф.<br>4. Подайте заявление на Госуслугах: «Получение лицензии на приобретение оружия ограниченного поражения», цель — самооборона. Госпошлина — 5 000 ₽.<br>5. Дождитесь проверки сейфа и отнесите оригиналы документов в отделение Росгвардии.<br>6. Лицензию выдают в течение 30 рабочих дней, действует она 6 месяцев — за это время купите пистолет в оружейном магазине.<br>7. В течение 2 недель зарегистрируйте его в Росгвардии — получите разрешение на хранение и ношение на 5 лет.')}.</li>
+            <li><span class="kv-b">Как носить и хранить:</span> ${rv('в кобуре, с документами, трезвым; дома — в сейфе', '1. Носите в кобуре; при себе — разрешение на оружие и паспорт.<br>2. Только трезвым: носить оружие пьяным запрещено.<br>3. Дома храните в запертом сейфе или металлическом шкафу; ключ — только у вас: оружие в руках ребёнка — уголовное дело для владельца.<br>4. Каждые 5 лет продлевайте разрешение — с новыми медзаключениями и проверкой знаний.<br>5. Пистолет потеряли или украли — сразу сообщите в полицию и Росгвардию.')}.</li>
+          </ul></div>
+          <div class="varpane" data-var="sd"><ul>
+            <li><span class="kv-b">Для дома, вариант 1</span> — огнестрельное гладкоствольное ружьё с дробью или пулей, оформленное «для самообороны». Хранить его можно только дома; носить с собой нельзя.</li>
+            ${FIRST_GUN}
+            <li><span class="kv-b">Условия приобретения:</span> ${rv('те же, что для травматики', GUN_COND)}.</li>
+            <li><span class="kv-b">Как приобрести:</span> ${rv('лицензия на ружьё самообороны, потом покупка', '1. Пройдите обучение и проверку знаний, получите медзаключения № 002-О/у и № 003-О/у, поставьте сейф.<br>2. Подайте заявление на Госуслугах: лицензия на приобретение гладкоствольного длинноствольного оружия самообороны. Госпошлина — 5 000 ₽.<br>3. Дождитесь проверки сейфа и отнесите оригиналы документов в Росгвардию.<br>4. Купите ружьё, пока действует лицензия, и в течение 2 недель зарегистрируйте его — получите разрешение на хранение без права ношения на 5 лет.')}.</li>
+            <li><span class="kv-b">Как носить и хранить:</span> ${rv('носить нельзя, хранить — дома в сейфе', '1. Храните дома в запертом сейфе; ключ — только у вас: оружие в руках ребёнка — уголовное дело для владельца.<br>2. Носить с собой нельзя — ни на улице, ни «на всякий случай» в машине.<br>3. Возить можно только разряженным, в чехле — например, в тир.<br>4. Каждые 5 лет продлевайте разрешение с новыми медзаключениями.')}.</li>
+          </ul></div>
+          <div class="varpane" data-var="hunt"><ul>
+            <li><span class="kv-b">Для дома, вариант 2</span> — такое же огнестрельное ружьё, но оформленное как охотничье. Его можно возить в машине и брать на охоту; носить на улице для защиты — нельзя.</li>
+            ${FIRST_GUN}
+            <li><span class="kv-b">Условия приобретения:</span> ${rv('как для травматики, плюс охотничий билет', GUN_COND + '<br>8. Охотничий билет — его выдают бесплатно на Госуслугах после проверки знаний охотничьего минимума.')}.</li>
+            <li><span class="kv-b">Как приобрести:</span> ${rv('охотничий билет, потом лицензия', '1. Получите охотничий билет на Госуслугах.<br>2. Пройдите обучение и проверку знаний, получите медзаключения № 002-О/у и № 003-О/у, поставьте сейф.<br>3. Подайте на Госуслугах заявление на лицензию на охотничье гладкоствольное оружие (госпошлина — 5 000 ₽) и дождитесь проверки сейфа.<br>4. Купите ружьё, пока действует лицензия, и в течение 2 недель зарегистрируйте его — получите разрешение на хранение и ношение на 5 лет.')}.</li>
+            <li><span class="kv-b">Как носить и хранить:</span> ${rv('заряженным — только на охоте, в дороге — в чехле', '1. Заряженным ружьё носят только на охоте — с охотничьим билетом, разрешением на оружие и разрешением на добычу зверя или птицы.<br>2. В машине и в городе — только разряженным, в чехле.<br>3. Дома — в запертом сейфе; ключ — только у вас.<br>4. Каждые 5 лет продлевайте разрешение с новыми медзаключениями.')}.</li>
+          </ul></div>
+        </div>
+        <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright);"><span class="kv-b">Газовый пистолет</span> лучше не брать: лицензия и справки те же, что на травматику, а ${rv('действует он хуже баллончика', 'Выстрел даёт короткое облако газа — со всеми минусами аэрозольного баллончика: бьёт недалеко, и ветер легко несёт облако на вас. Струйный или гелевый баллончик бьёт дальше и прицельнее — и без лицензии.')}.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Травматика и ружьё — <span class="hl-danger">чем опасны</span></summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Резиновая пуля</span> останавливает не всегда, а в голову, шею или в упор может убить или покалечить. <span class="why">В разборе почти 2 000 раненых такими пулями половина смертей пришлась на попадания в голову и шею; чем ближе выстрел, тем тяжелее рана.</span></li>
+        <li><span class="kv-b">Ружьё</span> пробивает межкомнатные стены и двери: за стеной могут быть ваши близкие и соседи.</li>
+        <li><span class="kv-b">После выстрела в человека будет проверка,</span> а нередко и уголовное дело: оборону доказывают уже в нём. <span class="why">Поэтому оружие — средство на случай, когда баллончика мало: у нападающего нож или нападают несколько.</span></li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Как применять — и что сразу после</summary>
+      <div class="callout-body">
+        <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Громко предупредите: «Стой, стреляю!»</span> — этого требует закон; без предупреждения — только когда промедление опасно для жизни (${law('zak24')}).</span></div>
+        <div class="step-call"><span class="num">2</span><span class="tx"><span class="hl-danger">Внимание! Выстрел в голову, шею или в упор может убить.</span> За смерть нападающего даже при самообороне нередко дают срок тому, кто защищался (${law('uk108')}); если нападающий всё же умер — как вести себя с полицией, читайте в статье <a href="Защита_от_режима.html">«Защита от режима»</a>. Из травматики цельтесь в корпус ниже груди или в ноги. <span class="kv-b">Из ружья безопасного места на теле нет: попадание в живот или ногу тоже может убить.</span> ${rv('Почему?', 'Дробь и пуля из ружья входят глубоко в тело, а в животе и в бедре идут крупные сосуды: раненый может истечь кровью за минуты. Резиновая пуля травматики обычно так глубоко не входит.')}</span></div>
+        <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Не стреляйте в женщину, подростка и человека с явной инвалидностью,</span> если они не нападают с оружием или группой: так требует ${law('zak24')}.<br><span class="kv-b">Не стреляйте, если можете попасть в постороннего:</span> сначала посмотрите, кто рядом с нападающим и за его спиной.</span></div>
+        <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Прекратите стрелять, как только нападение кончилось:</span> по тому, кто убегает, и по тому, кто упал и больше не нападает, — ни одного выстрела. Такой выстрел — уже не оборона: за убийство грозит от 6 до 15 лет, за тяжкий вред здоровью — до 8 лет (${law('late')}).<br><span class="kv-b">Сразу уберите палец со спускового крючка:</span> пистолет — в кобуру, ружьё держите стволом в пол. <span class="why">Руки после стрельбы трясутся, и палец на спуске легко нажмёт сам.</span></span></div>
+        <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a></span> — полицию и скорую раненому. Кровь бьёт струёй или не останавливается — <a href="../block_01_pervaya_pomosh/Кровотечение.html">«Кровотечение»</a>.</span></div>
+        <div class="step-call"><span class="num">6</span><span class="tx"><span class="kv-b">Сообщите о выстреле в полицию и Росгвардию сразу, как сможете, и не позднее суток,</span> даже если никого не ранили; в Росгвардию — в отделение по месту, где стреляли. <span class="why">Так требует ${law('zak24')}.</span></span></div>
+        ${DOWN}
+      </div>
+    </details>
+
+    ${AFTER}`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Самозащита',
+  spray:'Баллончик',
+  shocker:'Шокер',
+  gun:'Пистолет, ружьё'
+};
+
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) ===================== */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+function setMode(mode){ modeUser = mode; applyMode(); }
+if(NARROW.addEventListener){ NARROW.addEventListener('change', () => { modeUser = null; applyMode(); }); }
+else if(NARROW.addListener){ NARROW.addListener(() => { modeUser = null; applyMode(); }); }
+
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .fr-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30). */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА. Поиск на главной ведёт на «…/Самозащита.html#узел», и статья открывается
+   сразу на нужной карточке. Неизвестный или пустой якорь молча даёт старт. Переменная называется
+   trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = trail.map(() => null);
+
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = trail.map(() => null);
+  render(true);
+});
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id, — только среди видимых. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"], .card-link[data-card="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;   /* T-45 */
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    let caps = 0;
+    step.options.forEach((opt) => {
+      if(opt.group){
+        html += `<div class="opt-cap${caps ? ' next' : ''}">${opt.group}</div>`;
+        caps++;
+      }
+      html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* afterOptions заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  fixDots(panel);
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне. Кнопки службы у темы нет (поля call ни у одной карточки):
+   номер 112 нажимается в тексте, в полосе срочности и в подвале; место в панели держится скрытым. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = step.type === 'terminal' && step.call;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* N-17 · чипы: переключение внутри своего .varbox — раскрытие на месте, страницу не двигает. */
+function bindChips(panel){
+  panel.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip[data-var]');
+    if(!chip || !panel.contains(chip)) return;
+    const box = chip.closest('.varbox');
+    if(!box) return;
+    box.querySelectorAll('.chip[data-var]').forEach(c => c.classList.toggle('is-on', c === chip));
+    box.querySelectorAll('.varpane').forEach(p => p.classList.toggle('is-on', p.dataset.var === chip.dataset.var));
+  });
+}
+
+bindWhy(document.getElementById('panel'));
+bindChips(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+Имена файлов, которые нужно положить в папку img:
+
+kremen-1.jpg, kremen-2.jpg, kremen-3.jpg
+kresalo-1.jpg, kresalo-2.jpg, kresalo-3.jpg
+ferro-1.jpg vata-1.jpg
+battery-1.jpg

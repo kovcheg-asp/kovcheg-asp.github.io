@@ -1,0 +1,1021 @@
+@import url('fonts/fonts.css'); /* локальные шрифты вместо Google Fonts — офлайн */
+
+:root{
+  /* поверхности */
+  --bg:#0b120f;
+  --bg-2:#080d0b;
+  --paper:#121d18;
+  --panel-2:#17241e;
+  --line:#28372f;
+  --line-bright:#3c5548;
+
+  /* текст */
+  --ink:#dbe8de;
+  --ink-soft:#7f9a8b;
+  --ink-dim:#5a7267;
+
+  /* акцент (фосфор) */
+  --accent:#8fe3a0;
+  --accent-dim:#3c5b48;
+  --accent-bg:rgba(143,227,160,.10);
+
+  /* статусы */
+  --danger:#ff7a56;
+  --danger-bg:rgba(255,122,86,.12);
+  --caution:#e8c15a;
+  --caution-bg:rgba(232,193,90,.12);
+  --action:#7bd9b5;
+  --action-bg:rgba(123,217,181,.12);
+  --info:#7ab3e0;
+  --info-bg:rgba(122,179,224,.12);
+
+  --shadow: 0 1px 0 rgba(0,0,0,.5), 0 20px 40px -26px rgba(0,0,0,.8);
+  --glow: 0 0 0 1px rgba(143,227,160,.22), 0 0 26px -8px rgba(143,227,160,.45);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(143,227,160,.05), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(143,227,160,.055) 1px, transparent 0),
+    var(--bg);
+  background-size:auto, 26px 26px, auto;
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(
+    to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,.10) 3px
+  );
+  mix-blend-mode:multiply;
+  opacity:.35;
+  z-index:0;
+}
+
+h1,h2,h3,.display{
+  font-family:'Oswald',system-ui,sans-serif;
+  letter-spacing:.01em;
+  text-transform:uppercase;
+  margin:0;
+}
+.mono{
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+a{color:inherit;}
+
+/* ===================== HEADER (внутренние страницы) ===================== */
+.site-header{
+  max-width:1000px;
+  margin:0 auto;
+  padding:26px 24px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  position:relative;
+  z-index:1;
+}
+.site-header .mark{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12px;
+  color:var(--ink-soft);
+}
+.site-header .mark svg{width:16px;height:16px;color:var(--accent);flex:none;}
+.site-header nav{display:flex;align-items:center;gap:18px;}
+.site-header a.home-link{
+  font-size:12px;
+  color:var(--ink-soft);
+  text-decoration:none;
+  border-bottom:1px solid var(--line);
+  padding-bottom:2px;
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.04em;
+}
+.site-header a.home-link:hover{color:var(--accent);border-color:var(--accent-dim);}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1;}
+
+.emergency-strip{
+  max-width:1000px;
+  margin:16px auto 0;
+  padding:0 24px;
+  position:relative;z-index:1;
+}
+.emergency-strip .bar{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  color:var(--ink);
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:13px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.emergency-strip strong{
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--danger);
+}
+
+footer.site-footer{
+  max-width:1000px;
+  margin:0 auto;
+  padding:40px 24px 48px;
+  color:var(--ink-dim);
+  font-size:12.5px;
+  border-top:1px solid var(--line);
+  margin-top:40px;
+  position:relative;z-index:1;
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.02em;
+}
+
+/* ===================== status-pill / tags ===================== */
+.status-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;color:var(--ink-soft);
+  background:var(--bg-2);border:1px solid var(--line);
+  padding:3px 9px;border-radius:100px;margin-bottom:12px;width:fit-content;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;
+}
+.status-pill .d{width:6px;height:6px;border-radius:50%;background:var(--caution);}
+.status-pill.done{color:var(--action);border-color:var(--accent-dim);}
+.status-pill.done .d{background:var(--action);}
+
+/* ===================== generic 2-card hub (совместимость) ===================== */
+.cards{
+  max-width:1000px;margin:36px auto 0;padding:0 24px;
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  position:relative;z-index:1;
+}
+@media (max-width:720px){ .cards{grid-template-columns:1fr;} }
+.card{
+  position:relative;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:28px 26px 26px;
+  box-shadow:var(--shadow);
+  text-decoration:none;
+  color:var(--ink);
+  display:flex;flex-direction:column;
+  min-height:250px;
+  transition:transform .18s ease, border-color .18s ease;
+  overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--line-bright);}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.card .tag{font-size:11px;color:var(--ink-soft);margin-bottom:20px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.card .icon{margin-bottom:20px;color:var(--accent);}
+.card h2{font-size:24px;margin-bottom:10px;letter-spacing:.01em;}
+.card p.desc{color:var(--ink-soft);font-size:14px;line-height:1.55;max-width:34ch;margin:0;font-family:'Inter';text-transform:none;}
+.card .go{margin-top:auto;padding-top:18px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;}
+.card .go svg{width:13px;height:13px;transition:transform .18s ease;}
+.card:hover .go svg{transform:translateX(3px);}
+
+.card--rad .go{color:var(--danger);}
+.card--chem .go{color:var(--info);}
+
+/* ===================== topic list rows (страницы блоков) ===================== */
+.topic-list{
+  display:flex;flex-direction:column;gap:10px;
+  max-width:1000px;margin:32px auto 0;padding:0 24px;
+  position:relative;z-index:1;
+}
+.topic-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px 20px;
+  text-decoration:none;color:var(--ink);
+  transition:border-color .15s ease, background .15s ease;
+}
+.topic-row:hover{border-color:var(--line-bright);background:var(--panel-2);}
+.topic-row .t-left{display:flex;align-items:center;gap:14px;min-width:0;}
+.topic-row .t-num{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-dim);
+  width:26px;flex:none;
+}
+.topic-row .t-title{font-size:15px;font-weight:500;}
+.topic-row .t-right{display:flex;align-items:center;gap:12px;flex:none;}
+.topic-row svg.arrow{width:14px;height:14px;color:var(--ink-soft);flex:none;}
+.topic-row:hover svg.arrow{color:var(--accent);}
+
+/* ===================== stub-панель (тема в разработке) ===================== */
+.stub{max-width:620px;margin:0 auto;padding:110px 24px 60px;text-align:center;position:relative;z-index:1;}
+.stub .icon{width:52px;height:52px;margin:0 auto 26px;color:var(--ink-soft);}
+.stub .tag{color:var(--ink-soft);margin-bottom:16px;display:flex;gap:8px;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+.stub .tag::before,.stub .tag::after{content:"";width:18px;height:1px;background:var(--line-bright);}
+.stub h1{font-size:clamp(28px,5vw,40px);margin-bottom:16px;}
+.stub p{color:var(--ink-soft);font-size:15px;line-height:1.6;max-width:40ch;margin:0 auto;font-family:'Inter';text-transform:none;}
+.back{display:inline-flex;align-items:center;gap:8px;margin-top:34px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;
+  border-bottom:1px solid var(--line);padding-bottom:2px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;}
+.back:hover{border-color:var(--accent);color:var(--accent);}
+.back svg{width:13px;height:13px;transform:scaleX(-1);}
+
+/* ===================== hero-текст на страницах-хабах ===================== */
+.hub-hero{max-width:1000px;margin:0 auto;padding:52px 24px 0;position:relative;z-index:1;}
+.hub-hero .eyebrow{color:var(--accent);font-size:11px;margin-bottom:16px;display:flex;align-items:center;gap:8px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;}
+.hub-hero .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent);display:inline-block;}
+.hub-hero h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;max-width:20ch;}
+.hub-hero p.lede{font-size:15px;color:var(--ink-soft);max-width:56ch;margin-top:14px;line-height:1.6;font-family:'Inter';text-transform:none;}
+
+/* ===================== ARTICLE WIZARD ENGINE (rail + panel, decision-tree статьи) ===================== */
+.layout{
+  max-width:960px;margin:0 auto;padding:36px 24px 80px;
+  display:grid;grid-template-columns:220px 1fr;gap:36px;
+  position:relative;z-index:1;
+}
+@media (max-width:800px){ .layout{grid-template-columns:1fr;} }
+
+/* --- rail (шкала пройденных шагов) --- */
+.rail{position:relative;}
+.rail-line{position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line);}
+.rail-step{position:relative;padding-left:22px;padding-bottom:22px;font-size:13px;color:var(--ink-soft);}
+.rail-step:last-child{padding-bottom:0;}
+.rail-step .rd{position:absolute;left:0;top:2px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--line);}
+.rail-step.done .rd{border-color:var(--ink-soft);background:var(--ink-soft);}
+.rail-step.current{color:var(--ink);font-weight:600;}
+.rail-step.current .rd{border-color:var(--sev,var(--info));background:var(--sev,var(--info));box-shadow:0 0 0 4px var(--sev-bg,var(--info-bg));}
+.rail-step.sev-danger{--sev:var(--danger);--sev-bg:var(--danger-bg);}
+.rail-step.sev-caution{--sev:var(--caution);--sev-bg:var(--caution-bg);}
+.rail-step.sev-action{--sev:var(--action);--sev-bg:var(--action-bg);}
+.rail-step.sev-info{--sev:var(--info);--sev-bg:var(--info-bg);}
+.rail-step.sev-neutral{--sev:var(--ink-soft);--sev-bg:var(--line);}
+
+.rail-reset{margin-top:18px;padding-left:22px;font-size:12.5px;}
+.rail-reset button{background:none;border:none;padding:0;color:var(--ink-soft);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px;}
+.rail-reset button:hover{color:var(--ink);}
+
+@media (max-width:800px){
+  .rail{display:flex;overflow-x:auto;gap:14px;padding-bottom:6px;-webkit-overflow-scrolling:touch;}
+  .rail-line{display:none;}
+  .rail-step{padding-left:0;padding-bottom:0;white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px;}
+  .rail-step .rd{position:static;}
+  .rail-reset{padding-left:0;margin-top:14px;}
+}
+
+/* --- main panel --- */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:32px 30px;min-height:340px;display:flex;flex-direction:column;}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;padding:4px 10px;border-radius:100px;width:fit-content;margin-bottom:18px;}
+.badge .d{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge-danger{color:var(--danger);background:var(--danger-bg);}
+.badge-caution{color:var(--caution);background:var(--caution-bg);}
+.badge-action{color:var(--action);background:var(--action-bg);}
+.badge-info{color:var(--info);background:var(--info-bg);}
+.badge-neutral{color:var(--ink-soft);background:var(--bg);}
+
+.panel h2{font-size:25px;line-height:1.2;margin-bottom:14px;max-width:34ch;}
+.panel .body{font-size:15px;line-height:1.6;color:var(--ink-soft);max-width:58ch;}
+.panel .body strong{color:var(--ink);}
+.panel .body ul{margin:2px 0 14px;padding-left:20px;}
+.panel .body ul:last-child{margin-bottom:0;}
+.panel .body li{margin-bottom:9px;}
+.panel .body li:last-child{margin-bottom:0;}
+.panel .body p{margin:0 0 10px;}
+.panel .body p:last-child{margin-bottom:10px;}
+.panel .body a{color:var(--accent);}
+.panel .body .btn-call{color:var(--bg-2);}
+.panel .body .lead-warn{color:var(--ink);font-weight:600;}
+.panel .body .lead-big{color:var(--ink);font-weight:700;font-size:19px;line-height:1.35;margin:16px 0 6px;}
+.panel .body .section-label{color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;display:block;margin:16px 0 8px;}
+.panel .body .section-label:first-child{margin-top:0;}
+.panel .body .section-label.flag{color:var(--danger);}
+
+/* --- акцентные утилиты внутри текста --- */
+.flag{color:var(--danger);}
+.ink{color:var(--ink);}
+
+/* сноска-приписка: тонкая пунктирная линия сверху, мелкий приглушённый текст.
+   Несколько предложений подряд — оборачивайте одним .footnote, а не несколькими
+   .note, иначе линии задваиваются и получается "каша". */
+.panel .body .note{
+  font-size:13.5px;color:var(--ink-soft);margin-top:16px;padding-top:12px;
+  border-top:1px dashed var(--line);
+}
+.panel .body .note:last-child{margin-bottom:0;}
+.panel .body .footnote{
+  font-size:13.5px;color:var(--ink-soft);margin-top:16px;padding-top:12px;
+  border-top:1px dashed var(--line);
+}
+.panel .body .footnote p{margin:0 0 8px;}
+.panel .body .footnote p:last-child{margin-bottom:0;}
+
+/* сноска в тонкой рамке — то же самое, но чуть более обособлено визуально */
+.panel .body .note-box{
+  margin-top:16px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);
+  font-size:13px;color:var(--ink-soft);
+}
+
+/* мягкий жёлтый акцент на отдельную фразу/вопрос */
+.panel .body .callout-caution{
+  margin-top:16px;padding:13px 16px;
+  background:var(--caution-bg);
+  border-radius:10px;
+  font-size:16px;line-height:1.5;
+  color:var(--caution);
+}
+
+/* разворачивающийся блок внутри карточки (доп. детали, которые не нужны всем сразу:
+   полный список препаратов, доза для отдельного случая и т.п.) — раскрывается по клику,
+   не создаёт нового перехода/экрана */
+.panel .body details.expand{
+  margin-top:12px;margin-bottom:14px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--bg-2);overflow:hidden;
+}
+.panel .body details.expand:last-child{margin-bottom:0;}
+.panel .body details.expand summary{
+  cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ink);
+  list-style:none;display:flex;align-items:center;gap:8px;user-select:none;
+}
+.panel .body details.expand summary::-webkit-details-marker{display:none;}
+.panel .body details.expand summary::before{
+  content:"▸";color:var(--accent);display:inline-block;font-size:11px;
+  transition:transform .15s ease;flex:none;
+}
+.panel .body details.expand[open] summary::before{transform:rotate(90deg);}
+.panel .body details.expand .expand-body{
+  padding:0 14px 14px;font-size:14px;color:var(--ink-soft);line-height:1.6;
+  border-top:1px solid var(--line);padding-top:12px;
+}
+.panel .body details.expand .expand-body ul{margin:2px 0 0;padding-left:20px;}
+.panel .body details.expand .expand-body li{margin-bottom:7px;}
+.panel .body details.expand .expand-body li:last-child{margin-bottom:0;}
+.panel .body details.expand .expand-body p{margin:0 0 10px;}
+.panel .body details.expand .expand-body p:last-child{margin-bottom:0;}
+.panel .body details.expand .draft-banner{margin-top:12px;margin-bottom:0;}
+
+/* боксы-предупреждения на несколько строк с подписью-капсом.
+   Модификаторы: .critical (красный), .calm (зелёный), .caution (жёлтый), .info (синий) */
+.inline-callout{
+  margin-top:0;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  font-size:13.5px;background:var(--bg-2);color:var(--ink-soft);
+}
+.inline-callout:last-child{margin-bottom:0;}
+.inline-callout strong{color:var(--danger);display:block;font-size:11px;margin-bottom:5px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.inline-callout.critical{border-color:var(--danger);background:var(--danger-bg);}
+.inline-callout.critical strong{color:var(--danger);}
+.inline-callout.calm{border-color:var(--action);}
+.inline-callout.calm strong{color:var(--action);}
+.inline-callout.caution{border-color:var(--caution);}
+.inline-callout.caution strong{color:var(--caution);}
+.inline-callout.info{border-color:var(--info);}
+.inline-callout.info strong{color:var(--info);}
+
+/* .inline-callout, который одновременно является аккордеоном (раскрывающийся блок в цветной рамке).
+   Разметка: <details class="inline-callout caution accordion"><summary>...</summary><div class="callout-body">...</div></details>
+   Цвет рамки/заголовка задаётся тем же модификатором, что и у обычного .inline-callout (.critical/.caution/.calm/.info) — просто
+   добавляется класс .accordion. summary красится тем же цветом, что обычно .inline-callout strong, через currentColor не завязано,
+   поэтому цвет summary наследуется от модификатора ниже. */
+.inline-callout.accordion{padding-bottom:12px;}
+.inline-callout.accordion summary{
+  cursor:pointer;list-style:none;position:relative;padding-left:17px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  line-height:1.5;
+}
+/* важно: НЕ display:flex — с длинным текстом и вложенными <span> (например .hl-danger)
+   flex разбивает summary на отдельные "плавающие" куски вместо связного абзаца.
+   Стрелка вместо этого стоит через position:absolute, текст течёт как обычный текст. */
+.inline-callout.accordion summary::-webkit-details-marker{display:none;}
+.inline-callout.accordion summary::before{
+  content:"▸";position:absolute;left:0;top:.15em;display:inline-block;font-size:10px;transition:transform .15s ease;
+}
+.inline-callout.accordion[open] summary::before{transform:rotate(90deg);}
+.inline-callout.accordion .callout-body{margin-top:10px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+.inline-callout.accordion .callout-body ul{margin:2px 0 0;padding-left:20px;}
+.inline-callout.accordion .callout-body li{margin-bottom:7px;}
+.inline-callout.accordion .callout-body li:last-child{margin-bottom:0;}
+.inline-callout.accordion .callout-body p:first-child{margin-top:0;}
+.inline-callout.critical.accordion summary{color:var(--danger);}
+.inline-callout.calm.accordion summary{color:var(--action);}
+.inline-callout.caution.accordion summary{color:var(--caution);}
+.inline-callout.info.accordion summary{color:var(--info);}
+
+/* .callout-light — весь обычный текст внутри блока (не заголовок-аккордеон) светлый/белый,
+   а не приглушённо-серый по умолчанию. Заголовок (summary) и уже раскрашенные фразы
+   (.hl-danger и т.п.) этим не затрагиваются — у них более специфичное прямое правило. */
+.inline-callout.callout-light .callout-body,
+.inline-callout.callout-light .callout-body p,
+.inline-callout.callout-light .callout-body li{color:var(--ink);}
+
+/* точечная подсветка слова/фразы внутри обычного текста (не путать с .inline-callout — тот на уровне
+   целого абзаца/блока). Пример: <span class="hl-danger">это может быть вывих</span> */
+.hl-danger{color:var(--danger);font-weight:600;}
+.hl-caution{color:var(--caution);font-weight:600;}
+.hl-calm{color:var(--action);font-weight:600;}
+
+/* кликабельная фраза, инициирующая звонок прямо из текста — слегка заметна, не кричит */
+.tel-link{color:var(--danger);text-decoration:underline dotted;text-underline-offset:3px;font-weight:600;}
+.tel-link:hover{color:var(--accent);}
+
+/* кликабельная фраза внутри текста, переключающая панель на другую карточку того же движка
+   (аналог .tel-link, но для перехода между карточками, а не звонка). Пример: если в карточке
+   сустава есть красный флаг, слово-ссылка ведёт сразу на карточку «Похоже, это не растяжение»
+   без необходимости заново кликать по фигуре. ВАЖНО: класс отвечает только за внешний вид —
+   сам переход (какую карточку показать) должен реализовать JS-обработчик клика в конкретном
+   движке (bodymap.js для карточек фигуры, script.js для decision-tree), эта стилизация его не заменяет. */
+.card-link{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;font-weight:600;cursor:pointer;}
+.card-link:hover{color:var(--ink);}
+
+/* --- варианты выбора (choice-кнопки) --- */
+.options{margin-top:24px;display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:border-color .15s ease, background .15s ease;
+}
+.opt-btn:hover{border-color:var(--ink-soft);background:var(--panel-2);}
+.opt-btn svg{width:15px;height:15px;flex:none;color:var(--ink-soft);}
+.opt-btn.easter{opacity:.55;font-size:13px;}
+.opt-btn.easter:hover{opacity:1;}
+
+/* --- нижняя панель действий --- */
+.panel-actions{margin-top:auto;padding-top:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.btn-primary{background:var(--ink);color:var(--paper);border:none;border-radius:100px;padding:12px 22px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary:hover{opacity:.85;}
+.btn-primary svg{width:14px;height:14px;}
+
+.btn-ghost{background:none;border:none;color:var(--ink-soft);font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.btn-ghost:hover{color:var(--ink);}
+.btn-ghost svg{width:13px;height:13px;transform:scaleX(-1);}
+
+/* кнопка прямого звонка (tel:) — можно ставить и в нижней панели действий, и сразу
+   под заголовком (тогда добавьте модификатор .standalone — он просто даёт отступ снизу) */
+.btn-call{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--danger);color:var(--bg-2);
+  border:none;border-radius:100px;
+  padding:13px 24px;
+  font:inherit;font-size:15.5px;font-weight:700;
+  text-decoration:none;width:fit-content;cursor:pointer;
+  box-shadow:0 10px 22px -12px rgba(255,122,86,.6);
+  transition:opacity .15s ease, transform .15s ease;
+}
+.btn-call:hover{opacity:.88;transform:translateY(-1px);}
+.btn-call svg{width:16px;height:16px;flex:none;}
+.btn-call.standalone{margin-bottom:22px;}
+
+/* --- заглушка «секретного» инпута (пасхалки и подобное) --- */
+.fake-input{
+  margin-top:6px;width:100%;max-width:320px;background:var(--bg-2);border:1px solid var(--line);
+  border-radius:8px;padding:10px 12px;color:var(--ink-dim);font-family:'IBM Plex Mono',monospace;
+  font-size:13px;letter-spacing:.05em;
+}
+
+/* --- редакторский статус: черновая / непроверенная ветка ---
+   .draft-banner — плашка в теле панели («эта ветка ещё не проверена врачом»)
+   .opt-btn-review — вариант выбора, ведущий в такую ветку (пунктирная жёлтая рамка,
+   зачёркнутый лейбл + мелкая подпись-предупреждение под ним) */
+.draft-banner{
+  margin-bottom:14px;border:1px dashed var(--caution);border-radius:12px;padding:10px 14px;
+  font-size:12.5px;line-height:1.5;color:var(--caution);background:var(--caution-bg);
+}
+.draft-banner strong{display:block;font-size:11px;margin-bottom:3px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+
+.opt-btn-review{border-style:dashed;border-color:var(--caution);}
+.opt-btn-review:hover{border-color:var(--caution);background:var(--panel-2);}
+.opt-btn-review .opt-btn-text{display:flex;flex-direction:column;gap:4px;text-align:left;}
+.opt-label-strike{
+  text-decoration:line-through;text-decoration-color:var(--caution);
+  text-decoration-thickness:2px;color:var(--ink-soft);
+}
+.opt-review-note{
+  font-size:11px;color:var(--caution);
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;
+}
+
+/* --- боковые заметки панели (не путать с .note — это карточка после кнопок,
+   а не сноска внутри текста): контекст, который относится ко всей ветке целиком,
+   а не к конкретному месту в тексте, например «сохраните упаковку», «если питомец» */
+.side-notes{margin-top:28px;display:flex;flex-direction:column;gap:12px;}
+.side-note{
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px;
+  line-height:1.55;color:var(--ink-soft);background:var(--bg);
+}
+.side-note > strong{color:var(--ink);display:block;font-size:11.5px;margin-bottom:5px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.side-note .hl{
+  display:block;margin:6px 0 10px;
+  font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+  color:var(--ink);letter-spacing:.02em;
+}
+.side-note.warn{border-color:var(--caution);}
+.side-note.warn strong{color:var(--caution);}
+
+/* --- анимация смены шага --- */
+.fade-in{animation:fadeIn .25s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  * { animation-duration:.001ms !important; animation-iteration-count:1 !important; }
+}
+
+/* ===================== БЛОК 06 / списки документов (PDF-справочники, личный архив) ===================== */
+.doc-group{margin-bottom:32px;}
+.doc-group:last-child{margin-bottom:0;}
+.doc-group h3{
+  font-size:12.5px;color:var(--ink-soft);margin-bottom:13px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+}
+.doc-group h3::after{content:"";flex:1;height:1px;background:var(--line);}
+.doc-group .doc-note{font-size:13.5px;color:var(--ink-soft);margin:-4px 0 14px;line-height:1.6;max-width:64ch;}
+
+.doc-list{display:flex;flex-direction:column;gap:9px;}
+.doc-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:13px 16px;text-decoration:none;color:var(--ink);
+  transition:border-color .15s ease, background .15s ease;
+}
+.doc-row:hover{border-color:var(--line-bright);background:var(--panel-2);}
+.doc-row .doc-left{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.doc-row .doc-name{font-size:14.5px;font-weight:500;}
+.doc-row .doc-desc{font-size:12.5px;color:var(--ink-soft);}
+.doc-row .doc-right{display:flex;align-items:center;gap:12px;flex:none;}
+.doc-row .doc-ext{
+  font-size:10px;color:var(--ink-dim);border:1px solid var(--line);border-radius:5px;padding:2px 7px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;flex:none;
+}
+.doc-row svg.arrow{width:13px;height:13px;color:var(--ink-soft);flex:none;}
+.doc-row:hover svg.arrow{color:var(--accent);}
+
+.doc-empty{
+  border:1px dashed var(--line);border-radius:10px;padding:15px 17px;
+  font-size:13.5px;color:var(--ink-soft);line-height:1.6;max-width:64ch;
+}
+.doc-empty strong{color:var(--ink);}
+
+/* мини-галерея jpg-памяток (блок «официальные инструкции») */
+.img-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.img-gallery a{
+  display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  text-decoration:none;color:var(--ink);background:var(--paper);
+  transition:border-color .15s ease;
+}
+.img-gallery a:hover{border-color:var(--line-bright);}
+.img-gallery img{display:block;width:100%;height:110px;object-fit:cover;background:var(--bg-2);}
+.img-gallery .cap{font-size:11.5px;padding:8px 10px;color:var(--ink-soft);line-height:1.4;}
+
+/* простая редактируемая таблица контактов (блок «личные документы») */
+.contact-table{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.contact-row{display:grid;grid-template-columns:1.1fr 0.8fr 1fr 0.7fr 1.3fr;gap:0;border-bottom:1px solid var(--line);}
+.contact-row:last-child{border-bottom:none;}
+.contact-row.head{background:var(--bg-2);}
+.contact-row.head span{color:var(--ink-soft);font-size:10.5px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.contact-row span{padding:11px 14px;font-size:13.5px;display:flex;align-items:center;}
+@media (max-width:640px){
+  .contact-row{grid-template-columns:1fr 1fr;}
+  .contact-row span:nth-child(3),.contact-row span:nth-child(4),.contact-row span:nth-child(5){grid-column:span 1;border-top:1px solid var(--line);}
+}
+
+
+/* ===================== ДОПОЛНЕНИЕ 03.08.2026 · утверждённые элементы N-01…N-18 =====================
+   Отбор пользователя по странице-песочнице (_styleguide_v1.html). Живой каталог: _styleguide.html в корне.
+   ПРАВИЛО ЭТОЙ ПРАВКИ: блок только ДОПИСАН в конец файла; выше не изменено и не переставлено ни строки
+   (порядок объявлений важен: .btn-primary обязан оставаться ниже .opt-btn — см. «Справочник элементов»).
+   Все правила ниже — новые имена классов: ни на что существующее не ссылаются и ничего не перекрывают. */
+
+/* --- N-01 / N-02 · новая цветовая роль «особый случай» (дети · беременные · животные).
+   Второй :root — намеренно: токены дописываются, не трогая исходный блок в начале файла. */
+:root{
+  --special:#c0a6ee;
+  --special-bg:rgba(192,166,238,.12);
+}
+
+/* --- Легализация бывших локальных классов (жили в <style> отдельных статей).
+   Старые статьи со своими копиями не страдают — правила идентичны; копии можно удалять при случае, спешки нет. */
+.kv-b{font-weight:600;color:var(--ink);}                                   /* белое жирное слово в цветной сноске (было: «Утопление») */
+.inline-callout.callout-light-plain{color:var(--ink);}                     /* сноска со светлым текстом (было: «Утопление») */
+.opt-btn.btn-primary:hover{background:var(--ink);border-color:var(--ink);opacity:.85;} /* фикс наведения «таблетки» (было: «Утопление») */
+
+/* Аккордеон без рамки — теперь классом .plain (раньше — бесклассовый <details> + локальный CSS в «Нет интернета»).
+   Старую статью не трогаем; в новых ставить <details class="plain">. */
+details.plain{margin-bottom:14px;}
+details.plain:last-child{margin-bottom:0;}
+details.plain > summary{
+  cursor:pointer;list-style:none;
+  color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  letter-spacing:.05em;text-transform:uppercase;
+  display:flex;align-items:center;gap:7px;margin:16px 0 8px;
+}
+details.plain > summary::-webkit-details-marker{display:none;}
+details.plain > summary::before{content:"▸";color:var(--accent);display:inline-block;transition:transform .15s ease;font-size:10px;}
+details.plain[open] > summary::before{transform:rotate(90deg);}
+details.plain > p:first-of-type{margin-top:0;}
+
+/* --- N-03 · цветная сноска С ЗАЛИВКОЙ: .inline-callout.fill.caution / .info / .calm
+   (.critical заливку имеет по умолчанию — отдельный вариант не нужен) */
+.inline-callout.fill.caution{background:var(--caution-bg);}
+.inline-callout.fill.info{background:var(--info-bg);}
+.inline-callout.fill.calm{background:var(--action-bg);}
+
+/* --- N-04 · полоса слева, без полной рамки — примечания, цитаты из документов */
+.edge{border-left:3px solid var(--line-bright);padding:4px 0 4px 14px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:0 0 12px;}
+.edge:last-child{margin-bottom:0;}
+.edge.danger{border-left-color:var(--danger);}
+.edge.caution{border-left-color:var(--caution);}
+.edge.info{border-left-color:var(--info);}
+.edge.calm{border-left-color:var(--action);}
+
+/* --- N-05 · шаг с крупным номером — жёсткие последовательности */
+.step-call{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:12px 14px;margin-bottom:10px;}
+.step-call:last-child{margin-bottom:0;}
+.step-call > .num{font-family:'Oswald',system-ui,sans-serif;font-size:26px;line-height:1;color:var(--accent);flex:none;min-width:34px;}
+.step-call > .tx{font-size:13.5px;color:var(--ink-soft);line-height:1.55;padding-top:3px;}
+.step-call > .tx b{color:var(--ink);}
+
+/* --- N-06 · чек-лист в рамке (кликается; отметки нигде не сохраняются — это осознанно) */
+.check-call{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:12px 14px;}
+.check-call label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-soft);line-height:1.5;padding:5px 0;cursor:pointer;}
+.check-call input{accent-color:var(--accent);width:15px;height:15px;margin-top:2px;flex:none;}
+.check-call input:checked + span{color:var(--ink-dim);text-decoration:line-through;}
+
+/* --- N-07 · плашка-цифра — одно ключевое число крупно (30 : 2, 5–6 см и т.п.) */
+.kv-call{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:13px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px;}
+.kv-call:last-child{margin-bottom:0;}
+.kv-call > .big{font-family:'Oswald',system-ui,sans-serif;font-size:32px;line-height:1;color:var(--ink);}
+.kv-call > .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+.kv-call.danger > .big{color:var(--danger);}
+.kv-call.caution > .big{color:var(--caution);}
+.kv-call.info > .big{color:var(--info);}
+.kv-call.calm > .big{color:var(--action);}
+
+/* --- N-08 · парная «можно / нельзя» */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.duo > div{border:1px solid;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55;}
+.duo .h{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.duo > .yes{border-color:var(--action);background:var(--action-bg);color:var(--ink-soft);}
+.duo > .yes .h{color:var(--action);}
+.duo > .no{border-color:var(--danger);background:var(--danger-bg);color:var(--ink-soft);}
+.duo > .no .h{color:var(--danger);}
+@media (max-width:480px){ .duo{grid-template-columns:1fr;} }
+
+/* --- N-09 · сплошная тревога — максимальный уровень «СТОП»; применять редко.
+   Тень пока с зашитым цветом — ровно как у .btn-call выше; при работе над темами обе выносятся в токен. */
+.hard-alarm{background:var(--danger);color:var(--bg-2);border-radius:12px;padding:13px 16px;font-weight:700;font-size:14.5px;line-height:1.45;box-shadow:0 10px 22px -12px rgba(255,122,86,.6);}
+
+/* --- N-10 · рамка «особый случай» на токене --special */
+.inline-callout.special{border-color:var(--special);}
+.inline-callout.special strong{color:var(--special);}
+.inline-callout.special.accordion summary{color:var(--special);} /* симметрия с остальными цветами аккордеона */
+
+/* --- N-11 · этапы во времени — горизонтальная цепочка */
+.timeline{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+.tl-chip{border:1px solid var(--line);border-radius:100px;background:var(--bg-2);padding:6px 12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.04em;color:var(--ink-soft);}
+.tl-chip b{color:var(--ink);font-weight:600;}
+.tl-arr{color:var(--ink-dim);font-size:12px;}
+
+/* --- N-12 · плашка источников, вариант «подвал» (правило — в док-е «источники в мед. статьях») */
+.src-foot{margin-top:4px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.7;}
+.src-foot > .lbl{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
+.src-foot a{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;}
+.src-foot a:hover{color:var(--ink);}
+
+/* --- N-13 · плашка источников, вариант «бокс с документом» */
+.src-box{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:13px 14px;display:flex;gap:12px;align-items:flex-start;}
+.src-box > svg{width:18px;height:18px;flex:none;color:var(--accent);margin-top:2px;}
+.src-box > .tx{font-size:12.5px;color:var(--ink-soft);line-height:1.6;}
+.src-box > .tx b{color:var(--ink);font-weight:600;}
+
+/* --- N-14 · плашка источников, вариант «аккордеон» — собирается из существующего details.expand,
+   отдельного CSS не требует; разметка-образец — в _styleguide.html. */
+
+/* --- N-15 · кнопка-документ — компактная ссылка на PDF в тексте статьи и в плашке источников */
+.btn-doc{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 13px;font-size:13px;color:var(--ink);text-decoration:none;transition:border-color .15s ease;}
+.btn-doc:hover{border-color:var(--accent);}
+.btn-doc > svg{width:14px;height:14px;color:var(--accent);flex:none;}
+.btn-doc > .pg{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-dim);}
+
+/* --- N-16 · контурная цветная кнопка — заметное действие без «таблетки» */
+.btn-line{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--danger);color:var(--danger);border-radius:100px;padding:10px 18px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s ease;}
+.btn-line:hover{background:var(--danger-bg);}
+.btn-line.caution{border-color:var(--caution);color:var(--caution);}
+.btn-line.caution:hover{background:var(--caution-bg);}
+
+/* --- N-17 · чипы-переключатели (напр., взрослый / ребёнок / младенец).
+   Класс .is-on активному ставит JS конкретной статьи; сам CSS поведения не задаёт. */
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{border:1px solid var(--line);border-radius:100px;background:var(--bg-2);color:var(--ink-soft);padding:7px 15px;font:inherit;font-size:12.5px;cursor:pointer;transition:border-color .15s ease,color .15s ease;}
+.chip:hover{border-color:var(--ink-soft);}
+.chip.is-on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg);}
+
+/* --- N-18 · новые текстовые акценты */
+.hl-info{color:var(--info);font-weight:600;}
+.hl-special{color:var(--special);font-weight:600;}
+.term{border-bottom:1px dashed var(--ink-dim);cursor:help;} /* пояснение кладётся в атрибут title */
+
+
+/* ===================== ДОПОЛНЕНИЕ 03.08.2026 (2) · N-19 и глобальный фикс скроллбара ===================== */
+
+/* --- Фикс «прыжка» контента влево при появлении вертикального скроллбара.
+   Правило из «Заметок по визуалу» жило локально только в index.html — статьи покрыты не были,
+   отсюда сдвиг в «Обрушении здания» при раскрытии первого аккордеона. Теперь глобально.
+   Десктоп: полоса прокрутки резервируется всегда — контент стоит на месте (цена: он всегда
+   на ~8px левее, чем на странице совсем без резерва; это осознанное решение из «Заметок»).
+   Мобильные (≤920px) не затронуты — там скроллбар ширину не занимает.
+   Дубль этого правила в <style> самого index.html безвреден, удалить при следующей уборке. */
+@media (min-width:921px){ html{overflow-y:scroll;} }
+
+/* --- N-19 · аккордеон-список с точками тревожности (по образцу «Кто конкретно укусил?» из «Укуса…»).
+   ВАЖНО: в самой статье «Укус…» живёт локальная версия на именах .accordion / .accordion-item —
+   её НЕ трогаем и НЕ глобализуем: bare-имя .accordion уже занято цветным аккордеоном выше,
+   глобализация перекрасила бы его по всему сайту (инцидент-правило об уникальных именах).
+   Здесь — те же стили под уникальными именами acc-*; свечение открытого пункта переведено
+   с зашитой rgba на токен --accent-bg (для будущих тем). Раскрытие делает мини-JS статьи
+   (готовый образец — внизу _styleguide.html); без JS рисуется закрытое состояние. */
+.acc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+.acc-item{
+  border:1px solid var(--line-bright);border-radius:14px;background:var(--paper);
+  overflow:hidden;transition:border-color .18s ease, box-shadow .18s ease;
+}
+.acc-item.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-bg);}
+.acc-item > .acc-trigger{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;background:none;border:none;margin:0;cursor:pointer;
+  font-family:inherit;font-size:15px;line-height:1.35;color:var(--ink);text-align:left;
+}
+.acc-trigger:hover{color:var(--accent);}
+.acc-label{display:flex;align-items:center;gap:9px;}
+.acc-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:var(--ink-dim);}
+.acc-item.sev-danger .acc-dot{background:var(--danger);}
+.acc-item.sev-caution .acc-dot{background:var(--caution);}
+.acc-item.sev-action .acc-dot{background:var(--action);}
+.acc-item.sev-info .acc-dot{background:var(--info);}
+.acc-chev{width:18px;height:18px;min-width:18px;color:var(--ink-soft);transition:transform .25s ease;}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent);}
+.acc-panel{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.acc-panel-inner{padding:14px 16px 16px;border-top:1px solid var(--line);}
+.acc-lead{font-weight:600;color:var(--ink);margin:0 0 8px;}
+.acc-call{margin-top:14px;}
+
+/* ===================== ДОПОЛНЕНИЕ 03.08.2026 (3) · N-20 — ссылки-источники внутри .src-box ===================== */
+
+/* --- N-20 · плашка источников «бокс со ссылками» — тот же .src-box (N-13), но БЕЗ кнопки PDF:
+   вместо .btn-doc — простые точечные ссылки прямо в .tx, тем же стилем, что у .src-foot (N-12).
+   Назначение — зарубежные источники без локального файла (ERC, AHA и т.п.).
+   Уже применена в «Утопление.html» (образец) и «Электротравма.html»; до этой правки правило
+   жило там локальными копиями: в decision-tree плашка вставляется через afterOptions ВНЕ
+   .panel .body, и правило .panel .body a до её ссылок не дотягивается.
+   :not(.btn-doc) обязателен и НЕ из документа-предложения: в каноническом N-13 кнопка .btn-doc
+   лежит ВНУТРИ .tx, а специфичность этого правила выше, чем у .btn-doc, — без исключения оно
+   перекрасило бы PDF-кнопку (пунктирная accent-ссылка вместо кнопки) по всему сайту.
+   Локальные дубли правила в «Утоплении»/«Электротравме» безвредны, вычищать при случае.
+   Паттерн afterOptions (строка движка + разделитель) — в док-е «образцы и паттерны: дополнение». */
+.src-box .tx a:not(.btn-doc){color:var(--accent);text-decoration:underline dotted;text-underline-offset:2px;}
+.src-box .tx a:not(.btn-doc):hover{color:var(--ink);}
+
+
+/* ===================== ДОПОЛНЕНИЕ 28.09.2026 · ширина статьи на ПК ===================== */
+
+/* Решение владельца 28.09.2026 (вариант A): на ПК статья занимает всю рамку шапки, а текст — всю карточку.
+   Исключение из заморозки style.css до релиза 1.0 — с разрешения владельца, 28.09.2026.
+   ПРАВИЛО ЭТОЙ ПРАВКИ: блок только ДОПИСАН в конец файла; выше не изменено и не переставлено ни строки.
+   Откат — удалить этот блок целиком: всё вернётся к виду до 28.09.2026.
+
+   Что было. Шапка, полоса срочности и подвал — 1000 px, а сетка статьи (.layout) — 960 px, из них 220 px
+   у шкалы шагов; текст карточки (.panel .body) ограничен 58ch, заголовок — 34ch. Карточка выходила уже
+   шапки, текст — ещё уже карточки, справа в карточке стояла пустая полоса. Это «средняя» раскладка
+   времён, когда ПК и телефон жили на одной вёрстке; у телефона теперь свой слой.
+
+   Что стало — только на экранах шире 800 px, там, где сетка двухколоночная:
+   — сетка статьи 1000 px, как шапка: правый край карточки совпадает с правым краем полосы срочности;
+   — шкала шагов 190 px вместо 220, зазор 30 px вместо 36;
+   — текст и заголовок — во всю ширину карточки; заголовок переносится ровными строками
+     (text-wrap:balance; браузер, который его не знает, переносит как раньше).
+   Телефон и планшет до 800 px не задеты: весь блок — внутри @media (min-width:801px).
+
+   Локальные копии старого ограничения. Часть статей держит в своём <style> те же 58ch / 34ch — их правила
+   стоят после style.css и при равной специфичности перебили бы правку. Они перекрыты здесь селекторами
+   на один тег сильнее (html …), статьи не правились:
+     .panel .prep-slot — кнопка-подготовка N-23: 38 статей с префиксом .panel и «Потеря ориентирования» без него;
+     .panel .acc-groups .acc-cap — «Потеря сознания», «Потеря ориентирования»;
+     .panel .opt-hint — «Отравление», «Потеря ориентирования»;
+     .panel .body .chm-eye-slot — «Химический ожог»;
+     .multi-card-block h3 — сводка по нескольким местам: «Вывих», «Кровотечение», «Растяжение», «Травма / Перелом».
+   Не тронуты: экран фигуры у тем на bodymap.js (.layout.no-rail, 1040 px задано в самих статьях),
+   страница-развилка «Ожоги», хабы разделов, главная, заглушки — .layout на них нет. */
+@media (min-width:801px){
+  .layout{max-width:1000px;grid-template-columns:190px 1fr;gap:30px;}
+  .panel .body{max-width:none;}
+  .panel h2{max-width:none;text-wrap:balance;}
+
+  html .panel .prep-slot,
+  html .panel .acc-groups .acc-cap,
+  html .panel .opt-hint,
+  html .panel .body .chm-eye-slot{max-width:none;}
+  html .multi-card-block h3{max-width:none;text-wrap:balance;}
+}
+
+
+/* ===================== ДОПОЛНЕНИЕ 28.09.2026 (2) · телефон: карточка во весь экран ===================== */
+
+/* Решение владельца 28.09.2026 (вариант A из четырёх показанных): на телефоне у карточки статьи
+   нет боковых рамок — она становится листом от края до края экрана.
+   Исключение из заморозки style.css до релиза 1.0 — с разрешения владельца, 28.09.2026.
+   ПРАВИЛО ЭТОЙ ПРАВКИ: блок только ДОПИСАН в конец файла; выше не изменено и не переставлено ни строки.
+   Откат — удалить этот блок целиком: всё вернётся к виду до правки.
+
+   Что было. Экран → поле 8 px → линия карточки → поле 13 px → блоки внутри карточки. Вокруг текста
+   стояли три рамки (край экрана, карточка, блок), в раскрытом пункте аккордеон-списка — четыре.
+
+   Что стало — только на экранах до 600 px, там, где работает слой для телефона:
+   — у сетки статьи (.layout) нет боковых полей;
+   — у карточки (.panel) нет боковых линий, скругления и тени; поля слева и справа 12 px — как у полосы
+     срочности. Верхняя и нижняя линии карточки остаются: они отделяют её от шкалы шагов и от подвала;
+   — шкала шагов (.rail) получает те же поля 12 px и стоит ровно над текстом карточки.
+   Рамок вокруг текста становится на одну меньше везде. Не меняются: шапка, полоса срочности, подвал,
+   нижняя панель, всё внутри карточки (раскрывашки, пункты аккордеона, цветные блоки), экраны шире 600 px.
+
+   Местные копии. Слой для телефона держит в <style> каждой статьи (51) правила
+   .layout{padding:10px 8px 96px} и .panel{padding:16px 13px 18px;border-radius:14px} — они стоят после
+   style.css и при равной специфичности перебили бы правку. Поэтому селекторы ниже на один тег сильнее
+   (html …), как в блоке 28.09.2026 про ширину на ПК; статьи не правились. Правило .sg-sw .panel в
+   _styleguide.html сильнее этого блока — образцы карточек в витрине не меняются. */
+@media (max-width:600px){
+  html .layout{padding-left:0;padding-right:0;}
+  html .rail{padding-left:12px;padding-right:12px;}
+  html .panel{
+    border-left:0;border-right:0;border-radius:0;box-shadow:none;
+    padding-left:12px;padding-right:12px;}
+}
+
+
+/* ===================== ДОПОЛНЕНИЕ 29.09.2026 (3) · телефон: касание не подсвечивает ===================== */
+
+/* Решение владельца 29.09.2026 (T-52): на сенсорном экране касание не оставляет «наведения».
+   Исключение из заморозки style.css до релиза 1.0 — с разрешения владельца, 29.09.2026.
+   ПРАВИЛО ЭТОЙ ПРАВКИ: блок только ДОПИСАН в конец файла; выше не изменено и не переставлено ни строки.
+   Откат — удалить этот блок целиком: всё вернётся к виду до правки.
+
+   Что было. Телефон считает место касания положением курсора. После перехода под пальцем оказывается
+   пункт или кнопка нового экрана — и выглядит как под мышью: у пункта списка зелёный текст, у кнопки
+   выбора светлее рамка и фон; нажатая кнопка на месте («Начать заново», раскрывашка) тоже остаётся
+   подсвеченной. Причина — правила :hover и в этом файле, и в <style> статей стоят без (hover:hover).
+
+   Что стало — только на экранах без мыши, внутри @media (hover:none): телефоны и планшеты. Для каждого
+   правила :hover ниже стоит тот же элемент в обычном виде, поэтому касание вид не меняет. ПК с мышью
+   не задет: на нём (hover:none) не срабатывает, и блок не действует вовсе.
+
+   Сила селекторов. Правила статей стоят после style.css и при равной силе перебили бы сброс, поэтому
+   сброс — на один тег сильнее (html …), как в блоках 28.09.2026. Исключение — .tel-link: с приставкой
+   сброс перебил бы общее .panel .body a той же силы и перекрасил номер в тексте из зелёного в красный.
+   Приписки :not(.art-link) и :not(.vv-art) у ссылок в тексте и :not(.is-open) у раскрывашки в цветном
+   блоке — чтобы сброс ссылки не задел кнопку-переход и кнопку «Похоже на перелом», а сброс закрытого
+   слова — раскрытое. Проверено в Chromium наведением на каждую кнопку, пункт и ссылку всех карточек
+   52 статей (51 на движке и развилка «Ожоги»), свёрнутых и раскрытых, на 390 и 1280 px.
+
+   Не вошли — у правила обычный вид в разных статьях разный (решение владельца: такие в общий блок
+   не ставятся; на телефоне у них касание по-прежнему оставляет подсветку):
+     .panel .body .urgent-exit .opt-btn:hover и …:hover svg — срочный выход, 18 статей: в «Обрушении
+       здания» у кнопки прозрачный фон, в остальных — тёмный;
+     .panel .body a.tel-link:hover («Инсульт») — в «Спазме» и «Судорогах» у номера цвет строки, не красный;
+     .panel a[href^="tel:"]:not(.btn-call):hover («Инфаркт») — ловит номера всех статей, а они разного цвета;
+     .brn-tel:hover («Обрушение здания») — в «Еде» номер в тексте зелёный, в остальных статьях —
+       цвета строки;
+     .panel a[href$=".html"]:not([target]):not(.art-link):hover («Аптечка», «Радиационное заражение»,
+       «Террористический акт»; у «Анафилактического шока» — вторая половина правила) — ссылка вне
+       текста карточки: там она зелёная, в «Воде в дикой природе» — цвета строки. Ссылки в тексте
+       карточки у этих статей сброшены правилами ниже.
+   Не вошли — общие с хабами, главной и заглушками, их правка не трогает: ссылки шапки «блок NN» и
+   «на главную», строки-ссылки хаба (и развилки «Ожоги»), карточки хаба, «Назад» заглушки, строки
+   документов, картинки архива. Все они уводят со страницы. */
+@media (hover:none){
+
+  /* ---- общие элементы: правила :hover из этого файла, в его порядке ---- */
+  html .rail-reset button:hover{color:var(--ink-soft);}                 /* «Начать заново» */
+  .tel-link:hover{color:var(--danger);}                                  /* номер в тексте — без html, см. выше */
+  html .card-link:hover{color:var(--accent);}                            /* переход в тексте на другую карточку */
+  html .opt-btn:hover{border-color:var(--line);background:var(--bg);}   /* кнопка выбора */
+  html .opt-btn.easter:hover{opacity:.55;}
+  html .btn-primary:hover{opacity:1;}                                    /* «Далее» */
+  html .btn-ghost:hover{color:var(--ink-soft);}                          /* «Назад» в карточке */
+  html .btn-call:hover{opacity:1;transform:none;}                        /* «Позвонить …» */
+  html .opt-btn-review:hover{border-color:var(--caution);background:var(--bg);}
+  html .opt-btn.btn-primary:hover{background:var(--ink);border-color:currentColor;opacity:1;}
+  html .src-foot a:hover{color:var(--accent);}
+  html .btn-doc:hover{border-color:var(--line);}
+  html .btn-line:hover,
+  html .btn-line.caution:hover{background:none;}                         /* красная контурная кнопка */
+  html .chip:hover{border-color:var(--line);}                            /* чипы «взрослый / ребёнок …» */
+  html .chip.is-on:hover{border-color:var(--accent);}
+  html .acc-trigger:hover{color:var(--ink);}                             /* пункт списка */
+  html .src-box .tx a:not(.btn-doc):hover{color:var(--accent);}          /* ссылки плашки источников */
+
+  /* ---- местные правила статей ---- */
+  /* кнопка подготовки «Как подготовиться заранее?» */
+  html .panel .prep-slot .prep-btn:hover,
+  html .prep-slot .prep-btn:hover,
+  html .fork-prep .prep-btn:hover{border-color:var(--line-bright);background:var(--accent-bg);}
+  html .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--line-bright);background:var(--info-bg);}
+  html .fork-prep .io-btn.is-open:hover{border-color:var(--accent);border-bottom-color:var(--line);background:var(--accent-bg);}
+
+  /* кнопка, раскрывающая карточку на месте */
+  html .io-btn:hover,
+  html .panel .body .io-btn:hover,
+  html .panel .options .io-btn:hover{border-color:var(--line);background:var(--panel-2);}
+  html .io-btn.is-open:hover,
+  html .panel .body .io-btn.is-open:hover,
+  html .panel .options .io-btn.is-open:hover{border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+  html .io-slot.io-red > .io-btn:hover,
+  html .panel .body .io-slot.io-red > .io-btn:hover{border-color:var(--danger);background:var(--panel-2);}
+  html .io-slot.io-red > .io-btn.is-open:hover,
+  html .panel .body .io-slot.io-red > .io-btn.is-open:hover{border-color:var(--danger);border-bottom-color:var(--line);background:var(--panel-2);color:var(--danger);}
+  html .panel .body .urgent-exit .io-btn.is-open:hover{border-color:var(--danger);border-bottom-color:var(--line);background:var(--panel-2);color:var(--ink);}
+  html .panel .body .urgent-exit .io-btn.is-open:hover svg{color:var(--danger);}
+
+  /* кнопки выбора с цветом */
+  html .panel .options .opt-btn.multi-btn:hover{border-color:var(--line-bright);background:var(--info-bg);}
+  html .panel .options .std-now:hover{border-color:var(--line);background:var(--action-bg);}
+  html .panel .options .std-old:hover{border-color:var(--line);background:var(--caution-bg);}
+  html .panel .body .chm-eye-slot .chm-eye:hover{border-color:var(--danger);background:var(--danger-bg);box-shadow:inset 3px 0 0 var(--danger);}
+
+  /* кнопка-переход в другую статью «Открыть «…»» */
+  html .panel .body a.art-link:hover,
+  html .panel a.art-link:hover{border-color:var(--line-bright);color:var(--ink);}
+  html .panel .body a.art-link.danger:hover,
+  html .panel a.art-link.danger:hover{border-color:var(--danger);color:var(--danger);background:transparent;}
+  html .panel .body a.art-link.caution:hover{border-color:var(--caution);color:var(--caution);background:transparent;}
+
+  /* ссылка в тексте на другую статью (зелёная) и переход на другую карточку */
+  html .panel .body a[href$=".html"]:not([target]):not(.art-link):hover,
+  html .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.home-link):hover,
+  html .panel .body a[href*=".html#"]:not([target]):not(.art-link):hover,
+  html .panel .body a[href$=".html"]:not([target]):not(.vv-art):not(.btn-line):not(.art-link):hover{color:var(--accent);}
+  html .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.vv-art):hover{border-bottom-color:currentColor;}
+  html .panel .card-link:hover,
+  html .panel a.card-link:hover,
+  html .panel .body .card-link:hover{color:var(--accent);border-bottom-color:currentColor;}
+  html .panel .body .hard-alarm a[href$=".html"]:not([target]):not(.art-link):not(.home-link):hover{color:inherit;}
+  html .panel .body a.btn-line[href$=".html"]:not([target]):not(.art-link):not(.home-link):hover{color:var(--danger);}
+
+  /* номер телефона в тексте */
+  html a.krv-tel:hover,
+  html .panel .body a.krv-tel:hover,
+  html .panel .body a.rst-tel:hover,
+  html .panel .body a.tr-tel:hover{color:inherit;}
+  html .panel .body a.tel-plain:hover{color:var(--ink);}
+
+  /* раскрывашка в строке: слово под пунктиром */
+  html .panel .body .rst-reveal-t:hover,
+  html .panel .body .fr-reveal-t:hover,
+  html .panel .body .brn-reveal-t:hover,
+  html .panel .body .chm-reveal-t:hover,
+  html .panel .body .tr-reveal-t:hover,
+  html .panel .body .pw-reveal-t:hover,
+  html .panel .body .rt-reveal-t:hover,
+  html .panel .body .tl-reveal-t:hover,
+  html .panel .po-reveal-t:hover,
+  html .panel .body .reveal-t:hover{background:none;}
+  html .panel .body .inline-callout .rst-reveal:not(.is-open) > .rst-reveal-t:hover,
+  html .panel .body .inline-callout .reveal:not(.is-open) > .reveal-t:hover{background:none;}
+  html .panel .body .inline-callout .rst-reveal.is-open > .rst-reveal-t:hover{background:rgba(219,232,222,.34);}
+  html .panel .body .inline-callout .reveal.is-open > .reveal-t:hover{background:var(--reveal-t-bg);}
+
+  /* плашка источников у тем на фигуре и у ожогов */
+  html .bodymap-side .vv-sources > summary:hover,
+  html .bodymap-side .krv-sources > summary:hover,
+  html .bodymap-side .rst-sources > summary:hover,
+  html .bodymap-side .tr-sources > summary:hover,
+  html .panel .brn-sources > summary:hover,
+  html .panel .chm-sources > summary:hover{color:var(--ink-soft);}
+  html .bodymap-side .vv-src-body a:hover,
+  html .bodymap-side .krv-src-body a:hover,
+  html .bodymap-side .rst-src-body a:hover,
+  html .bodymap-side .tr-src-body a:hover,
+  html .panel .brn-src-body a:hover,
+  html .panel .chm-src-body a:hover{color:var(--accent);}
+
+  /* экран фигуры и его карточки */
+  html .side-btn:hover{border-color:var(--line);color:var(--ink-soft);}          /* «Спереди / Сзади» */
+  html .side-btn.on:hover{border-color:var(--ink);color:var(--paper);}
+  html .side-btn.spread-btn:hover{border-color:var(--line);color:var(--ink-soft);} /* «Разделить части» */
+  html .sel-chip-remove:hover{background:none;color:var(--ink-dim);}              /* ✕ в списке «Выбрано» */
+  html .panel .body .vv-art:hover{background:none;}
+  html .panel .body .tr-acc > summary:hover{color:var(--ink);}
+
+  /* «Защита от режима» */
+  html .qx-btn:hover{background:none;color:var(--danger);}
+}

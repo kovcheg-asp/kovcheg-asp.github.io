@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вывих — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .bodymap-wrap{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;}
+  .bodymap-figure-col{flex:1 1 300px; max-width:440px; min-width:0;}
+  .bodymap-figure{
+    position:relative;
+    width:100%;
+    aspect-ratio:1036/1518;
+    background:var(--bg);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;
+  }
+  .bz-img{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none;
+    transition:filter .12s ease;filter:var(--t-bz-rest);}
+  /* подсветка частей тела — токенами themes.css (этап Б2, 01.11.2026): каждая тема задаёт свою; запасное значение после
+     запятой — без свечения, на случай если themes.css не загрузился: выбранное всё равно видно */
+  .bz-img.hover{filter:var(--t-bz-hover, brightness(2) saturate(1.4)); z-index:8;}
+  .bz-img.on{filter:var(--t-bz-on, hue-rotate(-72deg) saturate(2.2) brightness(1.6)); z-index:5;}
+  .bz-img.on.hover{filter:var(--t-bz-on-hover, hue-rotate(-72deg) saturate(2.4) brightness(1.85)); z-index:10;}
+  .bz-overlay{position:absolute;inset:0;cursor:pointer;}
+  .bodymap-side{flex:1;min-width:190px;padding-top:6px;}
+  .bodymap-side .lbl{font-size:12px;color:var(--ink-soft);margin-bottom:6px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+  .bodymap-side .val{font-size:19px;font-weight:600;color:var(--ink);margin-bottom:20px;min-height:26px;}
+  .bodymap-side .val.empty{color:var(--ink-dim);font-weight:400;font-size:14.5px;}
+  .bodymap-goBtn{display:none;}
+  .bodymap-hint{font-size:12px;color:var(--ink-dim);margin-top:16px;line-height:1.5;}
+
+  .bodymap-toggle{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .side-btn{
+    background:var(--bg);border:1px solid var(--line);border-radius:100px;
+    padding:8px 18px;font:inherit;font-size:13.5px;color:var(--ink-soft);cursor:pointer;
+    transition:border-color .15s ease,color .15s ease,background .15s ease;
+  }
+  .side-btn:hover{border-color:var(--line-bright);color:var(--ink);}
+  .side-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;}
+  .side-btn.spread-btn{margin-left:auto;border-style:dashed;}
+  .side-btn.spread-btn:hover{border-color:var(--accent-dim);color:var(--accent);}
+
+  .sel-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-height:26px;}
+  .sel-chip{
+    font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:8px;padding:7px 8px 7px 11px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .sel-chip-label{flex:1;min-width:0;}
+  .sel-chip-side{
+    flex:none;width:64px;text-align:right;font-size:11px;font-weight:600;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .sel-chip-side.side-front{color:var(--accent);}
+  .sel-chip-side.side-back{color:var(--info);}
+  .sel-chip-remove{
+    flex:none;width:22px;height:22px;border-radius:6px;border:none;background:none;
+    color:var(--ink-dim);font-size:16px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease,color .15s ease;
+  }
+  .sel-chip-remove:hover{background:var(--danger-bg);color:var(--danger);}
+  .bodymap-btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+
+  /* полноширинный макет для экрана выбора зоны — рельсу шагов на первом экране
+     просто нечего показывать */
+  .layout.no-rail{grid-template-columns:1fr;max-width:1040px;}
+  .layout.no-rail .rail{display:none;}
+
+  /* несколько зон выбрано одновременно — карточки одна под другой на одной панели,
+     от более тревожной к менее (см. buildConfirmStep ниже) */
+  .multi-intro{font-size:13.5px;color:var(--ink-dim);margin-bottom:22px !important;}
+  .multi-card-block .badge{margin-bottom:12px;}
+  .multi-card-block h3{font-size:19px;line-height:1.25;margin-bottom:12px;max-width:34ch;}
+  .multi-card-sep{border:none;border-top:1px dashed var(--line);margin:28px 0;}
+  .panel h2:empty, .multi-card-block h3:empty{display:none;margin:0;}
+
+  /* ФИКС УТЕЧКИ СЕЛЕКТОРА (общий style.css не трогаем, чиним только здесь):
+     правило .inline-callout.accordion summary в style.css написано через пробел
+     (потомок на любом уровне), поэтому задевает и обычные summary внутри
+     цветного аккордеона — например пункты препаратов внутри «Чем обезболить».
+     Ниже — точечный возврат обычного вида именно таким вложенным пунктам. */
+  .inline-callout.accordion .callout-body details.expand > summary{
+    position:static;
+    padding:11px 14px;
+    font-family:inherit;
+    font-size:13.5px;
+    letter-spacing:normal;
+    text-transform:none;
+    line-height:normal;
+  }
+  .inline-callout.accordion .callout-body details.expand > summary::before{
+    position:static;
+    top:auto;left:auto;
+    display:inline-block;
+    color:var(--accent);
+    font-size:11px;
+    margin-right:8px;
+  }
+  /* стрелка заголовка цветного аккордеона — по центру строки, без магических чисел */
+  .inline-callout.accordion > summary::before{
+    top:50%;
+    transform:translateY(calc(-50% - 2px));
+  }
+  .inline-callout.accordion[open] > summary::before{
+    transform:translateY(calc(-50% - 2px)) rotate(90deg);
+  }
+
+  /* T-38 — у свёрнутой цветной плашки нажимается вся плашка, а не только строка заголовка:
+     отступы переезжают с блока на summary только у ЗАКРЫТОГО блока. На всех ширинах —
+     решение владельца 26.09.2026; до этого правило стояло только в медиаблоке ≤600 px.
+     Стрелка ▸ стоит на top:50% (фикс выше), поэтому поправка top ей не нужна; отступы
+     11 / 11 вместо канонических 10 / 12: при равных полях середина summary совпадает с серединой
+     строки, и стрелка стоит относительно текста как прежде. На ПК плашка ниже на 2 px (43 → 41). */
+  .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding:11px 0 11px 17px;}
+
+  /* ==================================================================
+     ЛОКАЛЬНЫЕ ПРАВИЛА ЭТОЙ СТАТЬИ
+     Все новые классы — с префиксом .vv-, чтобы гарантированно ничего
+     не задеть в общем style.css и в других темах (правило из документа
+     «Ковчег — style.css: инцидент и правила», пункт 3).
+     ================================================================== */
+
+  /* N-21 · красная окантовка БЕЗ заливки. В общем style.css красный есть только
+     у .critical — а он даёт и рамку, и заливку. Заливка нужна одному самому
+     страшному блоку на карточку (Д-3); здесь красных стоп-сигналов больше.
+     ПЕРЕНЕСТИ В style.css — задача N-21 из реестра апгрейда движка. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger > strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* Фикс размера иконки в контурной кнопке (.btn-line, N-16): у .btn-line размер
+     svg не задан, и без width/height иконка растягивается по высоте флекс-строки.
+     ПЕРЕНЕСТИ В style.css к правилу .btn-line. */
+  .panel .body .btn-line > svg{width:14px;height:14px;flex:none;}
+  .panel .body .vv-stop-btn{margin-top:12px;line-height:1.25;text-align:left;}
+
+  /* Подзаголовок внутри тела аккордеона. Обычный тег strong тут не подходит:
+     .inline-callout strong в общем CSS красит его в красный. */
+  .panel .body .vv-sub{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+    margin:18px 0 7px;
+  }
+  .panel .body .vv-sub.vv-sub-danger{color:var(--danger);}
+  .panel .body .callout-body > .vv-sub:first-child,
+  .panel .body .expand-body > .vv-sub:first-child,
+  .panel .body .acc-panel-inner > .vv-sub:first-child{margin-top:0;}
+
+  /* Утилиты отступов. У .callout-body ul нижнего отступа нет (механизм 1 из «Вёрстки»),
+     поэтому всё, что идёт следом, слипается со списком. */
+  .panel .body .vv-gap-top{margin-top:14px;}
+  .panel .body .vv-inset{margin-top:14px;margin-bottom:14px;}
+  .panel .body .vv-inset:last-child{margin-bottom:0;}
+
+  /* Аккордеон-список N-19 внутри карточки: своих внешних отступов у .acc-list нет. */
+  .panel .body .acc-list{margin-top:14px;margin-bottom:6px;}
+
+  /* Кнопка-ссылка на другую статью сайта. .art-link в общий CSS ещё не вынесен,
+     поэтому здесь свой нейтральный контурный вариант на токене --accent.
+     С 04.10.2026 кнопка в две строки (решение владельца): сверху — ситуация читателя
+     («Похоже на перелом»), снизу — название статьи, куда она ведёт. */
+  .panel .body .vv-art{
+    display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;
+    border:1px solid var(--accent-dim);color:var(--accent);border-radius:12px;
+    padding:9px 16px 10px;font:inherit;font-size:13.5px;font-weight:600;
+    text-decoration:none;cursor:pointer;transition:background .15s ease;
+    line-height:1.3;text-align:left;
+  }
+  .panel .body .vv-art:hover{background:var(--accent-bg);}
+  .panel .body .vv-art-why{font-size:12.5px;font-weight:400;color:var(--ink-soft);}
+  .panel .body .vv-art-to{display:inline-flex;align-items:center;gap:8px;}
+  .panel .body .vv-art-to > svg{width:14px;height:14px;flex:none;}
+  .panel .body .vv-artrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+
+  /* Номер службы в тексте карточки (Г-15) — красный: решение владельца 04.10.2026. Класс .tel-link
+     общий (style.css), но .panel .body a перекрашивает любую ссылку в зелёный — цвет здесь
+     возвращается. Подчёркивание сплошное, как у номера в полосе срочности: пунктир в статье
+     занят раскрывашкой. Наведение — только на экранах с мышью (T-52). */
+  .panel .body a.tel-link{color:var(--danger);text-decoration:underline;text-underline-offset:2px;}
+  @media (hover:hover){ .panel .body a.tel-link:hover{color:var(--accent);} }
+
+  /* Раскрывашка в строке (Б-5, Б-13, Д-31, Д-34) — копия .rst-reveal из «Растяжения» под префиксом
+     статьи. Разделитель — отступ 3 px, ::after нет. Наведение — только на экранах с мышью (T-52). */
+  .panel .body .vv-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .vv-reveal.is-open > .vv-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .vv-reveal > .vv-reveal-body{display:none;}
+  .panel .body .vv-reveal.is-open > .vv-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  @media (hover:hover){
+    .panel .body .vv-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+    .panel .body .vv-reveal.is-open > .vv-reveal-t:hover{background:rgba(var(--t-ink-rgb),.34);}
+  }
+
+  /* Подблоки «Ребёнок», «Пожилой человек», «Собака или кошка» внутри фиолетового блока особых
+     случаев: свёрнуты и лежат на фиолетовой подложке, а не на чёрной, как пункты «Чем обезболить»
+     (решение владельца 04.10.2026). Стрелка — цвета блока-хозяина. */
+  .panel .body details.expand.vv-soft{background:var(--special-bg);border-color:var(--line-bright);}
+  .panel .body details.expand.vv-soft .expand-body{border-top-color:var(--line-bright);}
+  .panel .body .inline-callout.accordion .callout-body details.expand.vv-soft > summary::before{color:var(--special);}
+  .panel .body .callout-body > details.expand.vv-soft:first-child{margin-top:0;}
+
+  /* N-23 — кнопка «Как подготовиться заранее?» (Г-12, Г-13, Д-16). CSS — из «Справочника», раздел 5.2,
+     без изменений, кроме одного: наведение — внутри (hover:hover), правило T-52.
+     Место — правый столбец экрана фигуры, над плашкой источников: правило владельца 30.09.2026
+     («в самом низу, над плашкой источников»), для темы на фигуре — решение 04.10.2026.
+     .vv-prep — сжатый вид по просьбе владельца: рядом с фигурой кнопка вторична. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  @media (hover:hover){ .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);} }
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .bodymap-side .prep-slot.vv-prep{margin:20px 0 0;font-size:14px;}
+  .bodymap-side .prep-slot.vv-prep .prep-btn{padding:11px 14px 11px 15px;gap:10px;font-size:14px;}
+  .bodymap-side .prep-slot.vv-prep .prep-btn > .prep-ico{width:16px;height:16px;}
+  .bodymap-side .vv-prep + .vv-sources{margin-top:12px;}
+
+  /* ---- Плашка источников на первом экране (правый столбец, снизу) ----
+     Живёт в .bodymap-side, а не в .body, поэтому общие правила
+     .panel .body details.expand до неё не дотягиваются — нужен свой вид. */
+  .bodymap-side .vv-sources{
+    margin-top:24px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-2);overflow:hidden;
+  }
+  .bodymap-side .vv-sources > summary{
+    cursor:pointer;list-style:none;padding:11px 14px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px;
+  }
+  .bodymap-side .vv-sources > summary::-webkit-details-marker{display:none;}
+  .bodymap-side .vv-sources > summary::before{
+    content:"\25B8";color:var(--accent);font-size:10px;
+    display:inline-block;transition:transform .15s ease;
+  }
+  .bodymap-side .vv-sources[open] > summary::before{transform:rotate(90deg);}
+  .bodymap-side .vv-sources > summary:hover{color:var(--ink);}
+  .bodymap-side .vv-src-body{
+    padding:12px 14px 14px;border-top:1px solid var(--line);
+    font-size:12.5px;line-height:1.65;color:var(--ink-soft);
+  }
+  .bodymap-side .vv-src-body ul{margin:0;padding-left:17px;}
+  .bodymap-side .vv-src-body li{margin-bottom:5px;}
+  .bodymap-side .vv-src-body li:last-child{margin-bottom:0;}
+  .bodymap-side .vv-src-body a{
+    color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;
+    overflow-wrap:anywhere;
+  }
+  .bodymap-side .vv-src-body a:hover{color:var(--ink);}
+  .bodymap-side .vv-src-h{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);
+    margin:15px 0 6px;
+  }
+  .bodymap-side .vv-src-body > .vv-src-h:first-child{margin-top:0;}
+  .bodymap-side .vv-src-note{margin-top:12px;font-size:12px;color:var(--ink-dim);}
+
+  /* Г-15 / T-11 — цифра службы в полосе срочности и в подвале нажимаемая. Формулировка
+     из реестра «Вёрстки» без изменений, префикс под неё не заводится. Цвет НЕ задаётся:
+     номер берёт цвет соседнего текста, нажимаемость показывает подчёркивание. */
+  .emergency-strip a, footer.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* T-11, вторая половина: общий .panel .body a красит в зелёный и подчёркивает ЛЮБУЮ ссылку
+     в теле карточки — в том числе красную контурную кнопку стоп-блока (a.btn-line).
+     Кнопке возвращаются её цвет и вид без подчёркивания. */
+  .panel .body a.btn-line{color:var(--danger);text-decoration:none;}
+
+  /* Д-31 / T-17 — сплошная линия и стрелка ↗: «уйдёшь отсюда». Редакция «Пожара»;
+     text-decoration:none гасит пунктир, который прилетает к .card-link из общего style.css.
+     Исключены обе кнопки статьи (.vv-art и .btn-line) — у них свой вид; плашка источников
+     лежит вне .panel .body и под правило не попадает. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.vv-art):not(.btn-line){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.vv-art):not(.btn-line)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.vv-art):not(.btn-line):hover{color:var(--ink);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-39) — первое применение на движке фигуры.
+     Всё ниже — локально: общий style.css и общий bodymap.js не тронуты.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует.
+     НЕ вставлено как правила без адресата: N-24 (.urgent-exit), слоты N-28 (.io-*),
+     .src-fold / .src-box (плашка статьи — .vv-sources, она свёрнута и так), N-38
+     (details.fold-m: открытые сноски статьи плоские, аккордеоны уже свёрнуты),
+     .options / .opt-btn / .step-call / .subfold / .acc-call. Кнопка подготовки (.prep-slot)
+     с 04.10.2026 есть — её правило для телефона стоит в медиаблоке ниже.
+     ====================================================================== */
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p). Раскрытая часть получает
+     нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Метку .why-mark вписывает applyMode сразу за своим .why — и ТОЛЬКО в режиме «кратко»;
+     в «подробно» меток в разметке нет вовсе. Каждая метка раскрывает СВОЙ хвост. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) — задача T-32: без него правило гасит левое поле самой метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-39 — панель действий на телефоне (.m-bar). На карточке: переключатель режима,
+     «Назад» и кнопка службы — по полю tel:true карточки. На экране фигуры: что отмечено
+     и «Подтвердить» — родная кнопка движка под фигурой уходит за экран. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;white-space:nowrap;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .acc-list{gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .vv-sub{margin:14px 0 6px;}
+    .panel .body .vv-artrow{margin-top:12px;gap:8px;}
+    .panel .body .vv-art{padding:8px 13px 9px;font-size:13px;}
+    .panel .body .vv-art-why{font-size:12px;}
+    .panel .body .vv-stop-btn{margin-top:10px;padding:10px 14px;font-size:13px;}
+
+    /* T-38 — правило свёрнутой цветной плашки вынесено из медиаблока на все ширины:
+       стоит выше, сразу после стрелки цветного аккордеона (решение владельца 26.09.2026). */
+
+    /* --- сводка по нескольким местам: карточки одна под другой --- */
+    .multi-intro{margin-bottom:14px !important;}
+    .multi-card-block h3{font-size:18px;margin-bottom:9px;}
+    .multi-card-sep{margin:18px 0;}
+
+    /* --- экран фигуры. Фигура занимает всю ширину колонки, но не выше экрана: вместе со
+       строкой переключателя и нижней панелью она обязана помещаться на экран целиком.
+       Вторая строка width — для браузеров, знающих svh (высота без адресной строки). --- */
+    .bodymap-wrap{gap:12px;margin-top:0;}
+    .bodymap-figure-col{flex:1 1 100%;max-width:none;}
+    .bodymap-toggle{gap:6px;margin-bottom:10px;flex-wrap:nowrap;}
+    .side-btn{padding:9px 13px;font-size:13px;white-space:nowrap;}
+    .bodymap-figure{margin:0 auto;border-radius:12px;
+      width:min(100%, calc((100vh - 124px) * 1036 / 1518));
+      width:min(100%, calc((100svh - 124px) * 1036 / 1518));}
+    .bodymap-side{flex:1 1 100%;min-width:0;padding-top:0;}
+    .sel-list{margin-bottom:10px;}
+    .sel-chip-remove{width:34px;height:34px;margin:-6px -4px -6px 0;font-size:18px;}
+    .bodymap-btnrow{display:none;}            /* «Подтвердить» несёт .m-bar */
+    /* пока ничего не отмечено, строку «Выбрано — ничего не выбрано —» показывает панель;
+       под фигурой она была бы дублем вплотную над ней */
+    .bodymap-side.sel-empty > .lbl, .bodymap-side.sel-empty > .sel-list{display:none;}
+    .bodymap-hint{margin-top:8px;}
+    .bodymap-side .vv-sources{margin-top:16px;}
+    .bodymap-side .prep-slot.vv-prep{margin-top:14px;font-size:13.5px;}
+    .bodymap-side .prep-slot.vv-prep .prep-btn{padding:10px 12px 10px 13px;font-size:13.5px;}
+    .bodymap-side .vv-prep + .vv-sources{margin-top:10px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё, чтобы «Назад» стояла на
+       одном месте на всех карточках. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+
+    /* панель на экране фигуры: что отмечено + «Подтвердить» */
+    .m-bar .mb-sel{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-left:4px;}
+    .m-bar .mb-sel-cap{
+      font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;
+      text-transform:uppercase;line-height:1.2;color:var(--ink-soft);}
+    .m-bar .mb-sel-val{
+      font-size:14px;font-weight:600;line-height:1.25;color:var(--ink);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .m-bar .mb-sel-val.empty{font-weight:400;color:var(--ink-dim);}
+    .m-bar .mb-go{
+      display:inline-flex;align-items:center;gap:7px;flex:none;
+      background:var(--ink);color:var(--paper);border:none;border-radius:100px;
+      padding:11px 17px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+    .m-bar .mb-go svg{width:14px;height:14px;}
+    .m-bar .mb-go[disabled]{opacity:.32;cursor:default;}
+  }
+
+  /* ≤370 px: пара «Назад» + номер службы держится только вместе с полями самих кнопок. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+    .m-bar .mb-go{padding-left:13px;padding-right:13px;}
+    .side-btn{padding-left:10px;padding-right:10px;font-size:12.5px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется слоем при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const TOPIC = { badge: 'Вывих', question: 'Отметьте, где вывих' };
+</script>
+<script src="../telo_chasti/bodymap.js"></script>
+<script>
+/* ===================================================================
+   НАПОЛНЕНИЕ ТЕМЫ «Вывих»
+   Фактика сверена с NHS, AAOS OrthoInfo, Cleveland Clinic, StatPearls
+   (NIH), Annals of Emergency Medicine, Emergency Care BC, healthdirect
+   и протоколом Wilderness Medical Society по вправлению вывихов.
+   Список — в плашке источников на первом экране (правый столбец, снизу).
+
+   Ничего в bodymap.js не трогаем — используем только точки расширения,
+   которые он уже даёт: объект STEPS (ключи вида stub_<сторона>_<id>),
+   функцию buildConfirmStep(list) и renderPanel, которую здесь оборачиваем
+   локально (не переписывая), чтобы добавить плашку источников и привязать
+   аккордеон-списки после каждой перерисовки панели.
+
+   Порядок блоков во всех карточках одинаковый:
+     1. СТОП-сигналы            — видимый, красная рамка
+     2. Что делать прямо сейчас — видимый, жёлтый
+     3. Проверка «нерв и кровь» — видимый, синий
+     4. Нельзя                  — видимый, красная рамка
+     5. Сроки и когда к врачу   — аккордеон
+     6. Чем обезболить          — аккордеон
+     7. Ребёнок, пожилой, животное — аккордеон, внутри три свёрнутых подблока
+     8. Если врача нет и не будет — аккордеон, единственная красная заливка
+   Первые четыре блока отвечают на «что делать прямо сейчас» без кликов.
+   Карточка подготовки (узел prep) — вход кнопкой N-23 в правом столбце экрана фигуры,
+   над плашкой источников.
+   =================================================================== */
+
+/* goToCard переписана в блоке «Слой для телефона» в конце файла: проверка узла, опора возврата, прокрутка. */
+
+/* ------------------------------------------------------------------
+   МЕЛКИЕ ХЕЛПЕРЫ
+   ------------------------------------------------------------------ */
+
+const li = arr => arr.map(t => '<li>' + t + '</li>').join('');
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Ссылка-кнопка на другую статью сайта. Упоминание статьи в тексте всё равно
+   остаётся ссылкой в слове — кнопка её не заменяет, а дублирует для тех,
+   кто дочитал до низа карточки. */
+function artBtn(href, why, topic){
+  return `<a class="vv-art" href="${href}"><span class="vv-art-why">${why}</span><span class="vv-art-to">Открыть статью «${topic}»${ARROW}</span></a>`;
+}
+
+/* Номер службы в тексте — нажимаемая цифра (Г-15), красная (решение владельца 04.10.2026). */
+const TEL = '<a class="tel-link" href="tel:103">103</a>';
+
+/* Раскрывашка в строке (Б-5, Б-13): триггер стоит в конце клаузы, справка — сразу за ним. */
+function reveal(trigger, body){
+  return `<span class="vv-reveal"><span class="vv-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${trigger}</span><span class="vv-reveal-body">&#8203;${body}</span></span>`;
+}
+
+/* Косынка расшифровывается в каждой карточке, где встречается (Б-2); текст справки один на статью. */
+const KOSYNKA_BODY = 'Косынка — треугольный кусок ткани; подойдёт большой платок, шарф или полотенце. Предплечье кладут на ткань, концы связывают узлом над ключицей на больной стороне — так, чтобы косынка держала руку до кончика мизинца.';
+const kosynka = word => reveal(word, KOSYNKA_BODY);
+
+/* Переход из стоп-блока в «Травму / Перелом» и справка, почему именно туда (правка владельца 04.10.2026). */
+const PERELOM_LINK = '<a href="Травма_Перелом.html">«Травма / Перелом»</a>';
+const WHY_PERELOM = reveal('Почему именно туда?', 'На вид перелом рядом с суставом легко принять за вывих. Перелом вправлять нельзя, и шина нужна другая: она захватывает суставы выше и ниже перелома. Как наложить её на каждую кость — в той статье.');
+
+/* СТОП-БЛОК. Всегда видимый, красная рамка, с выводом и кнопкой внутри.
+   opts.href — адрес статьи, куда ведёт кнопка; opts.btn — её подпись. */
+function stopBlock(lead, items, verdict, opts){
+  opts = opts || {};
+  const btn = opts.href
+    ? `<a class="btn-line vv-stop-btn" href="${opts.href}">${opts.btn || 'Открыть нужную статью'}${ARROW}</a>`
+    : '';
+  return `
+    <div class="inline-callout danger">
+      <strong>Сначала проверьте: ${lead}</strong>
+      <p>${verdict}</p>
+      <ul>${li(items)}</ul>
+      ${btn}
+    </div>`;
+}
+
+/* БЛОК ДЕЙСТВИЯ. Жёлтый, видимый, сразу под стоп-блоком. */
+function treatBlock(head, items){
+  return `
+    <div class="inline-callout caution">
+      <strong>${head}</strong>
+      <ul>${li(items)}</ul>
+    </div>`;
+}
+
+/* ------------------------------------------------------------------
+   ПЕРЕИСПОЛЬЗУЕМЫЕ БЛОКИ
+   ------------------------------------------------------------------ */
+
+/* Главная универсальная проверка при любом вывихе. Вывихнутый сустав давит
+   на сосуды и нервы, и именно это, а не сама боль, решает судьбу конечности.
+   Поэтому блок видимый и стоит в каждой карточке, где есть «ниже сустава». */
+function neuroBlock(where, pulse){
+  return `
+  <div class="inline-callout info">
+    <strong>Проверяйте ${where} каждые 30–60 минут</strong>
+    <p>Сравнивайте со здоровой стороной — по одному признаку за раз: цвет кожи, тепло на ощупь, чувствительность к прикосновению, движение. ${pulse}</p>
+    <p><span class="kv-b">Если есть хотя бы один пункт ниже — звоните ${TEL}.</span> <span class="hl-danger">Счёт идёт на часы</span><span class="why">: без кровотока мышцы и нервы гибнут.</span></p>
+    <ul>
+      <li>Кожа <span class="hl-danger">белая, синюшная или заметно холоднее</span> здоровой стороны.</li>
+      <li>Онемение или «мурашки», которые не проходят за несколько минут.</li>
+      <li>Пальцы перестали шевелиться или пульса нет, а на здоровой стороне он есть.</li>
+    </ul>
+    <p>Проверяйте заново сразу после того, как наложили повязку или изменили положение конечности. Признаки появились после повязки — сначала ослабьте её; не прошли за несколько минут — звоните ${TEL}.</p>
+  </div>`;
+}
+const NEURO_ARM = neuroBlock('пальцы больной руки', 'Пульс на руке щупают на запястье со стороны большого пальца.');
+const NEURO_LEG = neuroBlock('стопу и пальцы больной ноги', 'Пульс на ноге щупают на подъёме стопы, между первой и второй косточкой.');
+
+/* Чего нельзя. Отдельный видимый блок, а не строчка в конце: почти все
+   типовые ошибки при вывихе — это именно действия, а не бездействие. */
+const HARM = `
+  <div class="inline-callout danger">
+    <strong>Нельзя</strong>
+    <ul>
+      <li><span class="kv-b">Вправлять сустав рывком.</span> <span class="why">Рядом с любым крупным суставом идут артерия и нерв; рывок рвёт их, ломает край кости и превращает вывих в операцию.</span> Что можно сделать, если врача нет и не будет, — в последнем блоке карточки.</li>
+      <li><span class="kv-b">Проверять сустав «на подвижность».</span> Каждая попытка согнуть-разогнуть добавляет повреждений. Диагноз это не уточнит.</li>
+      <li><span class="kv-b">Стягивать одежду и обувь через больной сустав.</span> Разрежьте по шву — не жалейте одежду.</li>
+      <li>${reveal('<span class="kv-b">Есть и пить, пока не осмотрит врач.</span>', 'Вправлять, возможно, будут под наркозом, а под ним съеденное и выпитое может выйти рвотой и попасть в лёгкие. Уже поели или попили — всё равно поезжайте сразу и скажите врачу, что и когда ели или пили.')} Смочить губы водой можно. <span class="kv-b">Если помощь заведомо придёт позже чем через 6–8 часов, пить воду понемногу можно</span>: обезвоживание за это время опаснее.</li>
+      <li><span class="kv-b">Греть, растирать и пить алкоголь</span> «чтобы отпустило». Тепло и алкоголь усиливают отёк и кровоизлияние в сустав.</li>
+    </ul>
+  </div>`;
+
+/* «Нельзя» для позвоночника (третья проверка, 23.11.2026): общий список про суставы и «греть» спорил с «укройте»
+   и «ничего не вправляйте» — в этой карточке только запрет есть и пить. */
+const HARM_SPINE = `
+  <div class="inline-callout danger">
+    <strong>Нельзя</strong>
+    <ul>
+      <li>${reveal('<span class="kv-b">Есть и пить, пока не осмотрит врач.</span>', 'Возможно, понадобится наркоз, а под ним съеденное и выпитое может выйти рвотой и попасть в лёгкие. Уже поели или попили — скажите врачу, что и когда ели или пили.')} Смочить губы водой можно. <span class="kv-b">Если помощь заведомо придёт позже чем через 6–8 часов, пить воду понемногу можно</span>: обезвоживание за это время опаснее.</li>
+    </ul>
+  </div>`;
+
+/* Сроки и когда к врачу. Общая часть одна, список «показаться врачу» —
+   свой для каждого сустава. */
+/* Первый абзац «Сроков» общий; у бедра и локтя свой (решение владельца 04.10.2026):
+   их вправляют под наркозом даже в первые часы, и «почти без усилия» к ним не относится. */
+const HEAL_LEAD = '<span class="kv-b">Чем раньше вправят, тем легче.</span> В первые часы мышца ещё не «закаменела», и сустав становится на место почти без усилия. Через сутки-двое та же процедура часто требует наркоза, а иногда и операции.';
+function healBlock(timing, doctorItems, lead){
+  return `
+    <details class="inline-callout accordion">
+      <summary>Сроки и <span class="hl-danger">когда идти к врачу</span></summary>
+      <div class="callout-body">
+        <p>${lead || HEAL_LEAD}</p>
+        ${timing}
+        <p>Даже если сустав встал на место сам и боль ушла — <span class="kv-b">показаться врачу нужно</span>. Вывих всегда рвёт или растягивает связки и капсулу, а иногда откалывает кусочек кости; без снимка это не видно, а от этого зависит, будет ли сустав вылетать снова.</p>
+        <span class="vv-sub vv-sub-danger">К врачу без промедления, если</span>
+        <ul>${li(doctorItems)}</ul>
+      </div>
+    </details>`;
+}
+
+/* Справка к «лекарства, разжижающие кровь» — одна на статью (Б-2): в «Чем обезболить» и в «Пожилом человеке».
+   Текст — как в «Травме / Переломе» (перекрёстная проверка 2, 10.11.2026). */
+const THINNERS = reveal('лекарства, разжижающие кровь', 'например, варфарин, ривароксабан (Ксарелто), апиксабан (Эликвис), дабигатран (Прадакса), клопидогрел (Плавикс) или аспирин каждый день');
+
+/* Обезболивание. Дозировки те же, что в статье «Растяжение / разрыв связок
+   и сухожилий» — цифры по сайту должны совпадать. С 10.11.2026 (перекрёстная проверка 2):
+   напроксен — российская форма 275 мг; запреты над дозой; таблетка без воды до осмотра;
+   при возможном внутреннем кровотечении и разжижающих кровь — только парацетамол, как в «Травме / Переломе». */
+const MEDS = `
+  <details class="inline-callout accordion">
+    <summary>Чем обезболить</summary>
+    <div class="callout-body">
+      <p><span class="hl-danger">Таблетки — только тому, кто в полном сознании и уверенно глотает.</span> ${reveal('Почему?', 'у сонливого, у того, кто не понимает, где он, или у того, кого тошнит, таблетка может попасть в дыхательные пути и перекрыть дыхание.')} До осмотра врача таблетку дают <span class="kv-b">без воды</span>. Если помощь придёт позже чем через 6–8 часов или врача не будет, таблетку можно запить. ${reveal('Почему без воды?', 'вправлять, возможно, будут под наркозом, а выпитое может выйти рвотой и попасть в лёгкие. Таблетку проглотить можно и так.')}</p>
+      <p><span class="hl-danger">Ибупрофен, напроксен и аспирин не давайте</span>, если есть хоть что-то из этого: был сильный удар в живот, сломаны таз или бедро, человек бледный и в холодном поту, — может быть внутреннее кровотечение. Не давайте их и тому, кто принимает ${THINNERS}. Эти обезболивающие усиливают кровотечение — таким людям только парацетамол.</p>
+      <p>Вывих болит сильно, и терпеть эту боль незачем: напряжённая от боли мышца сама мешает вправлению.</p>
+      <p><span class="kv-b">Самое сильное сочетание из безрецептурного</span> — парацетамол вместе с ибупрофеном: их можно принимать одновременно, они действуют по-разному и не складываются в передозировку.</p>
+      <details class="expand">
+        <summary>Парацетамол</summary>
+        <div class="expand-body"><p>Взрослым: <span class="kv-b">500 мг — не чаще раза в 4 часа, 1000 мг — не чаще раза в 6 часов</span>. При самолечении держитесь в пределах <span class="kv-b">3000 мг в сутки</span>; 4000 мг — абсолютный потолок по инструкции, а не цель. Мягче для желудка, чем ибупрофен. <span class="hl-danger">Осторожно при болезнях печени и при регулярном употреблении алкоголя.</span> Проверьте, нет ли парацетамола в других ваших лекарствах (порошки от простуды, комбинированные обезболивающие) — передозировка чаще всего случается именно так.</p></div>
+      </details>
+      <details class="expand">
+        <summary>Ибупрофен</summary>
+        <div class="expand-body"><p>Снимает и боль, и отёк. <span class="hl-danger">Нельзя при язве желудка, тяжёлых болезнях почек, с 20-й недели беременности, а также если после любого обезболивающего или жаропонижающего уже была аллергия или приступ астмы.</span> Взрослым: <span class="kv-b">200–400 мг каждые 4–6 часов</span>, максимум <span class="kv-b">1200 мг в сутки</span> без назначения врача. Если врач разрешит есть, принимайте с едой — так меньше раздражает желудок.</p></div>
+      </details>
+      <details class="expand">
+        <summary>Напроксен</summary>
+        <div class="expand-body"><p>Тот же класс, что и ибупрофен, но действует дольше — пить реже. <span class="hl-danger">Нельзя при язве желудка, тяжёлых болезнях почек, при беременности и кормлении грудью, а также если после любого обезболивающего или жаропонижающего уже была аллергия или приступ астмы.</span> Взрослым: <span class="kv-b">одна таблетка 275 мг каждые 12 часов, не больше 2 таблеток в сутки.</span> В таблетке 550 мг вдвое больше лекарства — таких не больше одной в сутки.</p></div>
+      </details>
+      <details class="expand">
+        <summary>Аспирин — для этой травмы не первый выбор</summary>
+        <div class="expand-body"><p>Разжижает кровь и увеличивает кровоизлияние в повреждённый сустав. Берите его, только если больше ничего нет. <span class="hl-danger">Нельзя детям и подросткам младше 19 лет</span> — риск синдрома Рея (редкое, но угрожающее жизни поражение печени и мозга, если дать аспирин на фоне вирусной инфекции). Детям — парацетамол или ибупрофен.</p></div>
+      </details>
+      <p><span class="hl-danger">Не сочетайте два противовоспалительных сразу</span> (ибупрофен + напроксен + аспирин): обезболит не сильнее, а риск для желудка и почек вырастет.</p>
+      <p><span class="hl-danger">Не превышайте суточную дозу и не принимайте дольше 7–10 дней подряд</span>.</p>
+    </div>
+  </details>`;
+
+/* Особый случай — ребёнок, пожилой человек или животное. Цветовая роль --special (N-10).
+   С 04.10.2026 (правка владельца) внутри три свёрнутых подблока. Детский стоит первым:
+   «вывих от вытягивания» — самая частая детская ситуация из всей темы, и распознаётся
+   она по обстоятельствам, а не по виду. */
+const SPECIAL = `
+  <details class="inline-callout special accordion">
+    <summary>Если пострадал ребёнок, пожилой человек или животное</summary>
+    <div class="callout-body">
+      <details class="expand vv-soft">
+        <summary>Ребёнок</summary>
+        <div class="expand-body">
+          <span class="vv-sub">Ребёнка дёрнули или подняли за руку — и рука «повисла»</span>
+          <p>У детей примерно <span class="kv-b">до 6–7 лет</span> от рывка за кисть или предплечье выскальзывает головка лучевой кости в локте (по-старому — «вывих от вытягивания»). Это самая частая травма локтя у маленьких детей.</p>
+          <p><span class="kv-b">Как узнать:</span> отёка, синяка и деформации нет вообще, ребёнок просто перестаёт пользоваться рукой, держит её вдоль тела чуть согнутой, ладонью назад, и плачет при попытке пошевелить. Часто взрослый даже не заметил рывка — хватило того, что ребёнка подняли за руки или он вырвал руку на ходу.</p>
+          <p>Врач вправляет это за секунды, без наркоза, и ребёнок начинает пользоваться рукой почти сразу. <span class="hl-danger">Самостоятельно руку не тяните и не разгибайте:</span> если это всё-таки перелом, вы сделаете хуже, а отличить одно от другого без снимка нельзя.</p>
+          <span class="vv-sub">Любая другая травма сустава у ребёнка</span>
+          <p>У детей и подростков зоны роста — хрящевые пластинки у концов костей — слабее связок. Сила, от которой у взрослого вылетает сустав, у ребёнка чаще ломает кость рядом с суставом — а выглядит это снаружи так же. При сомнении действуйте как при переломе и покажите ребёнка врачу при первой возможности.</p>
+        </div>
+      </details>
+      <details class="expand vv-soft">
+        <summary>Пожилой человек</summary>
+        <div class="expand-body">
+          <p>После падения у пожилого человека может быть перелом, вывих или и то и другое сразу, и снаружи их не различить. <span class="kv-b">При любом сомнении действуйте как при переломе.</span></p>
+          <p><span class="kv-b">Плечо.</span> Уже после 40 лет вывих часто надрывает сухожилия вокруг сустава, а после 60 — больше чем в четырёх случаях из пяти. Поэтому к врачу нужно, даже если плечо встало на место само. Руку держат неподвижной около недели, потом начинают осторожно двигать ею, иначе плечо «застывает».</p>
+          <p><span class="kv-b">Вылетел искусственный тазобедренный сустав</span> — звоните ${TEL}. Ногу не выпрямляйте и не поворачивайте.</p>
+          <p><span class="kv-b">Обезболивающее после 60 лет.</span> Ибупрофен и напроксен в этом возрасте чаще вызывают кровотечение из желудка — безопаснее парацетамол.</p>
+          <p><span class="kv-b">Пьёт ${THINNERS},</span> — сообщите врачу о травме сразу, даже если она кажется лёгкой.</p>
+        </div>
+      </details>
+      <details class="expand vv-soft">
+        <summary>Собака или кошка</summary>
+        <div class="expand-body">
+          <p>Животное перестало наступать на лапу, лапа висит или вывернута — везите его к ветеринару. Самостоятельно не вправляйте: вывих от перелома у животного на глаз не отличить, а вправляют лапу под общим наркозом.</p>
+          <p><span class="hl-danger">Не давайте животным обезболивающие из своей аптечки.</span> Ибупрофен, напроксен и аспирин токсичны для собак и кошек, а парацетамол для кошки смертелен даже в маленькой дозе. Если помощи нет совсем — покой и ограничение движения, но не «человеческие» таблетки.</p>
+        </div>
+      </details>
+    </div>
+  </details>`;
+
+/* Четыре условия и правила самой попытки вправления. Вставляется только
+   в те карточки, где вправление без врача вообще обсуждается (плечо, пальцы,
+   коленная чашечка): по «Минимальным требованиям к курсам первой помощи для походов»
+   (Wilderness & Environmental Medicine, 2013) это ровно те три сустава, вправлению
+   которых учат немедиков. */
+const REDUCE_RULES = `
+      <span class="vv-sub">Вправляйте, только если сошлись все четыре условия</span>
+      <ul>
+        <li><span class="kv-b">Помощь недоступна много часов или дней.</span> Если врач будет сегодня — дождитесь: в больнице вправят под лекарственным сном, это безопаснее и почти не больно.</li>
+        <li><span class="kv-b">Сустав вылетел от непрямой силы</span> — подвернулся, потянуло, упали на вытянутую руку. Прямой сильный удар по самому суставу — не тот случай: рядом почти наверняка перелом.</li>
+        <li><span class="kv-b">Признаков перелома нет:</span> кость нигде не торчит и не прощупывается «ступенькой» вне сустава, не было ни хруста, ни скрежета в кости.</li>
+        <li><span class="kv-b">Вы проверили</span> цвет, тепло, чувствительность и пульс ниже сустава — и запомнили результат, чтобы сравнить после.</li>
+      </ul>
+      <span class="vv-sub">Правила самой попытки (способы — ниже)</span>
+      <ul>
+        <li>Тяните <span class="kv-b">медленно и непрерывно</span>, а не рывком: мышца отпускает только на плавном усилии. Рывок — главная причина осложнений.</li>
+        <li>Остановитесь, если <span class="kv-b">боль резко усилилась</span> или чувствуется жёсткое сопротивление «кость в кость».</li>
+        <li>Больше <span class="kv-b">двух попыток одним способом не делайте:</span> третья шансов не прибавит, а повреждений прибавит.</li>
+        <li>Получилось — боль резко спадает, форма сустава восстанавливается, появляются небольшие движения. Сразу проверьте цвет, тепло, чувствительность и пульс заново.</li>
+        <li>Не получилось — зафиксируйте сустав как есть и добирайтесь до помощи. Это не провал: невправленный сустав живёт неделями, порванная артерия — часы.</li>
+      </ul>
+      <p class="vv-gap-top"><span class="kv-b">Алкоголь «для расслабления» не давайте:</span> отёк и кровоизлияние в сустав от него больше, а если потом понадобятся сильные обезболивающие или наркоз, с алкоголем в крови они опаснее. ${reveal('А как же обезболивающий эффект?', 'Он есть: в опытах боль снижалась в среднем на 1 балл из 10, и то от дозы, после которой человек уже пьян. Обезболивайте парацетамолом или ибупрофеном (блок «Чем обезболить»): отёк они не усиливают.')}</p>`;
+
+/* Последняя мера при угрозе конечности. Отдельно от REDUCE_RULES: здесь речь
+   не про удобство, а про то, что без кровотока конечность гибнет за часы,
+   и других вариантов нет. Вставляется в суставы, которые в поле НЕ вправляют. */
+const LASTRESORT = `
+      <div class="inline-callout danger vv-inset">
+        <strong>Если конечность ниже сустава белая, холодная и без пульса</strong>
+        <p>Скорее всего, смещённая кость пережала артерию. Без кровотока мышцы начинают гибнуть, и примерно <span class="kv-b">через 6–8 часов конечность обычно уже не спасти</span>. Если помощь не успеет в ближайший час, не ждите: сделайте одну осторожную попытку вернуть кость на место. При всех рисках это единственный оставшийся вариант.</p>
+        <p>Возьмитесь за руку или ногу ниже сустава и <span class="kv-b">плавно тяните её по прямой, от сустава, 3–5 минут подряд</span>, не сгибая и не разгибая сустав силой. Помощник в это время крепко держит конечность выше сустава. Не выкручивайте и не давите поперёк. Признак успеха — кожа теплеет и розовеет, возвращается пульс. Если после одной такой попытки ничего не изменилось — прекратите, зафиксируйте как есть и все силы направьте на то, чтобы добраться до помощи.</p>
+      </div>`;
+
+/* Как обездвижить сустав подручными средствами — общая механика для всех
+   конечностей, поэтому вынесена в один блок. */
+const SPLINT = `
+      <span class="vv-sub">Чем и как фиксировать</span>
+      <ul>
+        <li>Фиксируйте <span class="kv-b">в том положении, в котором сустав оказался</span>, не пытаясь выпрямить. Пустоты между шиной и телом заполните мягким: одеждой, полотенцем, пенкой.</li>
+        <li>Шина должна захватывать <span class="kv-b">кость выше и кость ниже</span> больного сустава. Годится доска, палка, свёрнутый журнал, лыжная палка, вторая нога (прибинтовать одну к другой).</li>
+        <li>Бинтуйте <span class="kv-b">снизу вверх, не туго</span>: под повязку должен свободно проходить палец. Пальцы оставляйте открытыми — по ним вы будете проверять кровоток.</li>
+        <li>Повязка ослабла или, наоборот, врезалась из-за отёка — перебинтуйте заново, а не оставляйте «до утра».</li>
+      </ul>`;
+
+/* ------------------------------------------------------------------
+   КАРТОЧКИ
+   ------------------------------------------------------------------ */
+
+const CARDS = {
+
+  /* ==================== ПЛЕЧО ==================== */
+
+  shoulder: {
+    sev: 'action', badge: 'Плечо', title: 'Вывих плечевого сустава',
+    body: `
+      ${stopBlock('не перелом ли это', [
+        'Над суставом <span class="kv-b">открытая рана</span>, тем более если в ней видна кость, — <span class="kv-b">звоните ' + TEL + '.</span>',
+        'Рука ниже плеча <span class="kv-b">белая, холодная или без пульса</span> на запястье — <span class="kv-b">звоните ' + TEL + '.</span>',
+        'Травма от сильного удара: авария, падение с высоты, удар тяжёлым предметом.',
+        'Деформация не в самом суставе, а на кости: «ступенька» на ключице или ниже, посередине плечевой кости.',
+        'Пострадавшему больше 60 лет, и он упал с высоты собственного роста<span class="why"> — в этом возрасте так чаще ломается шейка плечевой кости.</span>'
+      ], '<span class="kv-b">Если есть хотя бы один пункт ниже — не вправляйте.</span> Это может быть перелом: зафиксируйте руку как есть и откройте статью ' + PERELOM_LINK + '. ' + WHY_PERELOM + ' Но если рука белая, холодная и без пульса, а помощь не успеет в ближайший час, — смотрите последний блок карточки.',
+        { href: 'Травма_Перелом.html', btn: 'Открыть статью «Травма / Перелом»' })}
+      <details class="inline-callout caution accordion">
+        <summary>Отдельно: плечо круглое, а сверху выступает конец ключицы</summary>
+        <div class="callout-body">
+          <p><span class="hl-danger">Этот вывих не вправляют</span> — способы из этой карточки не для него.</p>
+          <p>Сместился не сам плечевой сустав, а соседний — сустав плеча и ключицы. Выступ вдавливается при нажатии и встаёт обратно, как клавиша.</p>
+          <ul>
+            <li><span class="kv-b">Подвесьте руку</span> на ${kosynka('косынку.')}</li>
+            <li><span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.</li>
+            <li><span class="kv-b">Примите парацетамол или ибупрофен</span> по инструкции на упаковке.</li>
+            <li><span class="kv-b">Покажитесь врачу в ближайшие дни</span>: нужен снимок<span class="why"> — по нему видно, насколько сильно порваны связки.</span></li>
+            <li><span class="kv-b">Есть и пить можно</span><span class="why">: запрет из блока «Нельзя» — для вывихов, которые вправляют.</span></li>
+          </ul>
+          <p class="vv-gap-top">Обычно такой вывих заживает без операции, даже если выступ так и останется.</p>
+        </div>
+      </details>
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Прекратите любые движения рукой</span> и не пытайтесь её опустить или прижать силой<span class="why"> — при вывихе плеча рука обычно сама отходит от тела и не прижимается.</span>',
+        '<span class="kv-b">Вложите свёрнутую куртку или подушку между рукой и телом</span> так, чтобы рука лежала <span class="kv-b">в положении, в котором меньше болит</span>, и зафиксируйте её ' + kosynka('косынкой.') + ' Поверх косынки прибинтуйте руку вместе с подушкой к телу широкой полосой ткани.',
+        '<span class="kv-b">Сразу поезжайте в травмпункт или приёмное отделение больницы.</span><span class="why"> Чем раньше вправят, тем легче.</span> Если вывих у вас — <span class="kv-b">старайтесь добираться пассажиром, а не за рулём</span><span class="why">: одной рукой и при сильной боли вести машину и вовремя реагировать трудно.</span>',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span>, не на голую кожу — до 20 минут за раз, каждые 2–3 часа.',
+        '<span class="kv-b">Примите обезболивающее</span> (блок ниже).'
+      ])}
+      ${NEURO_ARM}
+      ${HARM}
+      ${healBlock(`
+        <p><span class="kv-b">Как выглядит вывих плеча:</span> плечо теряет округлость и становится угловатым, под краем плечевой кости прощупывается пустая ямка, рука отведена от тела и «не идёт» ни вверх, ни к боку. Боль резкая и постоянная, а не «при движении».</p>
+        <p>После вправления руку носят в косынке <span class="kv-b">1–3 недели</span>, дальше постепенно возвращают движения. Полностью сустав приходит в себя за <span class="kv-b">6–12 недель</span>.</p>
+        <p><span class="kv-b">Вылетевшее однажды плечо вылетает снова</span> — тем чаще, чем моложе человек. Первые 6 недель избегайте движения «рука в сторону и наружу», как при броске или заведении руки за голову: именно при нём плечо вылетает повторно.</p>`, [
+        'Плечо вылетает уже не в первый раз — тут нужна не косынка, а обследование.',
+        'Онемение по наружной поверхности плеча держится больше суток после вправления — значит, задет нерв, который огибает плечевую кость и страдает при этом вывихе чаще всего.',
+        'Через 2–3 недели рука так и не поднимается выше плеча.',
+        'Отёк и боль не уменьшаются, а нарастают со второго-третьего дня.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p>Вывих плеча — один из трёх (вместе с вывихами пальца и коленной чашечки), которые на курсах первой помощи для походов учат вправлять без врача. Но сначала убедитесь, что нет ни одного пункта из красного блока в начале карточки. ${reveal('А если плечо круглое, но сверху выступает конец ключицы?', '<span class="hl-danger">Этот вывих не вправляют</span> — способы ниже не для него. Он в другом суставе — плеча и ключицы. Подвесьте руку на косынку, прикладывайте холод и обезболивайте парацетамолом или ибупрофеном. Когда боль стихнет, понемногу возвращайте руке движения. Обычно такой вывих заживает без операции, даже если выступ так и останется.')} Ниже — три способа; все они работают за счёт того, что мышца устаёт и отпускает, а не за счёт силы. На курсах обычно учат второму — со свисающей рукой.</p>
+          <div class="inline-callout danger vv-inset">
+            <strong>Если рука белая, холодная и без пульса на запястье</strong>
+            <p>Скорее всего, смещённая кость пережала артерию. Без кровотока мышцы начинают гибнуть, и примерно <span class="kv-b">через 6–8 часов руку обычно уже не спасти</span>. Если помощь не успеет в ближайший час, не ждите: пробуйте вправить плечо способами ниже, даже если есть и другие пункты из красного блока в начале карточки или сошлись не все четыре условия ниже. При всех рисках это единственный оставшийся вариант.</p>
+            <p>После каждой попытки проверяйте пульс на запястье. Признак успеха — кожа теплеет и розовеет, возвращается пульс. Не получилось или пульс так и не вернулся — зафиксируйте руку как есть и все силы направьте на то, чтобы добраться до помощи.</p>
+          </div>
+          ${REDUCE_RULES}
+          <p class="vv-gap-top"><span class="kv-b">Способы ниже — только если рука отходит от тела.</span> Если рука прижата к телу и кисть повёрнута к животу, плечо выбито назад<span class="why">; так чаще бывает после судорожного приступа или удара током</span>. Этими способами такой вывих не вправить: <span class="kv-b">зафиксируйте руку как есть и добирайтесь до помощи</span>, даже если это займёт дни. С таким вывихом рука болит и плохо двигается, но, пока кисть тёплая и розовая, ей это не грозит.</p>
+          <span class="vv-sub">Три способа, от самого щадящего</span>
+          <div class="acc-list">
+            <div class="acc-item sev-info">
+              <button class="acc-trigger" type="button"><span class="acc-label"><span class="acc-dot"></span>Расслабление массажем — если есть помощник</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-lead">Самый безопасный: тяги нет вообще</p>
+                  <p>Посадите пострадавшего прямо и сядьте или встаньте на колени лицом к нему. Его больная рука согнута в локте под прямым углом, локоть — у бока, насколько пускает боль, без силы; предплечье смотрит вперёд, а кисть лежит у вас на ближнем к ней плече.</p>
+                  <p>Своё предплечье положите ему на сгиб локтя и не тяните: достаточно веса вашей руки. Другой рукой спокойно разминайте ему трапецию (мышцу от шеи к плечу), дельту (верх плеча) и бицепс — <span class="kv-b">несколько минут подряд, без рывков</span>. Попросите пострадавшего отвести плечи назад и выпятить грудь. Часто головка кости встаёт сама, тихо, без щелчка.</p>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item sev-info">
+              <button class="acc-trigger" type="button"><span class="acc-label"><span class="acc-dot"></span>Свисающая рука с грузом — если помощника нет</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-lead">Долго, но почти без риска</p>
+                  <p>Лягте на живот на стол, скамью, поваленное дерево или высокую кровать так, чтобы больная рука свободно свисала вниз, ничем не поддерживаемая. Под грудь подложите свёрнутую куртку.</p>
+                  <p>Привяжите к запястью груз <span class="kv-b">2,3–4,5 кг</span> — например, сумку с камнями или с 3–4 литрами воды в бутылках. Держать рукой не надо — от напряжения мышца не отпустит.</p>
+                  <p>Лежите <span class="kv-b">15–30 минут</span>, дышите ровно и старайтесь не напрягать руку. Вправление обычно происходит тихо — его замечают по резкому спаду боли.</p>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item sev-caution">
+              <button class="acc-trigger" type="button"><span class="acc-label"><span class="acc-dot"></span>Разворот предплечья наружу — если два первых не помогли</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p class="acc-lead">Требует терпения: 5–10 минут на одно движение</p>
+                  <p>Пострадавший лежит на спине. Мягко, без силы подведите его локоть к боку — насколько пускает боль — и согните руку в локте под прямым углом: предплечье смотрит вверх, в потолок.</p>
+                  <p>Не отрывая локоть от бока, очень медленно опускайте предплечье в сторону от тела — как стрелку часов вокруг локтя. Двигайте <span class="kv-b">по несколько градусов за раз</span>: стало больнее — остановитесь, подождите, пока боль стихнет, и только потом продолжайте. Обычно сустав встаёт, когда предплечье опустится примерно до горизонтали.</p>
+                  <p><span class="kv-b">Не выкручивайте и не давите.</span> Если предплечье упирается и не идёт дальше — прекратите.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="vv-sub">После того как плечо встало на место</span>
+          <p>Зафиксируйте руку ${kosynka('косынкой.')} Поверх косынки прибинтуйте руку к телу и держите так <span class="kv-b">1–2 недели</span> (после 40 лет — около недели), потом начинайте осторожно двигать рукой, не доходя до боли. Первые 6 недель не поднимайте руку в сторону с разворотом наружу — этим движением плечо вылетает повторно.</p>
+          <p>Осмотр врача остаётся нужен, но при нормальном кровотоке и чувствительности он <span class="kv-b">не срочный</span> — его можно отложить до появления связи или транспорта.</p>
+        </div>
+      </details>
+      <div class="vv-artrow">${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Форма плеча не изменилась, рука двигается', 'Растяжение / разрыв связок и сухожилий')}</div>`
+  },
+
+  /* ==================== ЛОКОТЬ ==================== */
+
+  elbow: {
+    sev: 'action', badge: 'Локоть', title: 'Вывих локтевого сустава',
+    body: `
+      ${stopBlock('нет ли угрозы кисти и не перелом ли это', [
+        'Кисть <span class="kv-b">белая, холодная или без пульса</span> на запястье — <span class="kv-b">звоните ' + TEL + ': под угрозой рука.</span><span class="why"> В сгибе локтя проходит главная артерия руки, и смещённые кости могут её пережать.</span>',
+        'Онемение всей кисти или невозможность пошевелить пальцами — <span class="kv-b">звоните ' + TEL + ':</span> смещённые кости давят на нервы.',
+        'Над суставом открытая рана — <span class="kv-b">звоните ' + TEL + '.</span>',
+        'Деформация не в самом локте, а на кости выше или ниже него.'
+      ], '<span class="kv-b">Если есть хотя бы один пункт ниже — не вправляйте:</span> зафиксируйте руку как есть и откройте статью ' + PERELOM_LINK + '. ' + WHY_PERELOM + ' Но если кисть белая, холодная и без пульса, а помощь не успеет в ближайший час, — смотрите последний блок карточки.',
+        { href: 'Травма_Перелом.html', btn: 'Открыть статью «Травма / Перелом»' })}
+      ${treatBlock('Что делать прямо сейчас', [
+        'Оставьте локоть в том углу, в котором он застыл, — <span class="kv-b">не разгибайте и не сгибайте его</span>. <span class="why">При вывихе локоть обычно фиксирован примерно наполовину согнутым, сзади торчит костный выступ.</span>',
+        '<span class="kv-b">Снимите с этой руки все кольца, браслеты и часы сразу</span>, пока не начался отёк<span class="why"> — потом их придётся разрезать.</span>',
+        '<span class="kv-b">Зафиксируйте руку</span> в этом положении: подложите мягкое между рукой и телом и подвесьте предплечье на ' + kosynka('косынку.'),
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.',
+        '<span class="kv-b">Сразу поезжайте в травмпункт или приёмное отделение больницы</span><span class="why">: локоть вправляют только с обезболиванием.</span>'
+      ])}
+      ${NEURO_ARM}
+      ${HARM}
+      ${healBlock(`
+        <p><span class="kv-b">Как выглядит вывих локтя:</span> рука застывает полусогнутой, сзади резко выступает кость, предплечье кажется укороченным. Попытка изменить угол вызывает резкую боль и упругое сопротивление, как будто сустав пружинит обратно.</p>
+        <p>Вывих локтя — второй по частоте у взрослых и первый у детей. <span class="hl-danger">Без врача его не вправляют:</span> рядом артерия и три нерва, а мышцы слишком сильные, чтобы отпустить без лекарств.</p>
+        <p>После вправления руку держат в косынке около <span class="kv-b">1–2 недель</span>, затем начинают движения. Полное восстановление — <span class="kv-b">6–12 недель</span>; небольшое ограничение разгибания часто остаётся навсегда, и это нормально.</p>`, [
+        'Кисть немеет, холодеет или бледнеет — звоните ' + TEL + ', даже если после вправления прошли часы.',
+        'Онемение мизинца и безымянного пальца держится больше суток.',
+        'Локоть остаётся отёчным и горячим на четвёртый день и позже.',
+        'Через 3 недели рука не сгибается и не разгибается хотя бы наполовину.'
+      ], '<span class="kv-b">Чем раньше вправят, тем легче.</span> Даже свежий вывих локтя, как правило, вправляют под лекарственным сном или с сильным обезболиванием. Если сустав простоял невправленным больше двух недель, обычно нужна операция.')}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Локоть без врача не вправляют.</span> Тянуть его можно в одном случае — если ниже сустава пропал кровоток (кисть белая, холодная и без пульса), а помощь не успеет в ближайший час. Так учат и на курсах первой помощи для походов. Как это делают — ниже. Пока кисть тёплая, розовая и чувствительная, зафиксируйте руку как есть и добирайтесь до помощи, даже если это займёт дни. Невправленный локоть болит и плохо работает, но конечности не угрожает.</p>
+          ${SPLINT}
+          ${LASTRESORT}
+          <span class="vv-sub">Пока добираетесь</span>
+          <p>Держите руку выше уровня сердца, когда сидите или лежите: это уменьшает отёк. Проверяйте пальцы каждый час в первые сутки, дальше — каждые несколько часов и каждый раз перед сном.</p>
+          <p>Нарастающая краснота, жар на ощупь, гной — это уже инфекция, а не травма: помощь стоит искать любой ценой.</p>
+        </div>
+      </details>`
+  },
+
+  /* ==================== ЗАПЯСТЬЕ ==================== */
+
+  wrist: {
+    sev: 'action', badge: 'Запястье', title: 'Вывих запястья',
+    body: `
+      ${stopBlock('не перелом ли это — в запястье он вероятнее вывиха', [
+        'Кисть смещена назад, и над запястьем видна ступенька — это <span class="kv-b">перелом лучевой кости</span><span class="why">, классика падения на вытянутую руку.</span> Выглядит как вывих, но лечится иначе.',
+        'Резкая точечная боль при нажатии <span class="kv-b">в ямке у основания большого пальца</span><span class="why"> — там ломается мелкая кость, которую даже на снимке видно не сразу.</span>',
+        'Пальцы белые, холодные или без чувствительности — <span class="kv-b">звоните ' + TEL + '.</span>',
+        'Онемение большого, указательного и среднего пальцев с ощущением распирания в запястье — это отёк сдавил нерв. <span class="kv-b">Звоните ' + TEL + ': счёт идёт на часы.</span>'
+      ], '<span class="kv-b">Если есть хотя бы один пункт ниже — это может быть перелом:</span> зафиксируйте руку как есть и откройте статью ' + PERELOM_LINK + '. ' + WHY_PERELOM + ' Вывих костей запястья редок, а перелом здесь частый, поэтому <span class="kv-b">при любом сомнении действуйте как при переломе.</span> Но если кисть белая, холодная и без пульса, а помощь не успеет в ближайший час, — смотрите последний блок карточки.',
+        { href: 'Травма_Перелом.html', btn: 'Открыть статью «Травма / Перелом»' })}
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Снимите кольца, браслет и часы</span> с этой руки <span class="kv-b">немедленно</span><span class="why"> — через час отёк сделает это невозможным, а кольцо на отёкшем пальце пережимает его до омертвения.</span>',
+        '<span class="kv-b">Зафиксируйте запястье</span> в том положении, в котором оно оказалось: жёсткая основа от середины предплечья до основания пальцев (доска, свёрнутый журнал, кусок пенки) плюс мягкая подкладка, сверху нетугой бинт.',
+        '<span class="kv-b">Держите кисть выше уровня локтя</span>, чтобы меньше отекало: подвесьте руку на ' + kosynka('косынку.'),
+        '<span class="kv-b">Сразу поезжайте в травмпункт или приёмное отделение больницы.</span><span class="why"> Смещённая кость давит на нерв, идущий к кисти; если вывих вовремя не вправить, пальцы могут остаться онемевшими и слабыми навсегда.</span>',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.'
+      ])}
+      ${NEURO_ARM}
+      ${HARM}
+      ${healBlock(`
+        <p>Кости запястья мелкие, и их восемь; какая именно сместилась, без снимка не определить. Поэтому здесь важнее не «что именно», а <span class="kv-b">как быстро её вправят</span>: смещённая кость давит на нерв, идущий к кисти, и это повреждение может остаться навсегда.</p>
+        <p>После вправления запястье обычно держат в лонгете (жёсткая полуповязка от середины предплечья до пальцев) <span class="kv-b">6–8 недель</span> — дольше, чем при большинстве вывихов, потому что связки здесь заживают медленно.</p>`, [
+        'Онемение пальцев не проходит или нарастает.',
+        'Боль в запястье держится больше недели, даже если отёк спал.',
+        'Кисть не поворачивается ладонью вверх и вниз через 2–3 недели.',
+        'Была точечная боль в ямке у основания большого пальца — сюда нужен снимок, даже если стало легче.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Запястье без врача не вправляют.</span> Кости здесь мелкие, вправить их вслепую нельзя, а любая тяга легко превращает трещину в смещённый перелом. Исключение одно — ниже запястья пропал кровоток (кисть белая, холодная и без пульса), а помощь не успеет в ближайший час. Тогда тянуть можно — так учат и на курсах первой помощи для походов. Как это делают — в конце блока.</p>
+          ${SPLINT}
+          <span class="vv-sub">Что реально в ваших силах</span>
+          <ul>
+            <li>Держите кисть выше сердца первые двое суток — отёк здесь опаснее самой травмы.</li>
+            <li>Каждый час, пока не спите, <span class="kv-b">шевелите пальцами</span> в пределах, где не больно: это единственная профилактика тугоподвижности.</li>
+            <li>Перебинтовывайте на ночь свободнее: ночью отёк нарастает.</li>
+          </ul>
+          ${LASTRESORT}
+        </div>
+      </details>`
+  },
+
+  /* ==================== КИСТЬ И ПАЛЬЦЫ ==================== */
+
+  fingers: {
+    sev: 'action', badge: 'Кисть и пальцы', title: 'Вывих пальца',
+    body: `
+      ${stopBlock('не тот ли это случай, когда тянуть нельзя', [
+        'Палец вывихнут <span class="kv-b">у самого основания</span>, там, где он переходит в кисть<span class="why">, — при таком вывихе сустав часто заклинивает, и попытки тянуть только рвут связки.</span>',
+        'Над суставом рана, тем более если в ней видна кость.',
+        'Палец не разгибается в последнем суставе, и кончик безвольно свисает — это оторванное сухожилие, а не вывих. Кончик держат в шине не как есть, а <span class="kv-b">выпрямленным</span>; подробно — в статье <a href="Растяжение_разрыв_связок_и_сухожилий.html">«Растяжение / разрыв связок и сухожилий»</a>.',
+        'Палец загнут в сторону или перекручен — ноготь смотрит не туда, куда у соседних пальцев. Так выглядит перелом со смещением.',
+        'Речь о большом пальце руки<span class="why">: он несёт половину функции кисти, и цена ошибки здесь выше.</span>'
+      ], 'Если есть хотя бы один пункт ниже — <span class="kv-b">не тяните</span>. Зафиксируйте палец как есть и добирайтесь до помощи. Похоже на перелом — откройте статью ' + PERELOM_LINK + '. ' + WHY_PERELOM,
+        { href: 'Травма_Перелом.html', btn: 'Открыть статью «Травма / Перелом»' })}
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Снимите кольца со всех пальцев этой руки</span> в первую же минуту. <span class="why">Отёк нарастает за десятки минут, и кольцо превращается в жгут, который пережимает палец до омертвения.</span>',
+        '<span class="kv-b">Зафиксируйте палец</span> в том положении, в котором он оказался: прибинтуйте его к соседнему здоровому пальцу, проложив между ними ткань или бинт, чтобы кожа не прела.',
+        '<span class="kv-b">Сразу поезжайте в травмпункт или приёмное отделение больницы.</span><span class="why"> Чем раньше вправят, тем легче.</span>',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.',
+        '<span class="kv-b">Держите кисть выше уровня сердца,</span> когда сидите<span class="why">: отёк пальца — главная причина того, что палец потом плохо гнётся.</span>'
+      ])}
+      ${NEURO_ARM}
+      ${HARM}
+      ${healBlock(`
+        <p><span class="kv-b">Как выглядит вывих пальца:</span> сустав выпирает под углом, палец кажется короче или длиннее соседних, согнуть его невозможно. Отёк появляется в первые же минуты.</p>
+        <p>После вправления палец обычно прибинтовывают к соседнему на <span class="kv-b">2–3 недели</span> и <span class="kv-b">уже в первую неделю</span> начинают понемногу сгибать — как именно, скажет врач. Если надорвано сухожилие, которое разгибает палец, сустав держат прямым на шине <span class="kv-b">4–6 недель</span> и не сгибают. Утолщение сустава и небольшая тугоподвижность держатся <span class="kv-b">до полугода</span> — это нормально и само по себе не повод для тревоги.</p>`, [
+        'Палец после вправления не сгибается или не разгибается активно — возможен разрыв сухожилия.',
+        'Кончик пальца остаётся белым или синюшным.',
+        'Онемение половины пальца держится больше суток.',
+        'Через месяц палец так и не сгибается в кулак.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p>Вывих пальца — один из трёх (вместе с вывихами плеча и коленной чашечки), которые на курсах первой помощи для походов учат вправлять без врача. Но сначала убедитесь, что нет ни одного пункта из красного блока в начале карточки.</p>
+          ${REDUCE_RULES}
+          <span class="vv-sub">Если есть помощник</span>
+          <ul>
+            <li>Возьмитесь за палец <span class="kv-b">по обе стороны от вывихнутого сустава</span>: одной рукой держите часть ближе к кисти неподвижно, другой — часть за суставом.</li>
+            <li>Слегка <span class="kv-b">усильте существующий изгиб</span> — на несколько градусов, не выпрямляя, — и одновременно потяните вдоль пальца, ровно и без рывка, <span class="kv-b">10–20 секунд</span>.</li>
+            <li>Не отпуская тяги, мягко верните палец в прямое положение. Сустав встаёт с ощутимым мягким щелчком, боль сразу заметно спадает.</li>
+            <li>Сразу после этого попросите пострадавшего согнуть и выпрямить палец. Сгибается хотя бы немного — вправление удалось, даже если палец не выпрямляется до конца.</li>
+          </ul>
+          <span class="vv-sub">Если помощника нет</span>
+          <p>Официальной инструкции, как вправить палец самому, мы пока не нашли: в руководствах палец вправляет другой человек. Найдём — добавим. А пока <span class="kv-b">не вправляйте</span>: зафиксируйте палец, как сказано в начале карточки, и попросите первого, кто окажется рядом, вправить его по шагам выше.</p>
+          <span class="vv-sub">После</span>
+          <p><span class="kv-b">Пострадавший не может сам выпрямить палец до конца</span> — не сгибайте и не разрабатывайте его: прибинтуйте прямым к плоской палочке или полоске плотного картона на 4–6 недель. ${reveal('Почему не сгибать?', 'Так бывает, когда при вывихе надорвалось сухожилие, которое разгибает палец. Если начать сгибать раньше, чем оно срастётся, палец может навсегда остаться полусогнутым.')}</p>
+          <p>Выпрямляет до конца — прибинтуйте палец к соседнему на <span class="kv-b">2–3 недели</span>, проложив ткань между ними. Начиная примерно с четвёртого дня <span class="kv-b">каждый день по нескольку раз</span> осторожно сгибайте и разгибайте его в пределах, где терпимо: суставы пальца быстро теряют подвижность, и восстановить её потом труднее, чем сберечь сейчас.</p>
+          <p>Проверяйте кончик пальца на цвет и тепло каждый час в первые сутки. Побелел или посинел — немедленно ослабьте повязку.</p>
+        </div>
+      </details>`
+  },
+
+  /* ==================== КОЛЕНО ==================== */
+
+  knee: {
+    sev: 'danger', tel: true, badge: 'Колено', title: 'Колено: два разных вывиха',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Сначала различите: это чашечка или весь сустав</strong>
+        <p><span class="kv-b">Вывих коленного сустава</span> — голень смещена относительно бедра, нога выглядит сломанной посередине, колено вывернуто вбок или назад. Бывает после аварии, падения с высоты, сильного удара сбоку. <span class="kv-b">Это угроза потерять ногу</span><span class="why">: прямо за коленом идёт артерия, и при таком смещении она повреждается примерно в каждом пятом случае.</span></p>
+        <p><span class="kv-b">Вывих коленной чашечки</span> — сама чашечка съехала вбок, обычно наружу, и там прощупывается бугор; нога застыла полусогнутой, спереди колено выглядит непривычно плоским. Бывает от резкого разворота на опорной ноге. Это больно и выглядит пугающе, но ноге не угрожает.</p>
+        <p><span class="kv-b">От этого зависит, сколько у вас времени.</span> При вывихе сустава счёт идёт на часы. Стопа ниже колена холодная, бледная или без пульса — считайте, что это вывих сустава, как бы ни выглядело колено. С вывихом чашечки время есть: к врачу — сегодня же, а если врача нет и не будет, чашечку можно вправить самим (как — в последнем блоке карточки).</p>
+      </div>
+      ${treatBlock('Что делать прямо сейчас — при любом из двух', [
+        '<span class="kv-b">Голень сместилась относительно бедра — звоните ' + TEL + ' немедленно</span>, даже если колено уже встало на место само и нога выглядит нормально по цвету<span class="why">: повреждённая артерия может закупориться не сразу, а через несколько часов.</span> Вывих чашечки — к врачу сегодня же.',
+        '<span class="kv-b">Прекратите нагружать ногу</span> и сядьте или лягте так, чтобы вес с неё ушёл полностью.',
+        '<span class="kv-b">Оставьте ногу в том положении, в котором она застыла,</span> и подложите под неё свёрнутую одежду<span class="why">, чтобы она не «падала» под собственным весом.</span>',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.',
+        '<span class="kv-b">Прощупайте пульс на подъёме стопы</span> и сравните со здоровой ногой. Запомните результат — с ним вы будете сравнивать при каждой проверке.'
+      ])}
+      ${NEURO_LEG}
+      ${HARM}
+      ${healBlock(`
+        <p><span class="kv-b">Чашечка.</span> Часто встаёт на место сама, как только ногу выпрямляют. После этого колено фиксируют и разгружают на <span class="kv-b">2–6 недель</span>, дальше укрепляют мышцы бедра. Примерно у трети людей чашечка вылетает повторно, поэтому упражнения — не формальность.</p>
+        <p><span class="kv-b">Сустав.</span> Это одна из немногих травм, где счёт идёт на часы: если кровоток не восстановить <span class="kv-b">за 6–8 часов</span>, ногу обычно уже не спасают. Вправление — только начало; дальше нужны сосудистая проверка и, как правило, операция на связках.</p>`, [
+        'Голень была смещена относительно бедра — звоните ' + TEL + ', даже если всё «встало на место» и нога выглядит целой.',
+        'Стопа холодеет, бледнеет или немеет — звоните ' + TEL + ', даже если с травмы прошли сутки.',
+        'Колено быстро и сильно распухло в первые часы — это кровь в суставе.',
+        'Нога не держит вес через несколько дней или колено «проваливается» при ходьбе.',
+        'Чашечка вылетает уже не в первый раз.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <span class="vv-sub">Вывих коленной чашечки</span>
+          <p>Это один из трёх вывихов (вместе с вывихами плеча и пальца), которые на курсах первой помощи для походов учат вправлять без врача, и самый простой из них.</p>
+          ${REDUCE_RULES}
+          <span class="vv-sub">Как вправить чашечку</span>
+          <ul>
+            <li>Посадите пострадавшего, подложив опору под спину, и <span class="kv-b">медленно выпрямляйте ногу в колене</span>, поддерживая пятку. Часто этого достаточно: чашечка возвращается на место сама.</li>
+            <li>Если не встала, а бугор — с наружной стороны колена, — не переставая держать ногу выпрямленной, <span class="kv-b">мягко подтолкните чашечку ладонью с наружного края к середине ноги</span>. Давите плавно и не «через боль». Бугор с внутренней стороны или не понять, куда сместилась чашечка, — <span class="kv-b">не давите</span>: зафиксируйте ногу как есть и добирайтесь до помощи.</li>
+            <li>После — зафиксируйте колено выпрямленным (шина по задней поверхности от середины бедра до середины голени) и разгружайте ногу: палка, костыль, опора на плечо спутника.</li>
+          </ul>
+          <p class="vv-gap-top">Через 3–5 дней начинайте напрягать мышцу бедра, не сгибая колено: лёжа, тянуть носок на себя и вдавливать колено вниз, держать 5 секунд, повторять по 10 раз несколько раз в день. Именно это уменьшает шанс повторного вылета.</p>
+          <span class="vv-sub vv-sub-danger">Вывих коленного сустава</span>
+          <p><span class="kv-b">Сам коленный сустав без врача не вправляют.</span> Тянуть его можно в одном случае — если ниже колена пропал кровоток (стопа белая, холодная и без пульса), а помощь не успеет в ближайший час. Так учат и на курсах первой помощи для походов. Ждать в этом случае нельзя — нога гибнет за часы. Стопа тёплая, пульс прощупывается — зафиксируйте ногу как есть, <span class="kv-b">проверяйте стопу чаще обычного, каждые 15–20 минут,</span> и добирайтесь до помощи.</p>
+          ${LASTRESORT}
+          <p><span class="kv-b">Как тянуть колено:</span> помощник крепко держит бедро над коленом, а вы берётесь за голень обеими руками и плавно тянете её по прямой в сторону стопы и одновременно, без силы, выпрямляете ногу. Не выкручивайте и не давите руками в ямку под коленом<span class="why"> — там проходит артерия ноги.</span> Нога встала ровно — подложите под колено свёрнутое полотенце или куртку, чтобы нога была чуть согнута в колене, наложите шину и <span class="kv-b">проверяйте стопу каждые 15–20 минут первые часы</span><span class="why">: артерия может закрыться повторно уже после вправления.</span></p>
+          ${SPLINT}
+        </div>
+      </details>
+      <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Похоже на перелом', 'Травма / Перелом')}${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Форма колена не изменилась, но болит и опухает', 'Растяжение / разрыв связок и сухожилий')}</div>`
+  },
+
+  /* ==================== ТАЗОБЕДРЕННЫЙ СУСТАВ ==================== */
+
+  hip: {
+    sev: 'danger', tel: true, badge: 'Бедро и пах', title: 'Вывих тазобедренного сустава',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Это экстренная ситуация, а не «потерпит до утра»</strong>
+        <p><span class="kv-b">Как выглядит:</span> нога заметно короче другой и вывернута — чаще внутрь, коленом к другой ноге, реже наружу. Нога застыла в одном положении, пошевелить ею невозможно, боль в паху, ягодице или по всему бедру резкая и постоянная.</p>
+        <p><span class="kv-b">Головка бедра, стоящая не на месте, теряет кровоснабжение.</span> Если сустав вправить в первые <span class="kv-b">6 часов</span>, кость гибнет примерно у одного человека из двадцати; после 6 часов — примерно у каждого второго. Поэтому спешите к врачу.<span class="why"> Погибшая головка бедра со временем проседает, и сустав разрушается: болит каждый шаг, и сустав нередко приходится менять на искусственный.</span></p>
+        <p><span class="kv-b">Если сустав искусственный</span> (стоит протез), он вылетает и от бытового движения<span class="why"> — низкое кресло, наклон за шнурками, поворот в кровати.</span> Такой вывих тоже требует врача сегодня же, но кости он не губит — паниковать не нужно.</p>
+      </div>
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Звоните ' + TEL + '</span> и <span class="hl-danger">не пытайтесь везти пострадавшего сидя</span> — только лёжа, на жёсткой ровной поверхности.',
+        '<span class="kv-b">Уложите пострадавшего на спину</span> и <span class="hl-danger">не пытайтесь выпрямить или повернуть ногу</span> — фиксируйте ровно в том положении, в котором она застыла.',
+        '<span class="kv-b">Обложите ногу</span> свёрнутой одеждой, рюкзаками, подушками со всех сторон, чтобы она не заваливалась и не проворачивалась при переноске. ' + reveal('Как обложить?', 'Сверните куртки, одеяла или полотенца в тугие рулоны. Подложите их вплотную к ноге со всех сторон: с боков — от таза до стопы, снизу — под колено, если оно согнуто. Нога должна лежать на опоре и не висеть.'),
+        '<span class="kv-b">Не сдвигайте больную ногу, чтобы притянуть её к здоровой</span>: её держит то, чем вы её обложили. Если больная нога и так лежит вплотную к здоровой, прибинтуйте их друг к другу широкими полосами ткани, проложив мягкое между коленями и лодыжками.',
+        '<span class="kv-b">Проверьте, поднимается ли стопа на себя</span> и чувствует ли пострадавший прикосновение к тыльной стороне стопы<span class="why">: за суставом идёт крупный нерв ноги.</span>'
+      ])}
+      ${NEURO_LEG}
+      ${HARM}
+      ${healBlock(`
+        <p>Вывих собственного (непротезированного) тазобедренного сустава — травма большой силы: авария, падение с высоты, удар коленом о панель в машине. При такой силе почти всегда есть что-то ещё: перелом таза, травма живота, повреждение колена той же ноги. Осмотрите пострадавшего целиком, а не только бедро.</p>
+        <p>После вправления ногу разгружают <span class="kv-b">4–6 недель</span> и ещё несколько месяцев наблюдают: гибель головки кости проявляется не сразу, иногда спустя годы.</p>`, [
+        'Стопа перестала подниматься на себя или онемела по тыльной поверхности — задет нерв.',
+        'Через месяцы или годы после травмы появилась боль в паху при нагрузке — это возможный признак того, что головка кости всё-таки пострадала.'
+      ], '<span class="kv-b">Чем раньше вправят, тем лучше.</span> Бедро вправляют под наркозом даже в первый час: сустав держат самые сильные мышцы тела. Спешат, чтобы спасти головку кости: после 6 часов она гибнет гораздо чаще. Если сустав простоял невправленным больше 2–3 недель, обычно нужна операция.')}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <span class="vv-sub">Сначала — не вправляйте</span>
+          <p><span class="kv-b">Зафиксируйте ногу как есть и обезболивайте парацетамолом</span> (дозы — в блоке «Чем обезболить» выше): при такой травме часто сломан и таз, а ибупрофен, напроксен и аспирин усиливают кровотечение. Сустав держат самые сильные мышцы тела: без наркоза вправить его почти невозможно, а неудачная попытка может сломать шейку бедра<span class="why"> — участок кости сразу под головкой, и тогда к вывиху добавится перелом.</span></p>
+          <span class="vv-sub">Вызывайте помощь</span>
+          <p>Любым доступным способом: телефон, рация, человек, которого можно отправить за подмогой. Нести пострадавшего можно только лёжа — на щите, двери или носилках. Больную ногу не выпрямляйте и не сдвигайте: обложите её свёрнутой одеждой со всех сторон в том положении, в котором она застыла.</p>
+          <span class="vv-sub">Сколько можно ждать</span>
+          <p><span class="kv-b">Само невправленное бедро жизни не угрожает</span> — опаснее то, что часто бывает вместе с ним: перелом таза, травма живота. Для головки кости важны первые часы (красный блок в начале карточки), но без операции, под наркозом, бедро обычно ещё удаётся вправить в первые <span class="kv-b">2–3 недели</span> после травмы. Позже, как правило, нужна операция.</p>
+          <p>Помощь доберётся в ближайшие 2–3 недели — не вправляйте сами. Ясно, что не доберётся, — пробуйте способ ниже <span class="kv-b">как можно раньше</span>: с каждым днём мышцы стягиваются сильнее и вправить сустав всё труднее.</p>
+          <span class="vv-sub vv-sub-danger">Если помощи не будет: вправление вдвоём</span>
+          <p><span class="kv-b">Способ ниже — только если нога вывернута внутрь, коленом к другой ноге.</span> Нога вывернута наружу — этим способом её не вправить: зафиксируйте как есть, обезболивайте парацетамолом и выносите пострадавшего к помощи лёжа.</p>
+          <p><span class="kv-b">Человеку без медицинского образования вправлять бедро не советует ни одно руководство по первой помощи</span>, а курсы первой помощи для походов прямо исключают бедро из того, чему учат. Главный риск — сломать шейку бедра слишком сильной тягой.</p>
+          <span class="vv-sub">Что понадобится</span>
+          <ul>
+            <li><span class="kv-b">Два человека минимум</span> и твёрдая ровная поверхность: пол, дощатый настил, утоптанная земля.</li>
+            <li>Парацетамол 1000 мг взрослому — за 30–40 минут до попытки.</li>
+          </ul>
+          <span class="vv-sub">Сама попытка</span>
+          <ul>
+            <li>Пострадавший лежит на спине. Помощник встаёт рядом на колени, <span class="kv-b">прижимает к полу обе тазовые косточки</span> — выступы таза спереди, по бокам внизу живота — и держит их так до конца.</li>
+            <li>Медленно, без силы согните больную ногу в бедре и в колене <span class="kv-b">под прямым углом</span>: бедро смотрит в потолок, голень — параллельно полу.</li>
+            <li>Встаньте рядом, обхватите голень обеими руками сразу под коленом и тяните её <span class="kv-b">вверх, к потолку, вдоль бедра</span> — <span class="hl-danger">не рывком</span>, медленно наращивая усилие. Не ослабляйте тягу несколько минут.</li>
+            <li>Не отпуская тяги, мягко покачивайте голень вправо-влево на несколько сантиметров: так головка кости легче находит своё место.</li>
+            <li>Удалось — обычно слышен глухой щелчок. Медленно опустите и выпрямите ногу: стала одной длины со здоровой — сустав на месте. Дальше на ногу не вставать: прибинтуйте её к здоровой, проложив мягкое между коленями, и выносите пострадавшего лёжа.</li>
+            <li>Больше <span class="kv-b">двух попыток не делайте.</span></li>
+          </ul>
+          <p class="vv-gap-top"><span class="kv-b">Остановитесь немедленно,</span> если появилось ощущение хруста, нога стала подвижной «не в суставе» или боль разлилась по всему бедру.</p>
+          <span class="vv-sub">Не получилось или стало хуже</span>
+          <p><span class="kv-b">Не получилось за две попытки</span> — зафиксируйте ногу как есть, обложив со всех сторон, обезболивайте парацетамолом и выносите пострадавшего к помощи лёжа. <span class="kv-b">Стало хуже</span> (хруст, подвижность «не в суставе», боль разлилась по бедру) — скорее всего, сломана шейка бедра: прибинтуйте больную ногу к здоровой, переложите пострадавшего на щит и несите только лёжа.</p>
+          <p>Пока ждёте или несёте, обезболивайте парацетамолом регулярно, в дозах из блока «Чем обезболить», и давайте пить понемногу, но часто. Каждые 2 часа слегка меняйте положение пострадавшего, подкладывая мягкое под таз и спину, — это защищает от пролежней.</p>
+          ${SPLINT}
+        </div>
+      </details>
+      <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Похоже на перелом', 'Травма / Перелом')}</div>`
+  },
+
+  /* ==================== ГОЛЕНОСТОП И СТОПА ==================== */
+
+  ankle: {
+    sev: 'action', badge: 'Стопа и голеностоп', title: 'Вывих голеностопа',
+    body: `
+      ${stopBlock('не натянута ли кожа и цела ли стопа', [
+        'Кожа над выпирающей костью <span class="kv-b">натянута и побелела</span>. <span class="why">Это значит, что кость давит изнутри и кожа в этом месте может омертветь.</span>',
+        'Стопа холодная, бледная или без пульса на подъёме.',
+        'Стопа развёрнута под неестественным углом к голени.',
+        'Над суставом открытая рана.'
+      ], '<span class="kv-b">Если есть хотя бы один пункт ниже — звоните ' + TEL + '.</span> Но если кожа натянута добела или стопа белая, холодная и без пульса, а помощь не успеет в ближайший час, — <span class="hl-danger">сустав приходится вернуть на место, не дожидаясь врача.</span> <span class="kv-b">Как это делают — в последнем блоке карточки.</span>')}
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Держите вес на здоровой ноге:</span> на больную не наступайте совсем — ни «проверить», ни «дойти два шага».',
+        '<span class="kv-b">Снимите обувь,</span> только если она снимается легко; тугой ботинок <span class="kv-b">разрежьте по шву</span>, а не стягивайте.',
+        '<span class="kv-b">Зафиксируйте стопу</span> в том положении, в котором она оказалась: мягкая подкладка вокруг лодыжек, сверху шина «сапожком» — по задней поверхности голени и вокруг пятки, до пальцев.',
+        '<span class="kv-b">Поднимите ногу выше уровня сердца:</span> подложите свёрнутую одежду или рюкзак.',
+        '<span class="kv-b">Сразу добирайтесь до травмпункта или приёмного отделения больницы</span> — лёжа или сидя, на больную ногу не вставая. Довезти некому — звоните ' + TEL + '.',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> — до 20 минут за раз, каждые 2–3 часа.'
+      ])}
+      ${NEURO_LEG}
+      ${HARM}
+      ${healBlock(`
+        <p><span class="kv-b">Вывих голеностопа почти всегда идёт вместе с переломом лодыжки</span> — «чистый» вывих здесь редкость. Поэтому даже после успешного вправления нужен снимок: без него не понять, нужна ли операция.</p>
+        <p>После вправления ногу держат в гипсе или жёстком ортезе (съёмный фиксатор на липучках) <span class="kv-b">6–8 недель</span>, из них первые недели без опоры на ногу. Отёк держится месяцами и сам по себе не признак осложнения.</p>`, [
+        'Кожа над костью натянута и побелела — звоните ' + TEL + ', даже если стопа тёплая и пульс есть.',
+        'Человек не чувствует прикосновений к стопе или пальцы не шевелятся.',
+        'Через несколько дней появились нарастающая краснота, жар и гной — присоединилась инфекция.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p>Голеностоп без врача вправляют только в двух случаях, и оба не ждут. Первый — стопа белая, холодная и без пульса: тянуть сустав в этом случае учат и на курсах первой помощи для походов. Второй — кость натянула кожу добела: врачи тогда вправляют сразу, не дожидаясь снимка, а на курсах первой помощи этот случай не разбирают.</p>
+          <p><span class="kv-b">Если кожа нормального цвета, стопа тёплая и чувствительная</span> — не трогайте. Фиксируйте и добирайтесь до помощи.</p>
+          <span class="vv-sub">Когда всё-таки вправлять</span>
+          <ul>
+            <li>Кожа над костью натянута добела, <span class="kv-b">или</span> стопа белая, холодная и без пульса.</li>
+            <li>И помощь не успеет в ближайший час.</li>
+          </ul>
+          <span class="vv-sub">Как</span>
+          <ul>
+            <li>Пострадавший лежит на спине на кровати или столе так, чтобы больная голень свисала с края, а колено было согнуто примерно под прямым углом.<span class="why"> Согнутое колено расслабляет икроножную мышцу, и она перестаёт тянуть стопу.</span> Если ни кровати, ни стола нет, подложите под колено рюкзак или свёрнутое одеяло так, чтобы пятка не касалась земли.</li>
+            <li>Помощник обхватывает обеими руками икру больной ноги и тянет голень к колену — в обратную сторону от вашей тяги.</li>
+            <li>Возьмите стопу: одна ладонь под пяткой, другая на подъёме.</li>
+            <li>Плавно и непрерывно тяните пятку от голени, по прямой, — <span class="kv-b">как будто снимаете с ноги сапог</span>. Не отпуская тяги, медленно верните стопу в обычное положение — ровно, как у здоровой ноги. Сустав встаёт ощутимо.</li>
+            <li>Сразу проверьте цвет кожи над костью и пульс на подъёме стопы, затем зафиксируйте «сапожком» — стопа под прямым углом к голени — и поднимите ногу.</li>
+          </ul>
+          <p class="vv-gap-top"><span class="kv-b">Больше двух попыток не делайте</span>, стопу не выкручивайте и сбоку на неё не давите: почти наверняка рядом сломана лодыжка. Остановитесь, если боль резко усилилась или стопа упирается и не идёт; не получилось — зафиксируйте как есть и добирайтесь до помощи.</p>
+          ${SPLINT}
+        </div>
+      </details>
+      <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Похоже на перелом', 'Травма / Перелом')}${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Стопа на месте, но подвернулась и опухла', 'Растяжение / разрыв связок и сухожилий')}</div>`
+  },
+
+  /* ==================== ЧЕЛЮСТЬ ==================== */
+
+  jaw: {
+    sev: 'caution', badge: 'Челюсть', title: 'Вывих челюсти',
+    body: `
+      ${stopBlock('не травма ли это головы', [
+        'Челюсть вылетела от <span class="kv-b">удара по лицу</span>, падения или аварии<span class="why"> — тогда рядом может быть перелом челюсти или травма головы.</span>',
+        'Кровь или прозрачная жидкость из носа или уха, потеря сознания хотя бы на секунды, рвота или спутанность сознания после удара по голове.',
+        'Зубы смещены, шатаются или выбиты, либо во рту сильное кровотечение.',
+        'Трудно дышать.'
+      ], '<span class="kv-b">Если есть хотя бы один пункт ниже — звоните ' + TEL + ' и не вправляйте:</span> это может быть перелом челюсти или травма головы. Что делать, пока едет скорая, — в статье ' + PERELOM_LINK + '.',
+        { href: 'Травма_Перелом.html', btn: 'Открыть статью «Травма / Перелом»' })}
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Придержите нижнюю челюсть снизу ладонью</span> или мягкой повязкой через подбородок и темя — не туго, чтобы повязку можно было мгновенно снять, если начнётся рвота.',
+        '<span class="kv-b">Оставьте рот в том положении, в котором он есть:</span> закрывать силой и разговаривать не надо<span class="why"> — от этого мышца зажимается сильнее.</span>',
+        '<span class="kv-b">Приложите холод через тонкую ткань</span> к области перед ушами — до 20 минут за раз.',
+        'Поезжайте в травмпункт или приёмное отделение больницы <span class="kv-b">в тот же день</span><span class="why">: чем дольше челюсть стоит смещённой, тем сильнее спазм мышц и тем труднее её вернуть на место.</span>'
+      ])}
+      <div class="inline-callout info">
+        <strong>Как выглядит вывих челюсти</strong>
+        <p>Рот открыт и <span class="kv-b">не закрывается</span>, зубы не сходятся. Подбородок выдвинут вперёд, а при одностороннем вывихе смещён вбок. Говорить и глотать трудно, течёт слюна. Боль ощущается перед ушами.</p>
+        <p>Часто это происходит вообще без травмы<span class="why">: широкий зевок, откусывание большого куска, долгий приём у стоматолога, сильная рвота.</span> <span class="why">Один раз случившись, вывих легко повторяется.</span></p>
+      </div>
+      ${HARM}
+      ${healBlock(`
+        <p>Вправленная челюсть болит ещё <span class="kv-b">несколько дней</span>. Первую неделю ешьте только мягкое, <span class="kv-b">6 недель</span> не открывайте рот широко и <span class="kv-b">придерживайте подбородок рукой, когда зеваете</span> — именно на зевке чаще всего происходит повтор.</p>`, [
+        'Челюсть вылетала уже не в первый раз — это лечат отдельно, повязкой проблему не решить.',
+        'Онемение нижней губы или подбородка — задет нерв, а это чаще признак перелома, чем вывиха.',
+        'Через несколько дней рот по-прежнему не открывается или не закрывается полностью.',
+        'Поднялась температура и появилась боль перед ухом — возможно, воспаление сустава.'
+      ])}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p>Курсы первой помощи вправлять челюсть не учат: способы ниже — из руководств для врачей. Пробуйте их, только если вывих <span class="kv-b">случился без удара</span> — от зевка, крика, откусывания: после удара по лицу рядом может быть перелом.</p>
+          <span class="vv-sub">Способ первый — безопасный, начните с него</span>
+          <ul>
+            <li>Возьмите <span class="kv-b">гладкий круглый предмет</span> толщиной с большой палец: пустой шприц на 5–10 мл без иглы, толстый маркер, обкатанную палочку.</li>
+            <li>Пострадавший сидит, спина опирается на что-то твёрдое. Положите предмет между <span class="kv-b">задними зубами</span> с той стороны, где болит; болит с обеих сторон — начните с одной.</li>
+            <li>Попросите его мягко прикусывать предмет и <span class="kv-b">перекатывать его вперёд-назад</span> зубами. Челюсть обычно встаёт на место сама за одну-две минуты.</li>
+            <li><span class="kv-b">Предмет работает как валик:</span> челюсть перекатывается по нему и соскальзывает на место. Встала — выньте предмет изо рта. Ваших пальцев во рту при этом нет, поэтому способ безопаснее второго: при вправлении руками челюсть захлопывается с силой.</li>
+          </ul>
+          <span class="vv-sub vv-sub-danger">Способ второй — если первый не сработал</span>
+          <ul>
+            <li><span class="kv-b">Обмотайте оба больших пальца толстым слоем ткани или бинта</span> — иначе пострадавший прикусит их до кости.</li>
+            <li>Встаньте перед сидящим пострадавшим. Положите обмотанные большие пальцы на <span class="kv-b">задние нижние зубы</span>, остальными пальцами обхватите нижнюю челюсть снизу.</li>
+            <li>Одновременно <span class="kv-b">давите большими пальцами вниз, а остальными подтягивайте подбородок вверх и назад</span> — плавно, наращивая усилие несколько десятков секунд.</li>
+            <li>Как только почувствуете, что челюсть пошла, <span class="kv-b">уберите пальцы изо рта немедленно</span>.</li>
+          </ul>
+          <p class="vv-gap-top">После вправления наложите нетугую повязку через подбородок и темя на сутки. Первую неделю пострадавший ест только мягкое, а <span class="kv-b">6 недель</span> не открывает рот шире, чем на два пальца. Не встала ни одним из двух способов — больше не пробуйте: придерживайте челюсть повязкой и добирайтесь до помощи.</p>
+        </div>
+      </details>`
+  },
+
+  /* ==================== ПОЗВОНОЧНИК ==================== */
+
+  spine: {
+    sev: 'danger', tel: true, badge: 'Шея и спина', title: 'Смещение позвонков — не трогать',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Не двигайте пострадавшего и не поворачивайте ему голову</strong>
+        <p>Позвонки тоже могут смещаться относительно друг друга, но это не «вывих», который вправляют: между ними проходит спинной мозг. <span class="kv-b">Одно неудачное движение здесь превращает травму без последствий в паралич на всю жизнь.</span></p>
+        <p><span class="kv-b">Сдвигать человека можно в трёх случаях:</span> <span class="hl-danger">прямая угроза жизни на месте</span> — огонь, вода, обрушение, транспорт; его рвёт, во рту кровь или он хрипит и булькает при дыхании (как повернуть — ниже); он не реагирует и не дышит нормально. В остальных случаях его не двигают вообще.</p>
+        <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — если лежит не на спине, переверните его целиком, как бревно. Начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+      </div>
+      ${treatBlock('Что делать прямо сейчас', [
+        '<span class="kv-b">Звоните ' + TEL + ' и включите громкую связь</span><span class="why"> — руки понадобятся, чтобы держать голову.</span> Скорую ждите на месте.',
+        '<span class="kv-b">Скажите пострадавшему не шевелиться и не поворачивать голову</span>, даже если он говорит, что с ним всё хорошо.',
+        '<span class="kv-b">Придерживайте голову руками с двух сторон,</span> на одной линии с туловищем, не вытягивая и не наклоняя, пока не появится помощь.',
+        '<span class="kv-b">Укройте пострадавшего</span>: при травме позвоночника тело быстро теряет тепло. Руки заняты головой — попросите кого-нибудь из прохожих укрыть пострадавшего. Никого нет — попросите пострадавшего не шевелиться, укройте его и сразу снова возьмите голову руками.',
+        '<span class="kv-b">Его рвёт, во рту кровь или он хрипит и булькает при дыхании — поверните его на бок</span>, иначе он задохнётся. Поворачивайте целиком, как бревно, вдвоём-втроём: один держит голову на одной линии с туловищем, остальные поворачивают плечи и таз. Вы один — всё равно поворачивайте на бок, стараясь, чтобы голова поворачивалась вместе с туловищем: захлебнуться опаснее, чем сдвинуть шею.'
+      ])}
+      <div class="inline-callout info">
+        <strong>Признаки, по которым подозревают травму позвоночника</strong>
+        <ul>
+          <li>Боль или «ступенька» посередине спины или шеи после падения, аварии, ныряния, удара по голове.</li>
+          <li>Онемение, слабость, покалывание в руках или ногах.</li>
+          <li>Пострадавший не чувствует рук или ног или не может ими пошевелить.</li>
+          <li>Потеря контроля над мочеиспусканием или стулом.</li>
+        </ul>
+        <p>Ни один из признаков не обязателен<span class="why">: при переломе позвонка без смещения человек может встать и идти.</span> Поэтому после падения с высоты, прыжка головой в воду на мелководье или аварии на скорости <span class="kv-b">считайте, что позвоночник повреждён, пока врач не скажет иначе</span>.</p>
+      </div>
+      ${HARM_SPINE}
+      ${MEDS}
+      ${SPECIAL}
+      <details class="inline-callout critical accordion">
+        <summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Ничего не вправляйте.</span> Задача — обездвижить и не навредить, а не «поставить на место».</p>
+          <span class="vv-sub">Если переносить всё-таки придётся</span>
+          <ul>
+            <li>Нужны <span class="kv-b">минимум три человека</span>, а лучше пять: один только на голову, он же командует.</li>
+            <li>Переложите пострадавшего на <span class="kv-b">что-то жёсткое и ровное</span> — дверь, широкую доску, щит — единым движением, все по счёту, сохраняя голову, шею и туловище на одной линии.</li>
+            <li>Сначала притяните пострадавшего к щиту ремнями или полосами ткани на уровне груди, таза и коленей, потом обложите голову с боков свёрнутой одеждой. Голову не закрепляйте крепче тела: если тело сдвинется, а голова нет, ${reveal('шея изогнётся.', 'Если повреждённая шея изогнётся, позвонок может повредить спинной мозг, и человек останется парализованным на всю жизнь.')}</li>
+            <li>Несите ногами вперёд, не спеша, останавливаясь на каждом неровном участке.</li>
+          </ul>
+          <span class="vv-sub">Пока ждёте или несёте</span>
+          <p><span class="kv-b">Руками голову часами не удержать.</span> Поэтому обложите голову с боков свёрнутой одеждой, чтобы она не заваливалась набок, и попросите пострадавшего не двигаться.</p>
+          <p>Проверяйте раз в час, чувствует ли пострадавший прикосновение к кистям и стопам и может ли ими шевелить. Ухудшение — повод остановиться и перепроверить фиксацию.</p>
+          <p>Если пострадавшего рвёт, во рту кровь или он хрипит и булькает при дыхании — уберите одежду от головы и поверните его на бок, как сказано в блоке «Что делать прямо сейчас».</p>
+          <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — на бок не кладите; если лежит не на спине, переверните его целиком, как бревно. Начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+        </div>
+      </details>
+      <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Подробнее о травме позвоночника', 'Травма / Перелом')}${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Спину «потянул», позвоночник цел', 'Растяжение / разрыв связок и сухожилий')}</div>`
+  }
+};
+
+/* ------------------------------------------------------------------
+   ЗОНЫ ФИГУРЫ → КАРТОЧКИ
+   Одна логическая карточка покрывает сразу несколько физических зон:
+   левое и правое, перед и зад — инструкция от этого не меняется.
+   ------------------------------------------------------------------ */
+
+const ZONE_CARD_MAP = {
+  front_plecho_l: 'shoulder', front_plecho_p: 'shoulder',
+  back_plecho_l: 'shoulder',  back_plecho_p: 'shoulder',
+
+  front_lokot_l: 'elbow', front_lokot_p: 'elbow',
+  back_lokot_l: 'elbow',  back_lokot_p: 'elbow',
+
+  front_zapyastie_l: 'wrist', front_zapyastie_p: 'wrist',
+  back_zapyastie_l: 'wrist',  back_zapyastie_p: 'wrist',
+
+  front_kist_l: 'fingers', front_kist_p: 'fingers',
+  back_kist_l: 'fingers',  back_kist_p: 'fingers',
+
+  front_koleno_l: 'knee', front_koleno_p: 'knee',
+  back_podkolennaya_l: 'knee', back_podkolennaya_p: 'knee',
+
+  front_bedro_l: 'hip', front_bedro_p: 'hip',
+  back_bedro_l: 'hip',  back_bedro_p: 'hip',
+  back_yagoditsy: 'hip',
+  front_pah: 'hip', front_pah_skladka_l: 'hip', front_pah_skladka_p: 'hip',
+
+  front_stopa_l: 'ankle', front_stopa_p: 'ankle',
+  back_stopa_l: 'ankle',  back_stopa_p: 'ankle',
+
+  front_golova: 'jaw', back_golova: 'jaw',
+
+  front_sheya: 'spine', back_sheya: 'spine',
+  back_spina_verh: 'spine', back_poyasnitsa: 'spine'
+};
+
+Object.keys(ZONE_CARD_MAP).forEach(zoneKey => {
+  const card = CARDS[ZONE_CARD_MAP[zoneKey]];
+  STEPS['stub_' + zoneKey] = { type: 'terminal', sev: card.sev, badge: card.badge, title: card.title, body: card.body, tel: !!card.tel };
+});
+RAIL_LABELS['confirm_multi'] = 'Выбранные места';
+
+/* ------------------------------------------------------------------
+   ЗОНЫ ВНЕ ТЕМЫ
+   Вместо дежурной заглушки движка — объяснение, почему здесь ничего нет,
+   и куда идти вместо этого. Тупик без выхода хуже, чем отсутствие
+   карточки: человек уже нажал именно сюда, значит болит именно здесь.
+   ------------------------------------------------------------------ */
+function markNotApplicable(zoneKey, title, bodyHtml){
+  const us = zoneKey.indexOf('_');
+  const side = zoneKey.slice(0, us);
+  const id = zoneKey.slice(us + 1);
+  STEPS['stub_' + zoneKey] = { type: 'terminal', sev: 'neutral', badge: SIDES[side].labels[id], title: title, body: bodyHtml };
+}
+
+const NO_JOINT_NOTE = `
+  <div class="inline-callout info">
+    <p><span class="kv-b">Вывих бывает только в суставе.</span> Здесь, посередине кости, сустава нет — значит, и вывиха быть не может, как бы сильно ни болело.</p>
+    <p>Деформация, «ступенька» или неестественный угол посередине кости — это <span class="kv-b">перелом</span>. Боль и отёк без деформации — чаще ушиб или растяжение.</p>
+  </div>
+  <div class="inline-callout caution">
+    <strong>Что делать</strong>
+    <ul>
+      <li><span class="kv-b">Прекратите нагрузку</span> и не проверяйте место «на прочность».</li>
+      <li><span class="kv-b">Зафиксируйте конечность</span> как есть, если есть деформация, и приложите холод через ткань — до 20 минут за раз.</li>
+      <li><span class="kv-b">Проверяйте цвет, тепло и чувствительность пальцев</span> каждые 30–60 минут. ${reveal('Пальцы побелели, посинели, похолодели или онемели', '(кость или отёк пережали сосуд или нерв; без кровотока мышцы гибнут, и через 6–8 часов руку или ногу обычно уже не спасти)')} — звоните ${TEL}.</li>
+    </ul>
+  </div>
+  <p>Подробные инструкции — в статьях <a href="Травма_Перелом.html">«Травма / Перелом»</a> и <a href="Растяжение_разрыв_связок_и_сухожилий.html">«Растяжение / разрыв связок и сухожилий»</a>.</p>
+  <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Есть деформация или не могу опереться', 'Травма / Перелом')}${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Форма не изменилась, но болит и опухает', 'Растяжение / разрыв связок и сухожилий')}</div>`;
+
+['front_ruka_l','front_ruka_p','back_ruka_l','back_ruka_p',
+ 'front_predplechye_l','front_predplechye_p','back_predplechye_l','back_predplechye_p',
+ 'front_golen_l','front_golen_p','back_golen_l','back_golen_p'
+].forEach(z => markNotApplicable(z, 'Здесь сустава нет — вывиха не бывает', NO_JOINT_NOTE));
+
+const ACHILLES_NOTE = `
+  <div class="inline-callout info">
+    <p>Ахиллово сухожилие соединяет икроножную мышцу с пяткой. Сустава здесь нет, поэтому <span class="kv-b">вывиха не бывает</span> — бывает разрыв, и выглядит он иначе.</p>
+  </div>
+  <div class="inline-callout caution">
+    <strong>Признаки разрыва ахилла</strong>
+    <ul>
+      <li>Резкий хлопок или ощущение удара сзади по ноге, часто при рывке или прыжке.</li>
+      <li>Над пяткой прощупывается провал вместо плотного тяжа.</li>
+      <li>Встать на носок этой ноги не получается — не «больно», а не выходит.</li>
+    </ul>
+  </div>
+  <p>Что делать при разрыве — в статье <a href="Растяжение_разрыв_связок_и_сухожилий.html">«Растяжение / разрыв связок и сухожилий»</a>, в карточке «Ахилл».</p>
+  <div class="vv-artrow">${artBtn('Растяжение_разрыв_связок_и_сухожилий.html', 'Похоже на разрыв ахилла', 'Растяжение / разрыв связок и сухожилий')}</div>`;
+['back_akhill_l','back_akhill_p'].forEach(z => markNotApplicable(z, 'Ахилл — это разрыв, а не вывих', ACHILLES_NOTE));
+
+markNotApplicable('front_grud', 'Грудь: смотря что именно сместилось', `
+  <div class="inline-callout info">
+    <p>В самой груди сустав один — там, где <span class="kv-b">ключица соединяется с грудиной</span>, в ямке у основания шеи. Его вывих редок, но опасен<span class="why">: если конец ключицы ушёл внутрь, за грудину, он может давить на дыхательные пути и крупные сосуды.</span></p>
+  </div>
+  <div class="inline-callout danger">
+    <strong>Немедленно звоните ${TEL}, если</strong>
+    <ul>
+      <li>Стало трудно дышать или глотать после травмы груди.</li>
+      <li>Голос изменился, появился шум при дыхании.</li>
+      <li>В ямке у основания шеи прощупывается <span class="kv-b">провал вместо конца ключицы</span>.</li>
+    </ul>
+  </div>
+  <p>Выступ сверху на плече, у конца ключицы, — это, скорее всего, вывих в суставе плеча и ключицы. Что делать — в карточке <span class="card-link" data-card="stub_front_plecho_l" onclick="goToCard('stub_front_plecho_l', this)">«Плечо»</span>.</p>
+  <p>Боль в груди без травмы, само по себе стеснение или давление — это не про вывих, смотрите блок <a href="Блок_01_Первая_помощь.html">«Первая помощь»</a>.</p>
+  <div class="vv-artrow">${artBtn('Травма_Перелом.html', 'Ударился грудью, больно дышать', 'Травма / Перелом')}</div>`);
+
+markNotApplicable('front_zhivot', 'Живот — суставов здесь нет', `
+  <div class="inline-callout info">
+    <p>В животе нет суставов, поэтому вывиха здесь не бывает. Если после удара или падения болит живот — это совсем другая история и куда более срочная.</p>
+  </div>
+  <div class="inline-callout danger">
+    <strong>Немедленно звоните ${TEL}, если после травмы живота</strong>
+    <ul>
+      <li>Живот становится твёрдым, как доска, и болит всё сильнее.</li>
+      <li>Нарастает слабость, кожа бледная и влажная, кружится голова.</li>
+      <li>Появилась кровь в моче, в рвоте или в стуле.</li>
+    </ul>
+  </div>
+  <p>Смотрите блок <a href="Блок_01_Первая_помощь.html">«Первая помощь»</a> и статью <a href="Кровотечение.html">«Кровотечение»</a>.</p>
+  <div class="vv-artrow">${artBtn('Кровотечение.html', 'Похоже на внутреннее кровотечение', 'Кровотечение')}</div>`);
+
+/* ------------------------------------------------------------------
+   КАРТОЧКА ПОДГОТОВКИ (Г-12, Г-13, Д-8)
+   Вход — кнопка N-23 в правом столбце экрана фигуры, над плашкой источников (правило владельца
+   30.09.2026; для темы на фигуре — решение 04.10.2026). Свёрнуто всё, кроме красного блока сверху
+   (Д-8, исключение 25.08.2026); последним — красный свёрнутый «Если врача нет и не будет» (Г-14,
+   Д-11), короткий: подробные шаги у каждого сустава свои — в последнем блоке его карточки.
+   ------------------------------------------------------------------ */
+STEPS['prep'] = {
+  type: 'terminal', sev: 'info', badge: 'Как подготовиться заранее?',
+  title: 'Что сделать заранее, пока все целы',
+  body: `
+    <div class="inline-callout danger">
+      <strong>Не поднимайте ребёнка за руки</strong>
+      <p>Не поднимайте и не раскачивайте ребёнка за кисти и предплечья, не дёргайте за руку на ходу — <span class="kv-b">поднимайте под мышки</span>.<span class="why"> У детей примерно до 6–7 лет от такого рывка выскальзывает кость в локте, и потом это легко повторяется.</span></p>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Что положить в аптечку</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Две косынки</span> — треугольные повязки для руки; на крайний случай подойдёт большой платок.</li>
+          <li><span class="kv-b">Эластичный бинт</span> и обычный широкий бинт.</li>
+          <li><span class="kv-b">Одноразовый охлаждающий пакет</span> — он сам холодеет, если его сжать.</li>
+          <li><span class="kv-b">Шинку для пальца</span> — алюминиевую полоску с мягкой подкладкой.</li>
+          <li><span class="kv-b">Ножницы</span> — разрезать одежду и обувь.</li>
+          <li><span class="kv-b">Английские булавки</span> — закрепить косынку.</li>
+          <li><span class="kv-b">Парацетамол и ибупрофен</span> — дозы в блоке «Чем обезболить» любой карточки сустава.</li>
+        </ul>
+        <p class="vv-gap-top">Раз в год проверяйте сроки годности и докупайте то, что израсходовали. Полный состав домашней аптечки — в статье <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Чему научиться заранее</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Завязывать косынку.</span> Потренируйтесь на здоровом человеке: предплечье на ткани, узел над ключицей, ткань поддерживает руку до кончика мизинца.</li>
+          <li><span class="kv-b">Находить пульс</span> на запястье со стороны большого пальца и на подъёме стопы — на себе и на близких, пока все здоровы. При травме вы будете сравнивать больную сторону со здоровой.</li>
+          <li><span class="kv-b">Делать шину из подручного:</span> доска, свёрнутый журнал, пенка. Шина захватывает кость выше и кость ниже сустава.</li>
+        </ul>
+        <p class="vv-gap-top">Всему этому лучше учиться на курсе первой помощи с практикой. Если ходите в походы или живёте далеко от больницы — на курсе первой помощи для походов: на многих таких курсах учат и вправлению, спросите заранее.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Если сустав уже вылетал</summary>
+      <div class="callout-body">
+        <p>Вылетевший однажды сустав легко вылетает снова. У тех, кому меньше 20 лет, плечо вылетает повторно в большинстве случаев. Коленная чашечка вылетает снова примерно у трети людей. <span class="kv-b">Покажитесь ортопеду</span>, даже если сустав встал на место сам: врач подберёт упражнения, а при повторных вывихах может предложить операцию.</p>
+        <p>Если челюсть уже вылетала, придерживайте подбородок рукой, когда зеваете.</p>
+      </div>
+    </details>
+    <details class="inline-callout special accordion">
+      <summary>Протез тазобедренного сустава</summary>
+      <div class="callout-body">
+        <p>Искусственный сустав вылетает легче всего в первые месяцы после операции. Обычно в это время просят:</p>
+        <ul>
+          <li>не сидеть нога на ногу;</li>
+          <li>не сгибаться в бедре сильнее прямого угла — не тянуться за шнурками, не садиться в низкое мягкое кресло;</li>
+          <li>не разворачивать стопу сильно внутрь или наружу, когда наклоняетесь;</li>
+          <li>спать с подушкой между ног.</li>
+        </ul>
+        <p class="vv-gap-top">Точные ограничения и сроки зависят от того, как делали операцию, — держитесь тех, что назвал ваш хирург. Сустав всё-таки вылетел — звоните ${TEL}.</p>
+      </div>
+    </details>
+    <details class="inline-callout special accordion">
+      <summary>Собака или кошка</summary>
+      <div class="callout-body">
+        <p>От боли даже спокойное животное может укусить. Держите дома намордник по размеру или научитесь делать его из длинной полосы ткани. <span class="kv-b">Намордник не надевают</span> собакам с короткой мордой (мопсам, бульдогам), а также если животное рвёт, ему трудно дышать или у него травмирована грудь или морда. Животное в наморднике не оставляйте одно.</p>
+        <p>Животное с травмой лапы удобно нести на доске, плотном картоне или сложенном одеяле. Узнайте заранее, где ближайшая круглосуточная ветеринарная клиника.</p>
+      </div>
+    </details>
+    <details class="inline-callout critical accordion">
+      <summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>В карточке каждого сустава последний красный блок — подробные шаги именно для него. Здесь — главное, что стоит понять заранее.</p>
+        <ul>
+          <li><span class="kv-b">На курсах первой помощи для походов учат вправлять без врача три вывиха:</span> плеча, пальца и коленной чашечки.</li>
+          <li><span class="kv-b">Локоть, запястье, коленный сустав и голеностоп</span> тянут, только если ниже сустава пропал кровоток: рука или нога белая, холодная и без пульса. Голеностоп — ещё и если кость натянула кожу добела. В обоих случаях — только если помощь не успеет в ближайший час.</li>
+          <li><span class="kv-b">Бедро</span> без наркоза почти не вправить. Что делать, если помощь не придёт неделями, — в карточке <span class="card-link" data-card="stub_front_bedro_l" onclick="goToCard('stub_front_bedro_l', this)">«Бедро и пах»</span>.</li>
+          <li><span class="kv-b">Челюсть</span> курсы вправлять не учат, но вылетевшую от зевка, а не от удара, можно вернуть простым способом из карточки <span class="card-link" data-card="stub_front_golova" onclick="goToCard('stub_front_golova', this)">«Челюсть»</span>. <span class="kv-b">Позвоночник</span> не вправляют никогда.</li>
+          <li><span class="kv-b">Вправлению учатся на практике, а не по тексту:</span> курс первой помощи для походов даст больше любой инструкции. Последние блоки в карточках суставов прочитайте заранее, пока все целы.</li>
+          <li><span class="kv-b">Запаситесь</span> обезболивающим на несколько дней, косынками, эластичным бинтом и шиной: без врача сустав держат неподвижным неделями.</li>
+        </ul>
+      </div>
+    </details>`
+};
+RAIL_LABELS['prep'] = 'Заранее';
+
+/* ------------------------------------------------------------------
+   МУЛЬТИВЫБОР
+   Одна зона (или несколько зон с одной карточкой) — сразу настоящая
+   карточка, без промежуточной сводки. Несколько разных — карточки одна
+   под другой, от более тревожной к менее.
+   ------------------------------------------------------------------ */
+
+const SEV_ORDER = { danger: 0, caution: 1, action: 2, info: 3, neutral: 4 };
+
+function buildConfirmStep(list){
+  const seenCards = new Set();
+  const steps = [];
+  list.forEach(s => {
+    const zoneKey = s.side + '_' + s.id;
+    const cardKey = ZONE_CARD_MAP[zoneKey] || zoneKey; // без назначенной карточки — зона уникальна
+    if(seenCards.has(cardKey)) return;
+    seenCards.add(cardKey);
+    const step = STEPS['stub_' + zoneKey];
+    if(step) steps.push(step);
+  });
+
+  if(steps.length === 1) return steps[0];
+
+  const sorted = steps.slice().sort((a, b) => (SEV_ORDER[a.sev] ?? 9) - (SEV_ORDER[b.sev] ?? 9));
+  const blocks = sorted.map((st, i) => `
+    <div class="multi-card-block">
+      <div class="badge ${badgeClass(st.sev)}"><span class="d"></span>${st.badge}</div>
+      <h3>${st.title}</h3>
+      <div class="body">${st.body}</div>
+    </div>${i < sorted.length - 1 ? '<hr class="multi-card-sep">' : ''}`
+  ).join('');
+
+  return {
+    type: 'terminal', sev: 'action', badge: 'Отмечено мест: ' + list.length,
+    tel: sorted.some(st => st.tel),   /* кнопка службы в N-39 — если её просит хотя бы одна из карточек */
+    title: 'Несколько мест — по каждому своя инструкция',
+    body: `<p class="multi-intro">Отмечено несколько мест. Ниже — карточка по каждому, от более тревожного к менее.</p>${blocks}`
+  };
+}
+
+/* Кнопка N-23 на экране фигуры — правый столбец, над плашкой источников. data-card — опора
+   возврата: «Назад» с карточки подготовки ставит страницу к этой кнопке (обёртка render ниже). */
+const PREP_BTN = `
+<div class="prep-slot vv-prep">
+  <button class="opt-btn prep-btn" type="button" data-card="prep" onclick="goToCard('prep', this)">
+    <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+  </button>
+</div>`;
+
+/* ------------------------------------------------------------------
+   ПЛАШКА ИСТОЧНИКОВ — первый экран, правый столбец, снизу.
+   Свёрнута по умолчанию: на экране выбора зоны она не должна отвлекать
+   от фигуры, а «конца статьи» у темы с таким движком нет — у каждой
+   зоны свой финал.
+   ------------------------------------------------------------------ */
+const SOURCES_HTML = `
+<details class="vv-sources">
+  <summary>Источники: по чему проверена эта статья</summary>
+  <div class="vv-src-body">
+    <span class="vv-src-h">Общие правила и первая помощь</span>
+    <ul>
+      <li>DailyMed (NIH) — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89" target="_blank" rel="noopener">Advil (ибупрофен 200 мг): Drug Facts</a> (дозы ибупрофена, кровотечение в желудке, беременность с 20-й недели)</li>
+      <li>KRKA, 2022 — <a href="https://www.krka.ru/_assets/Nalgesin_CU_SmPC_04.10.2022.pdf" target="_blank" rel="noopener">Налгезин 275 мг, общая характеристика лекарственного препарата</a> (доза напроксена, запрет при беременности и кормлении грудью)</li>
+      <li>NHS — <a href="https://www.nhs.uk/conditions/dislocated-shoulder/" target="_blank" rel="noopener">Dislocated shoulder</a> (холод, косынка, парацетамол, не вправлять самому)</li>
+      <li>Cleveland Clinic — <a href="https://my.clevelandclinic.org/health/diseases/17746-dislocated-shoulder" target="_blank" rel="noopener">Dislocated Shoulder</a></li>
+      <li>NIH / InformedHealth — <a href="https://ncbi.nlm.nih.gov/books/NBK561511/" target="_blank" rel="noopener">Overview: Dislocated kneecap</a></li>
+      <li>NHS Fife — <a href="https://www.nhsfife.org/services/all-services/patient-advice/patella-dislocation/" target="_blank" rel="noopener">Patella dislocation</a></li>
+      <li>St John Ambulance — <a href="https://www.sja.org.uk/first-aid-advice/arm-sling/" target="_blank" rel="noopener">How to make an arm sling</a> (как завязать косынку)</li>
+      <li>American Red Cross — <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/anatomy-of-a-first-aid-kit.html" target="_blank" rel="noopener">Make a First Aid Kit</a> и Mayo Clinic — <a href="https://www.mayoclinic.org/first-aid/first-aid-kits/basics/art-20056673" target="_blank" rel="noopener">First-aid kits</a> (что положить в аптечку)</li>
+    </ul>
+
+    <span class="vv-src-h">Где счёт идёт на часы</span>
+    <ul>
+      <li>NIH / StatPearls — <a href="https://www.ncbi.nlm.nih.gov/books/NBK470595/" target="_blank" rel="noopener">Knee Dislocation</a> (повреждение подколенной артерии, срок сохранения конечности)</li>
+      <li>Clinical Orthopaedics and Related Research, 2014 — <a href="https://link.springer.com/article/10.1007/s11999-014-3511-3" target="_blank" rel="noopener">Vascular and Nerve Injury After Knee Dislocation: A Systematic Review</a> (артерия повреждена примерно в каждом пятом случае)</li>
+      <li>Annals of Emergency Medicine, 2022 — <a href="https://www.annemergmed.com/article/S0196-0644(22)00050-6/fulltext" target="_blank" rel="noopener">Managing Posterior Hip Dislocations</a> (5% против 53% гибели головки кости до и после 6 часов)</li>
+      <li>Emergency Care BC — <a href="https://emergencycarebc.ca/clinical_resource/acute-hip-dislocation" target="_blank" rel="noopener">Acute Hip Dislocation</a></li>
+      <li>Strategies in Trauma and Limb Reconstruction, 2017 — <a href="https://link.springer.com/article/10.1007/s11751-017-0285-7" target="_blank" rel="noopener">Neglected hip dislocation</a> (вправление под наркозом без операции возможно, пока с травмы прошло не больше 2–4 недель)</li>
+    </ul>
+
+    <span class="vv-src-h">Вправление, когда помощи не будет</span>
+    <ul>
+      <li>Merck Manual, 2025 — <a href="https://www.merckmanuals.com/professional/injuries-poisoning/how-to-reduce-dislocations-and-subluxations/how-to-reduce-a-lateral-patellar-dislocation" target="_blank" rel="noopener">How To Reduce a Lateral Patellar Dislocation</a> (чашечку толкают к середине ноги, только если она ушла наружу)</li>
+      <li>Wilderness Medical Protocols — <a href="https://wildsafe.org/resources/wilderness-protocols/dislocation-reduction/" target="_blank" rel="noopener">Dislocation Reduction</a> (почему только плечо, чашечка и пальцы; условия и приёмы)</li>
+      <li>NIH / StatPearls — <a href="https://www.ncbi.nlm.nih.gov/books/NBK553188/" target="_blank" rel="noopener">EMS Management of Traumatic and Medical Disorders in a Wilderness Environment</a></li>
+      <li>Wilderness &amp; Environmental Medicine, 2013 — <a href="https://journals.sagepub.com/doi/full/10.1016/j.wem.2013.05.003" target="_blank" rel="noopener">Minimum Guidelines and Scope of Practice for Wilderness First Aid</a> и NOLS — <a href="https://www.nols.edu/wp-content/uploads/2025/03/minimum_guideline_for_wfa_2009.pdf" target="_blank" rel="noopener">Minimum Guidelines for WFA</a> (вправлять разрешено плечо, чашечку и пальцы; бедро, локоть, колено, запястье и голеностоп тянут, только если нарушен кровоток)</li>
+      <li>LITFL — <a href="https://litfl.com/cunningham-shoulder-technique/" target="_blank" rel="noopener">Cunningham Shoulder Technique</a>, Medscape — <a href="https://emedicine.medscape.com/article/109130-technique" target="_blank" rel="noopener">Reduction of Shoulder Dislocation Technique</a> (груз для свисающей руки — 2,3–4,5 кг) и Merck Manual — <a href="https://www.merckmanuals.com/professional/injuries-poisoning/how-to-reduce-dislocations-and-subluxations/how-to-reduce-anterior-shoulder-dislocations-using-external-rotation-hennepin-technique" target="_blank" rel="noopener">External Rotation (Hennepin) Technique</a> (плечо: массаж и разворот наружу)</li>
+      <li>Merck Manual — <a href="https://www.merckmanuals.com/professional/injuries-poisoning/how-to-reduce-dislocations-and-subluxations/how-to-reduce-a-posterior-hip-dislocation" target="_blank" rel="noopener">How To Reduce a Posterior Hip Dislocation</a> и <a href="https://www.merckmanuals.com/professional/injuries-poisoning/how-to-reduce-dislocations-and-subluxations/how-to-reduce-an-ankle-dislocation" target="_blank" rel="noopener">How To Reduce an Ankle Dislocation</a>; ALiEM — <a href="https://www.aliem.com/splinter-series-ankle-dislocation/" target="_blank" rel="noopener">Ankle Dislocation</a> (кожа натянута добела — вправляют сразу)</li>
+      <li>Journal of Emergency Medicine, 2014 — <a href="https://www.sciencedirect.com/science/article/abs/pii/S0736467914007525" target="_blank" rel="noopener">The «Syringe» Technique</a> (челюсть: шприц между задними зубами)</li>
+      <li>The Journal of Pain, 2017 — <a href="https://www.sciencedirect.com/science/article/pii/S1526590016303340" target="_blank" rel="noopener">Analgesic Effects of Alcohol</a> (обезболивание от алкоголя — в среднем около 1 балла из 10, и то в дозе, от которой пьянеют)</li>
+      <li>NIAAA — <a href="https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/harmful-interactions-mixing-alcohol-with-medicines" target="_blank" rel="noopener">Harmful Interactions: Mixing Alcohol With Medicines</a> (алкоголь вместе с сильными обезболивающими и успокоительными угнетает дыхание)</li>
+    </ul>
+
+    <span class="vv-src-h">Отдельные суставы</span>
+    <ul>
+      <li>AAFP, 2022 — <a href="https://www.aafp.org/afp/2022/0600/p631" target="_blank" rel="noopener">Common Finger Fractures and Dislocations</a> (палец: движения с первой недели; надорвано разгибающее сухожилие — шина 4–6 недель)</li>
+      <li>AAOS OrthoInfo — <a href="https://www.orthoinfo.org/bodypart/elbow/nursemaids-elbow/" target="_blank" rel="noopener">Nursemaid's Elbow</a> (детский «вывих от вытягивания»: до 6–7 лет, поднимать под мышки)</li>
+      <li>healthdirect (Австралия) — <a href="https://www.healthdirect.gov.au/accidents-and-injuries/jaw-dislocation" target="_blank" rel="noopener">Jaw dislocation</a></li>
+      <li>Cleveland Clinic — <a href="https://my.clevelandclinic.org/health/diseases/24882-dislocated-jaw" target="_blank" rel="noopener">Dislocated Jaw</a> и <a href="https://my.clevelandclinic.org/health/diseases/21633-patellar-dislocations" target="_blank" rel="noopener">Patellar Dislocation</a></li>
+      <li>AAOS OrthoInfo — <a href="https://www.orthoinfo.org/bodypart/shoulder/shoulder-separation/" target="_blank" rel="noopener">Shoulder Separation</a> (вывих в суставе плеча и ключицы: косынка, холод, обезболивающее; обычно заживает без операции, даже если выступ остаётся)</li>
+      <li>NIH / StatPearls — <a href="https://www.ncbi.nlm.nih.gov/books/NBK549817/" target="_blank" rel="noopener">Elbow Dislocation</a> (локоть вправляют с внутривенным обезболиванием; простоял невправленным больше двух недель — обычно операция)</li>
+      <li>St John Ambulance — <a href="https://www.sja.org.uk/first-aid-advice/spinal-injury/" target="_blank" rel="noopener">Spinal injury</a> и <a href="https://www.sja.org.uk/first-aid-advice/recovery-position/" target="_blank" rel="noopener">Recovery position</a>; MedlinePlus — <a href="https://medlineplus.gov/ency/article/001066.htm" target="_blank" rel="noopener">Spinal cord trauma</a> и ANZCOR — <a href="https://www.anzcor.org/home/first-aid/guideline-9-1-6-management-of-suspected-spinal-injury" target="_blank" rel="noopener">Guideline 9.1.6: Suspected Spinal Injury</a> (прыжок в воду на мелководье; при рвоте — на бок, в том числе в одиночку: дыхание важнее)</li>
+    </ul>
+
+    <span class="vv-src-h">Пожилой человек и животные</span>
+    <ul>
+      <li>University of Washington, Orthopaedics — <a href="https://orthop.washington.edu/patient-care/articles/shoulder/injuries-associated-with-anterior-dislocations.html" target="_blank" rel="noopener">Injuries Associated with Anterior Dislocations</a> и Merck Manual — <a href="https://www.merckmanuals.com/professional/injuries-poisoning/dislocations/shoulder-dislocations" target="_blank" rel="noopener">Shoulder Dislocations</a> (плечо после 40 лет; повторные вывихи у молодых)</li>
+      <li>AAOS OrthoInfo — <a href="https://www.orthoinfo.org/bodypart/hip-thigh/activities-after-hip-replacement/" target="_blank" rel="noopener">Activities After Total Hip Replacement</a> (как не вывихнуть протез) и Dorset County Hospital NHS — <a href="https://dchft.nhs.uk/leaflets/post-hip-replacement-symptom-checker/" target="_blank" rel="noopener">Post hip replacement symptom checker</a> (протез вылетел — вызывать скорую)</li>
+      <li>Royal Children's Hospital Melbourne — <a href="https://www.rch.org.au/clinicalguide/guideline_index/fractures/Patellar_Dislocation_-_Emergency_Department/" target="_blank" rel="noopener">Patellar Dislocation</a> (чашечка вылетает повторно больше чем у трети)</li>
+      <li>FDA, требования к этикеткам — <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-201/subpart-G/section-201.326" target="_blank" rel="noopener">21 CFR 201.326</a> (ибупрофен и напроксен после 60 лет) и MedlinePlus — <a href="https://medlineplus.gov/druginfo/meds/a682277.html" target="_blank" rel="noopener">Warfarin</a> (травма на лекарствах, разжижающих кровь)</li>
+      <li>FDA — <a href="https://www.fda.gov/animal-veterinary/animal-health-literacy/get-facts-about-pain-relievers-pets" target="_blank" rel="noopener">Pain Relievers for Pets</a>; AVMA — <a href="https://www.avma.org/resources-tools/pet-owners/emergencycare/first-aid-tips-pet-owners" target="_blank" rel="noopener">First aid tips for pet owners</a>; Merck Veterinary Manual — <a href="https://www.merckvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/joint-trauma-in-dogs-and-cats" target="_blank" rel="noopener">Joint Trauma in Dogs and Cats</a> и <a href="https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency" target="_blank" rel="noopener">What to Do in a Dog or Cat Emergency</a> (лапу вправляют под наркозом; когда нельзя намордник)</li>
+    </ul>
+
+    <p class="vv-src-note">Дозировки безрецептурных обезболивающих даны по инструкциям производителей и ориентирам FDA и NHS и совпадают с цифрами в статье <a href="Растяжение_разрыв_связок_и_сухожилий.html">«Растяжение / разрыв связок и сухожилий»</a>. Всегда сверяйтесь с листком-вкладышем конкретной упаковки.</p>
+    <p class="vv-src-note">Ссылки открываются только при наличии интернета. Они здесь не как часть офлайн-справочника, а как указание, где перепроверить, если связь появится. Сверка выполнена в сентябре 2026 года, дополнена в октябре 2026 года.</p>
+  </div>
+</details>`;
+
+/* ------------------------------------------------------------------
+   ОБЁРТКА renderPanel
+   bodymap.js не переписываем: вызываем оригинал, а потом дописываем
+   плашку источников и вешаем обработчики на аккордеон-списки. Последнее
+   обязательно делать здесь: движок заменяет panel.innerHTML при каждом
+   переходе, и обработчики, повешенные один раз при загрузке, теряются.
+   ------------------------------------------------------------------ */
+function bindAccLists(){
+  document.querySelectorAll('.acc-list').forEach(function(list){
+    if(list.dataset.accBound) return;
+    list.dataset.accBound = '1';
+    list.addEventListener('click', function(e){
+      const btn = e.target.closest('.acc-trigger'); if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const panel = item.querySelector('.acc-panel');
+      const opening = !item.classList.contains('open');
+      item.classList.toggle('open', opening);
+      panel.style.maxHeight = opening ? panel.scrollHeight + 'px' : '0px';
+      /* На телефоне раскрытый пункт подводится к верху экрана; высота анимируется 0,3 с,
+         поэтому прыжок повторяется по transitionend (механика «раскрытие на месте»). */
+      if(opening && isNarrow()){
+        const toTop = () => jumpTo(Math.max(0, docTop(item) - 8));
+        toTop();
+        panel.addEventListener('transitionend', toTop, {once:true});
+      }
+    });
+  });
+}
+
+/* ===================== СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-39) — поверх общего bodymap.js =====================
+   Первое применение слоя на движке фигуры. bodymap.js не тронут ни одной строкой: слой
+   пользуется тем же приёмом, что и статья до него, — оборачивает функции движка, не
+   переписывая их. Обёрток три: renderPanel (панель N-39 и режим после каждой отрисовки),
+   render (прокрутка: у движка её нет вовсе) и renderSelectedList (счётчик отмеченного).
+   ВАЖНО: скрипт статьи делит область видимости с движком. Имена, которые bodymap.js занял
+   через const / let (STEPS, RAIL_LABELS, history, selected, separated, currentSide, SIDES…),
+   здесь НЕ объявляются — повторное объявление роняет весь скрипт статьи, и все зоны
+   откатываются к заглушкам движка. Поэтому хвост «Пожара» сюда как есть не переносится.
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны.
+   Широкий экран всегда «подробно». Выбор читателя живёт до перезагрузки страницы. */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при
+   переключении. Пункты со спрятанным хвостом получают метку «…» НА МЕСТЕ хвоста; хвосты,
+   стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух — одна
+   метка в конце пункта (data-wg="*"). В режиме «подробно» меток в разметке нет вовсе. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  applyMode();      /* метки собираются заново, раскрытые хвосты закрываются: «кратко» начинается с чистого листа */
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   addListener — для браузеров, где у MediaQueryList ещё нет addEventListener. */
+(function(onChange){
+  if(NARROW.addEventListener) NARROW.addEventListener('change', onChange); else if(NARROW.addListener) NARROW.addListener(onChange);
+})(function(){ modeUser = null; applyMode(); });
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details, пункты аккордеон-списка,
+   .card-link (это span, а не ссылка) и раскрывашки в строке касание не перехватывают; в фильтре
+   стоит контейнер раскрывашки (.vv-reveal), а не её триггер, — как в «Пожаре».
+   Вешается ОДИН раз при старте: движок не пересоздаёт #panel, он меняет только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .card-link, .vv-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует именно его. Помощник гасит smooth инлайновым стилем на время
+   одного прыжка. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ
+   значение scroll-behavior, и прыжок остаётся полётом. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+/* Позиция от верха документа по цепочке offsetTop: карточка в этот момент ещё в анимации
+   fadeIn с translateY, и getBoundingClientRect дал бы промах. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+/* Экран фигуры: верх карточки, но так, чтобы фигура целиком стояла над нижней панелью.
+   Если от верха карточки она не помещается — страница встаёт к строке «Спереди / Сзади». */
+function figureTopPos(){
+  const top = cardTopPos();
+  if(!isNarrow()) return top;
+  const fig = document.getElementById('bodymapFigure'), tg = document.getElementById('sideToggle');
+  if(!fig || !tg) return top;
+  const bar = document.getElementById('mbar');
+  const need = docTop(fig) + fig.offsetHeight + 8 - (window.innerHeight - (bar ? bar.offsetHeight : 0));
+  return need > top ? Math.min(need, Math.max(0, docTop(tg) - 8)) : top;
+}
+
+/* Параллельно маршруту движка: где стояла опора, по которой ушли на эту карточку (T-31).
+   Маршрут режут обработчики шкалы и «Начать заново» ВНУТРИ движка, поэтому список опор
+   не режется на месте, а выравнивается по длине history при каждой отрисовке. */
+let backAnchor = [null];
+let layerFirst = true;      /* первая отрисовка при загрузке страницы не прокручивает */
+let layerBack = null;       /* {from, near} — выставляет goBack на время одной отрисовки */
+
+/* Переход к другой карточке ЭТОЙ же статьи из текста (.card-link). from — сам элемент. */
+function goToCard(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  while(backAnchor.length < history.length - 1) backAnchor.push(null);
+  backAnchor.length = history.length - 1;
+  backAnchor.push(from ? docTop(from) : null);
+  render();
+}
+
+/* Опора возврата — только среди ВИДИМЫХ: закрытый details сохраняет геометрию содержимого. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.card-link[data-card="' + id + '"]')]
+    .filter(el => el.offsetParent !== null && !el.closest('details:not([open])') && !el.closest('.acc-item:not(.open)'));
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ. На карточку — к той ссылке, по которой читатель ушёл, примерно на
+   треть экрана сверху. На экран фигуры — к верху карточки (решение владельца 21.09.2026):
+   там выбором читателя была сама фигура с подсвеченными местами, а не кнопка под ней.
+   Исключение — возврат с карточки подготовки: к кнопке «Как подготовиться заранее?».
+   Обе кнопки «Назад» — в .panel-actions и в .m-bar — ведут сюда. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  layerBack = { from: from, near: backAnchor[history.length] };
+  render();
+}
+
+const baseRender = render;
+render = function(){
+  baseRender();
+  while(backAnchor.length < history.length) backAnchor.push(null);
+  backAnchor.length = history.length;
+  if(layerFirst){ layerFirst = false; return; }
+  const onFigure = STEPS[history[history.length-1]].type === 'bodymap';
+  const top = onFigure ? figureTopPos() : cardTopPos();
+  if(layerBack){
+    /* С карточки подготовки на экран фигуры — к кнопке подготовки: по ней читатель и ушёл
+       (04.10.2026). С карточки сустава — к верху карточки, как раньше (решение 21.09.2026). */
+    const el = onFigure
+      ? (layerBack.from === 'prep' ? document.querySelector('#panel .prep-btn[data-card="prep"]') : null)
+      : anchorFor(layerBack.from, layerBack.near);
+    layerBack = null;
+    jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+  } else {
+    jumpTo(top);             /* переход вперёд, шаг шкалы, «Начать заново» — к верху новой карточки */
+  }
+};
+
+/* N-39 — панель действий на телефоне. На широком экране скрыта CSS-ом.
+   Экран фигуры: что отмечено и «Подтвердить» (нажимает родную кнопку движка #bzGo —
+   логика сборки сводки остаётся в одном месте). Карточка: переключатель, «Назад» и кнопка
+   службы — по полю tel:true, то есть там, где карточка сама решает звонить. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  if(step.type === 'bodymap'){
+    bar.innerHTML =
+      '<div class="mb-sel"><span class="mb-sel-cap">Выбрано</span><span class="mb-sel-val empty">— ничего не выбрано —</span></div>' +
+      `<button class="mb-go" type="button" disabled>Подтвердить${ARROW}</button>`;
+    bar.querySelector('.mb-go').addEventListener('click', () => {
+      const go = document.getElementById('bzGo');
+      if(go && selected.length) go.click();
+    });
+    updateBarSel();
+    return;
+  }
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${history.length > 1 ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    '<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>' +
+    `<a class="mb-call" href="tel:103"${step.tel ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+/* Счётчик и имя последнего отмеченного места — видно сразу после касания, не прокручивая
+   к списку «Выбрано» под фигурой. */
+function updateBarSel(){
+  const bar = document.getElementById('mbar');
+  const cap = bar && bar.querySelector('.mb-sel-cap');
+  if(!cap) return;                                   /* панель сейчас не на экране фигуры */
+  const val = bar.querySelector('.mb-sel-val'), go = bar.querySelector('.mb-go');
+  const n = selected.length;
+  cap.textContent = n ? 'Выбрано: ' + n : 'Выбрано';
+  val.textContent = n ? SIDES[selected[n-1].side].labels[selected[n-1].id] : '— ничего не выбрано —';
+  val.classList.toggle('empty', !n);
+  go.disabled = !n;
+  const side = document.querySelector('.bodymap-side');
+  if(side) side.classList.toggle('sel-empty', !n);
+}
+const baseSelectedList = renderSelectedList;
+renderSelectedList = function(){ baseSelectedList(); updateBarSel(); };
+
+const basePanelRender = renderPanel;
+renderPanel = function(id, step){
+  basePanelRender(id, step);
+  if(step.type === 'bodymap'){
+    const side = document.querySelector('.bodymap-side');
+    if(side && !side.querySelector('.vv-sources')){
+      side.insertAdjacentHTML('beforeend', PREP_BTN + SOURCES_HTML);
+    }
+  }
+  bindAccLists();
+  /* «Назад» движка — безымянный обработчик history.pop(); render(); без возврата к опоре.
+     Кнопка пересаживается клоном, чтобы снять его, и получает общий goBack. */
+  const bb = document.getElementById('backBtn');
+  if(bb){ const nb = bb.cloneNode(true); bb.replaceWith(nb); nb.addEventListener('click', goBack); }
+  renderBar(step);        /* сначала панель, потом режим: applyMode подсвечивает выбранный режим на готовой панели */
+  applyMode();
+};
+
+/* На телефоне фигура открывается разделённой: касание определяется по ближайшей точке детали,
+   и у собранной фигуры мелкие суставы перекрыты соседями. Замер 21.09.2026 (промах пальца
+   до 12 px): локоть 0,30 → 0,80, запястье 0,26 → 0,80, колено 0,46 → 0,81. Кнопка «Собрать
+   обратно» на месте. Отменяется удалением этой строки. */
+if(NARROW.matches) separated = true;
+
+bindWhy(document.getElementById('panel'));
+</script>
+<script>initBodyMap();</script>
+
+</body>
+</html>

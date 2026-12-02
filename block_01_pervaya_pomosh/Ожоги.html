@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ожог — какой у меня?</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Страница-развилка. Собственных элементов не заводит: всё на общих классах
+     хаба блока (.hub-hero, .topic-list, .topic-row) и на .inline-callout.
+     Единственное локальное правило — подпись под названием темы в строке:
+     в хабе блока такой подписи нет, а здесь она нужна, чтобы человек выбрал
+     с первого взгляда, не открывая обе статьи. */
+  .topic-row .t-sub{
+    display:block;font-size:12.5px;color:var(--ink-soft);
+    margin-top:3px;line-height:1.45;
+  }
+  .topic-row .t-left{align-items:flex-start;}
+  .topic-row .t-num{margin-top:2px;}
+  .fork-note{max-width:1000px;margin:26px auto 0;padding:0 24px;}
+  .fork-note p{font-size:13px;color:var(--ink-dim);line-height:1.6;max-width:56ch;}
+  .topic-list .inline-callout p{margin-bottom:8px;line-height:1.6;}
+  .topic-list .inline-callout p:last-child{margin-bottom:0;}
+
+  /* .src-fold — плашка источников за одной строкой, копия канона слоя с адресом
+     .fork-note вместо .panel .body (карточки у страницы нет). Атрибут open ставит
+     applyMode: на широком экране открыта, на телефоне свёрнута (N-38).
+     Отличие от канона одно: margin-top 0 — отступ сверху уже держит .fork-note. */
+  .fork-note details.src-fold{margin-top:0;border-top:1px dashed var(--line);padding-top:14px;}
+  .fork-note details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .fork-note details.src-fold > summary::-webkit-details-marker{display:none;}
+  .fork-note details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .fork-note details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .fork-note details.src-fold > .src-box{margin-top:12px;}
+
+  /* Кнопки подготовки, раскрывающиеся на месте.
+     Форма кнопки — канонический N-23 (полоса слева, подложка на --accent-bg,
+     иконка слева, стрелка в её цвет), поведение — канонический N-28
+     (.io-slot / .io-btn / .io-pane): панель открывается прямо под своей
+     кнопкой и никуда не уводит. На этой странице нет ни .panel, под которым
+     живут правила обоих элементов, ни движка, который подставлял бы тело
+     карточки из STEPS, — поэтому роль скоупа берёт .fork-prep, текст панелей
+     лежит прямо в разметке, а переключение делает скрипт внизу файла.
+     Имена внутри оставлены каноническими, чтобы после переноса N-23 и N-28
+     в общий style.css (задачи T-8 и T-3) блок был виден как копия. */
+  .fork-prep{max-width:1000px;margin:26px auto 0;padding:0 24px;}
+  .fork-prep .prep-lbl{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;
+  }
+  /* Слоты стоят столбиком, а не в ряд: панель обязана быть шириной со свою
+     кнопку, а половина строки — это половина ширины чтения. 58ch — та же
+     мера, что у .panel .body и у .prep-slot в обеих статьях-источниках. */
+  .fork-prep .prep-slot{
+    display:flex;flex-direction:column;gap:10px;max-width:58ch;
+    font-size:15px;line-height:1.5;
+  }
+  .fork-prep .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .fork-prep .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .fork-prep .prep-btn > svg{color:var(--accent);}
+  .fork-prep .prep-btn > .prep-ico{width:17px;height:17px;}
+  .fork-prep .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Открытое состояние: рамка кнопки продолжается вокруг панели — у кнопки
+     снимается нижнее скругление, у панели нет верхней границы. Поворачивается
+     последняя svg (стрелка), а не иконка слева. */
+  .fork-prep .io-pane{display:none;}
+  .fork-prep .io-btn > svg:last-of-type{transition:transform .15s ease;}
+  .fork-prep .io-btn.is-open > svg:last-of-type{transform:rotate(90deg);}
+  .fork-prep .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;
+  }
+  .fork-prep .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--accent-bg);
+  }
+  .fork-prep .io-pane.is-open{
+    display:block;margin-top:0;padding:16px 18px 18px;
+    background:var(--paper);
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;
+    box-shadow:inset 3px 0 0 var(--accent);
+    font-size:15px;line-height:1.6;color:var(--ink-soft);
+  }
+
+  /* Типографика внутри панели. Правила .panel .body p / ul / li / a здесь не
+     действуют — .panel на странице нет, — поэтому повторены локально теми же
+     значениями, что в статьях-источниках. Последняя строка — известный дефект
+     Е-2: у абзаца после списка внутри .callout-body своего верхнего отступа
+     нет, и «Общий состав аптечки» прилипает к последнему пункту. */
+  .fork-prep .io-pane p{margin:0 0 10px;}
+  .fork-prep .io-pane p:last-child{margin-bottom:0;}
+  .fork-prep .io-pane ul{margin:2px 0 14px;padding-left:20px;}
+  .fork-prep .io-pane ul:last-child{margin-bottom:0;}
+  .fork-prep .io-pane li{margin-bottom:9px;}
+  .fork-prep .io-pane li:last-child{margin-bottom:0;}
+  .fork-prep .io-pane a{color:var(--accent);}
+  .fork-prep .io-pane .inline-callout.accordion .callout-body ul + p{margin-top:12px;}
+
+  /* T-1 (N-21) — сноска «опасно». В общем style.css правила .inline-callout.danger нет,
+     в статьях оно живёт локальной копией. Здесь копия стоит под скоупом .fork-prep,
+     потому что .panel на странице нет. Без неё свёрнутый блок «Горящее масло тушат
+     крышкой, а не водой» рисовался серым: рамка и заголовок не красные. Заголовок
+     берётся прямым ребёнком блока (форма T-40). */
+  .fork-prep .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .fork-prep .inline-callout.danger > strong{color:var(--danger);}
+  .fork-prep .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* Номер службы один и нажимаемый. Своего префикса у страницы нет, поэтому
+     ссылка берётся по адресу, а не по классу: в «Термическом» и «Химическом
+     ожоге» это .brn-tel и .chm-tel, и третий префикс на ту же кнопку заводить
+     незачем. */
+  .emergency-strip a[href^="tel:"],
+  .site-footer a[href^="tel:"]{
+    color:inherit;text-decoration:none;border-bottom:1px solid currentColor;
+  }
+  /* 103 в красном блоке «Не знаете, чем обожгло» — красная, как цифра 103 в тексте
+     «Термического» и «Химического ожога» (решение владельца 04–05.10.2026). */
+  .topic-list .inline-callout a[href^="tel:"]{
+    color:var(--danger);text-decoration:none;border-bottom:1px solid currentColor;
+  }
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-39). Всё ниже — локально, общий style.css
+     не тронут. Идея та же, что в статьях: на узком экране страница показывает
+     СКЕЛЕТ — команды, красное, цифры, ссылки и кнопки выбора, — а «почему»
+     и подробности лежат в одно нажатие.
+
+     Страница НЕ карточная: ни #panel, ни STEPS, ни маршрута, ни .panel-actions
+     здесь нет. Поэтому из канонического слоя взято только то, у чего на этой
+     странице есть адрес, а остальное не вставлено — по правилу «копия правила
+     без адресата не вставляется» («Судороги», 07.09.2026):
+       · N-38 (details.fold-m) — только у плашки источников (решение владельца
+         23.09.2026): на широком экране открыта, на телефоне свёрнута. Пять
+         цветных плашек в панелях подготовки и так свёрнуты на обеих ширинах,
+         закрытому блоку двойное прятание не нужно;
+       · N-24 (.urgent-exit) — срочной ветки у страницы нет;
+       · .mb-back — маршрута карточек нет, и «Назад» здесь значила бы уход
+         со страницы, то есть не то же, что та же кнопка во всех статьях;
+       · .mb-call — страница сама звонить не велит (правило кнопки службы из
+         «Спазма»); 103 остаётся нажимаемым в полосе срочности и в подвале (Г-15).
+     На широком экране ни одно правило ниже не действует.
+     ====================================================================== */
+
+  /* N-37 — .why: четвёртая роль Д-17 («почему, подробности»), сделанная явной.
+     На широком экране класс не делает ничего. На телефоне в режиме «кратко»
+     хвост спрятан, а на его месте стоит метка «…», раскрывающая ТОЛЬКО свой
+     хвост; касание по тексту пункта вне метки раскрывает и сворачивает все.
+     Раскрытая часть получает нейтральную подложку (Д-29). Имя .is-on занято
+     (N-36) — состояние хвоста и метки живёт на .why-on. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Хвост в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) в хвосте селектора обязателен (T-32): метка стоит сразу за своим
+     хвостом, то есть она и есть «+ *», и без оговорки правило гасило бы её левое
+     поле — тот самый буфер в 3 px, который канон закладывает в пользу метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-39 — нижняя фиксированная панель. На этой странице в ней один орган —
+     переключатель «Кратко / Подробно»; он и растягивается на всю ширину, как
+     на стартовой карточке любой статьи, где «Назад» и служба спрятаны. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка и полоса срочности: меньше воздуха над первым выбором --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+
+    /* --- заголовок страницы. Боковые отступы 24 px НЕ трогаются: рядом стоит
+           хаб блока с теми же 24, и расхождение было бы видно при переходе. --- */
+    .hub-hero{padding-top:20px;}
+    .hub-hero .eyebrow{margin-bottom:10px;}
+    .hub-hero h1{font-size:26px;}
+    .hub-hero p.lede{font-size:14.5px;line-height:1.5;margin-top:10px;}
+
+    /* --- две темы и красный блок --- */
+    .topic-list{margin-top:16px;gap:8px;}
+    .topic-row{padding:13px 16px;gap:10px;border-radius:11px;}
+    .topic-row .t-left{gap:11px;}
+    .topic-row .t-num{width:22px;}
+    .topic-row .t-sub{font-size:12px;margin-top:2px;line-height:1.4;}
+    .inline-callout{padding:10px 11px;border-radius:10px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .topic-list .inline-callout p{margin-bottom:7px;line-height:1.5;}
+
+    /* --- блок подготовки --- */
+    .fork-prep{margin-top:16px;}
+    .fork-prep .prep-lbl{margin-bottom:8px;}
+    .fork-prep .prep-slot{gap:8px;font-size:14px;}
+    .fork-prep .prep-btn{padding:12px 13px 12px 14px;}
+    .fork-prep .io-pane.is-open{padding:12px 12px 14px;font-size:14px;line-height:1.55;}
+    .fork-prep .io-pane p{margin:0 0 9px;}
+    .fork-prep .io-pane ul{margin:2px 0 12px;padding-left:17px;}
+    .fork-prep .io-pane li{margin-bottom:8px;}
+
+    /* T-38 — у свёрнутой цветной плашки нажималась только строка заголовка:
+       отступы стоят на блоке, а не на summary, и сверху и снизу оставались
+       мёртвые полосы. Отступы переезжают на summary, открытому состоянию
+       нижний отступ возвращается — высота плашки та же, нажимается вся.
+       Стрелка ▸ стоит position:absolute от верха summary и уехала бы на те же
+       10 px вверх, поэтому её верх сдвигается на величину нового отступа. */
+    .fork-prep .io-pane details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .fork-prep .io-pane details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:10px;}
+    .fork-prep .io-pane details.inline-callout.accordion[open]{padding-bottom:10px;}
+    .fork-prep .io-pane details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .fork-prep .io-pane details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    /* T-38 у плашки источников: её поле над заголовком переезжает на summary. */
+    .fork-note details.src-fold{padding-top:0;}
+    .fork-note details.src-fold > summary{padding-top:12px;}
+    .fork-note details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* Фиксированная панель закрывает низ страницы — подвал получает место под неё. */
+    footer.site-footer{padding:22px 14px 108px;margin-top:18px;font-size:11.5px;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+  }
+
+  /* На 360 px панель переливалась за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите, звоните сразу.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<section class="hub-hero">
+  <div class="eyebrow">блок 01</div>
+  <h1>Ожог — какой у меня?</h1>
+  <p class="lede"><span class="why">Термический и химический ожог лечат по-разному, поэтому и статьи разные. </span>Если не знаете, какой у вас, — читайте красный блок ниже: он верен и для термического, и для химического ожога.</p>
+</section>
+
+<section class="topic-list">
+  <a class="topic-row" href="Термический_ожог.html">
+    <div class="t-left"><span class="t-num">🔥</span><span><span class="t-title">Термический ожог</span><span class="t-sub">Огонь, кипяток, пар, горячее масло, раскалённый предмет, солнце</span></span></div>
+    <div class="t-right"><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Химический_ожог.html">
+    <div class="t-left"><span class="t-num">🧪</span><span><span class="t-title">Химический ожог</span><span class="t-sub">Кислота, щёлочь, известь, цемент, бытовая химия, борщевик</span></span></div>
+    <div class="t-right"><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Электротравма.html">
+    <div class="t-left"><span class="t-num">⚡</span><span><span class="t-title">Ожог током</span><span class="t-sub">Розетка, провод, электроприбор, удар молнии. Человека под током не трогайте, пока ток не отключён</span></span></div>
+    <div class="t-right"><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+
+  <div class="inline-callout critical">
+    <strong>Не знаете, чем обожгло, — начните с этого</strong>
+    <p>Помогаете другому — <span class="kv-b">наденьте на руки перчатки или полиэтиленовые пакеты.</span> Кожу и одежду пострадавшего голыми руками не трогайте<span class="why"> — едкое вещество может обжечь и вас.</span> Нет ни того ни другого — не тратьте время на поиски: помогайте как есть, а потом сразу промойте свои руки водой.</p>
+    <p><span class="kv-b">Сухой порошок на коже сначала стряхните</span> щёткой или тряпкой<span class="why"> — от воды он превратится в едкую жидкость и растечётся по большему участку кожи.</span></p>
+    <p>Снимите облитую или обгоревшую одежду, украшения и часы (прилипшую к коже ткань не отдирайте — обрежьте вокруг) и <span class="kv-b">лейте на ожог прохладную, не ледяную воду не меньше 20&nbsp;минут.</span><span class="why"> Вода не даёт ожогу уйти глубже: при термическом она охлаждает кожу, при химическом — смывает едкое вещество. Лёд и ледяная вода повреждают обожжённую кожу ещё сильнее.</span></p>
+    <p><span class="kv-b">Звоните <a href="tel:103">103</a>, пока льёте воду</span>, если есть хоть что-то из этого: ожог больше ладони пострадавшего; ожог на лице или шее; кожа на ожоге белая, коричневая или чёрная; химия попала в глаз; человеку трудно дышать.</p>
+    <p>Не переставая лить воду, открывайте «<a href="Химический_ожог.html">Химический ожог</a>»: там разобрано, как отличить химический ожог от термического и что делать, если так и не поняли.</p>
+  </div>
+</section>
+
+<div class="fork-prep">
+  <div class="prep-lbl">Ничего не случилось, готовлюсь заранее</div>
+  <div class="prep-slot">
+    <div class="io-slot io-stay">
+      <button type="button" class="opt-btn prep-btn io-btn" data-open="prep_therm" aria-expanded="false"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg><span class="prep-tx">Как подготовиться к термическому ожогу?</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="io-pane" data-pane="prep_therm">
+        <p><span class="why">Почти все домашние ожоги — это несколько типичных сценариев: чайник, сковорода с маслом, горячая ванна, обогреватель, костёр. </span>Ниже — то, что помогает миновать ожоги.</p>
+        <details class="inline-callout caution accordion">
+          <summary>Пять привычек, которые стоит завести до происшествия</summary>
+          <div class="callout-body"><ul>
+            <li><span class="kv-b">Разворачивайте ручки кастрюль и сковород к стене.</span> Опрокинутая на себя посуда — самая частая причина ожогов у детей до 5 лет.<span class="why"> Ребёнок тянет за торчащую ручку и опрокидывает посуду на себя.</span></li>
+            <li><span class="kv-b">Проверьте температуру горячей воды в кране кухонным термометром.</span> Вода выше 60&nbsp;°C обваривает детскую кожу за секунды, выше 49&nbsp;°C — за несколько минут. Если бойлер регулируется, поставьте не выше 49&nbsp;°C.<span class="why"> Откройте горячую воду и держите термометр для мяса или карамели под струёй, пока показания не перестанут расти. Термометра нет — рукой градусы не измерить. Тогда перед каждым купанием ребёнка пробуйте воду локтем: если она кажется вам горячей, ребёнка она обожжёт.</span></li>
+            <li><span class="kv-b">Ванну набирайте сначала холодной, потом горячей</span> и проверяйте локтем, а не рукой. Ребёнка не оставляйте в ванной одного даже на минуту.</li>
+            <li><span class="kv-b">Держите кружку с кипятком дальше от края стола,</span> а скатерть со свисающими краями уберите совсем: за неё дёргают.</li>
+            <li><span class="kv-b">Купите дымовой извещатель</span>, проверяйте его кнопкой раз в месяц, батарейку меняйте раз в год. При пожаре в доме людей чаще убивает дым, чем пламя.</li>
+          </ul></div>
+        </details>
+        <details class="inline-callout danger accordion">
+          <summary>Горящее масло тушат крышкой, а не водой</summary>
+          <div class="callout-body">
+          <p>Вода в раскалённом масле мгновенно превращается в пар и выбрасывает горящее масло вверх столбом. <span class="hl-danger">Так получают ожог лица и рук те, кто пытается потушить сковороду водой.</span></p>
+          <p>Правильно: накрыть сковороду крышкой или металлическим противнем, выключить конфорку, не двигать сковороду и не снимать крышку, пока всё не остынет. Что делать, если огонь уже пошёл дальше, — в статье «<a href="../block_02_chs/Пожар.html">Пожар</a>».</p>
+          </div>
+        </details>
+        <details class="inline-callout info accordion">
+          <summary>Что положить в аптечку именно под ожог</summary>
+          <div class="callout-body"><ul>
+            <li><span class="kv-b">Рулон пищевой плёнки</span> — ею удобно накрыть ожог: к ране она не прилипает, и рулон почти в каждом доме уже есть.</li>
+            <li><span class="kv-b">Неприлипающие (сетчатые) повязки</span> нескольких размеров и <span class="kv-b">стерильные салфетки</span>.</li>
+            <li><span class="kv-b">Ножницы</span>, которыми можно разрезать одежду вокруг прилипшего куска.</li>
+            <li><span class="kv-b">Ибупрофен и парацетамол</span> — взрослые и детские формы, с проверенным сроком годности.</li>
+            <li><span class="kv-b">Гель или спрей с пантенолом</span> — только на зажившую или поверхностную покрасневшую кожу, не на свежий глубокий ожог.</li>
+          </ul>
+          <p>Общий состав аптечки — в статье «<a href="../block_05_avtonomnaya_zhizn/Аптечка.html">Аптечка</a>».</p>
+          </div>
+        </details>
+        <p>Если дома есть едкая химия, добавьте к этому очки, перчатки и запас воды: при химическом ожоге порядок помощи другой, он разобран в статье «<a href="Химический_ожог.html">Химический ожог</a>».</p>
+      </div>
+    </div>
+
+    <div class="io-slot io-stay">
+      <button type="button" class="opt-btn prep-btn io-btn" data-open="prep_chem" aria-expanded="false"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg><span class="prep-tx">Как подготовиться к химическому ожогу?</span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="io-pane" data-pane="prep_chem">
+        <p><span class="why">Химический ожог — почти всегда бытовая случайность, и почти всегда её можно было предотвратить одной привычкой. </span>Ниже — то, что действительно меняет исход.</p>
+        <details class="inline-callout caution accordion">
+          <summary>Пять вещей, которые стоит сделать до происшествия</summary>
+          <div class="callout-body"><ul>
+            <li><span class="kv-b">Держите химию в её родной таре.</span> Перелитое в бутылку из-под воды средство для труб — частая причина тяжёлых детских ожогов пищевода. Этикетка нужна не для порядка, а чтобы врач знал, чем лечить.</li>
+            <li><span class="kv-b">Уберите всё едкое в шкаф с защёлкой выше уровня глаз ребёнка.</span> Капсулы для стирки — туда же: они выглядят как конфеты и лопаются во рту.</li>
+            <li><span class="kv-b">Купите очки и перчатки и держите их рядом с химией,</span> а не в кладовке. То, что нужно искать, не надевают.</li>
+            <li><span class="kv-b">Никогда не смешивайте средства.</span> Хлорка с кислотой или с нашатырём даёт ядовитый газ за секунды.<span class="why"> Хлорка — в отбеливателях и чистящих средствах с хлором, кислота — в средствах для унитаза и от ржавчины, в уксусе, нашатырь — в средствах для мытья стёкол.</span></li>
+            <li><span class="kv-b">Проверьте, откуда возьмёте воду.</span> Промывать нужно час — без душа или запаса воды не обойтись.</li>
+          </ul></div>
+        </details>
+        <details class="inline-callout info accordion">
+          <summary>Что положить в аптечку именно под химию</summary>
+          <div class="callout-body"><ul>
+            <li><span class="kv-b">Бутылка чистой воды на 1,5–2 литра</span> в машине и в мастерской — чтобы начать промывать, пока добираетесь до крана или душа.</li>
+            <li><span class="kv-b">Плотные перчатки</span> (нитриловые, если дома есть средство от ржавчины или для травления стекла) и <span class="kv-b">очки</span>, закрывающие глаза и с боков.</li>
+            <li><span class="kv-b">Ножницы</span>, которыми можно разрезать одежду, не снимая её через голову.</li>
+            <li><span class="kv-b">Стерильные салфетки</span> и чистая хлопковая ткань без ворса — свободно накрыть промытое место.</li>
+            <li><span class="kv-b">Гель с глюконатом кальция 2,5&nbsp;%</span> — если в доме есть средства от ржавчины или для травления стекла: в них бывает плавиковая кислота. Гель втирают в ожог после 5 минут промывания и повторяют каждые 15 минут, пока не приедет скорая. <span class="kv-b">Втирают в нитриловых перчатках:</span> кислота с кожи пострадавшего обжигает и голую руку. Гелем глаза не мажут.<br>Геля нет — промывают водой до приезда скорой.</li>
+          </ul>
+          <p>Общий состав аптечки — в статье «<a href="../block_05_avtonomnaya_zhizn/Аптечка.html">Аптечка</a>».</p>
+          </div>
+        </details>
+        <p>Если дома хранится что-то промышленное или вы живёте рядом с производством, — посмотрите статью «<a href="../block_03_kriticheskie_ugrozy/Химическая_угроза.html">Химическая угроза</a>»: там про утечки, облако и эвакуацию.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fork-note">
+  <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь 2026)</summary>
+  <div class="src-box">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+    <div class="tx">
+      Одежда, перчатки, прохладная вода, сухой порошок до воды&nbsp;— <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: First aid</a> · <a href="https://www.mayoclinic.org/first-aid/first-aid-chemical-burns/basics/art-20056667" target="_blank" rel="noopener">Mayo Clinic, Chemical burns: First aid</a>.<br>
+      Когда звонить 103 сразу, ожог током&nbsp;— <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: First aid</a> · <a href="https://www.mayoclinic.org/first-aid/first-aid-electrical-shock/basics/art-20056695" target="_blank" rel="noopener">Mayo Clinic, Electrical shock: First aid</a>.<br>
+      Ожоги у детей, вода не выше 49 °C, ванна&nbsp;— <a href="https://www.ameriburn.org/prevention/burn-prevention-fact-sheets/pediatric-scalds-a-burning-issue" target="_blank" rel="noopener">American Burn Association, Pediatric Scalds</a> · <a href="https://www.cpsc.gov/s3fs-public/5098.pdf" target="_blank" rel="noopener">CPSC, Tap Water Scalds</a>.<br>
+      Горящее масло, дымовой извещатель&nbsp;— <a href="https://www.nfpa.org/education-and-research/home-fire-safety/cooking" target="_blank" rel="noopener">NFPA, Cooking Safety</a> · <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/" target="_blank" rel="noopener">USFA, Smoke Alarms</a>.<br>
+      Едкая химия дома, смешивание средств&nbsp;— <a href="https://www.poison.org/articles/caution-with-caustics" target="_blank" rel="noopener">Poison Control, Caution with caustics</a> · <a href="https://www.poison.org/articles/spring-cleaning" target="_blank" rel="noopener">Poison Control, Top tips for a safe spring cleaning</a> · <a href="https://www.poison.org/articles/chlorine-gas" target="_blank" rel="noopener">Poison Control, Chlorine gas</a>.<br>
+      Гель при плавиковой кислоте&nbsp;— <a href="https://ehs.vt.edu/content/dam/ehs_vt_edu/first-aid-cpr-aed/hydrofluoric%20acid%20quick%20response.pdf" target="_blank" rel="noopener">Virginia Tech EHS, Hydrofluoric Acid Quick Response</a>.
+    </div>
+  </div>
+  </details>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется скриптом один раз при старте. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+/* N-28 без движка: кнопка раскрывает панель, лежащую с ней в одном .io-slot.
+   Панель ищется ВНУТРИ своего слота, а не по всей странице: слотов здесь два,
+   и поиск по документу открывал бы обеим кнопкам первую панель. */
+(function(){
+  document.querySelectorAll('.fork-prep .io-btn[data-open]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var slot = btn.closest('.io-slot');
+      if(!slot) return;
+      var pane = slot.querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      var opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  });
+})();
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает страницу в режиме «кратко»: хвосты .why
+   спрятаны, на месте каждого стоит метка «…». Широкий экран всегда «подробно» — там
+   всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar; выбор читателя
+   держится до перезагрузки страницы (в память браузера ничего не пишется).
+
+   Отличие от статей: карточек и движка здесь нет, панель заполняется один раз, и
+   прокрутки в слое нет вовсе. Прокрутка бывает трёх видов, и все три на этой странице
+   отсутствуют: переходов вперёд нет (страница одна), «Назад» нет (маршрута нет),
+   а раскрытие на месте — хвост, плашка, панель подготовки — страницу не двигает
+   по самому правилу. Поэтому помощник jumpTo (T-30) не вставлен: гасить нечего. */
+(function(){
+  var NARROW = window.matchMedia('(max-width:600px)');
+  var modeUser = null;              /* null — режим выбирает ширина экрана */
+  var ROOT = document.body;         /* вместо #panel: карточки у страницы нет */
+
+  function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+
+  /* Разметка режима. Метки вставляются ТОЛЬКО в «кратко»: в «подробно» их нет
+     в разметке вовсе, а не спрятаны стилем — на ПК переключателя нет, и один
+     браузер, не применивший правило, показал бы читателю «…» посреди текста. */
+  function applyMode(){
+    var compact = currentMode() === 'compact';
+    document.body.classList.toggle('m-compact', compact);
+    document.body.classList.toggle('m-full', !compact);
+
+    var nextElem = function(n){
+      var x = n.nextSibling;
+      while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling;
+      return x;
+    };
+    ROOT.querySelectorAll('li, p').forEach(function(el){
+      el.querySelectorAll(':scope > .why-mark').forEach(function(m){ m.remove(); });
+      el.classList.remove('why-open');
+      var whys = [].filter.call(el.children, function(ch){
+        return ch.classList && ch.classList.contains('why');
+      });
+      el.classList.toggle('has-why', whys.length > 0);
+      whys.forEach(function(w){ w.classList.remove('why-on'); });
+      if(!whys.length || !compact) return;
+      /* хвосты, стоящие подряд через один пробел, — одна группа и одна метка */
+      var groups = [];
+      whys.forEach(function(w){
+        var last = groups[groups.length-1];
+        if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+      });
+      groups.forEach(function(g, gi){ g.forEach(function(w){ w.dataset.wg = String(gi); }); });
+      var mk = function(wg){
+        var m = document.createElement('span');
+        m.className = 'why-mark';
+        m.setAttribute('aria-hidden','true');
+        m.dataset.wg = wg;
+        m.textContent = '\u2026';
+        return m;
+      };
+      /* групп больше двух — ни одной метки на месте, одна в конце пункта */
+      if(groups.length > 2){ el.appendChild(mk('*')); return; }
+      groups.forEach(function(g, gi){ g[g.length-1].after(mk(String(gi))); });
+    });
+
+    /* блоки, открытые на широком экране и свёрнутые на телефоне (N-38) */
+    ROOT.querySelectorAll('details.fold-m').forEach(function(d){ d.open = !compact; });
+
+    var sw = document.querySelector('#mbar .mb-mode');
+    if(sw){
+      sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+      sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+    }
+  }
+
+  function setMode(mode){ modeUser = mode; applyMode(); }
+  /* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+     T-44: у MediaQueryList метод addEventListener есть только с Safari 14; в старом
+     Safari вызов без проверки ронял бы весь скрипт слоя на этой строке. */
+  var onNarrowChange = function(){ modeUser = null; applyMode(); };
+  if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+  else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+  /* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает
+     только её хвост, касание по раскрытому хвосту сворачивает его, касание по тексту
+     пункта вне метки раскрывает или сворачивает все. Ссылки, кнопки и заголовки
+     плашек касание не перехватывают. Вешается ОДИН раз при старте. */
+  function whyGroup(unit, wg){
+    var all = [].filter.call(unit.children, function(ch){
+      return ch.classList && ch.classList.contains('why');
+    });
+    return wg === '*' ? all : all.filter(function(w){ return w.dataset.wg === wg; });
+  }
+  function setWhy(unit, wg, on){
+    whyGroup(unit, wg).forEach(function(w){ w.classList.toggle('why-on', on); });
+    unit.querySelectorAll(':scope > .why-mark').forEach(function(m){
+      var g = whyGroup(unit, m.dataset.wg);
+      m.classList.toggle('why-on', g.length > 0 && g.every(function(w){
+        return w.classList.contains('why-on');
+      }));
+    });
+    unit.classList.toggle('why-open', whyGroup(unit, '*').some(function(w){
+      return w.classList.contains('why-on');
+    }));
+  }
+  function bindWhy(root){
+    root.addEventListener('click', function(e){
+      if(currentMode() !== 'compact') return;
+      var mark = e.target.closest('.why-mark');
+      if(mark && root.contains(mark)){
+        setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+        return;
+      }
+      if(e.target.closest('a, button, summary')) return;
+      var openWhy = e.target.closest('.why.why-on');
+      if(openWhy && root.contains(openWhy)){
+        setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+        return;
+      }
+      var unit = e.target.closest('.has-why');
+      if(!unit || !root.contains(unit)) return;
+      setWhy(unit, '*', !whyGroup(unit, '*').every(function(w){
+        return w.classList.contains('why-on');
+      }));
+    });
+  }
+
+  /* Панель заполняется один раз: карточек, между которыми она менялась бы, нет.
+     Кнопок «Назад» и службы в ней нет — см. комментарий в CSS слоя. */
+  function renderBar(){
+    var bar = document.getElementById('mbar');
+    if(!bar) return;
+    bar.innerHTML =
+      '<button class="mb-mode" type="button" aria-label="Режим чтения">' +
+      '<span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>';
+    bar.querySelector('.mb-mode').addEventListener('click', function(){
+      setMode(currentMode() === 'compact' ? 'full' : 'compact');
+    });
+  }
+
+  bindWhy(ROOT);
+  renderBar();
+  applyMode();
+
+  /* наружу — только для проверок в браузере */
+  window.setMode = setMode;
+  window.applyMode = applyMode;
+})();
+</script>
+</body>
+</html>

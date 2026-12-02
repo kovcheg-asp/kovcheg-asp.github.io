@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мигрень — как снять приступ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Локальные правила ТОЛЬКО этой статьи (инцидент-правило № 2: точечные правки —
+     в собственный style-блок файла, общий style.css не трогаем).
+     Аккордеон-список берётся глобальный (N-19, имена acc-*) — своего CSS не требует. */
+
+  /* отступ под сплошной тревогой (N-09): у .hard-alarm своего margin нет */
+  .panel .body .hard-alarm{margin-bottom:14px;}
+
+  /* T-11 — нажимаемая цифра службы в тексте карточки (Г-15): цвет соседнего текста, нажимаемость —
+     подчёркивание. Формулировка «Инсульта»; кнопка звонка .btn-call сюда не попадает. 26.09.2026. */
+  .panel a[href^="tel:"]:not(.btn-call){color:inherit;font-weight:inherit;
+    text-decoration:underline;text-underline-offset:3px;}
+
+  /* Замечание владельца 04.10.2026: на ПК больших красных кнопок «Позвонить 103» в статье нет —
+     звонят по цифре в тексте. На телефоне кнопка на старте остаётся (на ПК не позвонить по нажатию).
+     Кнопка в нижней панели карточки «Ничего не помогает…» снята в данных (call:true), она была только на ПК. */
+  @media (min-width:601px){ .panel .body .btn-call.standalone{display:none;} }
+
+  /* Г-12, дополнение 30.09.2026: кнопка подготовки ушла со старта вниз, к плашке источников. Её нижнее
+     поле держало отступ над подписью к кнопкам «Ничего из этого нет…» — возвращён прежний: 24 px на ПК,
+     14 на телефоне (строка в медиаблоке ниже). 04.10.2026. */
+  .panel .body > .inline-callout.danger + p{margin-top:24px;}
+
+  /* T-38 на ПК у свёрнутой цветной плашки — как у красного входа выше и как в «Вывихе» (26.09.2026):
+     отступы переезжают с блока на summary, нажимается вся плашка. Нужно с 04.10.2026: блоки карточки
+     «Как подготовиться заранее?» стали цветными (Д-8, Д-30) и на ПК свёрнуты. Телефон — в медиаблоке. */
+  @media (min-width:601px){
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+  }
+
+  /* Е-2 (семья T-3): абзац после списка в цветной рамке не прилипает к последнему пункту. Нужно с
+     04.10.2026: голый текст карточек обрамлён открытыми рамками Д-33 («Признаки приступа»). */
+  .panel .body .inline-callout.accordion .callout-body ul + p{margin-top:12px;}
+
+  /* Чек-лист «База, которая работает у всех» — привычки, а не дела на сейчас: отмеченный пункт не
+     зачёркивается (замечание владельца 04.10.2026). У чек-листа карточки «Ничего не помогает…» вне
+     рамки зачёркивание прежнее. */
+  .panel .body .inline-callout .check-call input:checked + span{color:inherit;text-decoration:none;}
+
+  /* Плашка-цифра между двумя рамками («72 ч» в «Не отпускает больше трёх суток»): снизу тот же отступ,
+     что сверху, — 14 px на ПК, 10 на телефоне (строка в медиаблоке). Было 14 / 10 и 10 / 9 — замечание
+     владельца 04.10.2026. */
+  .panel .body .inline-callout + .kv-call{margin-bottom:14px;}
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка) — как в «Укусе».
+     Общего класса под это в style.css пока нет, поэтому правило живёт здесь.
+     Селектор узкий и на собственном имени .art-link — ничего в проекте не задевает. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Блок «Если врача и аптеки нет» — красный свёрнутый вход (Д-11), 23.09.2026, по решению владельца.
+     Прежний жёлтый вид снят вместе со своими четырьмя правилами — не восстанавливать.
+     N-21 в редакции «Растяжения»: рамка без заливки, цвет summary прямым потомком; префикс .panel. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  /* третья строка N-21: адресат появился 26.09.2026 — «И ещё пять поводов…» на старте стал рамкой без заливки (Д-3) */
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  /* T-38 на ПК: у прежнего вида нажимался весь блок, у цветного аккордеона — только строка
+     заголовка. Отступы свёрнутого входа переезжают на summary. Воздух над входом — как был. */
+  .panel .body details.inline-callout.danger.accordion{margin-top:12px;}
+  .panel .body details.inline-callout.danger.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* Раскрывашка в строке, нейтральная редакция Д-31 — канон «Укуса» (5 правил): определение живёт
+     внутри самого слова (Б-14), справка дописывается в ту же строку сразу за словом. Белый пунктир;
+     после нажатия у справки нейтральная подложка (Д-29), у слова — ярче (Д-34). Видов триггера в статье
+     больше одного (слово и фраза), поэтому разделитель — отступ, ::after не объявляется (Б-13); тело
+     справки начинается с &#8203;, чтобы слово не перескакивало на новую строку. Наведение — только на ПК
+     с мышью (T-52). Заменяет прежние .term-btn / .term-info (справка блоком под абзацем, фиолетовый
+     пунктир) — замечание владельца 04.10.2026; .term-btn и .term-info не восстанавливать. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* N-23 — кнопка-подготовка. Блок взят из «Справочника элементов интерфейса»
+     без изменений: общий style.css не трогаем (задача T-8 — легализация — не сделана).
+     Селекторы начинаются с .panel, иначе .opt-btn:hover из общего файла перебьёт вид. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+
+  /* Д-31 / T-17 — переход, уводящий читателя СО СТРАНИЦЫ: сплошная линия и стрелка ↗.
+     Пунктир остаётся за раскрывашкой в строке (.rst-reveal), иначе
+     два разных поведения выглядят одинаково. Селектор от .panel, чтобы доставало и до
+     afterOptions. Ссылки плашки источников не попадают под правило по [target],
+     .art-link — по :not(.art-link), номера tel: — по [href$=".html"]. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36), состояние — на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. :not(.why-mark) в хвосте — T-32:
+     без него это правило гасит левое поле метки, которую движок ставит сразу за хвостом. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Номер тот же, что в .panel-actions (103), и по тому же адресу — дубля не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    /* цифра службы не ломается на строки: колонка узкая, а номер без этого рвётся на строки */
+    .emergency-strip .bar strong{white-space:nowrap;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .hard-alarm{padding:11px 13px;font-size:14px;margin-bottom:12px;}
+    .panel .body .btn-call.standalone{margin-bottom:16px;}
+    .panel .body .kv-call{padding:11px 13px;margin-bottom:9px;}
+    .panel .body .kv-call > .big{font-size:27px;}
+    .panel .body .check-call{padding:10px 12px;}
+    .panel .body .check-call label{font-size:13px;padding:4px 0;}
+    .panel .body .duo > div{padding:10px 12px;font-size:12.5px;}
+    .panel .body .timeline{gap:6px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .panel .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .acc-call{display:none;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    /* T-38 у .src-fold: мёртвая полоса — свой padding-top над заголовком; отступ переезжает на summary. 26.09.2026. */
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;padding-bottom:2px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 — у свёрнутой цветной плашки нажималась только строка заголовка: отступы стоят
+       на самом блоке, а не на summary, и сверху-снизу оставались мёртвые полосы. Отступы
+       переезжают на summary, открытому состоянию нижний возвращается — высота та же. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    /* стрелка ▸ позиционируется от верха summary, а T-38 добавил ему padding-top:
+       без этой строки метка уезжает на 10 px выше своей строки (правка владельца 09.09) */
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    /* плашка-цифра между двумя рамками: снизу 10 px, как сверху (см. выше) */
+    .panel .body .inline-callout + .kv-call{margin-bottom:10px;}
+    /* Г-12, дополнение 30.09.2026: отступ над подписью к кнопкам старта — прежние 14 px (см. выше) */
+    .panel .body > .inline-callout.danger + p{margin-top:14px;}
+    /* красный вход «Если врача и аптеки нет»: те же 10 px, что у соседних плашек на телефоне */
+    .panel .body details.inline-callout.danger.accordion{margin-top:10px;}
+    .panel .body details.inline-callout.danger.accordion:not([open]) > summary{padding-top:10px;padding-bottom:10px;}
+    .panel .body details.inline-callout.danger.accordion:not([open]) > summary::before{top:calc(10px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если такая головная боль впервые в жизни и нарастала секунды — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена осмотру врача. Если головная боль не похожа на прежние — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* CALL_ICON объявлен ДО STEPS (в «Укусе» он ниже) — иначе кнопка звонка внутри body
+   любого шага падает с ReferenceError: шаблонные строки STEPS вычисляются сразу. */
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Справки в строке (.rst-reveal) — тексты в ОДНОМ словаре на статью (Б-14, дополнение 20.09.2026):
+   одна и та же справка звучит во всех карточках одинаково. rv(слово, ключ) — слово-триггер и тело
+   справки, которое дописывается в строку сразу за словом. Слово стоит в конце клаузы (Б-13), не в
+   заголовке, не в summary, не в цитате. Тело строчное и без точки в конце: знак после него ставит
+   фраза, в которой стоит слово; абзац внутри справки — <br>. Объявлено ДО STEPS: шаблонные строки
+   STEPS вычисляются сразу. Замечание владельца 04.10.2026. */
+const REVEAL = {
+  triptan:'лекарства, созданные специально против мигрени. Название действующего вещества всегда оканчивается на «-триптан»: суматриптан, элетриптан, золмитриптан. Они сужают сосуды головы, не пропускают сигнал боли к мозгу и не дают выделяться веществам, от которых при приступе и болит голова, и тошнит. Отпускаются по рецепту',
+  reye:'внезапное поражение мозга и печени. Бывает у детей и подростков, которым давали аспирин во время вирусной болезни — чаще всего гриппа или ветрянки. Начинается с рвоты, потом появляются раздражительность и спутанность, человек теряет сознание, впадает в кому; без лечения болезнь может кончиться смертью. Встречается редко',
+  nsaid:'нельзя при язве желудка, тяжёлых болезнях почек, в первом триместре беременности и с 20-й недели, а также при астме с непереносимостью НПВС',
+  stomach:'во время приступа мигрень сбивает работу нервов, которые управляют внутренними органами. Желудок сокращается медленнее и дольше не пропускает содержимое в кишечник — а таблетки всасываются именно там. Поэтому таблетка действует позже и слабее',
+  one_nsaid:'ибупрофен, напроксен, аспирин, диклофенак, цитрамон и пенталгин друг с другом не сочетают — в цитрамоне тоже аспирин, в обычном пенталгине — напроксен',
+  thinners:'варфарин, апиксабан, ривароксабан и подобные',
+  /* Справка-вопрос: тело — законченные предложения, с заглавной и с точкой (Scutelnic et al., Frontiers in Neurology, 2022). */
+  stroke_slow:'У части людей с инсультом признаки появляются по очереди и расползаются, как при ауре. В исследовании 350 больных с подтверждённым инсультом онемение расползалось у каждого четвёртого, а слабость нарастала дольше 5 минут у каждого пятого. Поэтому по тому, как появились признаки, дома инсульт не исключить.',
+  rehydration:'(смесь солей и сахара для восполнения потерь воды и солей при рвоте. Аптечный порошок разводят в чистой воде; нужный объём воды указан на пакете)',
+  barbiturates:'(группа успокаивающих и снотворных лекарств; например фенобарбитал)',
+  benzodiazepines:'(группа успокаивающих лекарств; например диазепам)',
+  aerobic:'(например быстрая ходьба, езда на велосипеде или плавание. Начинайте с посильной нагрузки и увеличивайте её постепенно)',
+  preeclampsia:'осложнение беременности, которое развивается после 20-й недели и может впервые проявиться уже после родов. Давление поднимается, сосуды начинают пропускать жидкость, страдают почки, печень, свёртываемость крови и плацента.<br>Чем опасна: без лечения переходит в эклампсию — судорожный приступ, — а также даёт инсульт, отёк лёгких, HELLP-синдром (разрушение клеток крови и поражение печени), отслойку плаценты и гибель плода. Развиваться всё это может за часы, при вполне обычном самочувствии в начале.<br>На что смотреть, кроме головной боли: отёки лица и рук, мушки и пелена перед глазами, боль под рёбрами справа, тошнота и рвота во второй половине срока, резкая прибавка веса. Лечится только под наблюдением врача — сама по себе не проходит'
+};
+/* Знак, который стоит сразу за словом (точка, запятая), передаётся третьим аргументом и входит в само
+   слово-триггер и в конец справки: иначе слово, склеенное со знаком, при раскрытии перескакивает
+   на строку выше (замер 320–440 px). Невидимый &#8203; стоит в конце слова, перед отступом справки:
+   так справка может начаться с новой строки, а само слово не перескакивает вниз. */
+const rv = (word, key, mark = '') => `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${word}${mark}&#8203;</span><span class="rst-reveal-body">${REVEAL[key]}${mark}</span></span>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Мигрень',
+    title:'Что нужно прямо сейчас?',
+    body:`<div class="hard-alarm">Боль ударила внезапно и достигла максимума за секунды или за минуту — звоните <a href="tel:103">103</a>. Мигрень так не начинается.</div>
+      <a class="btn-call standalone" href="tel:103">Позвонить 103</a>
+
+      <div class="inline-callout danger"><strong>Ещё пять поводов не лечить это как мигрень</strong>
+        <p style="margin-bottom:0;">Боль <span class="kv-b">с температурой и негнущейся шеей</span> · <span class="kv-b">слабость в руке или ноге, перекошенное лицо, невнятная речь</span> — и это не ваша обычная аура · головная боль <span class="kv-b">после удара по голове</span> · сильная головная боль <span class="kv-b">впервые в жизни после 50 лет</span> · головная боль <span class="kv-b">у беременной во второй половине срока или в первые недели после родов</span>.</p>
+        <p style="margin:8px 0 0;"><span class="kv-b">Есть хоть один — звоните <a href="tel:103">103</a>.</span></p>
+        <a class="art-link danger" href="Инсульт.html">Открыть «Инсульт»${ARROW}</a></div>
+
+      <p>Ничего из этого нет и боль похожа на ваши прежние приступы — значит, приступ мучителен, но не опасен для жизни.<span class="why"> От приступа мигрени не умирают, и он заканчивается сам.</span> Выберите ниже, что нужно сейчас: дальше будет только то, что относится именно к этому.</p>`,
+    options:[
+      {label:'Приступ начался — снять боль', next:'attack'},
+      {label:'Ничего не помогает. 10 из 10 — боль на максимуме, рвота', next:'severe'},
+      {label:'Не отпускает больше трёх суток', next:'status'},
+      {label:'Голова болит почти каждый день', next:'moh'},
+      {label:'НЕЛЬЗЯ. Беременность, ребёнок, больное сердце, гормоны', next:'special'},
+      {label:'Приступы участились — как сделать их реже?', next:'prevent'},
+      {label:'Не уверен/а, что это мигрень', next:'whatis'}
+    ],
+    afterOptions:`<details class="expand"><summary>Полный список тревожных признаков — если сомневаетесь</summary>
+        <div class="expand-body">
+          <p><span class="kv-b">Звоните <a href="tel:103">103</a> сразу, если:</span> боль достигла пика за секунды или за минуту; это «самая сильная боль в жизни»; появились спутанность или судороги, человек терял сознание; поднялась температура и вместе с ней скована шея и свет режет глаза; появились любые неврологические симптомы, которых у вас раньше не было; аура длится дольше часа; один глаз покраснел, зрачок расширен, зрение затуманено и тошнит (острый приступ глаукомы).</p>
+          <p><span class="kv-b">В ближайшие дни обратитесь к врачу, если:</span> характер боли изменился; приступы резко участились; боль усиливается лёжа, при кашле, натуживании или наклоне; будит ночью; нарастает изо дня в день; голова болит на фоне онкологии или сниженного иммунитета; аура впервые появилась после 40 лет.</p>
+          <p><span class="hl-caution">Отдельный случай — угарный газ.</span> Если голова заболела у нескольких человек в доме одновременно, особенно там, где топят печь, работает газовая колонка или генератор, — это не мигрень. Выведите всех на воздух, не возвращайтесь внутрь и вызывайте скорую. Что делать дальше — в статье <a href="Отравление.html">«Отравление»</a>.</p>
+        </div>
+      </details>
+
+      <div class="prep-slot">
+        <button class="opt-btn prep-btn" data-next="prep">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-3.5 7-9V6l-7-3-7 3v6c0 5.5 7 9 7 9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+        </button>
+      </div>
+
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Купирование приступа — <a href="https://journals.sagepub.com/doi/10.1177/03331024241252666" target="_blank" rel="noopener">IHS, Global practice recommendations for the acute pharmacological treatment of migraine (Cephalalgia, 2024)</a>.<br>
+          Комбинированная терапия — <a href="https://www.acpjournals.org/doi/10.7326/ANNALS-24-03095" target="_blank" rel="noopener">ACP, Pharmacologic Treatments of Acute Episodic Migraine (Annals of Internal Medicine, 2025)</a>.<br>
+          Профилактика — <a href="https://headachejournal.onlinelibrary.wiley.com/doi/10.1111/head.14692" target="_blank" rel="noopener">AHS, CGRP-targeting therapies are a first-line option (Headache, 2024)</a>.<br>
+          Диагноз и дозы — <a href="https://www.ncbi.nlm.nih.gov/books/NBK553317/" target="_blank" rel="noopener">NICE CG150, Headaches in over 12s</a> · <a href="https://www.ichd-3.org/wp-content/uploads/2018/01/The-International-Classification-of-Headache-Disorders-3rd-Edition-2018.pdf" target="_blank" rel="noopener">ICHD-3, Международная классификация головных болей</a>.<br>
+          Тревожные признаки — <a href="https://www.aafp.org/afp/2022/0900/acute-headache-adults" target="_blank" rel="noopener">AAFP, Acute Headache in Adults (SNNOOP10)</a>.<br>
+          Беременность — <a href="https://www.aafp.org/afp/2023/0700/practice-guidelines-headache-pregnancy-breastfeeding.pdf" target="_blank" rel="noopener">ACOG, Headache in Pregnancy and Breastfeeding</a>.<br>
+          Запас лекарств и список на бумаге — <a href="https://www.cdc.gov/prepare-your-health/take-action/prescriptions.html" target="_blank" rel="noopener">CDC, Prepare Your Health: Prescriptions</a> · <a href="https://stacks.cdc.gov/view/cdc/80940" target="_blank" rel="noopener">CDC, памятка 2019 года: запас на 7–10 дней</a> · <a href="https://www.fema.gov/faq/medications-emergency-kit" target="_blank" rel="noopener">FEMA, Medications in an emergency kit</a>.
+        </div>
+      </div>
+      </details>`
+  },
+
+  /* ===================== ПРИСТУП ИДЁТ ===================== */
+  attack: {type:'terminal', sev:'action', badge:'Приступ начался — снять боль',
+    title:'Примите лекарство в первые <span class="hl-calm">20–30 минут</span>',
+    body:`<p class="lead-warn">Всё решает время. Та же самая <span class="hl-caution">таблетка</span>, выпитая <span class="hl-caution">в начале приступа</span>, <span class="hl-caution">работает в разы лучше, чем на пике</span>.</p>
+    <p><span class="why">Одна из причин: при мигрени желудок работает медленнее, и чем позже принята таблетка, тем хуже и дольше она всасывается. </span>Поэтому правило одно — <span class="kv-b">полная доза сразу</span>, не «половинка на пробу» и не «подожду, вдруг само».</p>
+
+    <div class="kv-call calm"><span class="big">20–30 мин</span><span class="cap">окно, когда лекарство работает лучше всего</span></div>
+
+    <span class="section-label">порядок действий</span>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Если уже тошнит — сначала примите противорвотное,</span> а через 15–20 минут — обезболивающее. Если не тошнит — примите обезболивающее сразу. Препарат и полную дозу выберите ниже; запейте большим стаканом воды.<span class="why"> Растворимая или шипучая форма всасывается быстрее обычной таблетки.</span></span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Уйдите в темноту и тишину, лягте.</span> Телефон уберите<span class="why">: экран — прямой источник боли, а не отвлечение от неё.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Приложите холод ко лбу, виску или задней поверхности шеи</span> — на 15–20 минут, через ткань.<span class="why"> Это единственное домашнее средство с внятными данными.</span></span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Постарайтесь заснуть.</span><span class="why"> Сон обрывает приступ чаще, чем что-либо ещё из того, что можно сделать без лекарств.</span></span></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>В фазу ауры принимать бесполезно</summary>
+      <div class="callout-body"><p style="margin:0">Пока перед глазами зигзаги и пятна, а голова ещё не болит, не работают ни НПВС (обезболивающие вроде ибупрофена), ни ${rv('триптан','triptan','.')} <span class="why">Доказательств эффекта в этой фазе нет.</span> Держите таблетку наготове и примите её <span class="kv-b">в момент, когда начинается сама боль, — даже если зигзаги ещё не прошли.</span></p></div>
+    </details>
+
+    <p class="lead-warn" style="margin-top:18px;">Что именно принять</p>
+
+    <details class="expand"><summary>Первая линия — без рецепта, взрослым</summary>
+      <div class="expand-body">
+        <p>Работают все перечисленные. ${rv('Берите одно — то, что переносите и что есть под рукой','one_nsaid','.')}</p>
+        <p>НПВС и аспирин — только с разрешения врача, если принимаете лекарства, ${rv('разжижающие кровь','thinners','.')}</p>
+        <details class="expand"><summary>Ибупрофен 400 мг</summary>
+          <div class="expand-body"><p>Рабочая лошадка. Больше 400 мг за раз сильнее не действует. Действовать начинает через 30–60 минут. Повторно не раньше чем через 4 часа, максимум без врача — <span class="kv-b">1200 мг в сутки.</span> Принимать с едой. <span class="hl-danger">Нельзя при язве желудка, тяжёлых болезнях почек, астме с непереносимостью НПВС, в первом триместре беременности и с 20-й недели.</span></p></div>
+        </details>
+        <details class="expand"><summary>Напроксен 500–550 мг</summary>
+          <div class="expand-body"><p>Держится 8–12 часов — лучший выбор, когда приступы длинные и возвращаются к вечеру. Повторно не раньше чем через 12 часов, максимум <span class="kv-b">1100 мг в сутки.</span> Те же предостережения, что у ибупрофена.</p></div>
+        </details>
+        <details class="expand"><summary>Аспирин 900–1000 мг, лучше растворимый</summary>
+          <div class="expand-body"><p>Недооценённый вариант: в исследованиях растворимый аспирин 900 мг вместе с метоклопрамидом сработал наравне с суматриптаном 100 мг. Это 3 таблетки по 300 мг или 2 по 500 мг. Повторно не раньше чем через 6 часов. <span class="hl-danger">Нельзя детям и подросткам младше 19 лет</span>: у них аспирин может вызвать ${rv('синдром Рея','reye','.')} Нельзя и при язве, при астме с непереносимостью НПВС, в первом триместре беременности и с 20-й недели.</p></div>
+        </details>
+        <details class="expand"><summary>Парацетамол 1000 мг</summary>
+          <div class="expand-body"><p>При мигрени слабее НПВС, но безопаснее для желудка и разрешён беременным. Повторно не раньше чем через 6 часов, максимум без врача — <span class="kv-b">3000 мг в сутки.</span> <span class="hl-danger">Осторожно при болезнях печени и регулярном употреблении алкоголя.</span></p></div>
+        </details>
+        <details class="expand"><summary>Диклофенак 50 мг в порошке</summary>
+          <div class="expand-body"><p>Порошок, растворённый в воде, всасывается заметно быстрее таблетки — хороший вариант, когда счёт идёт на минуты. ${rv('Предостережения общие для НПВС','nsaid','.')}</p></div>
+        </details>
+        <details class="expand"><summary>Аспирин + парацетамол + кофеин (цитрамон и подобные)</summary>
+          <div class="expand-body">
+            <p>Эта комбинация работает при лёгком и среднем приступе.</p>
+            <p><span class="kv-b">«Цитрамон П» — 2 таблетки при начале приступа.</span> Для другого препарата с этой комбинацией дозу проверьте в его инструкции.</p>
+            <p>Комбинированные таблетки быстрее всех остальных приводят к лекарственной головной боли — лимит по ним строже.</p>
+            <p><span class="hl-danger">Детям и подросткам младше 19 лет нельзя</span>: в составе аспирин, а он у них может вызвать ${rv('синдром Рея','reye','.')} Остальные ограничения — как у аспирина.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Вторая линия — триптаны, по рецепту <span class="hl-danger">(если первая линия не сработала)</span></summary>
+      <div class="expand-body">
+        <p>Это не «обезболивающее посильнее», а препараты, созданные именно под мигрень. Если простые лекарства не справляются, дозу НПВС не увеличивают, а переходят на ${rv('триптаны','triptan','.')}</p>
+        <ul>
+          <li><span class="kv-b">Суматриптан 50–100 мг</span> — имигран, амигренин, сумамигрен. Начинают с 50 мг; если помогло не полностью, в следующий приступ берут 100 мг.</li>
+          <li><span class="kv-b">Элетриптан 40 мг</span> (релпакс) — один из самых эффективных в классе.</li>
+          <li><span class="kv-b">Ризатриптан 10 мг</span> — есть форма, рассасывающаяся во рту, без воды.</li>
+          <li><span class="kv-b">Золмитриптан 2,5–5 мг</span> (зомиг) — есть спрей в нос, полезен при рвоте.</li>
+          <li><span class="kv-b">Наратриптан и фроватриптан 2,5 мг</span> — слабее и медленнее, но держатся дольше: под длинные и менструальные приступы.</li>
+        </ul>
+        <p style="margin-top:14px;"><span class="kv-b">Самая сильная связка:</span> суматриптан 50–100 мг вместе с напроксеном 500–550 мг, принятые одновременно. У этой комбинации больше всего доказательств, и международные рекомендации ставят её выше любого препарата поодиночке.</p>
+        <p><span class="kv-b">Правила приёма.</span> Принимать с началом боли. Если боль вернулась — вторую дозу не раньше чем через 2 часа (наратриптан — через 4), не более 2 доз в сутки. Два разных триптана в один день не смешивают, с эрготамином — тоже.</p>
+        <p><span class="kv-b">Когда менять препарат.</span> Помог в 3 приступах из 4 подряд — триптан «ваш», оставляйте. Подвёл в 2 приступах из 3 подряд — не ждите четвёртого, пробуйте другой триптан: они помогают разным людям по-разному, и человеку, которому не помог суматриптан, часто прекрасно помогает элетриптан. Смысл перебирать есть примерно до трёх препаратов, дальше — менять класс.</p>
+        <div class="inline-callout critical"><strong>Кому триптаны нельзя</strong>Ишемическая болезнь сердца, перенесённый инфаркт или инсульт, неконтролируемая гипертония, болезни артерий ног, тяжёлые болезни печени. Обычно не назначают после 65 лет. Традиционно запрещены при гемиплегической мигрени и мигрени со стволовой аурой — запрет сейчас пересматривается, но самостоятельно его нарушать не стоит.</div>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Противорвотное — усиливает всё остальное</summary>
+      <div class="expand-body">
+        <p>Это не «дополнительная таблетка от тошноты», а способ заставить работать основное лекарство: обезболивающее всасывается лучше, когда противорвотное разгонит ${rv('замедлившийся желудок','stomach','.')} Добавлять противорвотное есть смысл, даже если тошноты нет вовсе.</p>
+        <ul>
+          <li><span class="kv-b">Метоклопрамид 10 мг</span> (церукал, по рецепту) — вдобавок обладает собственным обезболивающим действием при мигрени. Не чаще раза в 6 часов, не больше 3 таблеток в сутки. Не для регулярного приёма: у молодых и у детей может дать двигательную реакцию — беспокойство, невозможность усидеть на месте, иногда сводит шею, челюсть, закатываются глаза. Если возникла такая реакция — больше метоклопрамид не принимайте, сразу обратитесь к врачу.</li>
+          <li><span class="kv-b">Домперидон 10 мг</span> (мотилиум) — почти не проникает в мозг, таких реакций не даёт. Нельзя при нарушениях ритма сердца и болезнях печени. Не больше 3 таблеток в сутки. Если постоянно принимаете лекарства от аритмии, противогрибковые или антибиотики вроде кларитромицина — сначала проконсультируйтесь с врачом: вместе с ними он опасен для сердца.</li>
+          <li><span class="kv-b">Прохлорперазин 10 мг</span> — где доступен, один из самых сильных вариантов.</li>
+        </ul>
+        
+      </div>
+    </details>
+
+    <details class="expand"><summary>Что при мигрени НЕ работает — и почему это важно</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Кодеин и другие опиоиды</span> — пенталгин с кодеином, солпадеин, нурофен плюс, трамадол. Не эффективнее обычных НПВС, зато быстрее всего вызывают лекарственную головную боль и переводят эпизодическую мигрень в ежедневную. <span class="hl-danger">Международные рекомендации прямо говорят: не использовать.</span></p>
+        <p><span class="kv-b">Барбитураты</span> (фенобарбитал в составе комбинированных таблеток) — то же самое, плюс зависимость.</p>
+        <p><span class="kv-b">Спазмолитики</span> — но-шпа, дротаверин, папаверин. Мигрень не спазм сосудов и не спазм гладкой мышцы; эти препараты на неё не действуют вообще.</p>
+        <p><span class="kv-b">Метамизол</span> (анальгин, входит в спазмалгон и баралгин). При мигрени изучен мало, а из-за риска смертельного поражения костного мозга отозван в большинстве западных стран. Не первый выбор.</p>
+        <p><span class="kv-b">«Потерпеть, вдруг пройдёт»</span> — самая дорогая ошибка. Упущенное окно раннего приёма превращает четырёхчасовой приступ в двухдневный.</p>
+      </div>
+    </details>
+
+    <span class="section-label">коротко</span>
+    <div class="duo">
+      <div class="yes"><span class="h">Помогает</span>Полная доза в первые полчаса · темнота и тишина · холод на голову и шею · сон · вода · одна чашка кофе в самом начале · еда, если приступ спровоцирован голодом</div>
+      <div class="no"><span class="h">Бесполезно или вредно</span>Ждать «само пройдёт» · кодеин и трамадол · но-шпа · вторая такая же таблетка через час · алкоголь · экран телефона · терпеть на пике до вечера</div>
+    </div>
+
+    <span class="section-label">если не отпускает</span>
+    <div class="timeline">
+      <span class="tl-chip"><b>0–30 мин</b> обезболивающее</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>через 2 ч</b> оценить</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>нет эффекта</b> — триптан</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>72 ч</b> предел — к врачу</span>
+    </div>
+
+    <details class="inline-callout caution accordion fold-m" style="margin-top:18px;"><summary>Предел — 10 дней в месяц</summary>
+      <div class="callout-body"><p style="margin:0">Обезболивающие и НПВС — не чаще 2–3 дней в неделю и меньше 10 дней в месяц. Не чаще 2 дней в неделю и меньше 8 дней в месяц — комбинированные таблетки и ${rv('триптаны','triptan','.')} Если принимать чаще, лекарство само начнёт вызывать головную боль, а мигрень станет ежедневной. <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">Подробнее об этом</span>.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Хорошая новость.</span> От приступа мигрени не умирают. Отдельный приступ заканчивается сам, и вопрос только в том, сколько вы будете мучиться — часы или сутки. В автономных условиях мигрень опасна ровно двумя вещами: обезвоживанием при многодневной рвоте и тем, что человек начинает горстями есть анальгетики.</p>
+        <p><span class="kv-b">Что держать в аптечке</span> — <span class="card-link" data-card="prep" onclick="goToCard('prep', this)">в карточке «Как подготовиться заранее»</span>.</p>
+        <p><span class="kv-b">Если лекарств нет вообще.</span> Темнота, тишина, холод, сон, вода. Звучит слабо, но именно сон обрывает приступ чаще всего, а холод на затылок реально снижает боль на время. Тугая повязка на голову некоторым помогает — вреда от неё нет.</p>
+        <p><span class="kv-b">Кофеин — палка о двух концах.</span> Чашка крепкого кофе в начале приступа усиливает действие обезболивающего и иногда обрывает приступ сама. Но ежедневный кофеин делает приступы чаще, а его резкая отмена сама по себе вызывает сильную головную боль. Держите дозу маленькой и постоянной, а «ударную чашку» берегите на приступ.</p>
+        <p><span class="kv-b">Чего не делать ни при каких обстоятельствах.</span> Не переходить на кодеин и не увеличивать частоту приёма. Без врача и без выбора препаратов лекарственная головная боль разовьётся за несколько месяцев, и выбираться из неё придётся через 10 очень тяжёлых дней без единой таблетки. Дешевле не доводить.</p>
+        <p><span class="kv-b">Что решается заранее.</span> Магний и рибофлавин в качестве профилактики (<span class="card-link" data-card="prevent" onclick="goToCard('prevent', this)">«Приступы участились»</span>), запас воды, режим сна. В автономной жизни профилактика важнее купирования — она не требует рецепта, и её хватает дольше всего.</p>
+      </div>
+    </details>`},
+
+  /* ===================== БОЛЬ НА МАКСИМУМЕ ===================== */
+  severe: {type:'terminal', sev:'danger', badge:'Ничего не помогает. 10 из 10 — боль на максимуме, рвота', tel:true,
+    title:'Сначала вопрос: это ваш обычный приступ?',
+    body:`<div class="inline-callout critical"><strong>Проверьте, прежде чем читать дальше</strong>
+      <span class="kv-b">Если</span> эта <span class="kv-b">боль не похожа на прежние</span> — другая по характеру, <span class="hl-danger">пришла мгновенно, «самая сильная в жизни», с температурой и негнущейся шеей, со слабостью в руке или ноге, с нарушением речи, после удара по голове,</span> — не лечите её как мигрень. Сильнейшая боль бывает и при мигрени, но «впервые и не как всегда» — <span class="hl-danger">это повод для скорой</span>, а не для второй таблетки.</div>
+
+    <p>Если это ваша мигрень, просто в худшем своём виде, — дальше меняется не набор лекарств, а <span class="kv-b">способ их доставки</span>.</p>
+
+    <span class="section-label">что делать иначе</span>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Рвота — значит, таблетки почти не всасываются.</span> Нужны неоральные формы (не через рот): спрей суматриптана или золмитриптана в нос, свечи с диклофенаком 50–100 мг (если ибупрофен, напроксен, аспирин, цитрамон или пенталгин ещё не приняты), укол суматриптана 6 мг под кожу.<span class="why"> Укол работает за 10–15 минут и остаётся самым быстрым и сильным способом снять приступ.</span> Триптан в таблетке уже выпили, а потом вырвало, — считайте дозу принятой, даже если она не подействовала: спрей или укол — только того же триптана, не раньше чем через 2 часа, и это последняя доза за сутки.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Не по очереди, а сразу вместе.</span> При приступе, который с самого начала тяжёлый, одновременно принимают НПВС (обезболивающее вроде ибупрофена), противорвотное и ${rv('триптан','triptan','.')} <span class="why">Это не самодеятельность: так предписывают рекомендации для приступов с высоким риском затянуться.</span><br>Уже принятые лекарства не принимайте заново ради этой схемы. Свечи — тоже НПВС, и ${rv('запреты у них те же','nsaid','.')} НПВС и аспирин — только с разрешения врача, если принимаете лекарства, ${rv('разжижающие кровь','thinners','.')} <span class="card-link" data-card="special" onclick="goToCard('special', this)">У беременных, детей и людей с больным сердцем схема другая</span>.</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Пейте маленькими глотками каждые 10–15 минут.</span> ${rv('Раствор для регидратации','rehydration')} лучше воды<span class="why">: при рвоте теряются соли, а не только жидкость.</span> Нет раствора — пейте воду. Большой объём разом провоцирует новую рвоту.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Лягте в тёмной комнате, в полной тишине, и попробуйте заснуть.</span> На этом этапе сон — не «отдых», а лечение<span class="why">: у многих именно он обрывает приступ.</span></span></div>
+
+    <div class="check-call">
+      <label><input type="checkbox"><span>Проверено: боль похожа на мои прежние приступы</span></label>
+      <label><input type="checkbox"><span>Лекарство принято в форме, которая усвоится (не таблетка, если рвёт)</span></label>
+      <label><input type="checkbox"><span>Противорвотное принято</span></label>
+      <label><input type="checkbox"><span>Жидкость идёт: пью малыми порциями, и она остаётся внутри</span></label>
+      <label><input type="checkbox"><span>Темнота, тишина, лежу</span></label>
+    </div>
+
+    <div class="inline-callout caution" style="margin-top:20px;"><strong>Опиоиды не выход даже здесь</strong><p style="margin:0"><span class="why">Соблазн максимальный, польза нулевая: при мигрени они не эффективнее обычных НПВС, зато почти гарантированно затягивают приступ и делают следующие хуже. </span>То же касается любых комбинаций с кодеином и фенобарбиталом.</p></div>
+
+    <details class="inline-callout danger accordion" open><summary>Когда звонить в скорую</summary>
+      <div class="callout-body"><ul>
+      <li>Рвота не даёт удержать даже маленькие глотки, <span class="kv-b">и появились признаки обезвоживания</span>: сухой язык, моча тёмная или её почти нет, встаёте — темнеет в глазах.</li>
+      <li>Боль не проходит дольше <span class="kv-b">72 часов</span> подряд.</li>
+      <li>Спутанность, необычная сонливость, судороги.</li>
+      <li>Температура плюс скованная шея.</li>
+      <li>Аура длится дольше часа или появились симптомы, которых раньше не было.</li>
+      <li>Беременность во второй половине срока или первые недели после родов.</li>
+    </ul></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Что сделали бы в больнице.</span> Поставили бы капельницу с жидкостью, ввели метоклопрамид или прохлорперазин в вену, НПВС в мышцу и однократно дексаметазон — стероид, который снижает вероятность возврата приступа примерно на четверть. Чудес здесь нет: в основном это те же лекарства, только минуя желудок.</p>
+        <p><span class="kv-b">Что из этого воспроизводимо дома.</span> Почти только питьё и покой — и это немало. Если в аптечке есть свечи с НПВС или спрей в нос, они полностью заменяют «укол в больнице» по смыслу. Если есть метоклопрамид в таблетках, а рвота не даёт их выпить, попробуйте принять после того, как рвота на время утихнет, и полежите 20 минут неподвижно.</p>
+        <p><span class="kv-b">Главная реальная угроза — обезвоживание.</span> Ориентир простой и надёжный: моча должна оставаться светлой. Если она тёмная или её почти нет, а пить не получается сутки — это уже состояние, при котором в нормальных условиях ставят капельницу, и никакие домашние средства её не заменят.</p>
+        <p><span class="kv-b">Чем кончается без помощи.</span> Сам приступ всё равно закончится — за сутки, за трое, редко дольше. Опасны только последствия многодневной рвоты. Поэтому вся автономная тактика сводится к одному: любой ценой удерживать жидкость.</p>
+      </div>
+    </details>`},
+
+  /* ===================== БОЛЬШЕ 72 ЧАСОВ ===================== */
+  status: {type:'terminal', sev:'caution', badge:'Не отпускает больше трёх суток', tel:true,
+    title:'Это мигренозный статус, а не затянувшийся приступ',
+    body:`<details class="inline-callout info accordion" open><summary>Что такое мигренозный статус</summary>
+      <div class="callout-body">
+    <p>Приступ, который длится более <span class="kv-b">72 часов</span>, называется мигренозным статусом.<span class="why"> Даже если боль временно полностью проходит на несколько часов из-за сна или лекарства, такой перерыв длительностью до 12 часов не исключает мигренозный статус — после него боль может продолжиться как часть того же приступа.</span></p>
+    <p>Сам по себе он не смертелен<span class="why">, но выматывает, обезвоживает</span> и почти никогда не проходит от тех же таблеток, которые уже не сработали.</p>
+      </div></details>
+
+    <div class="kv-call caution"><span class="big">72 ч</span><span class="cap">после этого — к врачу, сегодня же</span></div>
+
+    <details class="inline-callout caution accordion" open><summary>Две самые частые причины, почему это происходит</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Слишком частый приём обезболивающих.</span> Это причина номер один, и она же самая незаметная. <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">Проверить, не от таблеток ли боль</span>.</li>
+      <li><span class="kv-b">Тяжёлый приступ, не сбитый вовремя.</span><span class="why"> Упущенное окно раннего приёма — и дальше препараты работают заметно хуже.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion" open><summary>Что реально помогает</summary>
+      <div class="callout-body">
+    <p><span class="kv-b">У врача.</span> Капельница с жидкостью, метоклопрамид или прохлорперазин в вену, НПВС (обезболивающее вроде ибупрофена) в мышцу, укол суматриптана, однократная доза дексаметазона, чтобы приступ не вернулся через сутки.<span class="why"> Это стандартная схема, и она работает.</span></p>
+    <p><span class="kv-b">Дома, пока врача нет.</span> <span class="kv-b">Не повторяйте уже не сработавшее обезболивающее и не превышайте суточный предел.</span> <span class="kv-b">Пейте ${rv('раствор для регидратации','rehydration','.')}</span> Нет раствора — пейте воду. Лягте в тёмной комнате. Постарайтесь выспаться<span class="why">: у части людей длинный сон обрывает даже многодневный статус.</span></p>
+      </div></details>
+    <div class="edge caution">Курс напроксена по 500 мг дважды в день на 3–5 дней как «мост» из статуса — распространённая практика, но убедительных исследований у неё нет. Если решили так поступить — обязательно с едой и не дольше 5 дней. При язве, болезнях почек, беременности и астме с непереносимостью НПВС так нельзя.</div>
+
+    <div class="inline-callout critical"><strong>Звоните <a href="tel:103">103</a>, если</strong>Не удаётся пить · рвота дольше суток · температура · спутанность или необычная сонливость · такой эпизод впервые в жизни · вы беременны.</div>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Первый приоритет — жидкость.</span> Всё остальное подождёт. Пейте ${rv('раствор для регидратации','rehydration')} — малыми порциями, постоянно. Нет раствора — пейте воду. Ориентир — светлая моча.</p>
+        <p><span class="kv-b">Второй приоритет — не добавлять таблеток сверх суточного предела.</span> Если вы принимали обезболивающие почти каждый день последние недели — почти наверняка причина в этом, и тогда помогает отмена: <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">как её пройти</span>.</p>
+        <p><span class="kv-b">Третий — сон.</span> Затемните окно наглухо, возьмите беруши или вату, пусть рядом никого не будет. Спите столько, сколько получится.</p>
+        <p><span class="kv-b">Чего ждать.</span> Статус заканчивается, обычно в течение нескольких дней. Люди от него не погибают — опасно обезвоживание при рвоте. Следите, не появилось ли нового: слабость, нарушение речи или зрения, спутанность. Появились — ищите помощь любой ценой.</p>
+      </div>
+    </details>`},
+
+  /* ===================== АБУЗУС ===================== */
+  moh: {type:'terminal', sev:'caution', badge:'Голова болит почти каждый день',
+    title:'Возможно, голова болит от самих обезболивающих',
+    body:`<p>Если голова болит почти каждый день, а таблетки помогают всё хуже и на всё меньший срок — самое вероятное объяснение не «мигрень стала тяжелее», а <span class="kv-b">лекарственная головная боль.</span><span class="why"> Это отдельный диагноз и самая частая причина, по которой эпизодическая мигрень превращается в ежедневную.</span></p>
+    <p>Механизм грубо такой: мозг привыкает к постоянному присутствию препарата и начинает болеть в ответ на его отсутствие.<span class="why"> Дальше человек принимает таблетку раньше и чаще — и круг замыкается.</span></p>
+
+    <span class="section-label">пороги, за которыми начинается проблема</span>
+    <div class="kv-call caution"><span class="big">15 дней</span><span class="cap">в месяц — простые анальгетики и НПВС</span></div>
+    <div class="kv-call danger"><span class="big">10 дней</span><span class="cap">в месяц — триптаны, комбинированные, кодеин, эрготамин</span></div>
+    <details class="inline-callout caution accordion" open><summary>Сколько дней в месяц безопасно</summary>
+      <div class="callout-body"><p><span class="why">15 и 10 дней — диагностические пороги: приём на таком уровне 3 месяца подряд, когда голова болит 15 и больше дней в месяц, — уже диагноз. </span><span class="kv-b">Безопасная граница лежит существенно ниже.</span> Практический предел из международных рекомендаций 2024 года: анальгетики и НПВС (обезболивающие вроде ибупрофена) — <span class="kv-b">не больше 2–3 дней в неделю</span> и меньше 10 дней в месяц. <span class="kv-b">Не больше 2 дней в неделю</span> и меньше 8 дней в месяц — комбинированные таблетки и ${rv('триптаны','triptan','.')}</p></div></details>
+
+    <details class="inline-callout info accordion" open><summary>Как это выглядит со стороны</summary>
+      <div class="callout-body"><ul>
+      <li>Голова болит почти каждый день, часто с самого утра.</li>
+      <li>Боль стала «фоновой», не такой яркой, как классический приступ, но постоянной.</li>
+      <li>Таблетка действует слабее и короче, чем год назад.</li>
+      <li>Вы принимаете её заранее, «на всякий случай», перед работой или поездкой.</li>
+      <li>Пропустить приём страшно.</li>
+    </ul></div></details>
+
+    <span class="section-label">что делать</span>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Отмените препарат.</span> Сразу и полностью можно отменять простые анальгетики, НПВС и ${rv('триптаны','triptan','.')} <span class="hl-danger">Кодеин, ${rv('барбитураты','barbiturates')} и ${rv('бензодиазепины','benzodiazepines')} — только постепенно и лучше под наблюдением врача:</span><span class="why"> резкая отмена этих веществ бывает опасна.</span></span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Продержитесь 2–10 дней.</span> Будет хуже: усиление боли, тошнота, бессонница, раздражительность.<span class="why"> Это ожидаемо и временно.</span> Помогают питьё, сон, прогулки, противорвотное. Планируйте отмену препаратов на период, когда можно не работать.</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Одновременно начните профилактику.</span> Без неё отмена почти всегда срывается: мигрень возвращается с прежней частотой, и человек снова берётся за таблетки. <span class="card-link" data-card="prevent" onclick="goToCard('prevent', this)">Как сделать приступы реже</span>.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Заведите дневник.</span><span class="why"> Это единственный способ увидеть настоящую цифру: почти никто не помнит правильно, сколько дней в месяц принимал таблетки.</span> Дата, сила боли, что принято.</span></div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Легче через 2–3 недели</summary>
+      <div class="callout-body"><p style="margin:0">Заметно легче становится через 2–3 недели после отмены, полностью картина проясняется за 2–3 месяца.<span class="why"> У большинства мигрень возвращается к прежней, эпизодической форме — то есть это обратимо.</span></p></div>
+    </details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Против CGRP отмена не нужна</summary>
+      <div class="callout-body"><p style="margin:0">Препараты против CGRP (белка, который запускает мигренозную боль) работают и без предварительной отмены<span class="why"> — это одна из причин, по которой их перевели в первую линию.</span> Но это разговор с врачом, а не повод продолжать есть анальгетики.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">В автономных условиях главная опасность — лекарственная головная боль.</span> Не приступ, а именно она: когда лекарств мало, а болит часто, человек начинает экономить не таблетки, а здоровье — принимает по чуть-чуть, но ежедневно. Это худшая из возможных стратегий.</p>
+        <p><span class="kv-b">Правильная стратегия при ограниченном запасе.</span> Лучше принять полную дозу три раза в месяц и снять приступ полностью, чем половинную дозу двадцать раз и получить ежедневную боль вдобавок к мигрени. Считайте дни, а не таблетки.</p>
+        <p><span class="kv-b">Если лекарственная головная боль уже развилась и врача нет.</span> Отмена — единственный выход, и её придётся пройти своими силами. Выберите период, когда от вас ничего не зависит. Запаситесь водой. Первые 3–5 дней будут очень тяжёлыми, до 10 дней — тяжёлыми, потом станет лучше. Если бросаете простые обезболивающие, НПВС или триптаны, ничего страшного за это время не случится, кроме боли. Кодеин, ${rv('барбитураты','barbiturates')} и ${rv('бензодиазепины','benzodiazepines')} резко не бросают: дозу снижают постепенно — резкая отмена может дать судороги.</p>
+        <p><span class="kv-b">Что решается заранее.</span> Магний, рибофлавин и режим сна как профилактика — их хватает надолго, и они не вызывают привыкания. Именно поэтому в автономном сценарии профилактика важнее запаса анальгетиков.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ОСОБЫЕ СЛУЧАИ ===================== */
+  special: {type:'terminal', sev:'info', badge:'НЕЛЬЗЯ. Беременность, ребёнок, больное сердце, гормоны',
+    title:'<span class="hl-caution">Кому обычная схема</span> <span class="hl-danger">не подходит</span>',
+    body:`<p>Ниже — <span class="kv-b">шесть ситуаций</span>, <span class="kv-b">в которых</span> стандартный набор <span class="kv-b">«НПВС, потом триптан»</span> <span class="hl-danger">меняется или становится опасен.</span> Разверните ту, что про вас.</p>
+
+    <details class="expand"><summary>Беременность и грудное вскармливание</summary>
+      <div class="expand-body">
+        <div class="inline-callout special"><strong>Сначала — тревожный признак</strong>Новая сильная головная боль <span class="kv-b">во второй половине беременности</span> или в первые недели после родов — это не мигрень, пока не доказано обратное, особенно если добавились отёки, нарушения зрения, боль под рёбрами справа. Звоните <a href="tel:103">103</a>: так может проявляться ${rv('преэклампсия','preeclampsia','.')}</div>
+        <p><span class="kv-b">Хорошая новость:</span> примерно у 80 % женщин мигрень слабеет уже ко второму триместру.</p>
+        <ul>
+          <li><span class="kv-b">Первая линия — парацетамол 1000 мг</span>, не чаще раза в 6 часов, до трёх раз в сутки. Можно с кофеином, если суммарно меньше 200 мг кофеина в день.</li>
+          <li><span class="kv-b">НПВС</span> (ибупрофен, напроксен, аспирин) — <span class="hl-danger">только во втором триместре до 20-й недели, коротко, не дольше 48 часов подряд.</span> В первом триместре и с 20-й недели — нет: риск для сердца и почек ребёнка.</li>
+          <li><span class="kv-b">Метоклопрамид</span> при тошноте — разрешён и часто снимает саму головную боль.</li>
+          <li><span class="kv-b">Вторая линия — ${rv('триптаны','triptan','.')}</span> <span class="hl-danger">(Если первая линия не сработала.)</span> Исследования не выявили повышенного риска врождённых пороков при приёме суматриптана. Суматриптан может применяться при беременности; решение о дальнейшем приёме принимает врач.</li>
+        </ul>
+        <p style="margin-top:14px;"><span class="kv-b">Кормление грудью:</span> парацетамол и ибупрофен совместимы. Суматриптан считается допустимым — в молоко попадает ничтожное количество.</p>
+        <p style="margin-top:16px;"><span class="hl-danger">Нельзя (и во время беременности, и при кормлении грудью):</span> комбинации с фенобарбиталом, опиоиды, эрготамин.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Дети и подростки</summary>
+      <div class="expand-body">
+        <div class="inline-callout special"><strong>Аспирин детям и подросткам младше 19 лет — <span class="hl-danger">нельзя</span></strong>Риск синдрома Рея — редкого, но смертельного поражения печени и мозга. Это касается и цитрамона, и любых комбинированных таблеток с аспирином.</div>
+        <ul>
+          <li><span class="kv-b">Парацетамол 15 мг на кг веса</span> на приём, не больше 60 мг/кг в сутки. Не чаще раза в 6 часов и не больше взрослой дозы — 1000 мг на приём и 3000 мг в сутки.</li>
+          <li><span class="kv-b">Ибупрофен 10 мг на кг веса</span> на приём, не больше 30 мг/кг в сутки. Не чаще раза в 8 часов и не больше взрослой дозы — 400 мг на приём и 1200 мг в сутки. У детей работает лучше парацетамола.</li>
+          <li><span class="kv-b">Подросткам, если это не помогает,</span> — второй линией ${rv('триптаны','triptan','.')} Назначает их только врач: в России до 18 лет — решением врачебной комиссии. Обычно это спрей суматриптана в нос 10–20 мг либо ризатриптан 5 мг при весе до 40 кг и 10 мг при весе от 40 кг. Спрей предпочтительнее таблетки.</li>
+        </ul>
+        <p style="margin-top:14px;margin-bottom:14px;"><span class="kv-b">Что у детей работает особенно хорошо:</span> сон и темнота. Детский приступ часто короче взрослого и нередко обрывается часом сна. Уложить в тихой тёмной комнате — не «отговорка», а первое действие.</p>
+        <p><span class="hl-danger">Насторожиться:</span> головная боль, которая будит ночью, усиливается по утрам, сопровождается рвотой без тошноты, шаткостью, косоглазием — это не про мигрень, это <span class="hl-danger">к врачу.</span></p>
+        <p><span class="kv-b">Также обратитесь к врачу при любой головной боли у ребёнка младше 5 лет.</span></p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Больное сердце, гипертония, перенесённый инсульт</summary>
+      <div class="expand-body">
+        <p><span class="hl-danger">В этой ситуации противопоказаны ${rv('триптаны','triptan','.')}</span> Сужают они не только сосуды головы, поэтому при ишемической болезни сердца, перенесённом инфаркте или инсульте, неконтролируемой гипертонии, болезнях артерий ног это реальный риск, а не формальность. То же относится к эрготамину.</p>
+        <p><span class="kv-b">Что остаётся.</span> НПВС или парацетамол плюс противорвотное — эта связка при мигрени сильнее, чем принято думать. Лекарство принимайте в начале приступа. Дополнительно — темнота, холод, сон.</p>
+        <p><span class="kv-b">Что назначит врач.</span> Гепанты (римегепант, уброгепант) и ласмидитан — новые классы, которые не сужают сосуды и создавались в том числе для таких пациентов. Там, где они доступны, это прямое решение проблемы.</p>
+        <p><span class="kv-b">Осторожно и с НПВС:</span> после инфаркта, при сердечной недостаточности, тяжёлой гипертонии, болезнях почек и если принимаете лекарства, ${rv('разжижающие кровь','thinners','.')} Парацетамол в этом смысле безопаснее.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Мигрень с аурой и гормональные контрацептивы</summary>
+      <div class="expand-body">
+        <div class="inline-callout special"><strong>Это важно знать всем, у кого бывает аура</strong>Мигрень с аурой сама по себе примерно вдвое повышает риск ишемического инсульта. Комбинированные контрацептивы с эстрогеном добавляют к этому свой риск, и вместе он становится существенным. Поэтому при мигрени с <span class="kv-b">аурой</span> <span class="hl-danger">комбинированные препараты противопоказаны.</span></div>
+        <ul>
+          <li>При мигрени <span class="kv-b">без ауры</span> комбинированные препараты обычно можно — если нет других запретов: курение после 35 лет, высокое давление, тромбозы.</li>
+          <li>Чисто прогестиновые контрацептивы (мини-пили, спираль, имплант) считаются безопасной альтернативой — роста риска инсульта у них не находят.</li>
+          <li>Курение при мигрени с аурой умножает риск. Если бросать когда-нибудь — то это как раз тот случай.</li>
+          <li>Если аура появилась впервые уже на фоне приёма комбинированных таблеток — это повод обсудить смену метода с врачом, не откладывая.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Менструальная мигрень</summary>
+      <div class="expand-body">
+        <p>Приступы, привязанные к падению эстрогена перед менструацией, обычно тяжелее остальных, длиннее и хуже поддаются лечению. Это не выдумка и не «низкий болевой порог» — так работает гормональный спад.</p>
+        <ul>
+          <li><span class="kv-b">Что помогает лучше всего:</span> рано принять НПВС вместе с ${rv('триптаном','triptan','.')} Из триптанов удобнее препараты длительного действия — фроватриптан, наратриптан.</li>
+          <li><span class="kv-b">Короткая профилактика.</span> Напроксен 500 мг дважды в день или фроватриптан, начиная за 2 дня до ожидаемого начала менструации и продолжая 5–6 дней. Работает, только если цикл регулярный и вы знаете дату.</li>
+          <li><span class="kv-b">Если это не помогает</span> — врач может предложить непрерывный режим гормональной контрацепции, чтобы убрать сам гормональный спад. При мигрени с аурой — только прогестиновые формы.</li>
+          <li>Дневник за 2–3 цикла — единственный способ доказать связь и подобрать дни приёма.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="expand"><summary>После 50 лет</summary>
+      <div class="expand-body">
+        <p><span class="hl-danger">Головная боль, впервые возникшая после 50 лет, по умолчанию не считается мигренью.</span> Мигрень почти всегда дебютирует в молодости. Новая боль в этом возрасте требует осмотра врача, даже если она кажется «обычной».</p>
+        <p><span class="kv-b">Что ищут прежде всего.</span> Гигантоклеточный артериит: боль в виске, болезненная при касании артерия, боль в челюсти при жевании, нарушения зрения, недомогание. Без лечения он приводит к необратимой слепоте за считанные дни, а лечится стероидами и очень хорошо. Это тот случай, когда промедление стоит зрения.</p>
+        <p><span class="kv-b">Что меняется в лечении.</span> Из-за сосудистых рисков после 65 лет обычно не назначают ${rv('триптаны','triptan','.')} НПВС в этом возрасте чаще дают проблемы с желудком и почками. <span class="hl-danger">Схему подбирает врач.</span></p>
+        <p><span class="kv-b">Приятная деталь.</span> У многих людей с многолетней мигренью после 50–60 лет приступы заметно слабеют или исчезают, а аура иногда остаётся без головной боли вовсе — это не тревожный признак сам по себе, но первый такой эпизод стоит показать врачу.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПРОФИЛАКТИКА ===================== */
+  prevent: {type:'terminal', sev:'info', badge:'Приступы участились — как сделать их реже?',
+    title:'Если мигрень занимает 4 и больше дней в месяц',
+    body:`<p>Купировать приступы и уменьшать их число — две разные задачи, и вторую в России почти никто не решает<span class="why">: люди годами живут на анальгетиках, не зная, что частоту приступов можно снизить вдвое.</span></p>
+
+    <details class="inline-callout info accordion" open><summary>Когда пора начинать профилактику</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">4 и более дней мигрени в месяц</span> — прямое показание.</li>
+      <li>Меньше, но приступы <span class="kv-b">выбивают из жизни</span>: вы теряете рабочие дни, отменяете планы.</li>
+      <li>Обезболивающие нужны <span class="kv-b">чаще безопасного лимита</span> (2–3 дня в неделю).</li>
+      <li>Препараты для снятия приступа <span class="kv-b">не работают или противопоказаны.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion" open><summary>База, которая работает у всех</summary>
+      <div class="callout-body">
+    <p>Медленно, скучно и бесплатно<span class="why"> — но это фундамент, без которого таблетки работают хуже.</span></p>
+    <div class="check-call">
+      <label><input type="checkbox"><span>Сон в одно и то же время, включая выходные — и не «отсыпаться» по субботам</span></label>
+      <label><input type="checkbox"><span>Не пропускать еду: голод — один из самых надёжных триггеров</span></label>
+      <label><input type="checkbox"><span>Пить воду регулярно, не по жажде</span></label>
+      <label><input type="checkbox"><span>${rv('Аэробная нагрузка','aerobic').replace('onclick="','onclick="event.preventDefault();')} 3 раза в неделю — доказанная профилактика</span></label>
+      <label><input type="checkbox"><span>Кофеин — мало и стабильно, без скачков и без отмен</span></label>
+      <label><input type="checkbox"><span>Дневник: дата, длительность, сила, что принято, что предшествовало</span></label>
+    </div>
+    <p class="note">«Мигрень выходного дня» — это почти всегда сбитый режим сна плюс отмена кофеина, а не «организм расслабился».</p>
+      </div></details>
+
+    <details class="expand"><summary>Триггеры: что правда, а что миф</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Реальные и частые:</span> пропуск еды, недосып и пересып, обезвоживание, менструация, алкоголь (особенно красное вино), резкие перепады атмосферного давления, яркий мерцающий свет, сильные запахи, стресс — и особенно спад после стресса.</p>
+        <p><span class="kv-b">Спорные:</span> шоколад и сыр. Есть важная деталь, которая переворачивает картину: тяга к сладкому — это уже симптом продрома, то есть начала приступа. Человек ест шоколад, потому что мигрень уже началась, а потом винит шоколад.</p>
+        <p><span class="kv-b">Главный практический вывод:</span> гоняться за списком «запрещённых продуктов» бессмысленно и вредно — люди годами сидят на скудной диете без результата. Триггеры складываются: один сам по себе обычно не срабатывает, а три сразу — да. Поэтому работает не запрет, а стабильность режима.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Рецептурная профилактика — что назначает врач</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Проверенные временем.</span> Пропранолол и метопролол (бета-блокаторы), кандесартан, амитриптилин, топирамат, флунаризин. Вальпроат эффективен, но <span class="hl-danger">женщинам детородного возраста его не назначают</span> — тяжёлые пороки у плода. <span class="hl-danger">Топирамат при беременности тоже нельзя</span> — повышает риск расщелины губы и нёба у ребёнка; пока принимаете его, нужна надёжная контрацепция.</p>
+        <p><span class="kv-b">Новое поколение — препараты против CGRP</span> (белка, который запускает мигренозную боль). Уколы раз в месяц или раз в квартал: эренумаб, фременезумаб, галканезумаб, эптинезумаб. Таблетки: атогепант, римегепант. С марта 2024 года Американское общество головной боли официально считает их <span class="hl-info">первой линией профилактики</span> — то есть их больше не нужно «заслуживать», перепробовав без успеха два-три старых препарата.</p>
+        <p><span class="kv-b">Ботулотоксин</span> — при хронической мигрени, то есть когда голова болит 15 и более дней в месяц.</p>
+        <p><span class="kv-b">Как оценивать результат.</span> Эффект профилактики оценивайте через 8–12 недель после выхода на подобранную врачом дозу. Успехом считается сокращение числа приступов вдвое, а не полное их исчезновение. Бросать через две недели «потому что не помогает» — самая частая ошибка.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Добавки, у которых есть реальные данные</summary>
+      <div class="expand-body">
+        <p>Слабее рецептурных препаратов, но дёшевы, безрецептурны и почти безвредны — а в автономных условиях это решающий аргумент.</p>
+        <ul>
+          <li><span class="kv-b">Магний</span> — 400–600 мг в сутки в пересчёте на чистый магний, а не на вес соли; лучше цитрат. На упаковке ищите строку «в пересчёте на магний». Единственный частый побочный эффект — послабление стула, тогда дозу снижают.</li>
+          <li><span class="kv-b">Рибофлавин (витамин B2)</span> — 400 мг в сутки. Побочных эффектов практически нет, моча становится ярко-жёлтой — это нормально.</li>
+          <li><span class="kv-b">Коэнзим Q10</span> — 300 мг в сутки, обычно по 100 мг трижды.</li>
+        </ul>
+        <p style="margin-top:14px;margin-bottom:14px;">Все три работают через <span class="kv-b">2–3 месяца</span> регулярного приёма, не раньше. Оценивать по дневнику. Беременным — только после разговора с врачом: по магнию в таблетках есть данные о риске для ребёнка. При болезнях почек магний — тоже только с врачом: больные почки плохо выводят лишний магний.</p>
+        <div class="inline-callout critical"><strong>Белокопытник (butterbur) больше не рекомендуют</strong>Он действительно работал, но неочищенные экстракты вызывали тяжёлые поражения печени, и рекомендация была отозвана. Не покупайте его, даже если увидите в старых статьях и на форумах.</div>
+        <p class="note">Пиретрум (feverfew) — данные противоречивы, качество препаратов разное; если долго принимали и решили бросить, снижайте постепенно, резкая отмена даёт всплеск головной боли.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">В автономном сценарии профилактика важнее купирования.</span> Обезболивающие кончаются, а режим сна — нет. Каждый несостоявшийся приступ — это сэкономленная таблетка и невыпавший из строя человек.</p>
+        <p><span class="kv-b">Что стоит запасти.</span> Магний и рибофлавин — копеечные, хранятся годами, не требуют рецепта, не вызывают привыкания и работают у части людей ощутимо. По соотношению «объём в рюкзаке / польза» это один из самых выгодных пунктов аптечки.</p>
+        <p><span class="kv-b">Что бесплатно.</span> Постоянное время сна и подъёма, регулярная еда, вода, движение каждый день, стабильно маленькая доза кофеина. В условиях, где всё нестабильно, именно ритм дня становится главным лекарством — и именно он рушится первым.</p>
+        <p><span class="kv-b">Дневник — не бюрократия.</span> Три строки в блокноте: дата, сколько длилось, что принято. Без него невозможно ни заметить, что таблеток стало слишком много, ни понять, помогает ли что-то. Бумага для этого надёжнее телефона.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Что сделать, пока голова не болит',
+    body:`<p class="lead-warn">В первые двадцать минут сильного приступа человек способен достать таблетку — но не искать её, не идти в аптеку и не звонить врачу. Поэтому почти всё в этой теме решается заранее.</p>
+
+    <div class="inline-callout critical"><strong>Рецепт выписывают только заранее</strong>
+      По рецепту продаются противорвотное и ${rv('триптан','triptan','.')} На ближайшем приёме у врача попросите <span class="kv-b">три вещи сразу:</span> триптан · противорвотное (метоклопрамид или домперидон) · <span class="kv-b">неоральную форму</span> — спрей в нос или свечи — на приступы с рвотой. Спросите, на сколько месяцев можно выписать по одному рецепту.</div>
+
+    <details class="inline-callout info accordion"><summary>Аптечка мигрени: что и сколько</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Дни — плохая мера.</span> Памятка CDC (Центров по контролю заболеваний США) советует держать запас рецептурных лекарств хотя бы на 7–10 дней, в подписанной непромокаемой упаковке. Для мигрени это только нижняя граница: считать надо не днями, а приступами.</p>
+        <div class="kv-call calm"><span class="big">× 2</span><span class="cap">полные дозы на каждый приступ, который вы планируете пережить</span></div>
+        <p>Сколько доз держать: число приступов в месяц × 2 × число месяцев запаса. Например, 3 приступа в месяц и запас на полгода — это 3 × 2 × 6 = 36 полных доз. Две дозы на приступ, а не одна, потому что боль часто возвращается в тот же день.</p>
+        <p>Повторить можно: триптан — через 2 часа (наратриптан — через 4), если первая доза хоть немного помогла; ибупрофен — через 4 часа, парацетамол и аспирин — через 6, напроксен — через 12 часов.</p>
+        <p><span class="kv-b">Что должно лежать:</span> НПВС (ибупрофен или напроксен) · парацетамол · растворимый аспирин · противорвотное · ${rv('порошок для регидратации','rehydration')} · ${rv('триптан','triptan','.')}</p>
+        <p>Дозы и кому что нельзя — <span class="card-link" data-card="attack" onclick="goToCard('attack', this)">в карточке «Приступ начался — снять боль»</span>, здесь только перечень.</p>
+        <p><span class="kv-b">Формы, которые работают при рвоте:</span> спрей в нос и свечи. Растворимые и шипучие всасываются быстрее таблеток, но тоже идут через желудок — при рвоте выходят с ней. Таблетка, принятая во время рвоты или незадолго до неё, может почти не подействовать, поэтому в запасе должно быть хоть что-то не через рот.</p>
+        <p><span class="kv-b">Раз в год проверяйте сроки годности.</span></p>
+        <p><span class="kv-b">Профилактика важнее запаса.</span> Магний и рибофлавин хранятся годами, не требуют рецепта и стоят копейки — <span class="card-link" data-card="prevent" onclick="goToCard('prevent', this)">что из этого работает</span>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Где лежит доза: четыре места, а не одна коробка дома</summary>
+      <div class="callout-body">
+        <p>Окно в 20–30 минут теряется чаще всего не от незнания, а потому что приступ застал на работе, а таблетки остались дома.</p>
+        <ul>
+          <li><span class="kv-b">По одной полной дозе</span> в сумке или кармане, в рабочем столе, в машине и в тумбочке у кровати.</li>
+          <li><span class="kv-b">В исходной упаковке,</span> а не россыпью: чужой человек должен прочитать название и дозу.</li>
+          <li><span class="kv-b">Автомобильный запас меняют чаще</span> — жара и мороз сокращают срок годности.</li>
+          <li><span class="kv-b">Отдельная доза — в эвакуационном рюкзаке,</span> вместе с бумажным списком лекарств.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Что выяснить про себя, пока есть аптека и врач</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Какой препарат ваш.</span> Триптан считается подошедшим, если помогает в 3 приступах из 4 подряд; перебрать имеет смысл до трёх разных ${rv('триптанов','triptan','.')} Подбор занимает месяцы и требует аптеки — значит, делается сейчас. <span class="card-link" data-card="attack" onclick="goToCard('attack', this)">Как подбирают</span>.</li>
+          <li><span class="kv-b">Сколько дней в месяц вы принимаете таблетки на самом деле.</span> Почти никто не помнит правильно. Считает только дневник — <span class="card-link" data-card="prevent" onclick="goToCard('prevent', this)">три строки в блокноте</span>.</li>
+          <li><span class="kv-b">Свой предел по дням.</span> Его превышение делает мигрень ежедневной, и при ограниченном запасе это главная опасность — <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">пороги</span>.</li>
+          <li><span class="kv-b">Как выглядит именно ваша аура.</span> Отличить обычную для вас ауру от новых неврологических симптомов можно, только если вы хорошо её знаете. <span class="card-link" data-card="whatis" onclick="goToCard('whatis', this)">Признаки</span>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Тёмная комната и тишина выбираются заранее</summary>
+      <div class="callout-body">
+        <p>В приступ никто не вешает шторы и не ищет беруши.</p>
+        <ul>
+          <li><span class="kv-b">Маска на глаза или плотные шторы.</span> Маска дешевле и работает где угодно, включая чужой дом и поезд.</li>
+          <li><span class="kv-b">Беруши.</span> Звук при мигрени бьёт не слабее света.</li>
+          <li><span class="kv-b">У кровати:</span> вода, пакет или таз, гелевый пакет в морозилке — холод на лоб или затылок остаётся единственным домашним средством с внятными данными.</li>
+          <li><span class="kv-b">Договорённость с домашними:</span> несколько часов в этой комнате темно и тихо, и это не каприз, а лечение — сон обрывает приступ чаще, чем всё остальное.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Бумаги и договорённости</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Список лекарств на бумаге</span> — как советует CDC: диагноз, все препараты с дозами и частотой приёма, международные названия, аллергии. Копия в аптечке, копия в кошельке. Нужен он не вам, а тому, кто будет вам помогать, и врачу, который вас не знает.</li>
+          <li><span class="kv-b">Рецепты и выписка — бумажной копией.</span> Телефон садится, и в чрезвычайной ситуации он садится первым.</li>
+          <li><span class="kv-b">Кто подменит.</span> Оговорённое заранее «мне нужно три-четыре часа в темноте» на работе и дома дешевле, чем объясняться на пике боли.</li>
+          <li><span class="kv-b">Кто заберёт ребёнка и выгуляет собаку,</span> если вы выпали на сутки. Один конкретный человек, а не «кто-нибудь».</li>
+          <li><span class="kv-b">Как добраться домой без руля.</span> <span class="kv-b">За руль во время ауры и приступа не садятся:</span> из поля зрения выпадают куски, реакция замедлена, а часть препаратов ещё и усыпляет.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Ребёнок, беременность, больное сердце</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Ребёнку доза считается по весу.</span> Посчитайте её заранее и положите бумажку в аптечку: вес, доза парацетамола, доза ибупрофена. В приступ считать никто не будет.</li>
+          <li><span class="kv-b">Беременность планируют вместе с планом лечения:</span> что остаётся, что уходит, чем снимать тошноту. В третьем триместре этот разговор уже поздний.</li>
+          <li><span class="kv-b">Больное сердце, перенесённый инфаркт или инсульт, неконтролируемая гипертония:</span> ещё до похода в аптеку нужно знать, что вам не подходят ${rv('триптаны','triptan','.')}</li>
+          <li>Подробнее — <span class="card-link" data-card="special" onclick="goToCard('special', this)">в карточке «НЕЛЬЗЯ. Беременность, ребёнок, больное сердце, гормоны»</span>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача и аптеки не будет долго</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Первым кончится рецептурное.</span> Нечем заменить и негде взять противорвотное и ${rv('триптан','triptan','.')} Безрецептурное держится дольше, но и оно кончается — поэтому запас считают по худшему сценарию, а не по обычному месяцу.</p>
+        <p><span class="kv-b">Считайте дни, а не таблетки.</span> Полная доза три раза в месяц лучше, чем половинная двадцать раз: второе почти наверняка добавит к мигрени ежедневную лекарственную головную боль. <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">Почему так выходит</span>.</p>
+        <p><span class="kv-b">Дольше всего хватит профилактики.</span> Постоянное время сна, регулярная еда, вода, стабильно маленькая доза кофеина, магний и рибофлавин. Каждый несостоявшийся приступ — сэкономленная таблетка. <span class="card-link" data-card="prevent" onclick="goToCard('prevent', this)">Что именно работает</span>.</p>
+        <p>Что делать в самом приступе, когда помощи нет, написано отдельно в каждой карточке этой статьи — блок «Если врача и аптеки нет».</p>
+      </div>
+    </details>`},
+
+  /* ===================== ЭТО ТОЧНО МИГРЕНЬ ===================== */
+  whatis: {type:'terminal', sev:'info', badge:'Не уверен/а, что это мигрень',
+    title:'Как отличить мигрень от всего остального',
+    body:`<details class="inline-callout info accordion" open><summary>Признаки приступа</summary>
+      <div class="callout-body">
+    <p>Приступ длится <span class="kv-b">от 4 до 72 часов</span> без лечения. Плюс минимум 2 признака из 4:</p>
+    <ul>
+      <li>боль с одной стороны головы;</li>
+      <li>пульсирующая;</li>
+      <li>средняя или сильная;</li>
+      <li>усиливается от обычного движения — ходьбы, наклона, подъёма по лестнице.</li>
+    </ul>
+    <p>И хотя бы одно из: тошнота или рвота · непереносимость света и звука.<span class="why"> Для диагноза такие приступы должны повториться минимум 5 раз за жизнь.</span></p>
+      </div></details>
+    <div class="edge info">Самый практичный отличительный признак — <span class="kv-b">усиление от движения.</span> При головной боли напряжения человек может ходить и работать; при мигрени хочется лежать неподвижно, и любой наклон отдаётся в голову.</div>
+
+    <span class="section-label">четыре фазы</span>
+    <div class="timeline">
+      <span class="tl-chip"><b>продром</b> за 2–48 ч</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>аура</b> 5–60 мин</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>боль</b> 4–72 ч</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>восстановление</b> до суток</span>
+    </div>
+    <details class="inline-callout calm accordion" style="margin-top:16px;"><summary>Что такое продром и аура</summary>
+      <div class="callout-body">
+    <p><span class="kv-b">Продром</span> — зевота, тяга к сладкому, раздражительность, скованность шеи, частое мочеиспускание.<span class="why"> Многие годами не связывают это с мигренью, а зря: это лучшее время, чтобы отменить планы и подготовиться.</span></p>
+    <p><span class="kv-b">Аура</span><span class="why"> бывает примерно у трети.</span> Чаще всего зрительная: мерцающий зигзаг, который медленно расползается от края поля зрения, оставляя за собой слепое пятно. Реже — онемение, ползущее от кончиков пальцев к лицу, или трудность с подбором слов.</p>
+      </div></details>
+    <div class="inline-callout critical"><strong>Аура или инсульт — как различить</strong><span class="kv-b">Аура</span> разворачивается за минуты и <span class="kv-b">постепенно</span> расползается, <span class="kv-b">длится 5–60 минут и полностью проходит.</span>
+      <p><span class="hl-danger">Инсульт обычно наступает внезапно и сразу в полную силу,</span> но бывает, что и он нарастает за минуты. ${rv('Почему по скорости не отличить?','stroke_slow')}</p>
+      <p>Признаки инсульта могут пройти за минуты — это микроинсульт: <span class="hl-danger">звоните <a href="tel:103">103</a>.</span></p>
+      <p><span class="kv-b">Если</span> симптом появился сразу и целиком — считайте это <span class="hl-danger">инсультом,</span> даже если он уже прошёл.</p>
+      <p style="margin-bottom:0;"><span class="kv-b">Если</span> такое с вами впервые в жизни или идёт не так, как обычно, — тоже <a href="tel:103">103</a>, даже если похоже на ауру.</p>
+      <a class="art-link danger" href="Инсульт.html">Открыть «Инсульт»${ARROW}</a></div>
+
+    <details class="inline-callout caution accordion" open><summary>С чем путают мигрень</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Головная боль напряжения.</span> С двух сторон, сдавливает как обруч, слабая или средняя, не усиливается от движения, без тошноты.<span class="why"> Самая частая головная боль вообще.</span></li>
+      <li><span class="kv-b">Кластерная головная боль.</span> Адская боль вокруг одного глаза, 15–180 минут, глаз краснеет и слезится, нос закладывает, веко опускается; человек не лежит, а мечется по комнате. Это отдельная болезнь со своим лечением — кислород и суматриптан в уколе; обычные обезболивающие бесполезны.</li>
+      <li><span class="kv-b">Лекарственная головная боль.</span> Почти ежедневная, фоновая, у человека, который давно принимает анальгетики. <span class="card-link" data-card="moh" onclick="goToCard('moh', this)">Проверить себя</span>.</li>
+      <li><span class="kv-b">«От шеи» и «от гайморита».</span> Оба диагноза ставят себе гораздо чаще, чем они встречаются.<span class="why"> Значительная часть «гайморитных» головных болей при обследовании оказывается мигренью — заложенность носа и слезящиеся глаза бывают и при ней.</span></li>
+    </ul></div></details>
+
+    <details class="expand"><summary>Почему она вообще возникает</summary>
+      <div class="expand-body">
+        <p>Мигрень — <span class="kv-b">не спазм сосудов</span> и <span class="kv-b">не «от нервов».</span> Это наследуемая особенность работы мозга: кора у человека с мигренью легче переходит в состояние возбуждения, а система тройничного нерва в ответ выбрасывает белок CGRP, который и запускает боль и воспаление вокруг сосудов мозговой оболочки. Именно на этот белок нацелены новые лекарства — и то, что они работают, лучшее подтверждение механизма.</p>
+        <p>Наследственность прослеживается примерно у половины. Женщины болеют втрое чаще мужчин — из-за колебаний эстрогена.</p>
+        <p><span class="hl-calm">Чего мигрень не означает:</span> она не признак опухоли, не «изношенные сосуды», не следствие слабого характера и не то, что можно перетерпеть силой воли. Это неврологическое заболевание, входящее в первую тройку причин потери трудоспособности в мире.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>К врачу планово — шесть поводов</summary>
+      <div class="callout-body"><p style="margin:0">Первый в жизни эпизод · характер боли изменился · приступы участились · аура появилась впервые после 40 лет · аура всегда с одной и той же стороны · вы принимаете обезболивающие чаще 2 дней в неделю.</p></div>
+    </details>`}
+};
+
+/* Подписи для шкалы слева. */
+const RAIL_LABELS = {
+  start:'Что сейчас',
+  attack:'Снять приступ',
+  severe:'Боль на максимуме',
+  status:'Больше 72 часов',
+  moh:'Боль от таблеток',
+  special:'Особые случаи',
+  prevent:'Профилактика',
+  prep:'Заранее',
+  whatis:'Это мигрень?'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44 — в Safari до 14-й версии у MediaQueryList нет addEventListener: без подстраховки скрипт падает
+   до первой отрисовки и карточка остаётся пустой. 26.09.2026. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и раскрывашка в строке
+   касание не перехватывают; в фильтре стоит весь контейнер .rst-reveal — и слово, и тело справки, —
+   иначе клик по уже раскрытой справке считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, label, .card-link, .rst-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Переход к другой карточке ЭТОЙ же статьи прямо из текста (класс .card-link) и кнопкой
+   подготовки. Второй аргумент — сам элемент перехода: он же опора возврата (T-31). */
+function goToCard(id, from){ navigate(id, from); }
+
+/* Опора возврата: кнопка выбора или ссылка в тексте, по которой ушли на карточку id.
+   Только среди ВИДИМЫХ элементов — закрытая панель и свёрнутый пункт держат разметку
+   в документе. Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы. Номер один на статью — 103; кнопка стоит там, где
+   статья сама говорит звонить (поле tel), а не на каждой карточке: мигрень темой вызова не
+   является. На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Аккордеон-список: глобальные имена N-19 (.acc-*) из style.css, локального CSS не требует.
+   В этой статье пока не используется ни одним шагом — движок оставлен полным намеренно,
+   чтобы файл оставался каноническим образцом decision-tree. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

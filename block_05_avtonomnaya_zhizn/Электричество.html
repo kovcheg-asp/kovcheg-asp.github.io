@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Электричество — как получить и растянуть без сети — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Аккордеон-список — ГЛОБАЛЬНЫЙ элемент N-19 (.acc-list / .acc-item / .acc-trigger …) из style.css.
+     Локальных копий на bare-имени .accordion здесь нет и быть не должно: имя занято цветной
+     сноской-аккордеоном (.inline-callout.accordion). Обработчики вешаются ВНУТРИ renderPanel —
+     движок заменяет panel.innerHTML на каждом переходе. */
+
+  /* N-21 · .inline-callout.danger — красная рамка БЕЗ заливки.
+     В общий style.css пока не перенесён (задача из «Контракта статей и движка»),
+     поэтому живёт локально. Нужен, потому что стоп-сигналов в карточках больше одного,
+     а залитый красным блок по Д-3 допускается только один. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);}
+  .panel .body .inline-callout.danger strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* N-22 · .subfold — подблок внутри цветной сноски (правило Д-10).
+     Блок скопирован ЦЕЛИКОМ, включая три правила наводящих знаков для .critical:
+     жёлтая стрелка и жёлтое слово-подсказка через ::after. Их потеря ничем не проверяется. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  /* Наводящие знаки — только внутри .critical (правило Д-13, селектор намеренно узкий) */
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент,
+     общего класса под это в style.css пока нет. Фикс размера иконки обязателен. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Блок «Если купить негде и денег нет» (.offgrid) с 23.10.2026 — обычный жёлтый аккордеон
+     .inline-callout.caution.accordion: четыре свои строки вида сняты. Класс .offgrid оставлен
+     меткой сценария «помощи не будет» — по нему ark_check напоминает о Г-14 / Д-11. */
+
+  /* Е-2 · внешние отступы у блоков, у которых их нет в общем style.css (задача техдолга T-3).
+     Без них следующий за блоком абзац налезает, и два блока читаются как один. */
+  .panel .body .duo,
+  .panel .body .check-call,
+  .panel .body .chips,
+  .panel .body .timeline{margin-bottom:16px;}
+  .panel .body .duo:last-child,
+  .panel .body .check-call:last-child,
+  .panel .body .chips:last-child,
+  .panel .body .timeline:last-child{margin-bottom:0;}
+  .panel .body .step-call + p,
+  .panel .body .kv-call + p,
+  .panel .body .duo + p{margin-top:16px;}
+  .panel .body .step-call + details,
+  .panel .body .kv-call + details,
+  .panel .body p + details.plain{margin-top:16px;}
+  .panel .body a.art-link + p{margin-top:14px;}
+
+  /* Переиспользуемый блок ${UNITS} вставляется в семь карточек, и перед ним стоят
+     разные вещи — список, шаги, другой аккордеон. Своего верхнего отступа
+     у .inline-callout нет (margin-top:0), поэтому он задаётся здесь (Е-5). */
+  .panel .body details.el-units{margin-top:16px;}
+
+  /* N-23 · кнопка-подготовка. Вариант .prep-stock (синий, «Краткий чек-лист») —
+     статья блока 05, предмет статьи сам является запасом.
+     Класс ставится парой: class="opt-btn prep-btn prep-stock". */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+  /* a.brn-tel (правило Г-15) — номер службы прямо в строке: в полосе срочности и в подвале.
+     Цвет НЕ задаётся — наследуется от строки; нажимаемость показывает подчёркивание. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold и T-38.
+     Не заведены за отсутствием адресата: N-24 (.urgent-exit) — срочной ветки в теме
+     блока 05 нет; N-28 (.io-slot / .io-pane) и T-33 — слотов нет; N-43 (.fold-flat) —
+     плоских некрасных сносок нет; .acc-call в медиаблоке — поля call нет ни у одной карточки.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок (N-38):
+     на широком экране открыта, на телефоне свёрнута. afterOptions в этой статье не завёрнут
+     в .body (T-14 не применялась), поэтому правила написаны от .panel. Отступ сверху стоит
+     на summary, а не на блоке, — так нажимается вся плашка (T-38). */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding:14px 0 0 17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:calc(14px + .15em);font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* T-38 — у свёрнутой цветной плашки нажимается вся плашка, а не одна строка заголовка:
+     отступы закрытого блока переезжают на summary, высота блока прежняя. Стрелка ▸ стоит
+     position:absolute от верха summary и сдвигается на ту же величину (парная строка). */
+  .panel details.inline-callout.accordion:not([open]){padding:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко». Каждая метка раскрывает СВОЙ хвост; касание по тексту
+     пункта вне метки раскрывает и сворачивает все. Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) — метка стоит сразу за хвостом, и без исключения правило гасило бы
+     её левое отрицательное поле (T-32). */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: атрибут open ставит и снимает движок по режиму (applyMode). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана. */
+  .m-bar{display:none;}
+
+  /* T-26 — шкала пройденных шагов с 800 px становится лентой в одну строку и уводит
+     «Начать заново» за край; маршрут здесь доходит до трёх шагов (старт → чек-лист → надолго). */
+  @media (max-width:800px){
+    .rail{flex-wrap:wrap;overflow:visible;row-gap:6px;}
+    .rail-reset{margin-left:auto;}
+  }
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .panel .body .section-label{margin:13px 0 7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body details.subfold{margin-top:9px;}
+    /* отступ заголовка подблока и верх его стрелки — одной парой: стрелка стоит на абсолютном top */
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.subfold > summary::before{top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .kv-call{padding:11px 13px;gap:10px;}
+    .kv-call > .big{font-size:28px;}
+    .panel .body .duo{gap:8px;}
+    .panel .body .duo > div{padding:9px 10px;font-size:12.5px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .panel .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel details.src-fold{margin-top:16px;}
+    .panel details.src-fold > summary{padding-top:12px;}
+    .panel details.src-fold > summary::before{top:calc(12px + .15em);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* T-38 на телефоне: поля 10 / 12 у закрытой цветной плашки, стрелка на своей строке */
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа — через order. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* T-24 — на 360 px пара «Назад» + номер держится только вместе с полями самих кнопок. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* ======================================================================
+     ПОРЯДОК В БЛОКАХ (просьба владельца 23.10.2026: «текст на подложке без кнопок», «лишний белый»).
+     Голый текст карточек обрамлён (Д-33, дополнение 15.09.2026): раздел с подписью — открытая цветная
+     рамка, подпись стала её заголовком; одиночный абзац — рамка без заголовка. Строка после пяти шагов
+     генератора — рамка без цвета, в вид шагов. Чёрный блок «Если купить негде…» — жёлтый аккордеон.
+     .callout-light не ставится: белым — только зачин (решения владельца 15–23.10.2026).
+     Текст и порядок блоков не менялись.
+     ====================================================================== */
+
+  /* Последний абзац внутри блока — без нижнего поля. Общее .panel .body p:last-child оставляет ему
+     10 px, и у раскрытого блока снизу выходило 22 px пустоты против 12 сверху.
+     Пустой <p></p> — распорка между абзацами красного блока — не задевается. */
+  .panel .body .inline-callout p:last-child:not(:empty){margin-bottom:0;}
+
+  /* Рамка без заголовка, которая начинается списком: список — к верхнему краю, как текст к нижнему. */
+  .panel .body .inline-callout > ul:first-child{margin-top:0;}
+
+  /* «Вывод: …» под списком «Сроков жизни»: в раскрытой рамке у списка нет нижнего поля, и строка
+     вставала к нему вплотную — 10 px, как между абзацами в рамке. */
+  .panel .body .inline-callout .callout-body ul + p:not(.footnote){margin-top:10px;}
+
+  /* Кнопка «Открыть «…»» под абзацем — 6 px от текста, на телефоне 4 (Е-4, правка 23.10.2026). */
+  .panel .body .inline-callout p > a.art-link:only-child{margin-top:-4px;}
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026, копия правила
+     «Фильтрации воды», «Разведения огня» и «Инструментов»): 10 px на ПК, 8 px на телефоне. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+
+  /* То же для подписи над списком-аккордеоном: зазор как между самими пунктами — 10 px, на телефоне 8.
+     Браузер без :has() оставит прежние 16 px — без поломки. */
+  .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:0;}
+  @media (max-width:600px){ .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:-2px;} }
+
+  /* ======================================================================
+     СВОРАЧИВАНИЕ (вторая правка владельца 23.10.2026: «почти все блоки можно свернуть, на телефоне
+     большая часть свёрнута»). Цветные рамки с заголовком получили fold-m: на ПК и в «Подробно» открыты,
+     в «Кратко» на телефоне свёрнуты — карточка читается как оглавление, нужный раздел открывается касанием.
+     Открытыми везде остаются красные блоки, рамки без заголовка (вводные абзацы и главный список
+     карточки) и рамки-запреты и меры безопасности — они сворачиваются только рукой.
+     Это расходится с Д-33 («список действий не сворачивается») — решение владельца для блока 05.
+     ====================================================================== */
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Электричество</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Человека ударило током, оборван провод, из щитка идёт дым — не читайте дальше, звоните.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки.
+     Стоит ДО <script>: первая отрисовка идёт из скрипта, и ниже него панели ещё не было бы (T-48). -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Переиспользуемый блок: что означают Вт, кВт, Вт·ч и кВт·ч и сколько ест техника.
+   Вставляется как ${UNITS} в семь карточек, где по этим цифрам принимают решение.
+   Основание — Б-2: расшифровка повторяется в КАЖДОЙ карточке, где термин встречается,
+   а не один раз при первом появлении. Источник один, разойтись при правке нечему.
+   Сюда же слито содержимое бывшей кнопки «Сколько ест техника — цифры для расчёта».
+   Объявлено ДО STEPS: константа ниже места использования роняет статью в TDZ. */
+const UNITS = `<details class="inline-callout info accordion el-units"><summary>Вт, кВт, Вт·ч, кВт·ч — что означают эти цифры и сколько ест техника</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Ватт (Вт) — это «сколько прибор просит прямо сейчас».</span> Ватт-час (Вт·ч) — «сколько он съест за час такой работы». Это две разные цифры: первая решает, включится ли прибор вообще, вторая — надолго ли хватит запаса.</p>
+        <p><span class="kv-b">Приставка «кило» означает ровно ×1000.</span> 1 кВт = 1000 Вт, 1 кВт·ч = 1000 Вт·ч. Генератор «на 2 кВт» и генератор «на 2000 Вт» — одно и то же, просто записано по-разному. Станция «1 кВт·ч» — это станция на 1000 Вт·ч.</p>
+        <p><span class="kv-b">Считается умножением:</span> ватты прибора × часы работы = ватт-часы. <span class="why">Ноутбук на 50 Вт за 4 часа съест 200 Вт·ч.</span> Прибавьте 20–30% на потери: реальная отдача любого аккумулятора меньше написанной на коробке.</p>
+        <p><span class="kv-b">Где какая цифра написана.</span> У генератора и инвертора в паспорте стоят ватты — сколько прибор тянет разом. У повербанка и аккумулятора — запас: на повербанке его чаще пишут в миллиампер-часах (мА·ч), на свинцовом аккумуляторе — в ампер-часах (А·ч). В ватт-часы их переводят так: мА·ч ÷ 1000 × 3,7; А·ч × 12 (у аккумулятора на 12 В). У зарядной станции есть обе цифры: ватты — сколько она тянет разом, ватт-часы — запас. Потребление самого прибора ищите на табличке сзади или снизу.</p>
+        <p><span class="kv-b">Пусковой ток.</span> Всё, что с мотором — холодильник, насос, компрессор, — в первые секунды запуска просит в 3–5 раз больше рабочей мощности. Холодильник с надписью «150 Вт» в момент старта требует 600–800 Вт, и генератор подбирают с учётом этой цифры, а не по табличке.</p>
+        <p><span class="kv-b">Сколько ест техника — цифры для прикидки:</span></p>
+        <ul>
+          <li>Полная зарядка телефона — 15–20 Вт·ч</li>
+          <li>Налобный фонарь LED — 1–3 Вт (пары батареек АА хватает на несколько часов яркого света, на слабом режиме — на сутки и дольше)</li>
+          <li>Радиоприёмник — 1–2 Вт</li>
+          <li>Роутер Wi-Fi — 6–12 Вт</li>
+          <li>Ноутбук — 30–60 Вт</li>
+          <li>Холодильник — 0,8–1,5 кВт·ч (800–1500 Вт·ч) в сутки</li>
+          <li>Циркуляционный насос газового котла с электроникой — 70–150 Вт</li>
+          <li>Чайник — 1500–2200 Вт</li>
+          <li>Обогреватель — 1000–2500 Вт</li>
+          <li>Стиральная машина — 0,5–1 кВт·ч (500–1000 Вт·ч) за стирку</li>
+        </ul>
+      </div>
+    </details>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Электричество',
+    title:'Своё электричество, когда сети нет',
+    body:`<div class="inline-callout critical"><strong>Генератор в доме убивает быстрее, чем холод и темнота</strong>
+      Ставьте любой генератор — бензиновый, дизельный или газовый — <span class="kv-b">только на улице, не ближе 6 метров от дома</span> (это примерно полторы длины легковой машины), выхлопной трубой в сторону от окон, дверей и вентиляции.
+      В доме, в гараже, в подвале, в сарае, на балконе, на крыльце и под навесом для машины — <span class="kv-b">нельзя никогда</span>, даже на несколько минут и даже с открытыми окнами.
+      Выхлоп содержит угарный газ (CO) — газ без цвета и запаха, который убивает за минуты.
+      <details class="subfold"><summary>Почему открытые окна не спасают и как понять, что вы уже травитесь</summary>
+        <div class="subfold-body">
+          <p>Один переносной генератор выбрасывает столько же угарного газа, сколько сотни автомобилей. Проветривание не успевает разбавить такой поток: смертельная концентрация в гараже набирается за минуты, а не за часы.</p>
+          <p>Угарный газ не раздражает нос и горло — предупреждающего ощущения нет вообще. Признаки: <span class="hl-danger">головная боль, головокружение, слабость, тошнота, рвота, сонливость, спутанность сознания.</span> Люди теряют сознание раньше, чем успевают понять, что происходит.</p>
+          <p>Если у нескольких человек в доме одновременно заболела голова или потянуло в сон — выводите всех на воздух немедленно, не разбираясь в причине. Что делать дальше — в статье <a href="../block_01_pervaya_pomosh/Отравление.html">«Отравление»</a>.</p>
+          <p><span class="kv-b">Датчик угарного газа на батарейках</span> — единственное, что предупредит вовремя. Он стоит дёшево, и его нельзя ничем заменить: ни нюхом, ни осторожностью.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout info"><p>Эта статья — про то, как <span class="kv-b">добыть, сохранить и растянуть</span> электричество, когда сети нет долго: дни, недели или дольше.</p>
+
+    <p>Если свет погас только что и вы ещё не знаете, надолго ли, — начните с другой статьи: там про щиток, соседей, лифт и первые часы.</p>
+    <p><a class="art-link" href="../block_02_chs/Массовое_отключение_электричества.html">Открыть «Массовое отключение электричества»${ARROW}</a></p></div>
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn prep-stock" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5v-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 8.5 12 13l9-4.5M12 13v7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Краткий чек-лист</span>${ARROW}
+      </button>
+    </div>
+
+    <p class="lead-warn opts-q">Что вам нужно сейчас?</p>`,
+    options:[
+      {label:'Дома медтехника, насос или лекарства в холодильнике — что делать?', next:'med'},
+      {label:'У меня есть генератор — как включить и не отравиться?', next:'gen'},
+      {label:'Повербанк, аккумулятор, зарядная станция — что взять и как не сжечь дом?', next:'battery'},
+      {label:'Как взять электричество из машины?', next:'car'},
+      {label:'Солнечные панели — что от них реально ждать?', next:'solar'},
+      {label:'Энергии мало — на что тратить в первую очередь?', next:'budget'},
+      {label:'Сети не будет годами — что это меняет?', next:'forever'}
+    ],
+    afterOptions:`<details class="src-fold fold-m">
+      <summary>Проверено по официальным источникам (сентябрь 2026).</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Отключения света, еда, лекарства, генератор — <a href="https://www.ready.gov/power-outages" target="_blank" rel="noopener">Ready.gov (FEMA), Power Outages</a>.<br>
+          Генератор и угарный газ — <a href="https://www.cpsc.gov/s3fs-public/468-WhattoKnowGenerators_2022.pdf" target="_blank" rel="noopener">CPSC, What to Know About Generators and CO</a>.<br>
+          Литиевые аккумуляторы — <a href="https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/" target="_blank" rel="noopener">USFA (FEMA), Battery Fire Safety</a> · <a href="https://www.nfpa.org/education-and-research/energy-transition/lithium-ion-batteries" target="_blank" rel="noopener">NFPA, Lithium-Ion Battery Safety</a>.<br>
+          Оборванные провода — <a href="https://www.esfi.org/downed-power-lines/" target="_blank" rel="noopener">ESFI, Downed Power Lines</a>.<br>
+          Инсулин без холодильника — <a href="https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency" target="_blank" rel="noopener">FDA, Insulin Storage in an Emergency</a>.<br>
+          Медтехника без света — <a href="https://www.fda.gov/medical-devices/emergency-situations-medical-devices/fda-offers-tips-about-medical-devices-and-natural-disasters" target="_blank" rel="noopener">FDA, Medical Devices and Natural Disasters</a>.<br>
+          Холодовые лекарства без холодильника — <a href="https://www.cdc.gov/natural-disasters/psa-toolkit/refrigerated-drugs.html" target="_blank" rel="noopener">CDC, Refrigerated Drugs</a>.<br>
+          Мощность приборов и расчёт ватт-часов — <a href="https://www.pubs.ext.vt.edu/2901/2901-9014/2901-9014.html" target="_blank" rel="noopener">Virginia Tech Extension, ENERGY SERIES: Estimating Appliance and Home Electronic Energy Use</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ГЕНЕРАТОР ===================== */
+  gen: {
+    type:'choice', sev:'danger', tel:true, badge:'Генератор — как включить и не отравиться',
+    title:'Сначала место, только потом розетки',
+    body:`<div class="inline-callout critical"><strong>Место решает, выживете вы или нет</strong>
+      Выносите генератор на улицу, <span class="kv-b">не ближе 6 метров от стены дома</span> (примерно полторы длины легковой машины), выхлопом в сторону от окон, дверей и вентиляционных решёток — своих и соседских. Окна и форточки на пути выхлопа закройте.
+      Выхлоп содержит угарный газ (CO) — газ без цвета и запаха, который убивает за минуты.
+      Крыльцо, открытый гараж, навес для машины, сарай и балкон — <span class="kv-b">это «внутри»,</span> а не «на улице».
+      <p style="margin:8px 0 0">Нет места хотя бы в 6 метрах от всех окон и дверей — например, вы живёте в многоэтажке, — <span class="kv-b">генератор не включайте вовсе:</span> обходитесь повербанками, зарядной станцией и машиной.</p>
+      <details class="subfold"><summary>Что делать, если генератор уже поработал близко к дому</summary>
+        <div class="subfold-body">
+          <p>Выведите всех людей и животных на воздух, по пути открывая окна и двери. <span class="kv-b">Заглушите генератор,</span> если к нему можно подойти с улицы, не заходя в дом или гараж; нельзя подойти — он заглохнет сам, когда кончится топливо. Если есть связь, позвоните по <a href="tel:112">112</a> с улицы и ждите, пока спасатели не разрешат войти. Если связи нет, возвращайтесь, только когда генератор заглушён или заглох сам, а дом проветривался с открытыми настежь окнами и дверями; если есть датчик угарного газа, он должен молчать. Вернулись, а снова заболела голова, тошнит или клонит в сон, — сразу обратно на воздух.</p>
+          <p>Если у кого-то <span class="hl-danger">болит голова, тошнит, шатает или тянет в сон</span> — на воздух, и это уже не «устал», а отравление. Дальше — статья <a href="../block_01_pervaya_pomosh/Отравление.html">«Отравление»</a>.</p>
+          <p>Ставить генератор дальше 6 метров можно и нужно, если позволяет длина кабеля. Ближе — нельзя ни при каком ветре: ветер меняется, а угарный газ хуже рассеивается в затишье между домами.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Не втыкайте генератор в домашнюю розетку</strong>
+      <p style="margin:0">Подключение генератора к обычной розетке («обратное питание») гонит ток из вашего дома обратно в уличную сеть.
+      <span class="why">Так убивают ремонтников, которые считают линию обесточенной, и соседей на том же трансформаторе. Ваш генератор при этом сгорит в момент, когда сеть вернётся.</span></p>
+      <p></p>
+      <span class="kv-b">Правильных способов два:</span> либо удлинитель напрямую от генератора к приборам, либо перекидной рубильник (реверсивный переключатель, который физически не даёт сети и генератору работать одновременно), поставленный электриком заранее.</div>
+
+    <span class="section-label">Порядок запуска</span>
+    <div class="step-call"><span class="num">1</span><div class="tx"><span class="kv-b">Поставьте генератор на улицу</span>, на ровное твёрдое место, выхлопом от дома. Под крышей на столбах, открытой со всех сторон и стоящей не ближе 6 метров от дома, — можно; под навесом для машины или у стены дома, в закрытом ящике и палатке — нет.</div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx">Проверьте масло и топливо <span class="kv-b">до</span> запуска. Запуск без масла убивает двигатель за минуты.</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><span class="kv-b">Отсоедините все приборы</span> и заведите генератор вхолостую. Дайте ему 1–2 минуты выйти на режим.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx">Подключайте приборы <span class="kv-b">по одному</span>, начиная с самого мощного. Генератор начал глохнуть или отключился — выньте вилку последнего прибора: он уже лишний.</div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx">Держите нагрузку — сумму ватт всех включённых приборов — <span class="kv-b">не больше 80% от номинальной мощности</span>. В паспорте рядом стоит и максимальная — берите меньшую цифру. Генератор с номинальной мощностью 2 кВт (2000 Вт) спокойно тянет 1,6 кВт (1600 Вт) часами, а максимальную мощность даёт только на секунды запуска мотора.</div></div>
+
+    <div class="inline-callout"><p>Выключайте в обратном порядке: сначала отсоедините приборы, потом глушите двигатель.</p></div>
+
+    <div class="inline-callout danger"><strong>Заправка только на заглушённом и остывшем</strong>
+      Заглушите двигатель и подождите 10–15 минут. Бензин, пролитый на горячий глушитель, вспыхивает без искры.
+      Канистры держите на улице или в отдельной постройке, а не в доме и не в подвале.</div>
+
+    <details class="inline-callout caution accordion"><summary>Дождь, снег и лужи: мокрый генератор бьёт током</summary>
+      <div class="callout-body">
+        <p>Держите генератор сухим. Навес должен быть открыт с боков, чтобы выхлоп уходил, и накрывать сверху — коробка, тент вплотную или палатка не подходят.</p>
+        <p>Не трогайте генератор и подключённые к нему приборы мокрыми руками и стоя в луже. Удлинители — уличные, с целой изоляцией, не под ковром и не в воде.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Что генератор не потянет и почему он глохнет</summary>
+      <div class="callout-body">
+        <p>Пусковой ток у холодильника, насоса и компрессора в 3–5 раз выше рабочего. Холодильник с надписью «150 Вт» в момент старта просит 600–800 Вт.</p>
+        <p>Поэтому мощность генератора считают так: сложите рабочую мощность всего, что будет включено разом, и прибавьте пусковую мощность самого тяжёлого мотора. Моторы включайте по одному, а не все сразу.</p>
+        <p>Обогреватель, чайник, бойлер, электроплита и сварка — это <span class="kv-b">1,5–3 кВт, то есть 1500–3000 Вт,</span> каждый: «кило» здесь означает ровно ×1000. Обычный бытовой генератор на 2–3 кВт (2000–3000 Вт) тянет что-то одно из этого списка и больше ничего.</p>
+        <p>Что такое ватт-час и чем он отличается от ватта — в блоке «Вт, кВт, Вт·ч, кВт·ч» внизу этой карточки.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Обслуживание: почему генератор не заводится через год простоя</summary>
+      <div class="callout-body">
+        <p>Бензин в баке за 3–6 месяцев расслаивается и забивает карбюратор смолой. Перед долгим хранением слейте топливо из бака и карбюратора или залейте стабилизатор.</p>
+        <p>Запускайте генератор <span class="kv-b">раз в 3 месяца минут на 20 под нагрузкой</span> — заодно потренируетесь заводить его, пока светло.</p>
+        <p>Держите про запас: масло, свечу, воздушный фильтр, пусковой шнур.</p>
+      </div>
+    </details>
+
+    ${UNITS}
+
+    <p class="lead-warn">Какой генератор мне нужен?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'Инверторный бензиновый — техника, тишина, экономия', next:'g_inv'},
+      {label:'Обычный бензиновый (открытая рама) — дёшево и мощно', next:'g_open'},
+      {label:'Дизельный — работать сутками', next:'g_diesel'},
+      {label:'Газовый или на баллоне — хранится годами', next:'g_gas'},
+      {label:'Генератора нет и купить негде', next:'g_none'}
+    ]
+  },
+
+  g_inv: {sev:'action', title:'Лучший выбор, если денег хватает на один генератор',
+    body:`<ul>
+      <li>Даёт ровное напряжение, поэтому от него безопасно питать ноутбук, роутер и зарядную станцию; обычный генератор такую технику может испортить. Медтехнику от генератора включайте, только если это разрешает её инструкция; иначе — от зарядной станции, которую зарядили от генератора, а потом отключили от него.</li>
+      <li>Тише разговора на 7 метрах<span class="why"> — это важнее, чем кажется: гудящий генератор слышно за квартал, и он показывает всей улице, что у вас есть топливо и свет.</span></li>
+      <li>На малой нагрузке сбрасывает обороты и экономит до половины топлива.</li>
+      <li>Рабочий размер для квартиры или небольшого дома — <span class="kv-b">2–3 кВт</span>. <span class="why">Этого хватает на свет, холодильник, зарядки, роутер и насос по очереди.</span></li>
+      <li>Минус — цена и меньший ресурс, чем у дизеля.</li>
+    </ul>`},
+
+  g_open: {sev:'caution', title:'Дёшево, шумно, для грубой нагрузки',
+    body:`<ul>
+      <li>Берите, если нужны насос, инструмент, обогреватель — то, что не боится скачков напряжения.</li>
+      <li><span class="hl-caution">Не подключайте напрямую ноутбук, телевизор и роутер</span> — напряжение у такого генератора «грязное» и плавает с оборотами; их включайте через стабилизатор или зарядную станцию. Медтехнику — только от зарядной станции, которую зарядили от генератора, а потом отключили от него; напрямую — лишь если инструкция аппарата прямо разрешает генератор.</li>
+      <li>Ест топлива примерно вдвое больше инверторного на той же нагрузке.</li>
+      <li>Шумит, как мотоцикл. Продумайте заранее, где он будет стоять, чтобы это не стало отдельной проблемой с соседями.</li>
+    </ul>`},
+
+  g_diesel: {sev:'action', title:'Для долгой автономии, если топливо есть',
+    body:`<ul>
+      <li>Ресурс в 2–3 раза выше бензинового, спокойно работает сутками.</li>
+      <li>Дизельное топливо хранится дольше бензина и меньше боится испарения.</li>
+      <li>Плохо заводится на морозе: нужны зимняя солярка, подогрев и заряженный аккумулятор.</li>
+      <li>Тяжёлый, дорогой и очень шумный. Имеет смысл от 5 кВт и для дома, а не для квартиры.</li>
+    </ul>`},
+
+  g_gas: {sev:'info', title:'Когда генератор может простоять годы без дела',
+    body:`<ul>
+      <li>Газ в баллоне не портится и не забивает карбюратор — генератор заводится после нескольких лет простоя.</li>
+      <li>Выхлоп чище, чем у бензинового, но <span class="hl-danger">угарный газ (CO, без цвета и запаха) в нём есть точно так же</span> — все правила по расстоянию и месту действуют без исключений.</li>
+      <li>Баллоны хранят только снаружи, вертикально, в тени, вдали от подвалов и приямков: пропан тяжелее воздуха и скапливается внизу.</li>
+      <li>Мощность на газе примерно на 10% ниже, чем на бензине у той же модели.</li>
+    </ul>`},
+
+  g_none: {sev:'info', title:'Что заменит генератор и что не заменит',
+    body:`<ul>
+      <li>Зарядная станция с солнечной панелью закрывает свет, связь, ноутбук и подзарядку — то есть 90% реальных нужд, и делает это бесшумно и без топлива.</li>
+      <li>Генератор нужен ровно для двух вещей: для холодильника и насоса (того, что требует киловатт) и для мощного инструмента.</li>
+      <li>Машина закрывает зарядку мелочи — см. кнопку «Как взять электричество из машины?» на предыдущем экране.</li>
+      <li><span class="hl-caution">Не покупайте генератор впопыхах перед самым отключением.</span> Непроверенный, незаправленный и ни разу не запущенный генератор чаще всего просто не заводится.</li>
+    </ul>`},
+
+  /* ===================== МЕДТЕХНИКА, НАСОС, ЛЕКАРСТВА ===================== */
+  med: {
+    type:'terminal', sev:'danger', tel:true, badge:'Медтехника, насос или лекарства в холодильнике',
+    title:'Считайте часы заранее, а не когда погаснет',
+    body:`<div class="inline-callout critical"><strong>Аппараты жизнеобеспечения — это часы, а не неудобство</strong>
+      <p>Аппарат, без которого человек не может дышать, уже остановился — <span class="kv-b">звоните <a href="tel:112">112</a> сейчас.</span></p>
+      <p>Аппарат ещё работает, но батареи не хватит, чтобы довезти человека туда, где есть свет, — <span class="kv-b">тоже звоните <a href="tel:112">112</a> сейчас, даже если ему пока не хуже.</span> <span class="why">Пока батарея работает, у скорой есть время доехать, а когда батарея сядет — уже нет.</span> Скажите диспетчеру, какой это аппарат и на сколько ещё хватит батареи.</p>
+      <p>Свет уже погас, а аппарату хватит батареи меньше чем на сутки — <span class="kv-b">начинайте перевозить человека на аппарате туда, где есть свет:</span> в больницу или к родным с генератором. <span class="why">Решение об отъезде принимают на заряженной батарее, а не на севшей.</span></p>
+      <p><span class="kv-b">Звоните <a href="tel:112">112</a>, если есть хоть что-то из этого:</span> синеют губы или ногти · человек путается или его трудно разбудить · взрослый в покое дышит чаще 30 раз в минуту. Скажите диспетчеру, что человек живёт на аппарате.</p>
+      Кислородный концентратор, аппарат ИВЛ, откашливатель, аспиратор, насос для кормления через трубку: <span class="kv-b">узнайте прямо сейчас, сколько прибор работает от своей батареи</span> и сколько ватт он потребляет — цифра есть на табличке сзади или в паспорте.
+      Запишите её на бумаге и держите рядом с прибором. В темноте искать паспорт нечем.
+      <details class="subfold"><summary>Как посчитать, какой аккумулятор нужен именно вашему прибору</summary>
+        <div class="subfold-body">
+          <p>Считается в ватт-часах: <span class="kv-b">ватты прибора × часы работы</span>. Концентратор на 300 Вт за ночь (8 часов) съест 2400 Вт·ч. То есть зарядная станция на 1000 Вт·ч закроет примерно четверть ночи, а не «ночь».</p>
+          <p>Прибавьте 20–30% на потери — реальная отдача аккумулятора всегда меньше написанной на коробке.</p>
+          <p>Что делать, если цифра неподъёмная: кислородные баллоны как резерв (узнайте заранее, где их взять), ручной мешок Амбу для ИВЛ (если врач или медсестра научили вас им пользоваться) и <span class="kv-b">заранее выбранный адрес</span> — больница, родственники с генератором, пункт обогрева.</p>
+          <p>Подпишитесь у своей сетевой компании на уведомления о плановых отключениях — на её сайте или по телефону.</p>
+        </div>
+      </details>
+      <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line-bright)">Человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — звоните <a href="tel:112">112</a> и начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</p></div>
+
+    <div class="inline-callout danger"><strong>СИПАП и апноэ сна</strong>
+      Одна ночь без аппарата СИПАП (маска с компрессором от остановок дыхания во сне) для большинства людей переносима, но при тяжёлом апноэ она опасна.
+      Спите в такую ночь <span class="kv-b">на боку с приподнятым изголовьем</span> и не спите один в комнате. Многие аппараты можно питать от аккумулятора 12 В, но <span class="kv-b">только через кабель или преобразователь, который выпускает производитель аппарата:</span> какой нужен вашей модели, узнайте заранее. Самодельным проводом аппарат к аккумулятору не подключайте. <span class="kv-b">Выключите увлажнитель:</span> без него аппарат тратит вдвое меньше энергии.</div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Лекарства из холодильника</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Инсулин.</span> Флаконы и картриджи — открытые и закрытые — работают <span class="kv-b">до 28 дней при температуре 15–30 °C</span>. Это официальная позиция FDA на случай ЧС, а не народный совет.</li>
+      <li><span class="kv-b">Все остальные лекарства из холодильника.</span> Если холодильник не работает <span class="kv-b">больше суток</span>, считайте их испорченными и замените, если на упаковке прямо не написано иное. Если от лекарства зависит жизнь, а нового взять негде, — продолжайте принимать то, что есть, пока не достанете новое.</li>
+      <li><span class="hl-danger">Не переносите правило инсулина на всё подряд.</span> Вакцины, глазные капли после вскрытия, некоторые антибиотики в суспензии и биопрепараты портятся гораздо быстрее, и по виду это не определить.</li>
+      <li><span class="kv-b">Не кладите лекарства прямо на лёд</span> — заморозка убивает их так же надёжно, как жара. Оберните полотенцем или оставьте в коробке.</li>
+    </ul></div></details>
+
+    <div class="kv-call info"><span class="big">4 часа</span><span class="cap">холодильник держит холод, если не открывать дверь</span></div>
+
+    <details class="inline-callout info accordion"><summary>Холодильник и морозилка: сколько у вас времени</summary>
+      <div class="callout-body">
+        <p>Закрытый холодильник держит холод около <span class="kv-b">4 часов</span>. Полная морозилка — около <span class="kv-b">48 часов</span>, наполовину заполненная — около 24.</p>
+        <p>Поэтому забейте морозилку бутылками с водой заранее: лёд работает и как запас холода, и как запас питьевой воды.</p>
+        <p>Еда, пролежавшая <span class="kv-b">2 часа и дольше при +4 °C и выше</span>, считается испорченной — по виду и запаху это не проверяется. Подробности и что чем заменить — в статье <a href="Еда.html">«Еда»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Вода, отопление и всё остальное, что тихо зависит от розетки</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Скважина и любой водоподъёмный насос.</span> Нет тока — нет воды в кране, причём сразу. <span class="why">В многоэтажке вода пропадает на верхних этажах в первые же часы.</span> Запас и добыча — в статье <a href="Вода.html">«Вода»</a>.</p>
+        <p><span class="kv-b">Газовый котёл.</span> Газ есть, но без тока котёл не работает, а его электроника и циркуляционный насос потребляют всего 70–150 Вт. Небольшой бесперебойник (ИБП) на 600–1000 Вт·ч держит котёл 5–10 часов и стоит дешевле генератора.</p>
+        <p><span class="kv-b">Канализационный насос в подвале.</span> Если он есть, отключение света означает подтопление. Узнайте это заранее, а не по запаху.</p>
+        <p><span class="kv-b">Ворота, шлагбаум, домофон, лифт.</span> Найдите ручной расцепитель на приводе ворот и попробуйте им воспользоваться <span class="kv-b">до</span> того, как он понадобится.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые и животные — что ломается первым</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Дети.</span> Ночник на батарейках нужен, чтобы ребёнку не было страшно в темноте. Подогреватель бутылочек заменяется тёплой водой из термоса.</p>
+        <p><span class="kv-b">Пожилые.</span> Фонарь у кровати и заряженный телефон под рукой. Главная опасность отключения для них — не холод, а падение в темноте по дороге в туалет.</p>
+        <p><span class="kv-b">Животные.</span> Аквариумный компрессор на батарейках стоит копейки и спасает рыбу за сутки. Рептилиям и грызунам, которых держат в тепле, нужны химические грелки. Автокормушки и электрические дверцы должны иметь ручной дубликат.</p>
+      </div>
+    </details>
+
+    ${UNITS}`
+  },
+
+  /* ===================== АККУМУЛЯТОРЫ И ПАВЕРБАНКИ ===================== */
+  battery: {
+    type:'choice', sev:'action', tel:true, badge:'Повербанк, аккумулятор, зарядная станция',
+    title:'Что взять и как не сжечь дом',
+    body:`<div class="inline-callout critical"><strong>Литиевый аккумулятор горит без предупреждения и почти не тушится</strong>
+      Перестаньте пользоваться аккумулятором и заряжать его, если есть хоть что-то из этого: он <span class="kv-b">вздулся, греется сильнее обычного, шипит, странно пахнет, изменил цвет или форму.</span>
+      <span class="kv-b">Руками его не берите:</span> пока дыма нет, подденьте его совком или сковородой и вынесите на балкон или на улицу — на землю или бетон, подальше от вещей, стен и машин. Пошёл дым — <span class="kv-b">выведите людей, закройте дверь и звоните <a href="tel:112">112</a>.</span> Тушить самому не надо.
+      <details class="subfold"><summary>Почему такой пожар не гасят одеялом и почему он загорается снова</summary>
+        <div class="subfold-body">
+          <p>Горящая литиевая ячейка сама выделяет кислород, поэтому перекрыть ей воздух крышкой, одеялом или песком не получается — она продолжит гореть под ними.</p>
+          <p>Пожарные заливают такие батареи очень большим количеством воды, чтобы охладить соседние ячейки. Ведром этого не повторить: воды не хватит, а пар и дым ядовиты.</p>
+          <p>Потушенная на вид батарея может вспыхнуть снова через часы. Поэтому её оставляют на улице, а не заносят обратно «досмотреть».</p>
+          <p>Дым от литиевого пожара опаснее огня: он едкий и валит с ног за пару вдохов. Порядок действий при пожаре — в статье <a href="../block_02_chs/Пожар.html">«Пожар»</a>.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Правила зарядки, которые нарушают чаще всего</strong>
+      Заряжайте только штатным зарядным устройством и только при температуре <span class="kv-b">от 0 до +40 °C</span>. Зарядка на морозе разрушает литиевую ячейку необратимо.
+      <p></p>
+      Кладите заряжаемое на <span class="kv-b">твёрдую негорючую поверхность</span> — стол, плитку, металл. Не на кровать, не на диван, не под подушку и не в спальник.
+      Отключайте, когда зарядилось: сутками на зарядке батарея греется и стареет.</div>
+
+    <details class="inline-callout caution accordion"><summary>Хранение: как не обнаружить мёртвый запас через год</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Литий (повербанк, зарядная станция, ноутбук).</span> Храните при 40–60% заряда, при комнатной температуре и подзаряжайте раз в 3–6 месяцев. Полностью разряженный литий за полгода умирает окончательно.</p>
+        <p><span class="kv-b">Свинцовый аккумулятор.</span> Наоборот — храните полностью заряженным и подзаряжайте раз в 2–3 месяца. Разряженный свинец засульфатируется и потеряет ёмкость за месяцы.</p>
+        <p><span class="kv-b">Батарейки.</span> Вынимайте из фонарей и приборов, которые лежат без дела: щелочные текут и разъедают контакты. Храните в упаковке, в сухом и прохладном месте.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Как считать ёмкость и не поверить рекламе</summary>
+      <div class="callout-body">
+        <p>На повербанках пишут миллиампер-часы, на станциях — ватт-часы, и напрямую они не сравниваются. Перевод: <span class="kv-b">мА·ч ÷ 1000 × 3,7 = Вт·ч</span>. Повербанк на 20 000 мА·ч — это примерно 74 Вт·ч.</p>
+        <p>Полная зарядка современного телефона — 15–20 Вт·ч. С учётом потерь при преобразовании (около 30%) повербанк на 20 000 мА·ч даёт <span class="kv-b">около трёх полных зарядок телефона</span>, а не «пять-шесть», как на коробке.</p>
+        <p>То же и со станциями: из 1000 Вт·ч на приборы уходит около 800.</p>
+      </div>
+    </details>
+
+    ${UNITS}
+
+    <p class="lead-warn">Что именно взять?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'Повербанк 20 000–30 000 мА·ч — телефон, рация, фонарь', next:'b_bank'},
+      {label:'Зарядная станция LiFePO4 — свет, ноутбук, роутер, зарядки', next:'b_station'},
+      {label:'Свинцовый аккумулятор с инвертором — дёшево и ремонтопригодно', next:'b_lead'},
+      {label:'Батарейки и аккумуляторы АА/ААА — фонарь и рация', next:'b_aa'},
+      {label:'Динамо и механика — когда село вообще всё', next:'b_hand'}
+    ]
+  },
+
+  b_bank: {sev:'info', title:'Первое, что нужно купить, и самое дешёвое',
+    body:`<ul>
+      <li>Берите <span class="kv-b">по одному на человека</span>, а не один на семью: люди расходятся, а телефон нужен каждому.</li>
+      <li>Обязательно проверьте, что он умеет заряжать <span class="kv-b">ваши</span> устройства: нужный кабель, нужный разъём, нужная мощность для ноутбука.</li>
+      <li>Полезная мелочь — повербанк со встроенным фонарём и с розеткой 12 В. Бесполезная — с солнечной панелькой на корпусе: такая панель заряжает его неделями.</li>
+      <li>Пока лежит в запасе, держите заряженным на 40–60% и подзаряжайте раз в 3 месяца. <span class="why">Повербанк, который год лежал разряженным, в нужный момент не включится.</span></li>
+    </ul>`},
+
+  b_station: {sev:'action', title:'Главная рабочая лошадь автономного дома',
+    body:`<ul>
+      <li>Берите на литий-железо-фосфате (маркируется <span class="kv-b">LiFePO4</span> или LFP): он держит 2000–6000 циклов вместо 500 и почти не горит по сравнению с обычным литием.</li>
+      <li>Рабочий размер для семьи — <span class="kv-b">500–1000 Вт·ч</span>. <span class="why">Это свет, роутер, ноутбук и зарядки на сутки-двое.</span> Медтехнику считайте отдельно: концентратору на 300 Вт такой станции хватит всего на 1–3 часа.</li>
+      <li>Проверьте, что у станции есть <span class="kv-b">вход для солнечной панели</span>. Без него это одноразовый запас: сел — и всё.</li>
+      <li>Работает бесшумно и без выхлопа, поэтому её можно держать прямо в комнате. С генератором так нельзя.</li>
+      <li>Смотрите не только на ёмкость, но и на выходную мощность<span class="why">: станция на 1000 Вт·ч с выходом 300 Вт не запустит холодильник, сколько бы в ней ни было запасено.</span></li>
+    </ul>`},
+
+  b_lead: {sev:'caution', title:'Когда важнее цена и возможность починить',
+    body:`<ul>
+      <li>Нужны аккумулятор глубокого разряда (не стартерный от машины), инвертор (преобразователь 12 В в 220 В), зарядное устройство и <span class="kv-b">предохранитель на плюсовом проводе у самого аккумулятора.</span> Толщину провода и номинал предохранителя берите из инструкции инвертора. <span class="why">Без предохранителя замыкание раскаляет провод за секунды.</span></li>
+      <li><span class="hl-caution">Не разряжайте свинец глубже половины.</span> Аккумулятор на 100 А·ч даёт вам не 1200 Вт·ч, а примерно 600 — остальное отнимает срок службы.</li>
+      <li>Обычные свинцово-кислотные аккумуляторы выделяют водород при зарядке: ставьте их только в проветриваемом месте, подальше от искр. <span class="why">Гелевые и AGM в этом смысле безопаснее и не боятся наклона.</span></li>
+      <li>Плюс варианта: он ремонтируется, заряжается от чего угодно и переживает мороз лучше литиевого.</li>
+      <li>Минус: тяжёлый, служит 3–5 лет и умирает быстро, если про него забыть.</li>
+    </ul>`},
+
+  b_aa: {sev:'info', title:'То, что реально кончится первым',
+    body:`<ul>
+      <li>Пересчитайте фонари, рации и приёмники и запасите <span class="kv-b">по два комплекта батареек на каждый</span>. Это тот запас, который расходуется незаметно и быстро.</li>
+      <li>Литиевые АА и ААА (не путать с обычными щелочными) хранятся до 15–20 лет и работают на морозе, где щелочные умирают. Дороже, но для фонаря в машине и в рюкзаке берут именно их.</li>
+      <li>Аккумуляторные АА выгодны только вместе с зарядным устройством, которое работает от USB или от 12 В. Иначе это тоже одноразовый запас.</li>
+      <li>Подбирайте технику под батарейки одного типоразмера, насколько получится<span class="why">: разбирать в темноте три вида батареек — лишняя работа.</span></li>
+    </ul>`},
+
+  b_hand: {sev:'info', title:'Медленно, но не кончается',
+    body:`<ul>
+      <li>Радиоприёмник с ручкой и фонарь-«жучок» — не игрушки. <span class="why">Они работают, когда сели все аккумуляторы, и не требуют ничего, кроме руки.</span></li>
+      <li>Реальная отдача: минута кручения — несколько минут света или радио. Зарядить телефон ручкой практически невозможно, не рассчитывайте на это.</li>
+      <li>Садовый солнечный фонарь — это готовая мини-система: панель, аккумулятор и светодиод за копейки. <span class="why">Несколько штук на подоконнике дают ночник в каждой комнате без всякой возни.</span></li>
+      <li>Держите такой набор отдельно от основного<span class="why">, чтобы его нельзя было «временно» разобрать на запчасти.</span></li>
+    </ul>`},
+
+  /* ===================== МАШИНА ===================== */
+  car: {
+    type:'terminal', sev:'action', badge:'Электричество из машины',
+    title:'Сколько можно взять и не остаться без старта',
+    body:`<div class="inline-callout critical"><strong>Не заводите двигатель в гараже — даже с открытыми воротами</strong>
+      Выхлоп содержит угарный газ (CO) — газ без цвета и запаха, который убивает за минуты. Открытые ворота, вентилятор и приоткрытая дверь <span class="kv-b">не спасают.</span>
+      Машина, которая работает для зарядки, должна стоять <span class="kv-b">на улице</span>.
+      <details class="subfold"><summary>Отдельная ловушка: спать в машине с работающим двигателем</summary>
+        <div class="subfold-body">
+          <p>Если выхлопную трубу подпирает сугроб, стена, бордюр или высокая трава, газ идёт под днище и затягивается в салон. Люди засыпают и не просыпаются — это классический зимний сценарий.</p>
+          <p>Перед каждым запуском на стоянке <span class="kv-b">проверьте, что вокруг трубы свободно.</span> Если греетесь в машине — заводите двигатель минут на 10 в час, а не непрерывно, и держите приоткрытым на палец окно с той стороны машины, которая укрыта от ветра.</p>
+          <p>Признаки отравления и что делать — в статье <a href="../block_01_pervaya_pomosh/Отравление.html">«Отравление»</a>.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Не сажайте аккумулятор машины</strong>
+      <p style="margin:0">Машина с севшим аккумулятором — это потеря сразу двух вещей: транспорта и источника энергии. <span class="why">Сама она уже не заведётся, а «прикурить» будет не от кого.</span></p>
+      <p></p>
+      <p style="margin:0">Практическое правило: <span class="kv-b">берите не больше 20–30% заряда</span> — у обычного аккумулятора это 6–10 зарядок телефона — и после этого поездите хотя бы 20–30 минут. <span class="why">На холостых зарядка идёт намного медленнее, и даже поездка не всегда возвращает всё отданное.</span></p></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Сколько реально можно взять</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Гнездо прикуривателя</span> — обычно 10 ампер, то есть около <span class="kv-b">120 Вт</span>. Хватает на телефоны, повербанки, компрессор, маленький инвертор. Больше — вылетит предохранитель.</li>
+      <li><span class="kv-b">Инвертор 300–600 Вт</span> (преобразователь из 12 В машины в привычные 220 В) подключают <span class="kv-b">только клеммами прямо на аккумулятор</span>, толстым проводом и через предохранитель. Через прикуриватель такой инвертор на полную мощность не включайте: сгорит предохранитель или начнёт плавиться проводка.</li>
+      <li><span class="kv-b">Заряжайте по дороге, а не на стоянке.</span> Поездка в магазин — это заодно бесплатная зарядка всех повербанков и станции.</li>
+      <li><span class="kv-b">Обогреватель, чайник и плитку от машины не питают.</span> Автомобильный генератор просто не выдаёт столько.</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion"><summary>Электромобиль и гибрид: розетка на 220 В прямо в машине</summary>
+      <div class="callout-body">
+        <p>Многие электромобили и гибриды умеют отдавать энергию наружу — функция называется V2L (Vehicle-to-Load). В машине для этого есть обычная розетка либо переходник в комплекте.</p>
+        <p>Масштаб другой: батарея электромобиля — это <span class="kv-b">40–80 кВт·ч</span>, то есть в десятки раз больше любой зарядной станции. Такой машины хватает на дом с холодильником на неделю и дольше.</p>
+        <p>Проверьте <span class="kv-b">заранее</span>, есть ли эта функция у вашей машины и где лежит переходник. Искать это в интернете, когда интернета уже нет, поздно.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Второй аккумулятор — правильное решение, если есть время подготовиться</summary>
+      <div class="callout-body">
+        <p>Ставится аккумулятор глубокого разряда (тяговый — рассчитан на то, чтобы его сажали и заряжали заново, в отличие от стартерного) плюс разделительное реле: в движении заряжаются оба, на стоянке потребители сидят только на втором, а стартерный остаётся нетронутым.</p>
+        <p>Это снимает главный риск целиком — сколько бы вы ни потратили, машина всё равно заведётся.</p>
+        <p>Дешёвый вариант той же идеи: возить зарядную станцию и заряжать её в движении от прикуривателя её же автомобильным кабелем. Проводов меньше, эффект почти тот же. <span class="kv-b">Отдельный аккумулятор простым проводом от прикуривателя не заряжайте:</span> его ставят, как сказано выше, через разделительное реле или через зарядное устройство DC-DC (оно само ограничивает ток).</p>
+      </div>
+    </details>
+
+    <div class="inline-callout info"><p>Топливо считайте отдельным ресурсом: бак — это ещё и запас на дорогу.</p></div>
+
+    ${UNITS}`
+  },
+
+  /* ===================== СОЛНЕЧНЫЕ ПАНЕЛИ ===================== */
+  solar: {
+    type:'choice', sev:'action', badge:'Солнечные панели — что реально ждать',
+    title:'Настоящие цифры вместо цифр с коробки',
+    body:`<div class="inline-callout danger"><strong>Панель нельзя выключить</strong>
+      Пока на панель падает свет, на её проводах есть напряжение, даже если она ни к чему не подключена: выключателя у панели нет.
+      <p></p>
+      Перед любой работой с проводкой <span class="kv-b">накройте панель плотной непрозрачной тканью, картоном или одеялом,</span> и только потом разнимайте разъёмы. На постоянном токе искра между контактами не гаснет сама и прожигает разъём и руку.</div>
+
+    <div class="kv-call"><span class="big">350–450</span><span class="cap">ватт-часов в день с панели 100 Вт · ясный летний день</span></div>
+
+    <div class="inline-callout info"><p>Зимой в средних широтах та же панель даёт <span class="kv-b">в 3–5 раз меньше</span>, а в сплошную облачность — 10–25% от ясного дня. Планируйте по худшему месяцу, а не по июлю.</p>
+
+    <p>Практический вывод: <span class="kv-b">100 Вт панели закрывают связь, свет и мелкую зарядку.</span> Холодильник и насос требуют на порядок больше — от 800 Вт панелей и аккумулятора от 5 кВт·ч.</p></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Четыре вещи, которые решают всё</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Контроллер заряда обязателен.</span> Панель, подключённая к аккумулятору напрямую, убьёт его за считанные дни. У зарядной станции контроллер уже внутри — панель включают в её солнечный вход. <span class="why">Контроллер MPPT дороже простого PWM, но даёт на 10–30% больше — и разница максимальна как раз зимой и в облачность.</span> <span class="kv-b">Перед покупкой панели сверьте напряжение:</span> найдите в инструкции станции или контроллера, от скольких до скольких вольт принимает солнечный вход. Цифра Voc (напряжение без нагрузки) на наклейке панели должна быть хотя бы на четверть ниже верхней цифры, а цифра Vmp (рабочее напряжение) — выше нижней, иначе зарядка не начнётся. Voc на морозе растёт, а у двух панелей, соединённых последовательно (плюс одной к минусу другой), обе цифры складываются.</li>
+      <li><span class="kv-b">Тень.</span> Одна затенённая ячейка роняет выработку всей панели, а не своей доли. <span class="why">Ветка, антенна, край крыши, снег, пыль, птичий помёт — всё это стоит вам половины дня.</span></li>
+      <li><span class="kv-b">Угол.</span> Ставьте панель лицом на юг под углом к земле, примерно равным вашей широте (в средней полосе России — 50–55°), зимой — круче, почти вертикально. Крутой угол ещё и сам сбрасывает снег.</li>
+      <li><span class="kv-b">Провод.</span> На низком напряжении потери в тонком длинном проводе могут съесть четверть выработки. Чем толще провод и чем короче трасса, тем больше энергии доходит.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion"><summary>Что сломается первым — и это не панели</summary>
+      <div class="callout-body">
+        <p>Сами панели живут 25 лет и дольше, теряя примерно полпроцента в год. Первыми умирают <span class="kv-b">контроллер, инвертор и аккумулятор</span> — то есть электроника, а не стекло.</p>
+        <p>Поэтому держите запасной контроллер заряда вместе с запасом предохранителей и провода. Он маленький, дешёвый, и без него вся система превращается в кучу железа.</p>
+        <p>Держите панели закреплёнными: сорванная ветром панель разбивается, и починить её уже нельзя. Складные брать удобнее, но у них хрупкие шарниры и разъёмы.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Чего от солнца ждать не надо</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Панелька на корпусе повербанка или фонаря</span> — украшение. Такая панель заряжает устройство неделями и в расчёт не берётся.</p>
+        <p><span class="kv-b">Зарядка через окно.</span> Обычное стекло съедает значительную часть энергии, а стеклопакет с напылением — почти всю. Панель должна быть снаружи.</p>
+        <p><span class="kv-b">Работа в полярную зиму и в долгую пасмурную полосу.</span> Две недели плотных облаков — это две недели почти без выработки. Солнце должно быть не единственным источником, а основным.</p>
+      </div>
+    </details>
+
+    ${UNITS}
+
+    <p class="lead-warn">Сколько панелей под мою задачу?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'Только телефон, фонарь и рация', next:'s_small'},
+      {label:'Свет, роутер, ноутбук и зарядки на семью', next:'s_mid'},
+      {label:'Холодильник, насос, инструмент', next:'s_big'}
+    ]
+  },
+
+  s_small: {sev:'info', title:'Складная панель 20–60 Вт и повербанк',
+    body:`<ul>
+      <li>Даёт 80–250 Вт·ч в летний день — это 3–10 зарядок телефона с учётом потерь.</li>
+      <li>Помещается в рюкзак, ставится на подоконник снаружи, на балкон, на капот.</li>
+      <li>Берите с выходом USB и с контроллером внутри: тогда не нужно ничего собирать, панель втыкается прямо в повербанк.</li>
+      <li>Самый выгодный вариант по деньгам на человека и единственный, который реально уносится с собой при эвакуации.</li>
+    </ul>`},
+
+  s_mid: {sev:'action', title:'200–400 Вт панелей и станция 1–2 кВт·ч',
+    body:`<ul>
+      <li>Летом закрывает свет, роутер, ноутбук, рации и зарядки всей семьи с запасом; зимой — то же, но по очереди и не каждый день.</li>
+      <li>Ставится как стационарно на крышу или стену, так и переносными панелями во дворе, которые вечером убирают.</li>
+      <li>Это тот размер, на котором уже имеет смысл считать потребление по ватт-часам, а не на глаз.</li>
+      <li>Разумный компромисс: жёсткие панели на постоянном месте плюс одна складная на 100 Вт, которую можно взять с собой.</li>
+    </ul>`},
+
+  s_big: {sev:'caution', title:'От 800 Вт панелей и аккумулятора от 5 кВт·ч',
+    body:`<ul>
+      <li>Холодильник съедает 0,8–1,5 кВт·ч в сутки и включается сам, в том числе ночью, поэтому нужен запас на ночь, а не только выработка днём.</li>
+      <li>Насос и инструмент дают высокий пусковой ток: смотрите не на ёмкость, а на выходную мощность инвертора.</li>
+      <li>Это уже не покупка коробки, а сборка системы: панели, контроллер, аккумулятор, инвертор, защита, провод. Считайте помощь электрика частью бюджета.</li>
+      <li>Другой вариант на ту же сумму — генератор плюс средняя станция. <span class="why">Солнце выигрывает вдолгую, генератор — прямо сейчас и в плохую погоду.</span></li>
+    </ul>`},
+
+  /* ===================== ПРИОРИТЕТЫ ПОТРЕБЛЕНИЯ ===================== */
+  budget: {
+    type:'terminal', sev:'info', badge:'Энергии мало — на что тратить в первую очередь',
+    title:'Порядок трат, когда каждый ватт-час на счету',
+    body:`<div class="inline-callout danger"><strong>Не грейте дом газовой плитой, духовкой или мангалом</strong>
+      Это одна из самых частых смертельных ошибок при отключении света. Плита и духовка не рассчитаны на отопление и дают угарный газ (CO) — газ без цвета и запаха, который убивает за минуты.
+      <p></p>
+      Мангал, угольный гриль и походная горелка внутри помещения — то же самое, только быстрее. Грейтесь одеждой в несколько слоёв и одеялами, всей семьёй в одной комнате.</div>
+
+    <span class="section-label">Порядок приоритетов</span>
+    <div class="step-call"><span class="num">1</span><div class="tx"><span class="kv-b">Держите включённой медтехнику</span> и холод для лекарств — всё, от чего зависит чья-то жизнь и здоровье. Заряд одного телефона для звонка 112 не трогайте.</div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><span class="kv-b">Питайте связь.</span> Телефон, рация, радиоприёмник. <span class="why">Информация о том, что происходит и когда дадут свет, меняет все остальные решения.</span></div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><span class="kv-b">Дайте свет каждому.</span> Налобный фонарь на человека тратит копейки энергии и убирает главную бытовую опасность темноты — падения и травмы.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><span class="kv-b">Питайте холодильник, только если энергии хватает на него каждый день:</span> он съедает 0,8–1,5 кВт·ч в сутки — столько же, сколько вмещает вся станция на 1000 Вт·ч, или больше. <span class="kv-b">Не хватает — сначала доешьте скоропортящееся, лишнее раздайте.</span></div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><span class="kv-b">Тратьте остаток на всё прочее:</span> стирку, инструмент, уборку, развлечения.</div></div>
+
+    <div class="duo">
+      <div class="yes"><span class="h">Можно от аккумулятора</span>Свет, телефон, рация, роутер, ноутбук, вентилятор, насос аквариума, паяльник на 12 В, зарядки</div>
+      <div class="no"><span class="h">Нельзя от аккумулятора</span>Чайник, обогреватель, фен, утюг, бойлер, электроплитка, стиральная машина, сварка</div>
+    </div>
+
+    <div class="inline-callout caution"><p>Правило простое: <span class="kv-b">всё, что греет, от аккумулятора не питают.</span> Дело даже не в расходе: чайник просит 2000 Вт разом, и станция с выходом 300–600 Вт его просто не включит.</p>
+    <p>А если включит — полный чайник заберёт 150–200 Вт·ч, то есть пятую часть запаса станции на 1000 Вт·ч за одно кипячение. Кипятите на газовой плите, а нет её — на улице, на горелке или костре.</p></div>
+
+    <details class="inline-callout info accordion"><summary>Как растянуть запас в два-три раза</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Заряжайте всё разом, раз в день.</span> Один сеанс зарядки экономнее, чем десять коротких: инвертор и преобразователи тратят энергию просто на то, что они включены.</p>
+        <p><span class="kv-b">Телефон: включите авиарежим, убавьте яркость до минимума, выключите фоновые приложения.</span> Телефон в этом режиме живёт в 3–5 раз дольше. Выходите на связь по расписанию, о котором договорились с близкими.</p>
+        <p><span class="kv-b">Свет — точечный, а не общий.</span> Налобный фонарь вместо люстры, одна общая комната вместо освещённой квартиры. Заодно это экономит и тепло.</p>
+        <p><span class="kv-b">Не открывайте холодильник</span> и забейте морозилку бутылками с водой: полная морозилка держит холод вдвое дольше полупустой.</p>
+        <p><span class="kv-b">Выньте из розеток всё лишнее.</span> Это и экономия при работе от генератора, и защита от скачка напряжения в момент, когда сеть вернётся.</p>
+      </div>
+    </details>
+
+    <div class="footnote"><p>Что делать со связью — в статье <a href="../block_04_svyaz_orientirovanie/Радиосвязь.html">«Радиосвязь»</a>.</p></div>
+
+    ${UNITS}`
+  },
+
+  /* ===================== СЕТИ НЕ БУДЕТ ГОДАМИ ===================== */
+  forever: {
+    type:'terminal', sev:'caution', badge:'Сети не будет годами — что это меняет',
+    title:'Что доживёт, а что кончится',
+    body:`<div class="inline-callout critical"><strong>Не подходите к оборванным проводам и не снимайте провод с опор</strong>
+      Считайте любой лежащий провод под напряжением, даже если света нет неделями и провод не искрит: ток в линию могут дать снова в любой момент, а увидеть напряжение глазами нельзя.
+      Держитесь сами и держите детей и животных <span class="kv-b">не ближе 10 метров</span> от провода — это чуть больше двух легковых машин, поставленных друг за другом.
+      <details class="subfold"><summary>Как уйти, если провод упал рядом, и чем опасна земля вокруг</summary>
+        <div class="subfold-body">
+          <p>Земля вокруг упавшего провода тоже под напряжением, и оно спадает кругами. Шаг обычной длины ставит ваши ноги в два разных круга — и ток пойдёт через тело. Это называется шаговым напряжением.</p>
+          <p><span class="kv-b">Уходите шаркающим шагом:</span> ступни вместе, не отрывая подошв от земли, мелкими скользящими движениями, пока не отойдёте на 10 метров. Не бегите и не делайте широких шагов.</p>
+          <p>Шаркающим шагом не пройти (кочки, камни, ступени) — <span class="kv-b">стойте на месте, ноги вместе, и звоните <a href="tel:112">112</a>.</span> <span class="why">Прыгать нельзя: можно упасть, а упавший касается земли руками и телом в разных точках — ток пройдёт через него.</span></p>
+          <p>Если провод лёг на машину, в которой вы сидите, — <span class="kv-b">оставайтесь внутри</span> и не касайтесь металла. Выходить можно только при пожаре: прыжком, обеими ногами сразу, не касаясь одновременно машины и земли, дальше — шаркающим шагом.</p>
+          <p>Не трогайте человека, который лежит в контакте с проводом, — ни руками, ни в перчатках, ни палкой: даже дерево и ткань проводят ток, если чуть отсырели. Вызывайте спасателей по <a href="tel:112">112</a>. Что делать после того, как питание снято, — в статье <a href="../block_01_pervaya_pomosh/Электротравма.html">«Электротравма»</a>.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Сроки жизни того, что у вас есть</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Солнечные панели</span> — 25 лет и дольше. Единственное, что действительно долгоиграющее.</li>
+      <li><span class="kv-b">LiFePO4 (зарядная станция)</span> — 8–15 лет и 2000–6000 циклов.</li>
+      <li><span class="kv-b">Литий-ионный (повербанк, ноутбук, шуруповёрт)</span> — 3–5 лет, и это <span class="hl-caution">срок с даты выпуска, а не с начала использования.</span> Лежащий в запасе повербанк стареет сам.</li>
+      <li><span class="kv-b">Свинцовый аккумулятор</span> — 3–5 лет, при глубоких разрядах меньше года.</li>
+      <li><span class="kv-b">Щелочные батарейки</span> — 5–10 лет в упаковке, <span class="kv-b">литиевые АА</span> — до 15–20 лет.</li>
+      <li><span class="kv-b">Контроллер заряда и инвертор</span> (то, что управляет зарядкой и делает из 12 В привычные 220 В) — 5–10 лет, и ломаются они раньше всего остального.</li>
+    </ul>
+
+    <p class="lead-warn">Вывод: единственный возобновляемый источник в быту — солнце. Всё остальное расходуется.</p></div></details>
+
+    <details class="inline-callout info accordion"><summary>Что держать в запасе, чтобы система пережила поломку</summary>
+      <div class="callout-body">
+        <p>Запасной контроллер заряда, набор предохранителей на разные токи, метры провода разного сечения, клеммы и наконечники, изолента и термоусадка, мультиметр с запасом батареек к нему.</p>
+        <p>Паяльник берите на 12 В или газовый: сетевой в этом сценарии бесполезен. Что ещё положить в набор — в статье <a href="Инструменты.html">«Инструменты»</a>.</p>
+        <p><span class="kv-b">Держите систему на 12 вольтах там, где можно.</span> Почти вся автомобильная и туристическая техника работает от 12 В напрямую, а каждое преобразование в 220 В теряет 10–20% энергии впустую.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Когда электричества не станет совсем</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Свет.</span> Свечи, масляные лампы и жировые светильники. Это возврат к открытому огню: никогда не оставляйте их без присмотра, не ставьте у постели и у занавесок, не давайте детям.</p>
+        <p><span class="kv-b">Информация.</span> Всё, что вы держите в телефоне, исчезнет вместе с ним. Распечатайте на бумаге заранее: документы, контакты, карты, схемы, дозировки лекарств. Храните распечатки в одном плотном пакете с застёжкой — так они не промокнут и найдутся в темноте.</p>
+        <p><span class="kv-b">Связь.</span> Радиоприёмник с ручкой ловит эфир, когда не работает вообще ничего. Частоты выпишите на бумагу — см. статью <a href="../block_04_svyaz_orientirovanie/Радиосвязь.html">«Радиосвязь»</a>.</p>
+        <p><span class="kv-b">Холод.</span> Погреб, северная сторона, зимой улица, летом испарительное охлаждение мокрой тканью. Как сохранять еду без холодильника — в статье <a href="Консервация.html">«Консервация»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion offgrid"><summary>Если купить негде и денег нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Садовые солнечные фонари.</span> Внутри каждого — панель, аккумулятор и светодиод. Пять-шесть штук на подоконнике снаружи дают свет в каждой комнате без единого провода, и это самое дешёвое электричество из существующих.</p>
+        <p><span class="kv-b">Аккумуляторы от шуруповёрта.</span> Батарея на 18 В плюс копеечный понижающий модуль с USB — это зарядка для одного-трёх телефонов. <span class="why">Заряжается штатной зарядкой, когда сеть или генератор появятся.</span> <span class="kv-b">Не сажайте батарею до конца:</span> есть на ней индикатор заряда — отключайте модуль на последнем делении; индикатора нет — берите от батареи на 2 А·ч (цифра на её корпусе) одну зарядку телефона, на 4–5 А·ч — две. <span class="why">Модуль сам не остановится и посадит батарею в ноль: защита от этого у многих батарей стоит не в самой батарее, а в шуруповёрте. Посаженная в ноль батарея портится, и запас пропадает.</span></p>
+        <p><span class="kv-b">Велосипедное динамо.</span> Даёт около 3 Вт — свет и очень медленную зарядку. Работает ровно столько, сколько крутятся педали.</p>
+        <p><span class="kv-b">Автомобильный аккумулятор</span> из любой машины, которая стоит без дела, плюс инвертор — самый доступный крупный запас энергии. Помните, что после этого машина не заведётся. Инвертор подключайте толстым проводом и через предохранитель у плюсовой клеммы.</p>
+        <p><span class="hl-danger">Чего делать не надо: разбирать ноутбучные батареи на отдельные ячейки.</span> Ячейка 18650 при коротком замыкании загорается мгновенно, а инструмента и защиты у вас нет. Выигрыш не стоит пожара в доме, где нет ни воды под напором, ни пожарных.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== КРАТКИЙ ЧЕК-ЛИСТ (подготовка) ===================== */
+  prep: {
+    type:'choice', sev:'info', badge:'Краткий чек-лист',
+    title:'Что купить и где это держать',
+    body:`<div class="inline-callout critical"><strong>Датчик угарного газа — единственное, что нельзя ничем заменить</strong>
+      Купите датчик угарного газа (CO) <span class="kv-b">на батарейках</span> (не в розетку — в розетке не будет тока ровно тогда, когда он нужен): по одному на этаж и обязательно рядом со спальнями.
+      Угарный газ не пахнет и не раздражает — без датчика вы узнаете о нём, только когда уже не сможете встать.
+      <details class="subfold"><summary>Что ещё нельзя добыть или починить потом</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Топливо.</span> Заправки без электричества не работают: колонки качают насосами. Заполните бак и канистры заранее, а не по новостям.</p>
+          <p><span class="kv-b">Перекидной рубильник</span> (переключатель, который физически не даёт сети и генератору работать одновременно) для генератора ставит электрик, и это работа на несколько часов. В темноте её никто не сделает, а без него генератор питает только то, что включено удлинителем в его собственные розетки, — в домашнюю розетку генератор не включают никогда.</p>
+          <p><span class="kv-b">Запущенный хотя бы раз генератор.</span> Новый, ни разу не проверенный, очень часто не заводится с первого раза. Разбираться в этом при свете фонаря — худший из возможных сценариев.</p>
+          <p><span class="kv-b">Бумажные копии.</span> Всё, что лежит в телефоне, исчезает вместе с телефоном.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion"><summary>Базовый уровень — что нужно каждому, даже в квартире</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Налобный фонарь на каждого человека плюс два комплекта батареек к каждому фонарю.</li>
+          <li>Повербанк 20 000–30 000 мА·ч на каждого человека, заряженный на 40–60%.</li>
+          <li>Кабели под все ваши устройства и переходники — проверьте, что они физически подходят.</li>
+          <li>Радиоприёмник на батарейках или с ручкой.</li>
+          <li>Датчик угарного газа на батарейках.</li>
+          <li>Спички и зажигалки в непромокаемой упаковке.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Средний уровень — семья на несколько дней автономии</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Зарядная станция на 500–1000 Вт·ч, обязательно со входом для солнечной панели. Тип ячеек — LiFePO4 (литий-железо-фосфат): он держит в несколько раз больше циклов, чем обычный литий-ионный, и почти не горит.</li>
+          <li>Складная солнечная панель 100–200 Вт под солнечный вход станции — напряжение сверьте по инструкции станции.</li>
+          <li>Уличный удлинитель с целой изоляцией и запас предохранителей.</li>
+          <li>Бесперебойник (ИБП) на газовый котёл, если он у вас есть.</li>
+          <li>Автомобильный инвертор (преобразователь 12 В в 220 В) на 300–600 Вт с проводами под клеммы аккумулятора и предохранителем на плюсовом проводе.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Высокий уровень — дом, холодильник, насос, инструмент</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Инверторный генератор 2–3 кВт и запас топлива с расчётом расхода на сутки работы.</li>
+          <li>Перекидной рубильник (реверсивный переключатель), поставленный электриком.</li>
+          <li>Расходники к генератору: масло, свеча, воздушный фильтр, пусковой шнур, стабилизатор топлива.</li>
+          <li>Стационарные панели от 800 Вт, контроллер заряда типа MPPT (умный, даёт на 10–30% больше простого PWM), аккумулятор от 5 кВт·ч и запасной контроллер.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Дом: что выбрать и проверить, пока светло</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Место для генератора.</span> Выберите его заранее: ровная площадка не ближе 6 метров от стены, выхлопом в сторону от ваших и соседских окон, под открытым с боков навесом. Проверьте, хватает ли длины удлинителя.</p>
+        <p><span class="kv-b">Список зависимостей.</span> Пройдите по дому и выпишите всё, что перестанет работать: насос, котёл, ворота, домофон, канализационный насос, кондиционер, лифт, автополив.</p>
+        <p><span class="kv-b">Вводный автомат.</span> Найдите его и научитесь выключать. Это нужно и перед подключением генератора, и чтобы техника не сгорела при возврате напряжения.</p>
+        <p><span class="kv-b">Ручной расцепитель ворот и рольставней.</span> Найдите и попробуйте прямо сейчас, а не когда машина заперта внутри.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Навыки и цифры, которые надо знать до, а не после</summary>
+      <div class="callout-body">
+        <p>Запустите генератор и дайте ему поработать час под нагрузкой. Дальше запускайте его раз в 3 месяца минут на 20 — это сохранит его работоспособным.</p>
+        <p>Научитесь считать ватт-часы: <span class="kv-b">ватты прибора × часы работы</span>. Без этой арифметики покупка любого аккумулятора превращается в лотерею.</p>
+        <p>Выпишите на бумагу потребление каждого жизненно важного прибора — цифра есть на табличке сзади. Повесьте список рядом со щитком.</p>
+        <p>Соедините панель со станцией (или с контроллером и аккумулятором) один раз при свете, а потом разберите. Второй раз в темноте это делается уже руками, а не по инструкции.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Бумаги и договорённости</summary>
+      <div class="callout-body">
+        <p>Телефон аварийной службы энергетиков и номер вашего участка — на бумаге на холодильнике, а не в контактах телефона.</p>
+        <p>Если дома человек с электрозависимой медтехникой — подпишитесь у своей сетевой компании на уведомления о плановых отключениях (на её сайте или по телефону).</p>
+        <p>Договоритесь заранее, к кому вы переедете, если света не будет неделю, и кто переедет к вам. Решать это в темноте и на нервах — плохая идея.</p>
+        <p>Держите бумажную копию инструкций к генератору и станции: PDF в телефоне читается, только пока телефон жив.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые и животные — то, что забывают чаще всего</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Детям</span> — ночник на батарейках у кровати и свой маленький фонарик в руки. С ними темнота пугает меньше.</p>
+        <p><span class="kv-b">Пожилым</span> — фонарь на прикроватной тумбочке и подсветка пути в туалет. Падение в темноте для них опаснее самого отключения.</p>
+        <p><span class="kv-b">Животным</span> — компрессор для аквариума на батарейках; химические грелки для рептилий и грызунов, которых держат в тепле; ручной дубликат для электрических дверец и кормушек.</p>
+        <p>Проверьте, что фонарём и повербанком умеет пользоваться каждый в доме, а не только тот, кто их купил.</p>
+      </div>
+    </details>
+
+    ${UNITS}
+
+    <p class="lead-warn opts-q">Что делать, если это надолго?</p>`,
+    options:[
+      {label:'Сети не будет годами — что это меняет?', next:'forever'}
+    ]
+  }
+};
+
+/* Подписи левой шкалы шагов. Пункты аккордеона-списка (g_inv, b_bank, s_small и т.д.)
+   сюда не входят намеренно: аккордеон разворачивается внутри карточки
+   и в историю шагов не попадает. Подписи короткие — правило Г-8. */
+const RAIL_LABELS = {
+  start:'Электричество',
+  prep:'Чек-лист',
+  gen:'Генератор',
+  med:'Медтехника',
+  battery:'Аккумуляторы',
+  car:'Машина',
+  solar:'Солнце',
+  budget:'Приоритеты',
+  forever:'Надолго'
+};
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА. Поиск на главной ведёт на «…/Статья.html#узел»
+   и статья открывается сразу на нужной карточке. Неизвестный или пустой якорь
+   молча даёт старт — сломанная ссылка не оставляет читателя с пустым экраном.
+   Переменная называется trail, а не history: имя history перекрывает window.history.
+   Внимание: имя ключа в STEPS становится частью публичного адреса —
+   переименование ключа молча ломает внешние ссылки. */
+/* Пункт аккордеон-списка (g_*, b_*, s_*) своей карточкой не открывается: плашки у него нет,
+   и отдельным экраном он рисовался с «undefined» над заголовком (находка чата 0 прогона 1.0).
+   Глубокая ссылка на пункт ведёт на карточку-хозяина, а сам пункт раскрывается на месте —
+   openPendingItem() в конце render(). Адрес пункта остаётся рабочим, дерево не меняется. */
+let pendingItem = '';
+function accHost(id){
+  for(const k in STEPS){
+    const s = STEPS[k];
+    if(s.optionsMode === 'accordion' && (s.options || []).some(o => o.next === id)) return k;
+  }
+  return '';
+}
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  if(!id || id === 'start' || !STEPS[id]) return '';
+  var host = accHost(id);
+  if(host){ pendingItem = id; return host; }
+  return id;
+}
+function openPendingItem(){
+  if(!pendingItem) return;
+  const id = pendingItem; pendingItem = '';
+  const step = STEPS[trail[trail.length-1]];
+  if(!step || step.optionsMode !== 'accordion') return;
+  const idx = step.options.findIndex(o => o.next === id);
+  const item = document.querySelectorAll('#panel .acc-list > .acc-item')[idx];
+  if(item && !item.classList.contains('open')) toggleAccordionItem(item);
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31).
+   Режется вместе с trail везде, где маршрут пересобирается: здесь, в hashchange,
+   на шаге шкалы и в «Начать заново» — иначе индексы разъедутся. */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (N-38) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   addListener — запасной путь для Safari до 14-й версии, где у MediaQueryList нет
+   addEventListener и вызов без проверки ронял бы весь скрипт статьи (T-44). */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и пункты аккордеон-списка
+   касание не перехватывают. Раскрывашек в строке в этой статье нет.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует его — страница летела бы к новой карточке около 0,4 с. Помощник
+   гасит smooth инлайновым стилем на время одного прыжка и возвращает как было. Строка
+   void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior.
+   Имя 'instant' не годится — браузер, который его не знает, молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+/* Переход вперёд ставит страницу к верху новой карточки: на телефоне — к верху карточки минус 8,
+   на широком экране — к верху страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* scroll:true — переход по нажатию; без прокрутки новая карточка открывалась бы с середины,
+   там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+  openPendingItem();
+}
+
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id){ openPendingItem(); return; }
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора (и кнопка подготовки N-23 — у неё тоже data-next), по которой
+   ушли на карточку id. Только среди видимых элементов; двух опор на один адрес разводит near.
+   Аккордеон-список опорой не бывает: он раскрывается на месте, возврата с него нет. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ (T-31): страница встаёт к той опоре, по которой читатель ушёл, примерно
+   на треть экрана сверху, но не выше верха карточки. Обе кнопки «Назад» — в .panel-actions
+   и в панели телефона — ведут сюда. */
+function goBack(){
+  if(trail.length < 2) return;
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree. Через него вставлена плашка источников.
+     В .body не заворачивается (T-14 здесь не применялась), поэтому правила .src-fold
+     написаны от .panel. */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:112">Позвонить 112${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы. Кнопка службы рисуется по полю tel:true — там, где
+   карточка сама велит вызывать помощь; на остальных место под неё держится (CSS), чтобы
+   «Назад» стояла на одном месте. На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:112">Позвонить 112${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

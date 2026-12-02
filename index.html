@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОВЧЕГ — автономная система поддержки</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  @media (min-width:921px){ html{overflow-y:scroll;} }
+  .stage{max-width:1160px;margin:0 auto;padding:28px 20px 60px;position:relative;z-index:1;}
+
+  /* ===== рама панели (сигнатурный элемент только на главной) ===== */
+  .ark-frame{
+    position:relative;
+    border:1px solid var(--line-bright);
+    border-radius:22px;
+    background:
+      linear-gradient(180deg, rgba(var(--t-light-rgb),.02), rgba(var(--t-shade-rgb),.15)),
+      var(--bg-2);
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(var(--t-light-rgb),.02);
+    padding:30px clamp(16px,3vw,40px) 36px;
+    overflow:hidden;
+  }
+  .ark-frame::before{
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;
+    background:radial-gradient(ellipse 700px 300px at 15% 0%, rgba(var(--t-accent-rgb),.06), transparent 60%);
+  }
+  .bolt{
+    position:absolute;width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--t-bolt-hi), var(--t-bolt-lo) 70%);
+    box-shadow:0 0 0 1px rgba(var(--t-shade-rgb),.5), 0 1px 1px rgba(var(--t-light-rgb),.08);
+    z-index:2;
+  }
+  .bolt.tl{top:14px;left:14px;} .bolt.tr{top:14px;right:14px;}
+  .bolt.bl{bottom:14px;left:14px;} .bolt.br{bottom:14px;right:14px;}
+
+  /* ===== телефон: панель во весь экран (решение владельца 28.09.2026, вариант «В») =====
+     До 560 px (телефон вертикально) рамы нет. Было: 20 px зазора вокруг рамы и ещё 16 px внутри —
+     37 px пустоты с каждой стороны, почти пятая часть ширины айфона 390 px. Стало: фон панели — весь
+     экран, поле по бокам 4% ширины экрана (390 px → 15,6 px), и пропорции одни на любом телефоне.
+     Сверху и снизу — прежние отступы рамы изнутри, 30 и 36 px; зазор 60 px под рамой снят вместе с ней.
+     Заклёпки остаются в углах страницы: от подвала до нижних те же 13 px, что были в раме.
+     Шире 560 px (телефон боком, планшет, ПК) — рама как была. */
+  @media (max-width:560px){
+    .stage{padding:0;}
+    .ark-frame{border:0;border-radius:0;box-shadow:none;padding:30px 4vw 36px;}
+    .ark-frame::before{border-radius:0;}
+  }
+
+  /* ===== header ===== */
+  .ark-header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+    flex-wrap:wrap;position:relative;z-index:1;
+  }
+  .brand{display:flex;align-items:center;gap:16px;}
+  .brand .emblem{
+    width:62px;height:62px;border-radius:50%;
+    border:1px solid var(--line-bright);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--accent);flex:none;
+    background:radial-gradient(circle at 50% 40%, rgba(var(--t-accent-rgb),.08), transparent 70%);
+  }
+  .brand .emblem svg{width:34px;height:34px;}
+  .brand h1{font-size:clamp(30px,4.2vw,42px);letter-spacing:.04em;line-height:1;color:var(--ink);}
+  .brand .sub{margin-top:7px;font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;}
+  .brand .ver{margin-top:3px;font-size:10.5px;color:var(--ink-dim);font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+
+  .status-box{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 18px;
+    background:var(--paper);
+    min-width:280px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.03em;
+  }
+  /* таблица версий внутри плашки (префикс sb-): строки на display:table — колонки выравниваются
+     сами по самому длинному слову, ширины нигде не заданы числом */
+  .sb-grid{display:table;width:100%;}
+  .sb-row{display:table-row;}
+  .sb-c{display:table-cell;padding:3px 0 3px 18px;white-space:nowrap;color:var(--ink);font-weight:500;}
+  .sb-c:first-child{padding-left:0;color:var(--ink-soft);font-weight:400;}
+  .sb-c.sb-next{color:var(--ink-soft);font-weight:400;text-align:right;}   /* правая колонка — по правому краю плашки, как значения в прежней редакции */
+  .sb-c.sb-warn{color:var(--caution);}
+  .sb-head .sb-c{padding-bottom:7px;border-bottom:1px solid var(--line);}
+  .sb-head + .sb-row .sb-c{padding-top:8px;}
+  .status-box .ecg{margin-top:10px;height:34px;}
+  .status-box .ecg path{
+    fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:340; stroke-dashoffset:340;
+    animation:ecg-draw 3.2s linear infinite;
+    filter:drop-shadow(0 0 3px rgba(var(--t-accent-rgb),.5));
+  }
+  @keyframes ecg-draw{
+    0%{stroke-dashoffset:340;}
+    55%{stroke-dashoffset:0;}
+    100%{stroke-dashoffset:-340;}
+  }
+
+  /* ===== hero grid (6 блоков) ===== */
+  .swap-zone{display:flex;flex-direction:column;}
+  .hero-section{order:1;}
+  .search-section{order:2;}
+  @media (max-width:920px){
+    .hero-section{order:2;}
+    .search-section{order:1;margin-bottom:6px;}
+    .status-box{display:none;} /* плашка версий — только для широкого экрана: на телефоне сдвигала карточки за экран (06.09.2026); на телефоне её быть не должно — решение владельца 17.09.2026 */
+  }
+
+  .eyebrow-row{
+    display:flex;align-items:center;gap:10px;margin:34px 0 16px;color:var(--ink-dim);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    position:relative;z-index:1;
+  }
+  .eyebrow-row::after{content:"";flex:1;height:1px;background:var(--line);}
+  .eyebrow-row.center{justify-content:center;}
+  .eyebrow-row.center::before{content:"";flex:1;height:1px;background:var(--line);}
+
+  .hero-row{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;
+    position:relative;z-index:1;
+  }
+  @media (max-width:920px){ .hero-row{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:560px){ .hero-row{grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+  .hero-card{
+    position:relative;
+    display:block;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .hero-card:hover,.hero-slot:hover .hero-card{border-color:var(--accent-dim);transform:translateY(-2px);box-shadow:var(--glow);}
+  .hero-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+  .hero-card .ic{position:relative;display:block;aspect-ratio:237/293;overflow:hidden;}
+  .hero-card .ic img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .25s ease, filter .25s ease;
+  }
+  .hero-card:hover .ic img,.hero-slot:hover .hero-card .ic img{transform:scale(1.035);filter:brightness(1.05);}
+
+  .hero-card .scrim{
+    position:absolute;left:0;right:0;top:0;height:48%;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg, rgba(var(--t-scrim-rgb),.85) 0%, rgba(var(--t-scrim-rgb),.35) 55%, rgba(var(--t-scrim-rgb),0) 100%);
+  }
+  .hero-card .rivet{
+    position:absolute;width:6px;height:6px;border-radius:50%;z-index:2;
+    background:radial-gradient(circle at 35% 30%, var(--t-bolt-hi), var(--t-bolt-lo) 70%);
+    box-shadow:0 0 0 1px rgba(var(--t-shade-rgb),.5);
+  }
+  .hero-card .rivet.tl{top:9px;left:9px;} .hero-card .rivet.br{bottom:9px;right:9px;}
+
+  /* Название карточки не шире карточки (28.09.2026). Самое длинное слово, «ОРИЕНТИРОВАНИЕ», при 15,5 px
+     занимает 124 px и в узкую карточку не влезало: край карточки срезал его на телефонах 320–360 px
+     и на ПК в окне 921–1000 px. Шрифт названия — меньшее из 15,5 px и 11,8% ширины подписи (cqi — доля
+     ширины .cap, поэтому .cap объявлена контейнером): где слово влезает, шрифт прежний. 11,8 — с запасом
+     на разницу отрисовки в браузерах (замер: 8,0–8,3 px ширины слова на 1 px шрифта). Браузер без cqi
+     (iOS до 16) вторую запись font-size пропустит и оставит 15,5 px, как было. */
+  .hero-card .cap{position:absolute;top:12px;left:14px;right:14px;z-index:2;container-type:inline-size;}
+  .hero-card .cap .num{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+    color:var(--ink-soft);letter-spacing:.05em;text-shadow:0 1px 3px rgba(var(--t-shade-rgb),.9);
+  }
+  .hero-card .cap h3{
+    font-size:15.5px;font-size:min(15.5px, 11.8cqi);line-height:1.2;letter-spacing:.02em;color:var(--ink);
+    margin:4px 0 0;text-shadow:0 1px 4px rgba(var(--t-shade-rgb),.9), 0 3px 12px rgba(var(--t-shade-rgb),.6);
+  }
+
+  .hero-card.inactive{opacity:.55;cursor:default;}
+  .hero-card.inactive:hover{transform:none;border-color:var(--line);box-shadow:none;}
+  .hero-card.inactive .ic img{filter:grayscale(1);}
+
+  /* ===== выбор карточки раздела (N-36, префикс hp-) =====
+     .hero-slot — обёртка карточки (ячейка сетки), в ней сама карточка и кнопка выбора;
+     кнопка — сосед ссылки, а не потомок: кнопка внутри ссылки недопустима. */
+  .hero-slot{position:relative;min-width:0;}
+  .hero-slot .hero-card{height:100%;}
+  .hp-btn{
+    position:absolute;left:8px;bottom:8px;z-index:3;
+    width:28px;height:28px;padding:0;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--paper);border:1px solid var(--line-bright);color:var(--ink-soft);
+    cursor:pointer;opacity:.85;
+    transition:opacity .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .hp-btn svg{width:14px;height:14px;}
+  .hero-slot:hover .hp-btn{transform:translateY(-2px);}
+  .hp-btn:hover,.hp-btn:focus-visible,.hero-slot.hp-open .hp-btn{color:var(--accent);border-color:var(--accent-dim);opacity:1;}
+  .hp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @media (hover:hover){
+    .hp-btn{opacity:0;}
+    .hero-slot:hover .hp-btn,.hero-slot.hp-open .hp-btn,.hp-btn:focus-visible{opacity:1;}
+  }
+  /* Поле нажатия 44 px на сенсорном экране (09.11.2026): кружок 28 px пальцем ловился не с первого раза.
+     Кружок прежний — под него нарисован круг-подсказка на картинке 06; вокруг него невидимый слой 44×44.
+     ПК с мышью не задет. Тот же приём, что в теме «М.Г.» (themes.css), теперь для всех видов. */
+  @media (hover:none){
+    .hp-btn::after{content:"";position:absolute;top:calc(50% - 22px);left:calc(50% - 22px);width:44px;height:44px;}
+  }
+  .hero-slot.hp-open .hero-card{border-color:var(--accent-dim);box-shadow:var(--glow);}
+
+  .hp-strip{
+    --hp-w:86px;   /* ширина миниатюры; от неё же считается запас высоты у .hp-thumbs */
+    margin-top:12px;padding:12px 14px 8px;position:relative;z-index:1;
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    scroll-margin-bottom:20px;   /* докрутка к полосе оставляет под ней зазор, а не ставит её впритык к краю экрана */
+  }
+  /* Полоса открывается ПОД РЯДОМ той карточки, у которой нажали кнопку, а не под всеми карточками:
+     на телефоне рядов три, и полоса под последним уводила с экрана саму карточку, которую меняют.
+     Скрипт переносит полосу внутрь .hero-row последним ребёнком, ряд она занимает целиком.
+     Место задаёт order: у карточек он равен их номеру 1…6, у полосы — номеру ПОСЛЕДНЕЙ карточки
+     в ряду открытого раздела (раздел записан в data-hp на .hero-row). При равном order раньше идёт
+     тот, кто раньше в разметке, поэтому полоса встаёт сразу за этой карточкой.
+     Числа повторяют число колонок из медиа-запросов .hero-row выше: меняется сетка — менять и здесь. */
+  .hero-slot:nth-child(1){order:1;} .hero-slot:nth-child(2){order:2;} .hero-slot:nth-child(3){order:3;}
+  .hero-slot:nth-child(4){order:4;} .hero-slot:nth-child(5){order:5;} .hero-slot:nth-child(6){order:6;}
+  .hero-row > .hp-strip{order:6;grid-column:1 / -1;margin-top:0;}
+  @media (max-width:920px){   /* три карточки в ряд: 01–03 и 04–06 */
+    .hero-row[data-hp="01"] > .hp-strip,.hero-row[data-hp="02"] > .hp-strip,.hero-row[data-hp="03"] > .hp-strip{order:3;}
+  }
+  @media (max-width:560px){   /* две карточки в ряд: 01–02, 03–04, 05–06 */
+    .hero-row[data-hp="01"] > .hp-strip,.hero-row[data-hp="02"] > .hp-strip{order:2;}
+    .hero-row[data-hp="03"] > .hp-strip,.hero-row[data-hp="04"] > .hp-strip{order:4;}
+  }
+  .hp-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .hp-title{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-dim);
+  }
+  .hp-close{
+    margin-left:auto;width:26px;height:26px;padding:0;border-radius:50%;flex:none;
+    background:none;border:1px solid var(--line);color:var(--ink-soft);cursor:pointer;
+    font:18px/1 'IBM Plex Mono',monospace;
+  }
+  .hp-close:hover,.hp-close:focus-visible{color:var(--ink);border-color:var(--line-bright);}
+  .hp-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* крестик полосы: кружок 26 px прежний, поле нажатия 44 px на сенсорном экране (09.11.2026) */
+  @media (hover:none){
+    .hp-close{position:relative;}
+    .hp-close::after{content:"";position:absolute;top:calc(50% - 22px);left:calc(50% - 22px);width:44px;height:44px;}
+  }
+  /* min-height — запас под ряд миниатюр (высота миниатюры + нижний отступ). Миниатюры подгружаются
+     ПОСЛЕ открытия полосы; без запаса страница докручивалась к ещё пустой полосе, и картинки
+     оставались под краем экрана — на телефоне было видно 38% полосы (17.09.2026). */
+  .hp-thumbs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;
+    min-height:calc(var(--hp-w) * 293 / 237 + 6px);}
+  .hp-thumb{
+    flex:none;width:var(--hp-w);aspect-ratio:237/293;padding:0;overflow:hidden;
+    border-radius:9px;border:1px solid var(--line);background:var(--bg-2);cursor:pointer;
+    scroll-snap-align:start;transition:border-color .15s ease, transform .15s ease;
+  }
+  .hp-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .hp-thumb:hover{border-color:var(--accent-dim);transform:translateY(-2px);}
+  .hp-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .hp-thumb.is-on{border-color:var(--accent);box-shadow:var(--glow);}
+  .hp-empty{font-size:13px;color:var(--ink-dim);padding:4px 0 8px;}
+
+  /* ===== полоса прокрутки на устройствах с мышью =====
+     Системная полоса Windows — белая дорожка, серый бегунок, стрелки по краям — выбивалась из тёмной
+     темы. Здесь она заменена бегунком в цветах сайта: дорожки и стрелок нет, как на телефоне.
+     Видимый бегунок 6 px, а зона захвата мышью — все 14: прозрачная рамка у бегунка.
+     На сенсорных экранах правило не действует: там полоса накладная и места не занимает.
+     Два адреса: ряд миниатюр и выпадающий список поиска. Цвета — только токенами. */
+  @media (hover:hover) and (pointer:fine){
+    .hp-thumbs{min-height:calc(var(--hp-w) * 293 / 237 + 6px + 14px);}   /* + место под полосу: высота не прыгает, когда она появляется */
+    .hp-thumbs::-webkit-scrollbar,.search-results::-webkit-scrollbar{width:14px;height:14px;}
+    .hp-thumbs::-webkit-scrollbar-track,.search-results::-webkit-scrollbar-track,
+    .hp-thumbs::-webkit-scrollbar-corner,.search-results::-webkit-scrollbar-corner{background:transparent;}
+    .hp-thumbs::-webkit-scrollbar-button,.search-results::-webkit-scrollbar-button{display:none;width:0;height:0;}
+    .hp-thumbs::-webkit-scrollbar-thumb,.search-results::-webkit-scrollbar-thumb{
+      background-color:var(--line-bright);border:4px solid transparent;border-radius:7px;background-clip:padding-box;
+    }
+    .hp-thumbs::-webkit-scrollbar-thumb:hover,.search-results::-webkit-scrollbar-thumb:hover{background-color:var(--ink-dim);}
+    .hp-thumbs::-webkit-scrollbar-thumb:active,.search-results::-webkit-scrollbar-thumb:active{background-color:var(--ink-soft);}
+    /* Firefox псевдоэлементов ::-webkit-scrollbar не знает — ему стандартные свойства. Chrome и Safari
+       в этот блок не заходят: у них стандартные свойства отключили бы правила выше. */
+    @supports not selector(::-webkit-scrollbar){
+      .hp-thumbs,.search-results{scrollbar-width:thin;scrollbar-color:var(--line-bright) transparent;}
+    }
+  }
+
+  /* ===== поиск по разделам (заменяет прежний превью-список чипов) ===== */
+  .search-wrap{position:relative;margin:14px auto 0;max-width:560px;}
+  .search-box{
+    display:flex;align-items:center;gap:12px;
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:14px 18px;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-box:focus-within{border-color:var(--accent-dim);box-shadow:var(--glow);}
+  .search-box svg{width:18px;height:18px;color:var(--ink-soft);flex:none;}
+  .search-box:focus-within svg{color:var(--accent);}
+  .search-box input{
+    flex:1;min-width:0;background:none;border:none;outline:none;
+    color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;
+  }
+  .search-box input::placeholder{color:var(--ink-dim);}
+  .search-results{
+    position:absolute;z-index:50;
+    background:var(--paper);border:1px solid var(--line-bright);border-radius:12px;
+    box-shadow:var(--shadow);
+    display:none;max-height:300px;overflow-y:auto;
+  }
+  .search-results.open{display:block;}
+  .search-result{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;text-decoration:none;color:var(--ink);font-size:14px;
+    border-bottom:1px solid var(--line);transition:background .12s ease;
+  }
+  .search-result:last-child{border-bottom:none;}
+  .search-result:hover, .search-result.active{background:var(--panel-2);}
+  .search-result .sr-block{
+    flex:none;width:22px;height:22px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--bg-2);color:var(--accent);
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.02em;
+  }
+  /* строка результата двухэтажная: название, под ним — тема-родитель, если запись
+     ведёт не в тему, а в её карточку по якорю (N-25). */
+  .search-result .sr-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .search-result .sr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .search-result .sr-title mark{background:none;color:var(--accent);font-weight:600;}
+  .search-result .sr-parent{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.02em;
+    color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .search-result .sr-hub{margin-left:auto;flex:none;color:var(--ink-dim);font-size:10.5px;
+    font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;}
+  /* N-41 · метка незаконченной темы. Тема в поиске есть и открывается, но за ссылкой
+     пока страница-заглушка. Красная точка + слово, чтобы решение было принято ДО нажатия. */
+  .search-result .sr-soon{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;
+    color:var(--ink-dim);font-family:'IBM Plex Mono',monospace;font-size:10px;
+    text-transform:uppercase;letter-spacing:.04em;}
+  .search-result .sr-soon::before{content:'';width:7px;height:7px;border-radius:50%;
+    background:var(--danger);flex:none;}
+  /* «в процессе» (15.11.2026): статья есть, но закрыта заглушкой — точка жёлтая, а не красная */
+  .search-result .sr-soon.sr-wip::before{background:var(--caution);}
+  .search-empty{padding:16px;color:var(--ink-soft);font-size:13.5px;text-align:center;}
+
+  /* ===== footer bar ===== */
+  .ark-footer{
+    margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.05em;
+    color:var(--ink-dim);text-transform:uppercase;position:relative;z-index:1;
+  }
+
+/* ===== Кнопка «Оформление» и её список (этап Б1 тем оформления, 30.10.2026). Место — вариант 1, выбор владельца
+   30.10.2026: ПК — в шапке справа, над таблицей версий; до 920 px таблицы нет — правый верхний угол шапки; до 350 px
+   только значок (слово налезало на «КОВЧЕГ»). Список строит themes.js: выбор сразу меняет вид страницы и запоминается
+   для всего сайта; новые списки (шрифт, крупный текст) появятся в нём сами. Цвета — токенами: темы перекрашивают
+   кнопку сами, свой вид — в блоке темы в themes.css. themes.css подключён ПОСЛЕ этого блока: правило темы той же силы
+   побеждает — состояния кнопки (открыта, выбран пункт) в теме повторять ===== */
+.ark-header{z-index:3;}                   /* открытый список ложится поверх подписей и карточек ниже шапки */
+.ark-right{display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
+@media (max-width:920px){ .ark-right{position:absolute;top:0;right:0;} }
+.look{position:relative;display:inline-flex;}
+.look-btn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 13px 5px 10px;
+  border:1px solid var(--line-bright);border-radius:100px;background:var(--panel-2);color:var(--ink-soft);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.look-btn::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px;}   /* зона нажатия 44 px по высоте */
+.look-btn svg{width:16px;height:16px;flex:none;color:var(--accent);}
+.look-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--ink);}
+.look-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media (hover:hover){ .look-btn:hover{border-color:var(--accent);color:var(--ink);} }
+@media (max-width:350px){
+  .look-btn{padding:5px 8px;}
+  .look-btn .look-btn-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+}
+.look-panel{position:absolute;z-index:40;top:calc(100% + 10px);right:0;width:310px;max-width:calc(100vw - 24px);
+  background:var(--paper);border:1px solid var(--line-bright);border-radius:14px;box-shadow:var(--shadow);
+  padding:10px 12px 12px;text-align:left;}
+.look-panel[hidden]{display:none;}
+.look-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px 2px;}
+.look-title{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);}
+.look-close{flex:none;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;
+  color:var(--ink-soft);font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.look-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.look-sec + .look-sec{margin-top:12px;}
+.look-cap{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin:2px 0 6px 2px;}
+.look-opt{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg-2);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.look-opt:last-child{margin-bottom:0;}
+.look-opt:has(input:checked){border-color:var(--accent);}
+.look-opt input{order:3;flex:none;-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0;border-radius:50%;
+  border:1.5px solid var(--line-bright);background:transparent;cursor:pointer;}
+.look-opt input:checked{border-color:var(--accent);background:radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px);}
+.look-opt input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.look-sw{display:inline-flex;flex:none;height:20px;border-radius:5px;overflow:hidden;border:1px solid var(--line-bright);}
+.look-sw i{display:block;width:9px;height:100%;}
+.look-sw i:nth-child(1){background:var(--sw1);} .look-sw i:nth-child(2){background:var(--sw2);}
+.look-sw i:nth-child(3){background:var(--sw3);} .look-sw i:nth-child(4){background:var(--sw4);}
+.look-tx{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
+.look-name{font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:600;line-height:1.25;color:var(--ink);}
+.look-note{font-family:'Inter',system-ui,sans-serif;font-size:12.5px;line-height:1.3;color:var(--ink-soft);}
+/* подписи под названием на телефоне — «АСП» и «v1.0.0»: полные строки теснили кнопку (решения владельца 30.10.2026);
+   полный текст остаётся для чтения вслух */
+.brand .sub-short,.brand .ver-short{display:none;}
+.brand .ver-short{text-transform:none;letter-spacing:.04em;}
+@media (max-width:560px){
+  .brand .sub-full,.brand .ver-full{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+  .brand .sub-short,.brand .ver-short{display:inline;}
+}
+</style>
+<link rel="stylesheet" href="themes.css">
+<script src="themes.js"></script>
+</head>
+<body>
+
+<div class="stage">
+  <div class="ark-frame">
+    <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
+
+    <div class="ark-header">
+      <div class="brand">
+        <div class="emblem">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M6 24c1.5-1 3-1 4 0M30 24c1.5-1 3-1 4 0" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>КОВЧЕГ</h1>
+          <div class="sub"><span class="sub-full">Автономная система поддержки</span><span class="sub-short" aria-hidden="true">АСП</span></div>
+          <div class="ver"><span class="ver-full">Версия 1.0.0 // Онлайн-режим</span><span class="ver-short" aria-hidden="true">v1.0.0</span></div>
+        </div>
+      </div>
+
+      <!-- Плашка версий (только широкий экран). Три колонки: что сравниваем / версия 1.0, как есть / версия 2.0, план.
+           Яркое — то, что есть сейчас; жёлтое — главное ограничение 1.0; приглушённое — то, чего ещё нет. -->
+      <!-- Кнопка «Оформление» (этап Б1 тем, 30.10.2026; место — вариант 1, выбор владельца): список строит themes.js -->
+      <div class="ark-right">
+        <div class="look"><button class="look-btn" type="button" data-look-btn><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.3" fill="currentColor"/><circle cx="15" cy="7.6" r="1.3" fill="currentColor"/></svg><span class="look-btn-tx">Оформление</span></button></div>
+        <div class="status-box">
+          <div class="sb-grid" role="table" aria-label="Что есть в версии 1.0 и что запланировано в версии 2.0">
+            <div class="sb-row sb-head" role="row"><span class="sb-c" role="columnheader">Версия:</span><span class="sb-c" role="columnheader">1.0 · сейчас</span><span class="sb-c sb-next" role="columnheader">2.0 · в планах</span></div>
+            <div class="sb-row" role="row"><span class="sb-c" role="rowheader">Интернет:</span><span class="sb-c sb-warn" role="cell">Нужен</span><span class="sb-c sb-next" role="cell">Не нужен</span></div>
+            <div class="sb-row" role="row"><span class="sb-c" role="rowheader">Телефон:</span><span class="sb-c" role="cell">Через браузер</span><span class="sb-c sb-next" role="cell">Приложение</span></div>
+            <div class="sb-row" role="row"><span class="sb-c" role="rowheader">Статьи:</span><span class="sb-c" role="cell">Около 50</span><span class="sb-c sb-next" role="cell">Полный набор</span></div>
+          </div>
+          <svg class="ecg" viewBox="0 0 340 34" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 17 H60 L72 17 L80 4 L90 30 L100 17 L112 17 L120 10 L128 17 H180 L192 17 L200 4 L210 30 L220 17 L232 17 L240 10 L248 17 H340"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="swap-zone">
+      <div class="hero-section">
+        <div class="eyebrow-row">выбор раздела</div>
+        <div class="hero-row" id="heroRow"></div>
+        <div class="hp-strip" id="hpStrip" hidden>
+          <div class="hp-head">
+            <span class="hp-title" id="hpTitle"></span>
+            <button class="hp-close" type="button" id="hpClose" aria-label="Закрыть выбор карточки">×</button>
+          </div>
+          <div class="hp-thumbs" id="hpThumbs"></div>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <div class="eyebrow-row center">поиск по разделам 01–06</div>
+        <div class="search-wrap">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input type="text" id="searchInput" placeholder="Например: кровотечение, пожар, офлайн-карты" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ark-footer">
+      <span>Помни: спокойствие &gt; действие &gt; выживание</span>
+      <span>Данные не передаются. Хранятся локально.</span>
+      <span>Проект «Ковчег» // создано для будущего</span>
+    </div>
+  </div>
+</div>
+
+<div class="search-results" id="searchResults"></div>
+
+<script>
+const ICONS = {
+  medical: `<svg viewBox="0 0 40 40" fill="none"><path d="M20 6v28M6 20h28" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>`,
+  "house-fire": `<svg viewBox="0 0 40 40" fill="none"><path d="M6 20 20 8l14 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18v14h20V18" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 22c-2 2-3 4-3 6a3 3 0 0 0 6 0c0-1-.5-2-1.5-3 .3 1-.2 2-1 2-1 0-1.3-1-.5-2 .6-.8 1-1.8 0-3Z" fill="currentColor" opacity=".9"/></svg>`,
+  gasmask: `<svg viewBox="0 0 40 40" fill="none"><path d="M12 12c-4 2-6 6-6 11 0 8 6 12 14 12s14-4 14-12c0-5-2-9-6-11" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15" cy="21" r="4.4" stroke="currentColor" stroke-width="1.4"/><circle cx="25" cy="21" r="4.4" stroke="currentColor" stroke-width="1.4"/><path d="M18.5 29c1 .8 2.1 1 1.5 1s.5-.2 1.5-1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="16.5" y="30.5" width="7" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/></svg>`,
+  tower: `<svg viewBox="0 0 40 40" fill="none"><path d="M20 6c-6 6-6 14 0 20M20 6c6 6 6 14 0 20" stroke="currentColor" stroke-width="1.3"/><path d="M14 12c-3.2 3.4-3.2 8.6 0 12M26 12c3.2 3.4 3.2 8.6 0 12" stroke="currentColor" stroke-width="1.3"/><path d="M20 26v8M14 34h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="20" cy="26" r="2.4" fill="currentColor"/></svg>`,
+  tent: `<svg viewBox="0 0 40 40" fill="none"><path d="M20 8 6 32h28L20 8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 8v24" stroke="currentColor" stroke-width="1.2"/><path d="M15 32c1-6 3-9 5-11 2 2 4 5 5 11" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  book: `<svg viewBox="0 0 40 40" fill="none"><path d="M8 10c3-1.4 7-1.4 10 0v20c-3-1.4-7-1.4-10 0V10Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M32 10c-3-1.4-7-1.4-10 0v20c3-1.4 7-1.4 10 0V10Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="20" cy="17" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M20 14v-3M17 20l-2 2M23 20l2 2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+  lungs: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v7M12 10c-1-2-3-2-4-1s-2 4-1 8c.5 2 2 2 3 1l2-3M12 10c1-2 3-2 4-1s2 4 1 8c-.5 2-2 2-3 1l-2-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  droplet: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 5.1 5.4 8.2 5.4 11a5.4 5.4 0 0 1-10.8 0c0-2.8 1.8-5.9 5.4-11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  bone: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 8.5c-1.2 0-2.2-1-2.2-2.2s1-2.3 2.2-2.3c1.1 0 2 .8 2.2 1.8l6.6 6.6c1-.2 2 .2 2.7.9.9.9.9 2.4 0 3.3-.4.4-1 .7-1.5.8-.1.6-.4 1.1-.8 1.5-.9.9-2.4.9-3.3 0-.7-.7-1.1-1.7-.9-2.7l-6.6-6.6c-1 .2-2-.2-2.7-.9" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  flame: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c1 3-1 4-2 6-1.5 2.5 0 4 1 4.5-1-2 0-3 1-4 .3 1.5 1.5 2 1.5 3.5A3.5 3.5 0 0 1 10 16.5c0-1 .3-1.7 1-2.5-2 .5-3 2-3 4a4 4 0 0 0 8 0c0-4-2.5-5.5-4-15Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  flood: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 4v9M6 4c1.4 0 1.4 1.5 2.8 1.5S10.2 4 11.5 4M12.5 4v9M12.5 4c1.4 0 1.4 1.5 2.8 1.5S18.1 4 19.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M3 17c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3 20.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  crack: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8l4-3 4 3v3l-2 2 3 3-1 4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 8l4-3 4 3v12H4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  flask: `<svg viewBox="0 0 24 24" fill="none"><path d="M9.5 3h5M10.5 3v6.5L5.8 18a2 2 0 0 0 1.8 3h9a2 2 0 0 0 1.7-3l-4.8-8.5V3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.1"/></svg>`,
+  radiation: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.2"/><path d="M12 12 12 4a8 8 0 0 1 7 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M12 12 18.6 16a8 8 0 0 1-6.6 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M12 12 5.4 16a8 8 0 0 1-.4-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  ammo: `<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h4l1 5h-6l1-5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 8h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  "wifi-off": `<svg viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5 8.8a15 15 0 0 1 5-2.6M14.3 6.4a15 15 0 0 1 4.7 2.4M8 12.5a9 9 0 0 1 4-1.9M15 14a9 9 0 0 0-2.3-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>`,
+  "phone-off": `<svg viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6 4h4l1.5 4-2 1.5c1 2.2 2.8 4 5 5l1.5-2 4 1.5v4c0 1-.8 1.5-1.7 1.4A17 17 0 0 1 6.6 8.7 1.8 1.8 0 0 1 6 4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  compass: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><path d="M15 9l-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>`,
+  can: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 8h12v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="12" cy="8" rx="6" ry="2" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  idcard: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.2" stroke="currentColor" stroke-width="1.3"/><circle cx="8.3" cy="12" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M13 10h5M13 13h5M6 17h4.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+  clipboard: `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2.5" width="6" height="3" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 11h8M8 14.2h8M8 17.4h5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+};
+
+// Картинки карточек лежат в start_stranica_img/ и называются hero_БЛОК_НОМЕР.png:
+// hero_03_01.png, hero_03_02.png … Номер двузначный, без дыр в нумерации.
+// _01 — стандартная карточка (показывается тем, кто ничего не выбирал). См. N-36 ниже.
+const BLOCKS = [
+  {num:"01", title:"Первая\u00A0помощь", icon:"medical", hub:"block_01_pervaya_pomosh/Блок_01_Первая_помощь.html"},
+  {num:"02", title:"Чрезвычайные ситуации", icon:"house-fire", hub:"block_02_chs/Блок_02_Чрезвычайные_ситуации.html"},
+  {num:"03", title:"Критические угрозы", icon:"gasmask", hub:"block_03_kriticheskie_ugrozy/Блок_03_Критические_угрозы.html"},
+  {num:"04", title:"Связь и ориентирование", icon:"tower", hub:"block_04_svyaz_orientirovanie/Блок_04_Связь_и_ориентирование.html"},
+  {num:"05", title:"Автономная жизнь", icon:"tent", hub:"block_05_avtonomnaya_zhizn/Блок_05_Автономная_жизнь.html"},
+  {num:"06", title:"Знание и\u00A0вопросы", icon:"book", hub:"block_06_znanie_dokumenty/Блок_06_Знание_и_документы.html"},
+];
+
+/* ===================== ВЫБОР КАРТОЧКИ РАЗДЕЛА (N-36) =====================
+   Выбор хранится в localStorage одним ключом: {"03":5} — блок 03 показывает hero_03_05.png.
+   Хранилище живёт в браузере, не в папке сайта. Если оно недоступно (приватное окно,
+   запрет на данные сайтов) или файл выбранного варианта удалён — молча показывается
+   стандартная _01, ничего не ломается. Файла-списка нет: полоса миниатюр перебирает
+   hero_NN_01, _02, _03 … по порядку до первого отсутствующего. */
+const HP_DIR = 'start_stranica_img/';
+const HP_KEY = 'kovcheg.hero';
+const HP_MAX = 99;
+
+function hpPad(v){ return (v < 10 ? '0' : '') + v; }
+function hpFile(num, v){ return HP_DIR + 'hero_' + num + '_' + hpPad(v) + '.png'; }
+function hpLoad(){
+  const clean = {};
+  try{
+    const o = JSON.parse(localStorage.getItem(HP_KEY) || '{}');
+    if(o && typeof o === 'object') for(const k in o){
+      const v = parseInt(o[k], 10);
+      if(/^\d\d$/.test(k) && v >= 2 && v <= HP_MAX) clean[k] = v;
+    }
+  }catch(e){}
+  return clean;
+}
+function hpSave(o){ try{ localStorage.setItem(HP_KEY, JSON.stringify(o)); }catch(e){} }
+let hpChoice = hpLoad();
+function hpCurrent(num){
+  const v = parseInt(hpChoice[num], 10);
+  return (v >= 1 && v <= HP_MAX) ? v : 1;
+}
+// Картинка не открылась: выбранный вариант → откат на стандартную и забыть выбор;
+// не открылась сама стандартная → спрятать картинку, карточка остаётся текстовой плашкой.
+function hpImgFail(img){
+  const num = img.dataset.block;
+  if(img.dataset.v !== '01'){
+    delete hpChoice[num]; hpSave(hpChoice);
+    img.dataset.v = '01'; img.src = hpFile(num, 1);
+  } else {
+    img.style.display = 'none';
+  }
+}
+
+const HP_ICON = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="3.5" width="12.5" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 7.5v11a2 2 0 0 0 2 2h9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+const heroRow = document.getElementById('heroRow');
+
+BLOCKS.forEach(b => {
+  const v = hpCurrent(b.num);
+  const slot = document.createElement('div');
+  slot.className = 'hero-slot';
+  slot.dataset.block = b.num;
+  const card = document.createElement(b.inactive ? 'div' : 'a');
+  card.className = 'hero-card' + (b.inactive ? ' inactive' : '');
+  if(!b.inactive) card.href = b.hub;
+  card.innerHTML = `<div class="ic"><img src="${hpFile(b.num, v)}" data-block="${b.num}" data-v="${hpPad(v)}" alt="Раздел ${b.num}. ${b.title.replace('\u00A0',' ')}" loading="lazy" width="237" height="293" onerror="hpImgFail(this)"></div><div class="scrim"></div><span class="rivet tl"></span><span class="rivet br"></span><div class="cap"><span class="num">${b.num}</span><h3>${b.title}</h3></div>`;
+  slot.appendChild(card);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hp-btn';
+  btn.dataset.block = b.num;
+  btn.setAttribute('aria-label', 'Сменить карточку раздела ' + b.num);
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = HP_ICON;
+  btn.addEventListener('click', () => hpToggle(b.num));
+  slot.appendChild(btn);
+  heroRow.appendChild(slot);
+});
+
+const hpStrip  = document.getElementById('hpStrip');
+const hpTitle  = document.getElementById('hpTitle');
+const hpThumbs = document.getElementById('hpThumbs');
+// Полоса живёт внутри сетки карточек последним ребёнком: место в сетке (под каким рядом) ей задаёт
+// CSS — order по атрибуту data-hp на #heroRow. Скрипт только называет открытый раздел.
+heroRow.appendChild(hpStrip);
+let hpOpen = null;   // номер блока, чья полоса открыта
+let hpRun  = 0;      // счётчик запусков перебора: старый перебор при смене блока останавливается
+
+/* Подсказка «ряд листается» на сенсорном экране (18.09.2026). Полосы прокрутки там не видно, и если
+   в ряд встаёт ровно N миниатюр (айфон 390 px — ровно три), ничто не говорит, что справа есть ещё.
+   Поэтому ширина миниатюры подбирается под ширину ряда так, чтобы следующая за последней целой
+   ВСЕГДА выглядывала на HP_PEEK своей ширины. Из двух подходящих размеров берётся ближайший
+   к стандартному. Новых элементов на экране нет — обрезанная миниатюра и есть подсказка.
+   С мышью ничего не меняется: там под рядом всегда видна полоса прокрутки.
+   Ширина уходит в CSS переменной --hp-w: от неё же считается запас высоты ряда, поэтому hpFit
+   вызывается ДО докрутки к полосе. Не сработает — останется стандартная ширина из CSS. */
+const HP_W = 86, HP_GAP = 10, HP_PEEK = 0.4;   // HP_W и HP_GAP повторяют --hp-w у .hp-strip и gap у .hp-thumbs
+const hpMouse = window.matchMedia ? window.matchMedia('(hover:hover) and (pointer:fine)') : null;
+let hpFitW = -1;     // ширина ряда, под которую посчитано в прошлый раз
+function hpFit(){
+  if(hpOpen === null) return;
+  if(hpMouse && hpMouse.matches){ hpStrip.style.removeProperty('--hp-w'); hpFitW = -1; return; }
+  const W = hpThumbs.clientWidth;
+  if(!W || W === hpFitW) return;
+  hpFitW = W;
+  const n = Math.max(1, Math.floor((W + HP_GAP) / (HP_W + HP_GAP)));   // сколько целых встаёт при стандартной ширине
+  const fit = k => (W - k * HP_GAP) / (k + HP_PEEK);                    // ширина, при которой видно k целых и часть следующей
+  const a = fit(n), b = fit(n + 1);
+  hpStrip.style.setProperty('--hp-w', (Math.abs(a - HP_W) <= Math.abs(b - HP_W) ? a : b).toFixed(2) + 'px');
+}
+
+function hpClose(){
+  if(hpOpen === null) return;
+  const slot = heroRow.querySelector('.hero-slot[data-block="' + hpOpen + '"]');
+  if(slot){ slot.classList.remove('hp-open'); slot.querySelector('.hp-btn').setAttribute('aria-expanded', 'false'); }
+  hpStrip.hidden = true;
+  heroRow.removeAttribute('data-hp');
+  hpThumbs.innerHTML = '';
+  hpOpen = null;
+  hpRun++;
+}
+
+function hpToggle(num){
+  if(hpOpen === num){ hpClose(); return; }
+  hpClose();
+  hpOpen = num;
+  const run = ++hpRun;
+  const slot = heroRow.querySelector('.hero-slot[data-block="' + num + '"]');
+  slot.classList.add('hp-open');
+  slot.querySelector('.hp-btn').setAttribute('aria-expanded', 'true');
+  hpTitle.textContent = 'Раздел ' + num + ' — какую карточку показывать';
+  heroRow.setAttribute('data-hp', num);   // под каким рядом встать — решает CSS
+  hpStrip.hidden = false;
+  hpFit();   // ширина миниатюр — до докрутки: от неё зависит высота полосы
+  // Докрутка к полосе. Цель верна сразу, хотя миниатюр ещё нет: высота ряда зарезервирована
+  // в CSS (min-height у .hp-thumbs). 'nearest' — двигать страницу ровно настолько, чтобы полоса
+  // вошла в экран целиком; если она и так видна — не двигать вовсе.
+  if(hpStrip.scrollIntoView) hpStrip.scrollIntoView({block:'nearest', behavior:'smooth'});
+  const cur = hpCurrent(num);
+  (function probe(v){
+    if(run !== hpRun || v > HP_MAX) return;
+    const im = new Image();
+    im.onload = () => {
+      if(run !== hpRun) return;
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'hp-thumb' + (v === cur ? ' is-on' : '');
+      t.dataset.v = hpPad(v);
+      t.setAttribute('aria-label', 'Вариант ' + v + (v === 1 ? ' (стандартная)' : ''));
+      t.setAttribute('aria-pressed', v === cur ? 'true' : 'false');
+      im.alt = '';
+      t.appendChild(im);
+      t.addEventListener('click', () => hpPick(num, v));
+      hpThumbs.appendChild(t);
+      probe(v + 1);
+    };
+    im.onerror = () => {
+      // первый отсутствующий номер — конец ряда; если не нашлось ни одного файла — сказать об этом
+      if(run === hpRun && v === 1) hpThumbs.innerHTML = '<div class="hp-empty">Картинок для этого раздела нет: в папке ' + HP_DIR + ' нет файла hero_' + num + '_01.png</div>';
+    };
+    im.src = hpFile(num, v);
+  })(1);
+}
+
+function hpPick(num, v){
+  const img = heroRow.querySelector('.hero-card img[data-block="' + num + '"]');
+  if(img){
+    img.dataset.v = hpPad(v);
+    img.style.display = '';
+    img.src = hpFile(num, v);
+  }
+  if(v === 1) delete hpChoice[num]; else hpChoice[num] = v;
+  hpSave(hpChoice);
+  hpThumbs.querySelectorAll('.hp-thumb').forEach(t => {
+    const on = t.dataset.v === hpPad(v);
+    t.classList.toggle('is-on', on);
+    t.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+document.getElementById('hpClose').addEventListener('click', hpClose);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') hpClose(); });
+window.addEventListener('resize', hpFit);   // поворот экрана при открытой полосе; ширина ряда не изменилась — hpFit выходит сразу
+
+// отказоустойчивость картинок карточек — как и раньше: если картинка не показалась
+// за 6 секунд (зависшее соединение без явной ошибки) — тихо прячем именно картинку.
+document.querySelectorAll('.hero-card .ic img').forEach(img => {
+  const giveUp = setTimeout(() => {
+    if(!img.complete || img.naturalWidth === 0) img.style.display = 'none';
+  }, 6000);
+  img.addEventListener('load', () => clearTimeout(giveUp));
+  img.addEventListener('error', () => clearTimeout(giveUp));
+});
+
+/* ===================== ПОИСК ПО РАЗДЕЛАМ 01–06 ===================== */
+// Блок 06 в поиске с 28.09.2026, и только его раздел «Знание»: темы и строка
+// «весь раздел», которая ведёт прямо в Блок_06_Знание.html, а не в общий хаб блока.
+// С 15.11.2026 блок 06 — «Знание и вопросы»: «Документы» и «Личные документы» сняты
+// со страницы блока, вместо них раздел «Вопросы» (Вопросы_по_сайту.html) — он в поиске есть.
+// Полный список статей взят из карты файлов проекта.
+//
+//   ФОРМАТ ЗАПИСИ:
+//   ["Видимое название", "блок", "путь_к_файлу.html", "скрытые слова", приоритет,
+//    "тема-родитель"]
+//
+//   4-й элемент (необязательный) — скрытые слова и словосочетания через пробел.
+//     Пользователю они НЕ показываются: в выпадающем списке всегда видно
+//     настоящее название темы. Записи без 4-го элемента продолжают работать.
+//   5-й элемент (необязательный) — приоритет темы. Влияет только на порядок,
+//     когда качество совпадения одинаковое:
+//        3 — жизнь и смерть (первая помощь, ЧС, критические угрозы);
+//        2 — важно (заблудился, связь, вода, укрытие, аптечка, свет, тепло);
+//        1 — обычная тема.
+//     Если не указан — берётся по блоку: 01/02/03 → 3, 04/05/06 → 1.
+//     Хабы разделов («весь раздел») определяются по пути и всегда идут ниже тем.
+//   6-й элемент (необязательный) — название темы-родителя. Есть он — запись описывает
+//     не тему, а КАРТОЧКУ внутри темы, и путь заканчивается якорем (…/Тема.html#узел).
+//     В выдаче такая строка двухэтажная: название карточки, под ним «в теме «…»».
+//     Карточные записи стоят сразу под записью своей темы — так их видно вместе.
+//
+// НЕЗАКОНЧЕННЫЕ ТЕМЫ: список NOT_READY ниже. Тема из него ищется и открывается как все,
+// но в выдаче помечена красной точкой и словом «не готова» — за ссылкой пока заглушка.
+// Тему дописали — удалить её строку из NOT_READY, больше ничего делать не надо.
+//
+// ПРАВИЛО НАПОЛНЕНИЯ: чем опаснее тема, тем шире набор слов. Общие слова
+// («помощь», «опасность», «что делать») не добавляются никуда — они размывают
+// выдачу. Одно слово может вести в 2–3 темы, если все они по делу; больше —
+// признак того, что слово слишком общее и его надо убрать.
+const SEARCH_INDEX = [
+  // 01 — Первая помощь (все темы — максимальный набор слов)
+  ["Анафилактический шок","01","block_01_pervaya_pomosh/Анафилактический_шок.html","аллергия аллергическая реакция анафилаксия отек квинке отек горла опухло лицо опухло горло горло сжимается сыпь крапивница волдыри по телу адреналин эпипен epipen jext джект назальный спрей спрей адреналина neffy нефи ужалила пчела оса реакция на лекарство реакция на орехи реакция на еду"],
+  ["Вывих","01","block_01_pervaya_pomosh/Вывих.html","вывихнул сустав выбил палец выбил плечо вылетело плечо сустав вышел вправить сустав подвывих вывих челюсти рука висит плетью сустав неправильной формы"],
+  ["Задыхается, хрипит, синеет","01","block_01_pervaya_pomosh/Задыхается.html","задыхается хрипит свист на вдохе приступ удушья нечем дышать не хватает воздуха синеют губы посинел"],
+  ["Круп у ребёнка — лающий кашель","01","block_01_pervaya_pomosh/Задыхается.html#croup","круп лающий кашель ложный круп осип голос у ребенка отек гортани",3,"Задыхается, хрипит, синеет"],
+  ["Астма: есть ингалятор, свист на выдохе","01","block_01_pervaya_pomosh/Задыхается.html#asthma","астма ингалятор сальбутамол вентолин бронхоспазм астматик приступ астмы",3,"Задыхается, хрипит, синеет"],
+  ["Паническое дыхание — покалывает пальцы и губы","01","block_01_pervaya_pomosh/Задыхается.html#hyperv","паническая атака паника гипервентиляция частое глубокое дыхание не могу надышаться покалывает губы",3,"Задыхается, хрипит, синеет"],
+  ["Инсульт","01","block_01_pervaya_pomosh/Инсульт.html","удар паралич парализовало онемела рука онемела нога перекосило лицо невнятная речь не может говорить речь заплетается опустился угол рта не поднимает руку слабость с одной стороны спутанное сознание резкая головная боль перестал понимать слова"],
+  ["Признаки инсульта прошли — микроинсульт","01","block_01_pervaya_pomosh/Инсульт.html#tia","микроинсульт транзиторная ишемическая атака тиа отпустило через десять минут онемение прошло речь вернулась",3,"Инсульт"],
+  ["Инфаркт","01","block_01_pervaya_pomosh/Инфаркт.html","сердечный приступ боль в груди давит в груди жжет в груди сердце прихватило схватило сердце отдает в руку отдает в челюсть стенокардия одышка холодный пот страх смерти нитроглицерин аспирин при боли в сердце"],
+  ["Кровотечение","01","block_01_pervaya_pomosh/Кровотечение.html","кровь идет кровь течет бьет струей хлещет кровь кровь фонтаном лужа крови очень много крови не могу остановить кровь порез ножевое ранение огнестрельное ранение пулевое ранение порезали ножом ударили ножом глубокая рана резаная рана колотая рана жгут турникет давящая повязка потерял много крови кровь из носа носовое кровотечение внутреннее кровотечение"],
+  ["Мигрень","01","block_01_pervaya_pomosh/Мигрень.html","головная боль болит голова сильная головная боль приступ мигрени пульсирующая боль в голове аура мушки перед глазами светобоязнь режет глаза от света тошнит от боли таблетка от головы триптаны обезболивающее от головы боль в половине головы"],
+  ["Ожог — какой у меня?","01","block_01_pervaya_pomosh/Ожоги.html","ожог обжегся обжегло чем обожгло не знаю чем обожгло ожог кожи первая помощь при ожоге волдырь пузырь от ожога обожгла руку обожгло кожу"],
+  ["Термический ожог","01","block_01_pervaya_pomosh/Термический_ожог.html","обжегся ошпарился кипяток ожог кожи волдырь пузырь от ожога сгорела кожа ожог паром обожгло руку чем мазать ожог прилипла одежда к ожогу утюг сковорода горячее масло"],
+  ["Горит одежда","01","block_01_pervaya_pomosh/Термический_ожог.html#burning","горит одежда загорелась одежда одежда в огне огонь на одежде сбить пламя катать по земле накрыть плотной тканью не давать бежать",3,"Термический ожог"],
+  ["Обгорел на солнце","01","block_01_pervaya_pomosh/Термический_ожог.html#sun","солнечный ожог сгорел на солнце солярий кожа красная от солнца",3,"Термический ожог"],
+  ["Дыхательные пути обожжены — горячий воздух, пар","01","block_01_pervaya_pomosh/Термический_ожог.html#airway","обжег горло надышался горячим паром осип голос копоть в носу горячий дым",3,"Термический ожог"],
+  ["Химический ожог","01","block_01_pervaya_pomosh/Химический_ожог.html","облился химией разъедает кожу кислота щелочь попало на кожу обжегся химией крот белизна электролит нашатырь известь цемент едкое средство плавиковая кислота"],
+  ["Химия в глаз — промыть","01","block_01_pervaya_pomosh/Химический_ожог.html#eye","химия в глаз брызнуло в глаз жжет глаза промыть глаза залило глаз",3,"Химический ожог"],
+  ["Борщевик, сок растений на коже","01","block_01_pervaya_pomosh/Химический_ожог.html#hogweed","борщевик ожог борщевиком сок борщевика пастернак пузыри от травы",3,"Химический ожог"],
+  ["Остановка сердца","01","block_01_pervaya_pomosh/Остановка_сердца.html","не дышит и не реагирует реанимация слр нет пульса пульса нет сердце не бьется сердце остановилось сердце встало непрямой массаж сердца качать сердце компрессии 30 нажатий сколько нажатий клиническая смерть остановка дыхания перестал дышать нет дыхания асфиксия искусственное дыхание рот в рот вдувания"],
+  ["Дефибриллятор (АНД) — как пользоваться","01","block_01_pervaya_pomosh/Остановка_сердца.html#aed","дефибриллятор аэд анд принесли дефибриллятор электроды",3,"Остановка сердца"],
+  ["Отравление","01","block_01_pervaya_pomosh/Отравление.html","отравился рвота тошнит понос диарея съел испорченное просроченное грибы ботулизм выпил химию проглотил интоксикация промывание желудка активированный уголь ребенок проглотил отравление угарным газом"],
+  ["Передозировка","01","block_01_pervaya_pomosh/Передозировка.html","передозировка передоз опиоиды героин фентанил метадон налоксон снотворное наглотался таблеток перепил таблеток зрачки точками не будится после дозы"],
+  ["Передозировка парацетамола","01","block_01_pervaya_pomosh/Передозировка.html#paracet","парацетамол панадол эффералган терафлю колдрекс ацетаминофен средство от простуды много жаропонижающего",3,"Передозировка"],
+  ["Попытка суицида — выпил лишнее нарочно","01","block_01_pervaya_pomosh/Передозировка.html#intent","нарочно наглотался нарочно попытка самоубийства попытка суицида выпил таблетку специально",3,"Передозировка"],
+  ["Ребёнок добрался до аптечки","01","block_01_pervaya_pomosh/Передозировка.html#child","ребенок выпил лекарство малыш съел таблетку",3,"Передозировка"],
+  ["Переохлаждение","01","block_01_pervaya_pomosh/Переохлаждение.html","замерз на холоде гипотермия окоченел сильная дрожь провалился под лед промок насквозь как согреть замерзшего посинели губы от холода"],
+  ["Побелели пальцы, уши, щёки — отморожение","01","block_01_pervaya_pomosh/Переохлаждение.html#frostbite","обморожение отморожение обморозил пальцы отморозил не чувствую пальцев белые пальцы онемели уши отогреть пальцы",3,"Переохлаждение"],
+  ["Подавился","01","block_01_pervaya_pomosh/Подавился.html","подавился поперхнулся давится застряло в горле кусок в горле инородное тело прием геймлиха хеймлиха хватается за горло ребенок подавился удары по спине толчки в живот"],
+  ["Подавился младенец до года","01","block_01_pervaya_pomosh/Подавился.html#baby","младенец грудничок малыш до года новорожденный грудной",3,"Подавился"],
+  ["Потеря сознания","01","block_01_pervaya_pomosh/Потеря_сознания.html","обморок упал в обморок упал и не встает отключился потерял сознание без сознания не приходит в себя обмякла лежит и не откликается"],
+  ["Диабетик: упал сахар и он не отвечает","01","block_01_pervaya_pomosh/Потеря_сознания.html#c_sugar","диабет диабетик гипогликемия упал сахар низкий сахар инсулин глюкагон",3,"Потеря сознания"],
+  ["Сам чувствую, что вот-вот отключусь","01","block_01_pervaya_pomosh/Потеря_сознания.html#presyncope","дурно потемнело в глазах закружилась голова помутнело сейчас упаду предобморочное",3,"Потеря сознания"],
+  ["Растяжение / разрыв связок и сухожилий","01","block_01_pervaya_pomosh/Растяжение_разрыв_связок_и_сухожилий.html","потянул мышцу потянул связку подвернул ногу растянул надорвал потянул спину потянул плечо вывернул лодыжку опухло колено хруст в суставе больно наступать холод на ушиб тугая повязка"],
+  ["Спазм","01","block_01_pervaya_pomosh/Спазм.html","свело мышцу свело ногу свело руку судорога в ноге сводит икру мышечный спазм крампи свело в воде растянуть мышцу"],
+  ["Прострел в спине или шее","01","block_01_pervaya_pomosh/Спазм.html#back","прострел радикулит люмбаго защемило спину не могу разогнуться заклинило шею продуло шею свело шею вступило в спину",3,"Спазм"],
+  ["Судороги","01","block_01_pervaya_pomosh/Судороги.html","эпилепсия эпилептический припадок конвульсии трясет бьется в судорогах закатились глаза пена изо рта судорожный приступ прикусил язык выгибается дугой"],
+  ["Судороги у ребёнка при температуре","01","block_01_pervaya_pomosh/Судороги.html#febrile","фебрильные судороги температурные судороги жар и судороги у ребенка",3,"Судороги"],
+  ["Замер стоя или сидя, не отвечает","01","block_01_pervaya_pomosh/Судороги.html#focal","застыл замер смотрит в одну точку отсутствующий взгляд абсанс",3,"Судороги"],
+  ["Тепловой удар","01","block_01_pervaya_pomosh/Тепловой_удар.html","перегрев перегрелся солнечный удар плохо от жары припекло голову обезвоживание тепловое истощение горячая сухая кожа не потеет высокая температура тела как охладить пострадавшего упал на солнце"],
+  ["Ребёнок или животное заперты в машине","01","block_01_pervaya_pomosh/Тепловой_удар.html#car","ребенок заперт в машине животное в машине на жаре оставили в машине разбить стекло",3,"Тепловой удар"],
+  ["Травма / Перелом","01","block_01_pervaya_pomosh/Травма_Перелом.html","перелом сломал руку сломал ногу сломана кость кость торчит открытый перелом закрытый перелом шина иммобилизация ушиб травма головы сотрясение упал с высоты придавило травма позвоночника не может встать нога вывернута"],
+  ["Укус потенциально опасного животного","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html","скорпион покусали царапина от животного бешенство столбняк след от укуса опух"],
+  ["Змея — полный покой и в больницу","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html#snake","змея гадюка укус змеи змеиный яд",3,"Укус потенциально опасного животного"],
+  ["Клещ — снять прямо сейчас","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html#tick","клещ впился клещ укус клеща как вытащить клеща снять клеща энцефалит боррелиоз",3,"Укус потенциально опасного животного"],
+  ["Пчела, оса, шершень — убрать жало","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html#bee","пчела оса шершень шмель ужалила пчела ужалила оса укус осы вытащить жало",3,"Укус потенциально опасного животного"],
+  ["Паук — тарантул, чёрная вдова, отшельник","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html#spider","паук каракурт",3,"Укус потенциально опасного животного"],
+  ["Медуза и другие морские жители","01","block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html#sea","медуза обожгла медуза морской еж скат",3,"Укус потенциально опасного животного"],
+  ["Утопление","01","block_01_pervaya_pomosh/Утопление.html","тонет утонул достали из воды вытащили из воды захлебнулся спасение на воде откачать воду из легких сухое утопление ребенок в воде затянуло течением обратное течение"],
+  ["Провалился под лёд","01","block_01_pervaya_pomosh/Утопление.html#ice","провалился под лед в ледяной воде лед проломился прорубь полынья",3,"Утопление"],
+  ["Машина в воде — выбраться из салона","01","block_01_pervaya_pomosh/Утопление.html#car","машина упала в воду машина тонет съехал в реку автомобиль под водой застрял в машине в воде",3,"Утопление"],
+  ["Электротравма","01","block_01_pervaya_pomosh/Электротравма.html","удар током ударило током под током прилип к проводу не может оторваться дернуло током замкнуло оголенный провод провод под напряжением как оттащить обесточить ожог от тока ток в ванной сунул в розетку"],
+  ["Оборванный провод на земле","01","block_01_pervaya_pomosh/Электротравма.html#downed","оборванный провод провод на земле оборвался провод обрыв линии шаговое напряжение",3,"Электротравма"],
+  ["Молния: пострадавшего можно трогать сразу","01","block_01_pervaya_pomosh/Электротравма.html#lightning","молния ударила молнией попала молния гроза в грозу",3,"Электротравма"],
+  ["Роды вне роддома","01","block_01_pervaya_pomosh/Роды.html","роды рожает схватки отошли воды воды отошли начались роды рожать дома не успеваем в роддом принять роды пуповина плацента послед беременная рожает"],
+  ["Острый стресс: истерика, ступор","01","block_01_pervaya_pomosh/Острый_стресс.html","истерика ступор шок после происшествия кричит рыдает не может успокоиться застыл оцепенел не отвечает на слова психологическая помощь потрясение"],
+  ["Высокая температура, жар","01","block_01_pervaya_pomosh/Высокая_температура.html","температура жар лихорадка температура 39 температура 40 температура у ребенка сбить температуру жаропонижающее озноб горячий лоб"],
+  ["Сильная боль в животе","01","block_01_pervaya_pomosh/Боль_в_животе.html","болит живот резкая боль в животе аппендицит острый живот рези в животе живот твердый боль справа внизу колики"],
+  ["Рана воспалилась","01","block_01_pervaya_pomosh/Рана_воспалилась.html","рана гноится гной нагноение рана покраснела рана опухла рана горячая красная полоса от раны заражение крови сепсис инфекция раны"],
+  ["Травма глаза","01","block_01_pervaya_pomosh/Травма_глаза.html","соринка в глазу попало в глаз удар в глаз ранение глаза металл в глазу стружка в глазу подбитый глаз кровь в глазу"],
+  ["Зуб выбит или сильно болит","01","block_01_pervaya_pomosh/Зуб.html","выбили зуб выбит зуб болит зуб зубная боль сломал зуб флюс опухла щека зуб выпал"],
+  // 02 — Чрезвычайные ситуации
+  ["Аномальная жара","02","block_02_chs/Аномальная_жара.html","жара пекло духота зной жарко нет кондиционера аномальная температура как охладить квартиру духота в квартире тепловая волна долгая жара нечем дышать от жары"],
+  ["Землетрясение","02","block_02_chs/Землетрясение.html","трясет толчки подземные толчки афтершок качается дом трясется земля шатается пол посыпалась штукатурка трещины после толчков магнитуда сейсмика треугольник жизни"],
+  ["Цунами — уходить вверх от моря","02","block_02_chs/Землетрясение.html#tsunami","цунами волна с моря большая волна море отступило отступило от берега дно обнажилось гул с моря толчки на побережье",3,"Землетрясение"],
+  ["Массовое отключение электричества","02","block_02_chs/Массовое_отключение_электричества.html","нет света отключили свет блэкаут нет электричества обесточили не работает розетка авария в сети надолго отключили как жить без электричества погас весь дом свет погас веерное отключение отключение по графику не работает холодильник еда без холода нечем светить"],
+  ["Застрял в лифте","02","block_02_chs/Массовое_отключение_электричества.html#lift","лифт застрял в лифте застряли в лифте лифт встал лифт завис лифт остановился лифт не едет двери лифта не открываются застрял между этажами кабина между этажами вызвать диспетчера лифта люк в лифте темно в лифте",3,"Массовое отключение электричества"],
+  ["Наводнение","02","block_02_chs/Наводнение.html","потоп затопило вода прибывает паводок разлив реки залило подвал вода в доме прорвало дамбу поднимается уровень воды смыло уходить на верхний этаж"],
+  ["Обрушение здания","02","block_02_chs/Обрушение_здания.html","рухнул дом рухнуло здание завалило обломками придавило под завалами трещины в стенах дом складывается подать сигнал из под завала как выбраться из завала стучать по трубе"],
+  ["Пожар","02","block_02_chs/Пожар.html","горит дым огонь в доме загорелось задымление эвакуация из горящего здания тушить запах гари пожарная лестница"],
+  ["Выход отрезан — не могу выбраться","02","block_02_chs/Пожар.html#trapped","не могу выбраться выход отрезан заперт в горящей квартире из горящей квартиры отрезало огнем путь перекрыт не выйти из квартиры спасаться через окно балкон ждать пожарных",3,"Пожар"],
+  ["Пожар у соседей или в подъезде","02","block_02_chs/Пожар.html#building","горит у соседей дым в подъезде горит подъезд горит за стеной дверь горячая высотка многоэтажка на крышу переждать на крыше",3,"Пожар"],
+  ["Что горит — как тушить: масло, проводка, аккумулятор","02","block_02_chs/Пожар.html#what","горит масло на сковороде масло вспыхнуло горит проводка горит розетка горит электрощит загорелся аккумулятор повербанк самокат зарядка духовка микроволновка штора бензин водой нельзя",3,"Пожар"],
+  ["Как пользоваться огнетушителем","02","block_02_chs/Пожар.html#ext","огнетушитель выдернуть чеку порошковый углекислотный",3,"Пожар"],
+  ["Горит машина","02","block_02_chs/Пожар.html#car","пожар в машине загорелась машина горит автомобиль из-под капота дымит машина",3,"Пожар"],
+  ["Лесной пожар","02","block_02_chs/Пожар.html#wild","лесной пожар горит лес пал травы степной пожар торфяник гарь с улицы пожар подходит к поселку",3,"Пожар"],
+  ["Подготовка к пожару","02","block_02_chs/Пожар.html#prep","противопожарная металлическая входная противопожарные двери самоспасатель огнеупорный противогаз",3,"Пожар"],
+  ["Торнадо","02","block_02_chs/Торнадо.html","смерч воронка вихрь торнадо приближается столб пыли где прятаться от смерча"],
+  ["Ураган","02","block_02_chs/Ураган.html","сильный ветер шторм буря штормовое предупреждение снесло крышу ветер валит деревья тайфун циклон выбило окна ветром"],
+  ["Утечка газа","02","block_02_chs/Утечка_газа.html","пахнет газом запах газа угорели баллон плита шипит газ не зажигается конфорка перекрыть газ проветрить не включать электроприборы"],
+  ["Сработал датчик угарного газа","02","block_02_chs/Утечка_газа.html#co","угарный газ датчик угарного газа пищит датчик детектор угарного газа",3,"Утечка газа"],
+  ["Вспыхнул газ — не сбивайте пламя","02","block_02_chs/Утечка_газа.html#flame","горит газ загорелся газ горит конфорка горит баллон",3,"Утечка газа"],
+  ["Экстремальный холод","02","block_02_chs/Экстремальный_холод.html","мороз холодно замерзаю холода нет отопления отключили отопление застрял в машине зимой лопнули трубы как согреться в квартире сильный минус на улице одна теплая комната"],
+  ["Эвакуация","02","block_02_chs/Эвакуация.html","объявили эвакуацию эвакуироваться что взять с собой быстро собраться уехать из дома пункт временного размещения какие документы взять"],
+  ["ДТП","02","block_02_chs/ДТП.html","дтп авария на дороге автомобильная авария столкновение сбила машина сбили пешехода перевернулась машина знак аварийной остановки пострадавший в машине"],
+  ["Авиакатастрофа","02","block_02_chs/Авиакатастрофа.html","самолет авиакатастрофа аварийная посадка крушение самолета падает самолет поза безопасности приводнение эвакуация из самолета надувной трап"],
+  ["Прорвало трубу, заливает","02","block_02_chs/Прорыв_трубы.html","прорвало трубу лопнула труба течет с потолка заливают соседи затопил соседей вода хлещет перекрыть воду стояк кран"],
+  ["Гроза застала на улице","02","block_02_chs/Гроза.html","гроза молния гром гроза в поле гроза в лесу гроза на воде где спрятаться от грозы"],
+  // 03 — Критические угрозы
+  ["Биологическая опасность","03","block_03_kriticheskie_ugrozy/Биологическая_опасность.html","биоугроза биологическое оружие споры сибирская язва распыление вспышка неизвестной болезни защита органов дыхания обеззараживание после контакта смыть с себя заражение через воздух"],
+  ["Порошок в конверте или посылке","03","block_03_kriticheskie_ugrozy/Биологическая_опасность.html#powder","порошок в конверте порошок в письме порошок в посылке конверт с порошком подозрительный порошок белый порошок подозрительное письмо подозрительная посылка",3,"Биологическая опасность"],
+  ["Боевые действия","03","block_03_kriticheskie_ugrozy/Боевые_действия.html","война обстрел стреляют бомбежка авиаудар взрывы прилет снаряд ракета сирена воздушная тревога бомбоубежище укрыться от обстрела правило двух стен комендантский час осколки"],
+  ["Мина или неразорвавшийся боеприпас","03","block_03_kriticheskie_ugrozy/Боевые_действия.html#uxo","нашел мину мины нашел снаряд неразорвавшийся снаряд неразорвавшаяся мина боеприпас странный предмет",3,"Боевые действия"],
+  ["Блокпост или вооружённые люди","03","block_03_kriticheskie_ugrozy/Боевые_действия.html#armed","блокпост на блокпосту вооруженные люди военные остановили остановили военные",3,"Боевые действия"],
+  ["Уезжать или остаться?","03","block_03_kriticheskie_ugrozy/Боевые_действия.html#stay_or_go","уехать из города уезжать или оставаться эвакуация из города гуманитарный коридор выезд из зоны боевых действий",3,"Боевые действия"],
+  ["Массовые беспорядки","03","block_03_kriticheskie_ugrozy/Массовые_беспорядки.html","толпа митинг разгон погромы мародеры драка на улице резиновые пули как выбраться из толпы затоптали улица перекрыта комендантский час не выходить на улицу"],
+  ["Давка — сдавило со всех сторон","03","block_03_kriticheskie_ugrozy/Массовые_беспорядки.html#crush","давка давка в толпе сдавило в толпе зажали в толпе задавили в толпе",3,"Массовые беспорядки"],
+  ["Слезоточивый газ","03","block_03_kriticheskie_ugrozy/Массовые_беспорядки.html#gas","слезоточивый газ слезогонка газ в лицо брызнули в лицо перцовый газ перцовый баллончик в лицо",3,"Массовые беспорядки"],
+  ["Пандемия","03","block_03_kriticheskie_ugrozy/Пандемия.html","эпидемия вирус заразился маска респиратор изоляция прививка вакцина болеть дома запас лекарств как не заразиться"],
+  ["Заболел близкий — как ухаживать","03","block_03_kriticheskie_ugrozy/Пандемия.html#sick_other","больной в семье заразный больной в семье уход за больным ухаживать за больным",3,"Пандемия"],
+  ["Карантин и самоизоляция","03","block_03_kriticheskie_ugrozy/Пандемия.html#lockdown","карантин локдаун самоизоляция на карантине неделями",3,"Пандемия"],
+  ["Радиационное заражение","03","block_03_kriticheskie_ugrozy/Радиационное_заражение.html","радиация облучение авария на аэс ядерный взрыв повышен фон дозиметр йод йодная профилактика радиоактивные осадки пепел с неба герметизация помещения грязная бомба лучевая болезнь заклеить окна"],
+  ["Дезактивация — отмыться от радиоактивной пыли","03","block_03_kriticheskie_ugrozy/Радиационное_заражение.html#decontam","дезактивация радиоактивная пыль на одежде отмыться от радиации обработаться",3,"Радиационное заражение"],
+  ["Террористический акт","03","block_03_kriticheskie_ugrozy/Террористический_акт.html","теракт взрыв в метро беги прячься зови эвакуация из здания"],
+  ["Стрельба или нападение в людном месте","03","block_03_kriticheskie_ugrozy/Террористический_акт.html#attack","стрельба в людном месте стрельба в здании стрелок активный стрелок нападение напали в толпе",3,"Террористический акт"],
+  ["Наезд на людей — уходите вбок","03","block_03_kriticheskie_ugrozy/Террористический_акт.html#vehicle","въехала в толпу наезд на толпу въехал в толпу грузовик въехал в толпу таран",3,"Террористический акт"],
+  ["Захват заложников — я внутри","03","block_03_kriticheskie_ugrozy/Террористический_акт.html#hostage","захват заложников заложник заложники захватили удерживают что делать при захвате штурм",3,"Террористический акт"],
+  ["Подозрительный предмет или бесхозная сумка","03","block_03_kriticheskie_ugrozy/Террористический_акт.html#suspicious","подозрительный предмет бесхозная сумка оставленный пакет оставили сумку подозрительная коробка странное поведение",3,"Террористический акт"],
+  ["Звонок о минировании","03","block_03_kriticheskie_ugrozy/Террористический_акт.html#threat","минирование звонок о минировании заминировали сообщение о минировании сообщили о бомбе ложное минирование",3,"Террористический акт"],
+  ["Химическая угроза","03","block_03_kriticheskie_ugrozy/Химическая_угроза.html","химическая атака отравляющее вещество утечка химикатов едкий запах на улице щиплет глаза першит в горле облако газа противогаз промыть глаза укрыться от химии подняться выше"],
+  ["Хлор, аммиак, зарин — что за вещество","03","block_03_kriticheskie_ugrozy/Химическая_угроза.html#agents","хлор аммиак зарин сероводород фосген смешал бытовую химию смешал хлорку смешал белизну",3,"Химическая угроза"],
+  // 04 — Связь и ориентирование
+  ["Mesh-сети","04","block_04_svyaz_orientirovanie/Mesh-сети.html","меш сети мешсети mesh bridgefy briar meshtastic связь без интернета связь без вышек телефон с телефоном напрямую блютус локальная сеть",2],
+  ["Нет GPS","04","block_04_svyaz_orientirovanie/Нет_GPS.html","не работает навигатор пропал жпс gps не определяет местоположение компас определить север по солнцу по звездам нет спутников карта не показывает где я стороны света",2],
+  ["Нет интернета","04","block_04_svyaz_orientirovanie/Нет_интернета.html","не работает интернет пропал интернет вай фай wifi роутер не грузятся сайты отключили интернет шатдаун vpn интернет не ловит",2],
+  ["Нет мобильной связи","04","block_04_svyaz_orientirovanie/Нет_мобильной_связи.html","нет сети нет связи не ловит телефон не могу дозвониться пропала связь одна палочка нет сигнала смс не отправляется вышка не работает звонок 112 без сети",2],
+  ["Оффлайн-карты","04","block_04_svyaz_orientirovanie/Оффлайн-карты.html","офлайн карты карта без интернета скачать карту заранее maps me organic maps osmand карта района бумажная карта карта города на телефоне",2],
+  ["Потеря ориентирования","04","block_04_svyaz_orientirovanie/Потеря_ориентирования.html","заблудился заблудилась потерялся в лесу потерялась не знаю где я сбился с пути ушел в лес потерял тропу как выйти из леса найти дорогу домой стемнело в лесу кружу на месте вышел не туда потерялся в горах отстал от группы куда идти",3],
+  ["Радиосвязь","04","block_04_svyaz_orientirovanie/Радиосвязь.html","рация walkie talkie частоты канал связи си би 27 мгц лпд пмр антенна портативная радиостанция связаться по рации аварийная частота",2],
+  ["Экстренная связь семьи","04","block_04_svyaz_orientirovanie/Экстренная_связь_семьи.html","потерялись близкие точка сбора план семьи не могу найти родных договориться о встрече где встретиться если связи нет ребенок потерялся контакт вне города записка на двери",2],
+  ["Потерялся ребёнок или пожилой","04","block_04_svyaz_orientirovanie/Потерялся_человек.html","потерялся ребенок пропал ребенок ребенок не вернулся домой пропал человек пожилой ушел и не вернулся деменция поиск пропавших лиза алерт",3],
+  // 05 — Автономная жизнь
+  ["Аптечка","05","block_05_avtonomnaya_zhizn/Аптечка.html","что должно быть в аптечке лекарства перевязка бинты собрать аптечку антибиотики жгут пластырь обезболивающее антисептик срок годности лекарств аптечка в машину",2],
+  ["Бытовая химия","05","block_05_avtonomnaya_zhizn/Бытовая_химия.html","хлорка белизна отбеливатель смешал средства надышался чем дезинфицировать нашатырь уксус чистящее средство опасные смеси хранение химии дома",2],
+  ["Вода. Вопросы","05","block_05_avtonomnaya_zhizn/Вода.html","сколько воды нужно в день норма воды можно ли пить эту воду хранение воды запас воды вода пахнет вода помутнела чем опасна сырая вода",2],
+  ["Вода — поиск в дикой природе","05","block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html","где взять воды в лесу добыть воду нет воды родник ручей роса снег дождь жажда собрать дождевую воду вода из растений болото река можно ли пить из ручья",2],
+  ["Вода — поиск в городе/деревне","05","block_05_avtonomnaya_zhizn/Вода_город_деревня.html","где взять воду отключили воду нет воды колонка колодец бачок водонагреватель слить воду с труб батареи не пить вода в магазине кончилась",2],
+  ["Вода. Фильтрация","05","block_05_avtonomnaya_zhizn/Фильтрация_воды.html","очистить воду фильтр для воды кипячение обеззараживание таблетки для воды угольный фильтр мутная вода процедить хлорировать воду самодельный фильтр из бутылки",2],
+  ["Выращивание пищи","05","block_05_avtonomnaya_zhizn/Выращивание_пищи.html","огород грядки посадить овощи семена рассада картошка урожай теплица растить еду самому"],
+  ["Гигиена","05","block_05_avtonomnaya_zhizn/Гигиена.html","личная гигиена помыться без воды туалет без воды зубы без пасты стирка без машинки вши грибок чистота в убежище месячные прокладки"],
+  ["Еда","05","block_05_avtonomnaya_zhizn/Еда.html","чем питаться что можно есть съедобное еда без холодильника голод рацион калории на день порча продуктов испортилось или нет"],
+  ["Запасы","05","block_05_avtonomnaya_zhizn/Запасы.html","что запасти сколько хранить продукты впрок тревожный чемодан склад еды на черный день срок хранения крупы консервы закупиться заранее"],
+  ["Инструменты","05","block_05_avtonomnaya_zhizn/Инструменты.html","набор инструментов необходимые инструменты нож топор мультитул веревка скотч чинить своими руками"],
+  ["Консервация","05","block_05_avtonomnaya_zhizn/Консервация.html","закатать банки соленья сушка продуктов вяление копчение засолка варенье хранение без холодильника"],
+  ["Ботулизм от консервов","05","block_05_avtonomnaya_zhizn/Консервация.html#sick","ботулизм отравиться консервами поел консервов подозрение на ботулизм поел домашних консервов",3,"Консервация"],
+  ["Одежда","05","block_05_avtonomnaya_zhizn/Одежда.html","во что одеться экипировка на случай эвакуации слои одежды термобелье обувь дождевик что взять из одежды"],
+  ["Освещение","05","block_05_avtonomnaya_zhizn/Освещение.html","нет света чем светить фонарь свечи лампа темно батарейки самодельная лампа налобный фонарь керосинка светить экономно",2],
+  ["Отопление","05","block_05_avtonomnaya_zhizn/Отопление.html","чем топить как согреться дома нет отопления буржуйка печь дрова обогреватель утеплить окна тепло в комнате",2],
+  ["Охота","05","block_05_avtonomnaya_zhizn/Охота.html","охота силки капканы ловушки на зверя добыть мясо ружье дичь следы зверя"],
+  ["Потеря документов","05","block_05_avtonomnaya_zhizn/Потеря_документов.html","потерял паспорт украли документы восстановить паспорт нет документов копии документов сгорели документы"],
+  ["Приготовление пищи","05","block_05_avtonomnaya_zhizn/Приготовление_пищи.html","как готовить без газа без электричества костер для готовки печка разогреть еду сварить в котелке готовка на улице"],
+  ["Разведение огня","05","block_05_avtonomnaya_zhizn/Разведение_огня.html","огонь костер спички зажигалка развести костер розжиг трут кремень кресало огниво поджечь дрова растопка без спичек мокрые дрова",2],
+  ["Ремонт","05","block_05_avtonomnaya_zhizn/Ремонт.html","починить заклеить залатать протечка сломалось окно дверь клей заделать дыру"],
+  ["Рыбная ловля","05","block_05_avtonomnaya_zhizn/Рыбная_ловля.html","рыбалка ловить рыбу удочка снасти крючок наживка зимняя рыбалка"],
+  ["Топливо","05","block_05_avtonomnaya_zhizn/Топливо.html","бензин солярка дизель канистра хранение топлива сухое горючее газ в баллоне чем заправить генератор"],
+  ["Транспорт","05","block_05_avtonomnaya_zhizn/Транспорт.html","машина велосипед уехать из города заглохла машина кончился бензин добираться пешком выезд на машине"],
+  ["Укрытие","05","block_05_avtonomnaya_zhizn/Укрытие.html","где укрыться негде жить убежище шалаш палатка теплая комната ночлег жилье подвал спрятаться переночевать",2],
+  ["Электричество","05","block_05_avtonomnaya_zhizn/Электричество.html","розетка проводка щиток пробки выбило автомат генератор аккумулятор повербанк зарядить телефон солнечная панель"],
+  ["Ягоды","05","block_05_avtonomnaya_zhizn/Ягоды.html","съедобные ягоды ядовитые ягоды грибы дикие растения что можно есть в лесу отличить ядовитое"],
+  ["Кончаются лекарства","05","block_05_avtonomnaya_zhizn/Кончаются_лекарства.html","нет лекарств аптеки закрыты инсулин без холодильника хранить инсулин таблетки от давления щитовидка хронические болезни растянуть лекарства",2],
+  // 06 — Знание и вопросы: в поиске раздел «Знание» и «Вопросы по сайту»
+  ["Защита от режима","06","block_06_znanie_dokumenty/Защита_от_режима.html","задержали обыск допрос экстремизм задержание задерживают на митинге на акции автозак забрали в отдел арестовали полиция полицейские силовики стучат в дверь ломятся в дверь пришли с обыском понятые вызывают зовут на беседу опрос свидетель показания вызвали на допрос статья 51 конституции адвокат протокол жалоба требуют телефон изъяли телефон пароль от телефона разблокировать переписка телеграм мессенджер анонимность vpn впн бьют в отделе избили пытки пытают угрожают подбросили улики написал пост репост дискредитация фейки штраф уголовное дело мобилизация мобилизовали повестка в военкомат реестр повесток призыв отсрочка альтернативная служба агс контракт с армией срочник запрет на выезд близкого задержали сизо травля слежка камеры распознавание лиц сфера компромат иноагент иностранный агент нежелательная организация пожертвования донаты эмиграция уехать из страны досмотр на границе госизмена",2],
+  ["Самозащита","06","block_06_znanie_dokumenty/Самозащита.html","самооборона необходимая оборона превышение самообороны перцовый баллончик какой баллончик как применять шокер электрошокер тазер taser оружие для самообороны ружье для самообороны охотничье ружье пистолет лицензия на оружие разрешение на оружие нож кастет перцовый спрей защитить себя чем защититься"],
+  ["Умер человек, а службы не едут","06","block_06_znanie_dokumenty/Умер_человек.html","умер человек умер дома смерть близкого скончался тело что делать с телом никто не приезжает похоронить"],
+  ["Вопросы по сайту","06","block_06_znanie_dokumenty/Вопросы_по_сайту.html","вопросы обратная связь сообщить об ошибке написать автору предложить тему о сайте"],
+  // хабы разделов целиком
+  ["Первая помощь — весь раздел","01","block_01_pervaya_pomosh/Блок_01_Первая_помощь.html","раздел 01 блок 01 все темы по первой помощи список тем медицина"],
+  ["Чрезвычайные ситуации — весь раздел","02","block_02_chs/Блок_02_Чрезвычайные_ситуации.html","раздел 02 блок 02 чс стихийные бедствия список тем"],
+  ["Критические угрозы — весь раздел","03","block_03_kriticheskie_ugrozy/Блок_03_Критические_угрозы.html","раздел 03 блок 03 список тем"],
+  ["Связь и ориентирование — весь раздел","04","block_04_svyaz_orientirovanie/Блок_04_Связь_и_ориентирование.html","раздел 04 блок 04 список тем навигация"],
+  ["Автономная жизнь — весь раздел","05","block_05_avtonomnaya_zhizn/Блок_05_Автономная_жизнь.html","раздел 05 блок 05 быт список тем"],
+  ["Знание — весь раздел","06","block_06_znanie_dokumenty/Блок_06_Знание.html","раздел 06 блок 06 список тем"],
+];
+
+/* ---------- незаконченные темы ----------
+   Файл темы на сайте есть, но за ним пока страница-заглушка, а не алгоритм.
+   Такая тема ищется наравне со всеми: человек должен УЗНАТЬ, что тема на сайте
+   заведена, и решить, идти ли по ссылке, — поэтому она помечена, а не скрыта.
+   Состояние сверено с «Картой файлов и папок», запись от 27.09.2026 (признак —
+   размер файла около 1 КБ и отсутствие объекта STEPS; «Гигиена» — заглушка по
+   решению владельца 25.09.2026). Тему дописали — удалить строку. Готовые темы
+   здесь не упоминаются вовсе: у них никаких пометок нет. */
+const NOT_READY = [
+  "block_02_chs/Аномальная_жара.html",
+  "block_02_chs/Наводнение.html",
+  "block_02_chs/Торнадо.html",
+  "block_02_chs/Ураган.html",
+  "block_02_chs/Экстремальный_холод.html",
+  "block_04_svyaz_orientirovanie/Mesh-сети.html",
+  "block_04_svyaz_orientirovanie/Нет_GPS.html",
+  "block_04_svyaz_orientirovanie/Нет_интернета.html",
+  "block_04_svyaz_orientirovanie/Нет_мобильной_связи.html",
+  "block_04_svyaz_orientirovanie/Оффлайн-карты.html",
+  "block_04_svyaz_orientirovanie/Экстренная_связь_семьи.html",
+  "block_05_avtonomnaya_zhizn/Бытовая_химия.html",
+  "block_05_avtonomnaya_zhizn/Выращивание_пищи.html",
+  "block_05_avtonomnaya_zhizn/Гигиена.html",
+  "block_05_avtonomnaya_zhizn/Одежда.html",
+  "block_05_avtonomnaya_zhizn/Освещение.html",
+  "block_05_avtonomnaya_zhizn/Отопление.html",
+  "block_05_avtonomnaya_zhizn/Охота.html",
+  "block_05_avtonomnaya_zhizn/Потеря_документов.html",
+  "block_05_avtonomnaya_zhizn/Приготовление_пищи.html",
+  "block_05_avtonomnaya_zhizn/Ремонт.html",
+  "block_05_avtonomnaya_zhizn/Рыбная_ловля.html",
+  "block_05_avtonomnaya_zhizn/Топливо.html",
+  "block_05_avtonomnaya_zhizn/Транспорт.html",
+  "block_05_avtonomnaya_zhizn/Укрытие.html",
+  "block_05_avtonomnaya_zhizn/Ягоды.html",
+  "block_01_pervaya_pomosh/Роды.html",
+  "block_01_pervaya_pomosh/Острый_стресс.html",
+  "block_01_pervaya_pomosh/Высокая_температура.html",
+  "block_01_pervaya_pomosh/Боль_в_животе.html",
+  "block_01_pervaya_pomosh/Рана_воспалилась.html",
+  "block_01_pervaya_pomosh/Травма_глаза.html",
+  "block_01_pervaya_pomosh/Зуб.html",
+  "block_02_chs/Эвакуация.html",
+  "block_02_chs/ДТП.html",
+  "block_02_chs/Авиакатастрофа.html",
+  "block_02_chs/Прорыв_трубы.html",
+  "block_02_chs/Гроза.html",
+  "block_04_svyaz_orientirovanie/Потерялся_человек.html",
+  "block_05_avtonomnaya_zhizn/Кончаются_лекарства.html",
+  "block_06_znanie_dokumenty/Умер_человек.html",
+  "block_06_znanie_dokumenty/Вопросы_по_сайту.html",
+];
+
+/* ---------- темы «в процессе» (15.11.2026, решение владельца) ----------
+   Статья на сайте есть, но не готова: при открытии её закрывает заглушка с кнопкой
+   «Я всё равно хочу прочитать». В выдаче — жёлтая точка и слова «в процессе»; при равном
+   качестве совпадения такая тема идёт ниже готовой, как и незаконченная (NOT_READY).
+   Статью дописали — удалить строку здесь и снять заглушку в самой статье. */
+const IN_PROGRESS = [
+  "block_05_avtonomnaya_zhizn/Вода.html",
+  "block_05_avtonomnaya_zhizn/Вода_город_деревня.html",
+  "block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html",
+  "block_05_avtonomnaya_zhizn/Фильтрация_воды.html",
+  "block_05_avtonomnaya_zhizn/Электричество.html",
+  "block_05_avtonomnaya_zhizn/Инструменты.html",
+  "block_05_avtonomnaya_zhizn/Еда.html",
+  "block_05_avtonomnaya_zhizn/Консервация.html",
+  "block_05_avtonomnaya_zhizn/Запасы.html",
+];
+
+/* ---------- забытая раскладка клавиатуры ----------
+   Человек в панике набирает «кровотечение», не переключив язык, и получает
+   «rhjdjntxtybt». Оба ряда ниже симметричны: 1-я буква первого ряда стоит на той
+   же клавише, что 1-я буква второго. Запрос проверяется в трёх видах сразу:
+   как введён, переложенный на кириллицу и переложенный на латиницу
+   (последнее — чтобы находились «Mesh-сети» и «Нет GPS», набранные по-русски). */
+const KEYS_LAT = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+const KEYS_CYR = "йцукенгшщзхъфывапролджэячсмитьбю";
+const LAT2CYR = {}, CYR2LAT = {};
+for(let i = 0; i < KEYS_LAT.length; i++){
+  LAT2CYR[KEYS_LAT[i]] = KEYS_CYR[i];
+  CYR2LAT[KEYS_CYR[i]] = KEYS_LAT[i];
+}
+// те же клавиши с зажатым Shift и «ё» на клавише слева от единицы
+LAT2CYR['{'] = 'х'; LAT2CYR['}'] = 'ъ'; LAT2CYR[':'] = 'ж'; LAT2CYR['"'] = 'э';
+LAT2CYR['<'] = 'б'; LAT2CYR['>'] = 'ю'; LAT2CYR['`'] = 'е'; LAT2CYR['~'] = 'е';
+CYR2LAT['ё'] = '`';
+
+function swapLayout(s, map){
+  let out = '', touched = false;
+  for(const ch of s){
+    const m = map[ch];
+    if(m){ out += m; touched = true; } else { out += ch; }
+  }
+  return touched ? out : '';
+}
+
+/* ---------- нормализация ----------
+   Длина строки не меняется (каждый знак заменяется ровно одним), поэтому позиция
+   найденного куска в нормализованном названии совпадает с позицией в исходном —
+   на этом держится подсветка совпадения. Дефис становится пробелом: «офлайн-карты»
+   и «офлайн карты» ищутся одинаково. */
+function normalize(s){
+  return s.toLowerCase()
+          .replace(/ё/g,'е')
+          .replace(/[-–—_/\\.,;:!?()"'«»`~\[\]{}<>+*|]/g,' ');
+}
+
+const BLOCK_PRIO = {"01":3, "02":3, "03":3, "04":1, "05":1};
+const MAX_RESULTS = 6;
+
+const INDEX = SEARCH_INDEX.map((row, i) => {
+  const isHub = row[2].indexOf('/Блок_') !== -1;
+  return {
+    title: row[0], block: row[1], file: row[2], hub: isHub, order: i,
+    parent: row[5] || '',
+    wip: IN_PROGRESS.indexOf(row[2].split('#')[0]) !== -1,
+    soon: NOT_READY.indexOf(row[2].split('#')[0]) !== -1 || IN_PROGRESS.indexOf(row[2].split('#')[0]) !== -1,
+    t: normalize(row[0]),
+    k: normalize(row[3] || ''),
+    prio: (typeof row[4] === 'number') ? row[4] : (isHub ? -2 : (BLOCK_PRIO[row[1]] || 1))
+  };
+});
+
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+let activeIdx = -1;
+
+function positionResults(){
+  const r = document.querySelector('.search-box').getBoundingClientRect();
+  searchResults.style.left = (r.left + window.scrollX) + 'px';
+  searchResults.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  searchResults.style.width = r.width + 'px';
+}
+
+// Совпадение в начале слова весит больше, чем в середине: так случайные пересечения
+// по кускам слов («оса» внутри «осадков») уходят вниз списка, а не мешаются наверху.
+function atWordStart(hay, part){
+  let i = hay.indexOf(part);
+  while(i !== -1){
+    if(i === 0 || hay.charAt(i - 1) === ' ') return true;
+    i = hay.indexOf(part, i + 1);
+  }
+  return false;
+}
+
+// Проверка одного слова запроса. Возвращает найденную форму слова или ''.
+// Три знака и меньше — только с начала слова, иначе «ток» вылезает из «кипятка».
+// Если слово целиком не нашлось — отбрасывается окончание, по букве за раз
+// («пожаре» → «пожар», «судорогах» → «судорог», «укрытие» → «укры|ться»).
+// Обрезается только запрос, слова тем не трогаются — поэтому лишнего не находится.
+function partHit(hay, part){
+  if(part.length <= 3) return atWordStart(hay, part) ? part : '';
+  if(hay.indexOf(part) !== -1) return part;
+  if(part.length < 5) return '';                 // «свет» не должен становиться «све»
+  const min = (part.length >= 6) ? Math.max(4, Math.ceil(part.length * 0.7)) : 4;
+  for(let n = part.length - 1; n >= min; n--){
+    const stem = part.slice(0, n);
+    if(atWordStart(hay, stem)) return stem;
+  }
+  return '';
+}
+
+// Качество совпадения. Название темы весит больше скрытых слов, а среди скрытых
+// слов первые три-четыре весят больше остальных — поэтому в 4-м элементе записи
+// самые нужные слова ставятся в начало строки.
+function quality(e, part){
+  const short = part.length <= 3;
+  if(e.t.indexOf(part) === 0)                return 100; // название начинается с запроса
+  if(atWordStart(e.t, part))                 return 90;  // начало слова в названии
+  if(!short && e.t.indexOf(part) !== -1)     return 50;  // внутри слова названия
+                                                          // («рация» внутри «фильтрации» —
+                                                          // это совпадение, но слабое)
+  if(atWordStart(e.k, part)){
+    return e.k.indexOf(part) < 26 ? 65 : 60;             // начало слова в скрытых словах
+  }
+  if(!short && e.k.indexOf(part) !== -1)     return 45;  // внутри слова в скрытых словах
+  return 0;
+}
+
+// Совпадение всеми словами запроса весит на порядок больше, чем частью слов.
+// Частичные попадания нужны для случая «ребенок подавился»: слово «подавился»
+// в теме есть, слова «ребенок» нет — молча выдать «ничего не найдено» здесь нельзя.
+// Показываются они только тогда, когда полных совпадений нет вообще (см. renderResults).
+function scoreEntry(e, q, tokens){
+  const hay = e.t + ' ' + e.k;
+  let matched = 0, longest = '', cut = 0;
+  for(let i = 0; i < tokens.length; i++){
+    const form = partHit(hay, tokens[i]);
+    if(form){
+      matched++;
+      if(form.length > longest.length){ longest = form; cut = tokens[i].length - form.length; }
+    }
+  }
+  if(!matched) return 0;
+  // чем больше пришлось обрезать окончание, тем слабее совпадение
+  const key = (tokens.length === 1) ? longest : q;
+  const qual = Math.max((quality(e, key) || quality(e, longest) || 30) - cut * 12, 10);
+  if(matched === tokens.length) return 10000 + qual * 10 + e.prio;
+  // вес одного слова (1200) заведомо больше лучшего качества совпадения (100 * 10):
+  // две найденные слова всегда выше одного, как бы удачно одно ни легло в название.
+  // Без этого «человек под током» выдавал «Подавился» (совпало «под» в начале
+  // названия, вес 100) выше «Электротравмы», где совпали оба слова.
+  return Math.min(matched, 5) * 1200 + qual * 10 + e.prio;
+}
+
+// Слова, которые ничего не сужают: в запросе «что делать при пожаре» ищется «пожар».
+// Выбрасываются только если после этого хоть одно слово останется.
+const STOP_WORDS = {'что':1,'как':1,'при':1,'для':1,'если':1,'мне':1,'меня':1,'это':1,'не':1,
+                    'надо':1,'нужно':1,'делать':1,'срочно':1,'помогите':1,'пожалуйста':1,
+                    'быстро':1,'сейчас':1};
+
+function splitQuery(q){
+  const all = q.split(' ');
+  if(all.length === 1) return all;
+  const cut = all.filter(w => w.length > 1 && !STOP_WORDS[w]);
+  return cut.length ? cut : all;
+}
+
+// три варианта запроса: как есть, «забыл переключить на русский», «забыл на английский»
+function queryVariants(raw){
+  const seen = {}, out = [];
+  [raw, swapLayout(raw, LAT2CYR), swapLayout(raw, CYR2LAT)].forEach(v => {
+    if(!v) return;
+    const q = normalize(v).trim().replace(/\s+/g,' ');
+    if(q.length < 2 || seen[q]) return;
+    seen[q] = 1;
+    out.push({q: q, tokens: splitQuery(q)});
+  });
+  return out;
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// подсвечивается только совпадение в самом названии; попадание по скрытым словам
+// не подсвечивается — иначе пользователь увидит подсветку неизвестно чего.
+function markTitle(item){
+  const pos = item.e.t.indexOf(item.q);
+  if(pos === -1) return esc(item.e.title);
+  const t = item.e.title;
+  return esc(t.slice(0, pos)) + '<mark>' + esc(t.substr(pos, item.q.length)) + '</mark>' + esc(t.slice(pos + item.q.length));
+}
+
+function renderResults(raw){
+  const variants = queryVariants(raw);
+  activeIdx = -1;
+
+  if(!variants.length){
+    if(raw.trim().length){
+      searchResults.innerHTML = '<div class="search-empty">Введите хотя бы две буквы</div>';
+      positionResults();
+      searchResults.classList.add('open');
+    } else {
+      searchResults.classList.remove('open');
+      searchResults.innerHTML = '';
+    }
+    return;
+  }
+
+  const found = [];
+  INDEX.forEach(e => {
+    let best = 0, bestQ = '';
+    variants.forEach(v => {
+      const s = scoreEntry(e, v.q, v.tokens);
+      if(s > best){ best = s; bestQ = v.q; }
+    });
+    if(best > 0) found.push({e: e, s: best, q: bestQ});
+  });
+
+  // при равном качестве совпадения готовая тема идёт выше незаконченной: на вес
+  // совпадения это не влияет, тема по собственному названию остаётся первой.
+  found.sort((a, b) => (b.s - a.s) || (a.e.soon - b.e.soon) || (a.e.order - b.e.order));
+  // если хоть где-то совпали все слова запроса — темы с частью слов не показываются
+  const full = found.filter(x => x.s >= 10000);
+  const list = full.length ? full : found;
+  const shown = list.slice(0, MAX_RESULTS);
+
+  if(!shown.length){
+    searchResults.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
+  } else {
+    let html = shown.map(item =>
+      `<a class="search-result" href="${item.e.file}"><span class="sr-block">${item.e.block}</span>` +
+      `<span class="sr-text"><span class="sr-title">${markTitle(item)}</span>` +
+      `${item.e.parent ? `<span class="sr-parent">в теме «${esc(item.e.parent)}»</span>` : ''}</span>` +
+      `${item.e.wip ? '<span class="sr-soon sr-wip">в процессе</span>'
+       : item.e.soon ? '<span class="sr-soon">не готова</span>'
+                     : (item.e.hub ? '<span class="sr-hub">раздел</span>' : '')}</a>`
+    ).join('');
+    if(list.length > shown.length){
+      html += `<div class="search-empty">Ещё ${list.length - shown.length} — уточните запрос</div>`;
+    }
+    searchResults.innerHTML = html;
+  }
+  positionResults();
+  searchResults.classList.add('open');
+}
+
+// перебор результатов стрелками: палец на телефоне и так жмёт по строке,
+// но с клавиатуры выбрать вторую строку без стрелок было нельзя.
+function setActive(next){
+  const items = searchResults.querySelectorAll('.search-result');
+  if(!items.length) return;
+  if(activeIdx >= 0 && items[activeIdx]) items[activeIdx].classList.remove('active');
+  activeIdx = (next + items.length) % items.length;
+  items[activeIdx].classList.add('active');
+  items[activeIdx].scrollIntoView({block:'nearest'});
+}
+
+searchInput.addEventListener('input', () => renderResults(searchInput.value));
+searchInput.addEventListener('focus', () => { if(searchInput.value.trim()) renderResults(searchInput.value); });
+window.addEventListener('resize', () => { if(searchResults.classList.contains('open')) positionResults(); });
+
+searchInput.addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowDown'){
+    e.preventDefault(); setActive(activeIdx + 1);
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault(); setActive(activeIdx - 1);
+  } else if(e.key === 'Enter'){
+    const items = searchResults.querySelectorAll('.search-result');
+    const target = (activeIdx >= 0 && items[activeIdx]) ? items[activeIdx] : items[0];
+    if(target) window.location.href = target.getAttribute('href');
+  } else if(e.key === 'Escape'){
+    searchInput.value = '';
+    searchResults.classList.remove('open');
+    searchInput.blur();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.search-wrap') && !e.target.closest('#searchResults')) searchResults.classList.remove('open');
+});
+</script>
+
+</body>
+</html>

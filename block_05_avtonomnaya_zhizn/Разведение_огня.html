@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Разведение огня — что делать — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* локальные дополнения для этой статьи — используют токены из style.css */
+  .lead-warn.accent{color:var(--caution);}
+  .tip-info{color:var(--info);}
+  .panel .body .section-label{color:var(--ink);font-weight:700;font-size:12.5px;}
+  /* Заливка синим — только у рамки тушения «Перед уходом залейте, перемешайте, залейте снова и проверьте ладонью» (N-43); синие рамки разделов — без заливки. */
+  .inline-callout.info{border-color:var(--info);}
+  .inline-callout.info.fold-flat{background:var(--info-bg);}
+  .inline-callout.info strong{color:var(--info);}
+  .img-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .img-row img{width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Форма «Пожара»:
+     цвет наследуется, отличие от текста — только подчёркивание. Адрес один — подвал. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39, N-43). Всё ниже — локально, общий style.css
+     не тронут. На узком экране карточка показывает СКЕЛЕТ (команда, красное, цифры),
+     а «почему» и подробности лежат в одно касание. На широком экране правила ниже
+     вид не меняют. Копий правил без адресата нет: N-24, N-28, обёртка плашки источников, .step-call,
+     details.expand, .acc-*, .mb-call в статье не встречаются.
+     ====================================================================== */
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране класс
+     ничего не делает. В «кратко» хвост спрятан, на его месте метка .why-mark «…»
+     (её вписывает applyMode), касание раскрывает хвост с нейтральной подложкой (Д-29).
+     Имя .is-on занято (N-36) — состояние живёт на .why-on. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Хвост в начале пункта не оставляет пробела перед видимым текстом. :not(.why-mark) —
+     задача T-32: иначе правило гасит левое поле самой метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: открыт на широком экране, свёрнут на телефоне. Атрибут open
+     ставит applyMode по режиму. N-43 — .fold-flat: плоская сноска в той же форме; summary
+     на широком экране повторяет правило .inline-callout strong, вид прежний. */
+  .panel .inline-callout.fold-flat > summary{
+    display:block;list-style:none;cursor:auto;margin-bottom:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:bolder;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--danger);}
+  .panel .inline-callout.fold-flat > summary::-webkit-details-marker{display:none;}
+  .panel .inline-callout.info.fold-flat > summary{color:var(--info);}
+  /* Сноска без модификатора: в исходнике её заголовок белый, а не красный — правило общего файла
+     .panel .body strong{color:var(--ink)} сильнее .inline-callout strong. Summary повторяет замер. */
+  .panel .body .inline-callout.fold-flat:not(.info):not(.caution):not(.calm):not(.special):not(.critical) > summary{color:var(--ink);}
+
+  /* N-39 — панель действий на телефоне: переключатель «Кратко / Подробно» и «Назад».
+     Кнопки службы нет: ни одна карточка статьи звонить не велит (поля call нет). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка и шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    /* подписей разделов в статье 21 — канонические 16 / 8 дают лишний воздух между группами */
+    .panel .body .section-label{margin:13px 0 7px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+
+    /* N-43 на телефоне: стрелка у заголовка, свёрнутый блок нажимается целиком (T-38, 10 / 10) */
+    .panel .inline-callout.fold-flat > summary{position:relative;padding-left:17px;cursor:pointer;margin-bottom:4px;}
+    .panel .inline-callout.fold-flat > summary::before{
+      content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+      display:inline-block;transition:transform .15s ease;}
+    .panel .inline-callout.fold-flat[open] > summary::before{transform:rotate(90deg);}
+    .panel details.inline-callout.fold-flat:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary{margin-bottom:0;padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary::before{top:calc(10px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок (T-24): переключатель слева, «Назад» справа — кнопки службы в статье нет,
+       место под неё не держится (пятый адрес решения [Р], см. журнал регламента). */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+  }
+
+  /* T-26 — шкала пройденных шагов уезжала за правый край уже в исходнике (маршрут в три шага,
+     «Начать заново» на 456 px при ширине 390). Дефект общего style.css, закрыт локально:
+     лента переносится на строки, «Начать заново» прижата вправо. На ПК шкала вертикальная. */
+  @media (max-width:800px){
+    .rail{flex-wrap:wrap;overflow:visible;row-gap:6px;}
+    .rail-reset{margin-left:auto;}
+  }
+
+  /* T-24, редакция 16.09.2026, без строки .mb-call — кнопки службы нет. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+  }
+
+  /* .src-fold — плашка источников за одной строкой (копия из «Пожара», финальный прогон 1.0, 26.09.2026).
+     Атрибут open ставит движок: на широком экране открыта, на телефоне свёрнута (.fold-m). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+  @media (max-width:600px){ .panel .body details.src-fold{margin-top:16px;padding-top:12px;} }
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+
+  /* ======================================================================
+     ПОРЯДОК В БЛОКАХ (просьба владельца 23.10.2026: «текст на подложке без кнопок», «лишний белый»).
+     Голый текст карточек обрамлён (Д-33, дополнение 15.09.2026): раздел с подписью — открытая цветная
+     рамка, белая подпись раздела стала её цветным заголовком; вводный абзац — рамка без заголовка.
+     Цвет по Д-1: синий — что это и что нужно, зелёный — как делать, жёлтый — осторожно.
+     .callout-light не ставится: белым — только зачин (решения владельца 15–23.10.2026).
+     Текст и порядок блоков не менялись.
+     ====================================================================== */
+
+  /* Последний абзац внутри блока — без нижнего поля. Общее .panel .body p:last-child оставляет ему
+     10 px, и у блока снизу выходило 22 px пустоты против 12 сверху.
+     Пустой <p></p> — распорка между абзацами красного блока — не задевается. */
+  .panel .body .inline-callout p:last-child:not(:empty){margin-bottom:0;}
+
+  /* Рамка без заголовка, которая начинается списком: список встаёт к верхнему краю так же,
+     как текст к нижнему (иначе на телефоне сверху 17 px против 10 снизу). */
+  .panel .body .inline-callout > ul:first-child{margin-top:0;}
+
+  /* T-38 для новых рамок: свёрнутую читателем рамку можно раскрыть касанием в любую точку плашки,
+     а не только в строку заголовка. Форма «Фильтрации воды»: поля переезжают на summary, высота прежняя. */
+  .panel .body details.inline-callout.accordion:not([open]){padding:0;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+  @media (max-width:600px){
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+  }
+
+  /* «Если всё мокрое…» под списком в рамке «Правило трёх»: у списка в раскрытой рамке нет нижнего поля
+     (общее .callout-body ul{margin:2px 0 0}) — абзац вставал вплотную. 10 px, как между абзацами.
+     (До 03.11.2026 здесь стоял абзац «Расчистите место…» — он переехал в рамку «Где разводить костёр».) */
+  .panel .body .inline-callout .callout-body ul + p:not(.footnote){margin-top:10px;}
+
+  /* ======================================================================
+     СВОРАЧИВАНИЕ (вторая правка владельца 23.10.2026: «почти все блоки можно свернуть, на телефоне
+     большая часть свёрнута»). Цветные рамки с заголовком получили fold-m: на ПК и в «Подробно» открыты,
+     в «Кратко» на телефоне свёрнуты — карточка читается как оглавление, нужный раздел открывается касанием.
+     Открытыми везде остаются красные блоки, рамки без заголовка (вводные абзацы и главный список
+     карточки) и рамки-запреты и меры безопасности — они сворачиваются только рукой.
+     Это расходится с Д-33 («список действий не сворачивается») — решение владельца для блока 05.
+     ====================================================================== */
+  /* ======================================================================
+     ПРАВКА ПОСЛЕ ПЕРЕКРЁСТНОЙ ПРОВЕРКИ 03.11.2026.
+     Рамка «Где разводить костёр» на старте — жёлтая, открыта на ПК и на телефоне (без fold-m):
+     по решению владельца 23.10.2026 рамки с мерами безопасности не сворачиваются, читатель сворачивает сам.
+     Раскрывашка в строке — канон .rst-reveal из «Укуса» (Б-5, Д-31, Д-34), цвета токенами (Е-7):
+     пунктир — дочитаешь на месте; раскрытое слово ярче тела справки (.34 против .09).
+     Наведение — только мышью (T-52); на касании подложку гасит общий сброс в конце style.css.
+     ====================================================================== */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки.
+     Стоит ДО скрипта: первая отрисовка render(false) — последняя строка скрипта (T-48). -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const EXTINGUISH = `<details class="inline-callout info fold-m fold-flat" open><summary>Перед уходом залейте, перемешайте, залейте снова и проверьте ладонью</summary><ul>
+  <li>Залейте угли водой, пока не перестанут шипеть, перемешайте и залейте ещё раз. Воды мало — перемешайте угли с землёй или песком и полейте тем, что есть: если просто засыпать сверху, угли под слоем продолжают тлеть.</li>
+  <li>Поднесите тыльную сторону ладони к золе, не касаясь золы, — если чувствуется тепло, костёр ещё не потушен: перемешайте и залейте снова.</li>
+</ul></details>`;
+
+const STEPS = {
+  start: {
+    type:'choice', sev:'action', badge:'Разведение огня',
+    title:'Подготовьте место и материалы',
+    body:`<details class="inline-callout caution accordion" open><summary>Где разводить костёр</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Не разводите под ветками деревьев, у пней, на корнях и </span><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">на торфе</span>&#8203;<span class="rst-reveal-body">— тёмная, почти чёрная рыхлая земля болот, в том числе осушенных; она пружинит под ногой. Торф, пни и корни загораются от костра и долго тлеют под землёй, а огонь выходит наружу в стороне, когда вы уже ушли</span></span><span class="kv-b">.</span></li>
+      <li><span class="kv-b">Не разводите и там, где вокруг много того, что легко загорается:</span> среди густых молодых <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ёлок и сосен</span>&#8203;<span class="rst-reveal-body">(а также любых других деревьев с иголками вместо листьев)</span></span>, там, где лес уже горел — видны чёрные стволы и обугленные пни, — среди поваленных и сухих деревьев, на вырубке, заваленной ветками. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span>&#8203;<span class="rst-reveal-body">Сухая хвоя, мёртвые стволы и ветки загораются от искры, и огонь может уйти по ним быстрее, чем вы успеете потушить. Расчищенный круг под костром здесь не спасает.</span></span></li>
+      <li>Сухо или ветрено — <span class="kv-b">разводите, только если без огня не обойтись,</span> и выбирайте место, укрытое от ветра: за камнем, пригорком, в ложбине<span class="why"> — ветер может разнести искры по сухой траве.</span></li>
+      <li><span class="kv-b">Расчистите место для костра</span>: уберите листву и траву до голой земли на два шага вокруг (около 1,5 м).</li>
+      <li><span class="kv-b">Разводите костёр не ближе 5 м от палатки, тента и кустов</span> — это около семи шагов. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему так далеко?</span>&#8203;<span class="rst-reveal-body">Ветер уносит искры на несколько шагов: от искры прогорает ткань палатки, а сухие ветки могут загореться.</span></span></li>
+      <li><span class="kv-b">Не оставляйте огонь без присмотра</span>, особенно если рядом дети или животные.</li>
+    </ul></div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Что собрать до розжига: тиндер → растопка → дрова</summary><div class="callout-body"><p><span class="kv-b">Готовьте и раскладывайте все три</span> до того, как зажжёте огонь<span class="why">: разжечь огонь, не подготовив растопку и дрова, — главная ошибка новичков.</span></p>
+    <ul>
+      <li><span class="kv-b">Тиндер</span> — то, что легко ловит искру: сухая трава, берёста, тонкие стружки, вата, сухой мох, распушённая верёвка.</li>
+      <li><span class="kv-b">Растопка</span> — веточки толщиной от спички до карандаша, сухие, ломаются с хрустом, а не гнутся.</li>
+      <li><span class="kv-b">Дрова</span> — от толщины пальца до запястья, подкладывайте постепенно, от тонких к толстым.</li>
+    </ul>
+    <p><span class="kv-b">Если всё мокрое</span> — расколите влажную ветку и настрогайте стружку с сухой сердцевины; берёста горит даже отсыревшей.</p></div></details>
+    <div class="inline-callout critical"><strong>Осторожно</strong>Никогда не разжигайте открытый огонь в палатке, снежной норе или другом закрытом пространстве. Откинутый полог или открытая дверь не спасают: <span class="flag"><a href="../block_01_pervaya_pomosh/Отравление.html">угарный газ</a></span> ничем не пахнет и убивает без предупреждения. Это относится и к <span class="hl-danger">углям, занесённым внутрь «погреться»</span>: они уже не горят открытым пламенем, но продолжают выделять угарный газ. Держите рядом воду, землю или песок, чтобы быстро потушить огонь.</div>
+    <div class="inline-callout critical"><strong>Не разжигайте бензином, спиртом и растворителем</strong><p style="margin:0"><span class="why">Пары вспыхивают раньше, чем жидкость успевает долететь до дров, и пламя может уйти по струе обратно к рукам и к канистре.</span> <span class="hl-danger">Категорически нельзя подливать горючее в уже разожжённый или тлеющий костёр</span> — так получают тяжёлые <a href="../block_01_pervaya_pomosh/Термический_ожог.html">ожоги</a> лица и рук. Если без средства для розжига никак, используйте твёрдое: сухое горючее, огарок свечи, пропитанную жиром вату.</p></div>
+    <p class="lead-warn accent opts-q" style="margin-top:24px;">Выберите способ розжига:</p>`,
+    options:[
+      {label:'Спички или зажигалка', next:'m_flame'},
+      {label:'Огниво — кремень и кресало (камень + сталь)', next:'m_flint'},
+      {label:'Огниво — ферро-стержень со скребком', next:'m_ferro'},
+      {label:'Одноразовая батарейка и стальная вата', next:'m_battery'},
+      {label:'Линза и солнце', next:'m_lens'},
+      {label:'Ничего нет — трением', next:'m_friction'},
+      {label:'Литиевые аккумуляторы — крайний случай', next:'m_lithium'}
+    ],
+    afterOptions:`<details class="src-fold fold-m"><summary>Проверено по официальным источникам (ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Место для костра, присмотр и тушение (залить, перемешать, залить ещё раз, проверить ладонью) — <a href="https://smokeybear.com/campfire-safety" target="_blank" rel="noopener">Smokey Bear, Лесная служба США: Campfire Safety</a> · <a href="https://adcouncil-campaigns.brightspotcdn.com/32/bd/8b854cad4375aa281a0a08a25673/smokeycampfiresafetyguide.pdf" target="_blank" rel="noopener">Smokey Bear's Guide</a>.<br>
+          Огонь и угли в палатке, угарный газ — <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/mm4832a1.htm" target="_blank" rel="noopener">CDC, MMWR: отравления угарным газом в походах</a> · <a href="https://www.cpsc.gov/Newsroom/News-Releases/1999/CPSC-Warns-Never-Use-Charcoal-Grills-Indoors" target="_blank" rel="noopener">CPSC: Never Use Charcoal Grills Indoors</a>.<br>
+          Где нельзя разводить: торфяники, под кронами, сухая трава — <a href="https://www.consultant.ru/document/cons_doc_LAW_535171/7331cdfb7097e340100b8f89c84ba1ebc880940c/" target="_blank" rel="noopener">Правила пожарной безопасности в лесах (Правительство РФ, № 591, 2026), п. 8</a>.<br>
+          Место, укрытое от ветра, с какой стороны поджигать, трут для кремня и кресала, лучковая дрель — <a href="https://survivalmanual.github.io/07" target="_blank" rel="noopener">Армия США, FM 21-76 Survival, глава 7 «Firecraft»</a>.<br>
+          Батарейки и литиевые элементы: замыкание, нагрев, огонь — <a href="https://energizer.com/about-batteries/battery-care/" target="_blank" rel="noopener">Energizer: Battery Do's and Don'ts</a> · <a href="https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices" target="_blank" rel="noopener">CPSC: литиевые элементы 18650 (21-065, 2021)</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  m_flame: {
+    type:'choice', sev:'action', badge:'Спички / зажигалка',
+    title:'Разожгите растопку',
+    body:`<div class="inline-callout calm"><ul>
+      <li><span class="kv-b">Сложите растопку</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">шалашиком</span>&#8203;<span class="rst-reveal-body">(веточки наклонно, верхушками вместе)</span></span> или <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">колодцем</span>&#8203;<span class="rst-reveal-body">(веточки рядами крест-накрест, как сруб)</span></span> над тиндером (сухая трава, берёста, вата), оставьте снизу щель для воздуха.</li>
+      <li><span class="kv-b">Встаньте спиной к ветру и подожгите тиндер</span> с той стороны, где стоите.</li>
+      <li><span class="kv-b">Прикрывайте огонёк ладонями</span> от ветра, но не перекрывайте доступ воздуха полностью.</li>
+      <li>Как только растопка разгорелась — <span class="kv-b">подкладывайте дрова постепенно</span>, от тонких к толстым. <span class="why">Если сразу положить толстое полено, можно задушить молодое пламя.</span></li>
+    </ul></div>
+    ${EXTINGUISH}
+    <div class="footnote"><p><span class="kv-b">Спички отсырели — просушите их головки</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">на солнце</span>&#8203;<span class="rst-reveal-body">(разложите спички по одной на сухом камне или ткани и не накрывайте: под крышкой влаге некуда уйти)</span></span> <span class="kv-b">или</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">у тела</span>&#8203;<span class="rst-reveal-body">(во внутреннем кармане, завернув в сухую бумагу или ткань, но не в закрытый пакет: в нём влага останется на спичках)</span></span><span class="kv-b">.</span> Впредь храните спички в плотно закрытой банке или пакете с застёжкой.</p></div>
+    `,
+    options:[
+      {label:'Зажигалка есть, но без топлива', next:'m_flame_no_fuel'},
+      {label:'Спички есть, но без тёрки на коробке', next:'m_flame_no_box'}
+    ]
+  },
+
+  m_flame_no_fuel: {type:'terminal', sev:'action', badge:'Зажигалка без топлива',
+    title:'Пустая зажигалка — это ещё не мусор',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Пустая зажигалка ещё не всегда пустая</summary><div class="callout-body">
+      <p><span class="why">Часто газ есть, но зажигалка замёрзла.</span> <span class="kv-b">Отогрейте зажигалку</span> несколько минут за пазухой или в кулаке и попробуйте снова<span class="why"> — на морозе это обычно помогает.</span></p>
+    </div></details>
+    <details class="inline-callout caution accordion fold-m" open><summary>Как поджечь искрой от пустой зажигалки</summary><div class="callout-body">
+      <p>В обычной кремнёвой зажигалке (с колёсиком) газ кончается, а колёсико с кремнём по-прежнему даёт искру. <span class="why">Искра там того же типа, что у ферро-стержня, и её достаточно, чтобы поджечь самый мелкий сухой тиндер.</span></p>
+      <ul>
+        <li><span class="kv-b">Сделайте очень рыхлое гнездо</span> из самого тонкого материала: распушённая вата, берёста тончайшими слоями, сухой мох, начёс с хлопковой ткани, пух рогоза. <span class="why">Обычная веточка от такой искры не займётся.</span></li>
+        <li>Если есть чем — <span class="kv-b">вотрите в гнездо немного жира</span>, вазелина или гигиенической помады<span class="why">: пропитанная вата ловит искру гораздо охотнее и горит дольше.</span></li>
+        <li><span class="kv-b">Держите зажигалку колёсиком</span> <span class="hl-caution">вплотную к гнезду</span> и крутите резко и часто. <span class="why">Клапан газа при этом можно не нажимать.</span></li>
+        <li>Задымилось — <span class="kv-b">раздувайте и переносите</span> в заранее сложенный шалашик из растопки.</li>
+      </ul>
+    </div></details>
+    ${EXTINGUISH}`},
+
+  m_flame_no_box: {type:'choice', sev:'caution', badge:'Спички без тёрки',
+    title:'Сначала поймите, какие у вас спички',
+    body:`<details class="inline-callout caution accordion fold-m" open><summary>Обычные бытовые спички без коробка почти не работают</summary><div class="callout-body">
+      <p><span class="kv-b">Головка одного цвета — обычная спичка.</span> О камень, стену или подошву она <span class="hl-caution">чаще всего не загорится</span><span class="why"> — вещество, от которого спичка вспыхивает, находится на коричневой тёрке коробка, а одного трения обычно не хватает.</span></p>
+      <p><span class="kv-b">Головка двухцветная — особая спичка: она загорается обо что угодно. Чиркните о камень или подошву.</span><span class="why"> У нас они редкие; такими в кино чиркают о подошву.</span></p>
+    </div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Что можно попробовать</summary><div class="callout-body">
+      <ul>
+        <li>Поищите <span class="hl-calm">любой кусочек тёрки</span>: оторванный бок другого коробка (проверьте карманы), тёрка на пачке каминных спичек. <span class="why">Даже обрывок работает.</span></li>
+        <li>Тёрка отсырела — <span class="kv-b">просушите её и головки спичек</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">на солнце</span>&#8203;<span class="rst-reveal-body">(разложите спички по одной на сухом камне или ткани и не накрывайте: под крышкой влаге некуда уйти)</span></span> или <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">у тела</span>&#8203;<span class="rst-reveal-body">(во внутреннем кармане, завернув в сухую бумагу или ткань, но не в закрытый пакет: в нём влага останется на спичках)</span></span><span class="why">: отсыревшие спички не загораются даже с идеальной тёркой.</span></li>
+        <li>Спичка сломалась или головка обломилась — <span class="kv-b">не выбрасывайте</span>: собранные головки нескольких спичек, положенные в гнездо из тиндера (сухая трава, берёста, вата), вспыхивают от искры ферро-стержня или зажигалки лучше, чем сам тиндер.</li>
+        <li>Головки спичек можно поджечь и от любого пламени, и от раскалённого металла<span class="why"> — они пригодятся, даже когда чиркать не обо что.</span></li>
+      </ul>
+    </div></details>
+    <details class="inline-callout calm accordion" open><summary>Практический вывод</summary><div class="callout-body">
+      <p>Если тёрки нет, а другой способ розжига под рукой есть — <span class="kv-b">не тратьте спички на попытки</span>. <span class="why">Спичек мало, и каждая испорченная попытка — это минус одна спичка, которая потом зажглась бы наверняка. Берегите спички на случай, когда огонь нужен срочно.</span></p>
+    </div></details>
+    ${EXTINGUISH}`,
+    options:[
+      {label:'Выбрать другой способ розжига', next:'start'}
+    ]},
+
+  m_flint: {
+    type:'terminal', sev:'action', badge:'Кремень и кресало',
+    title:'Высеките искру кремнём и кресалом',
+    body:`<div class="inline-callout info"><p>Искре, в отличие от пламени, нужен очень мелкий и сухой материал<span class="why"> — обычная растопка от неё не загорится.</span></p></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Что есть что</summary><div class="callout-body"><ul>
+      <li>Кремень — твёрдый камень (халцедон, яшма, агат, кварцит) с острым, гладко-стеклянным сколом. Камень не должен крошиться при ударах.
+        <div class="img-row">
+          <img src="../img/kremen-1.jpg" alt="Пример кремня 1">
+          <img src="../img/kremen-2.jpg" alt="Пример кремня 2">
+          <img src="../img/kremen-3.jpg" alt="Пример кремня 3">
+        </div>
+      </li>
+      <li>Кресало — кусок углеродистой стали (старые советские ножи, колуны, топоры, напильники, надфили, рессоры, пружины автомобилей — ищите следы ржавчины: такая сталь даёт искру, а нержавейка — нет).
+        <div class="img-row">
+          <img src="../img/kresalo-1.jpg" alt="Пример кресала 1">
+          <img src="../img/kresalo-2.jpg" alt="Пример кресала 2">
+          <img src="../img/kresalo-3.jpg" alt="Пример кресала 3">
+        </div>
+      </li>
+      <li>Огниво — бытовое название всего набора «кремень + кресало».</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Принцип работы</summary><div class="callout-body"><ul>
+      <li>Искру даёт не камень, а именно кресало<span class="why">: когда бьёте сталью по острому краю кремня, от стали откалываются микроскопические раскалённые частицы металла и загораются на воздухе.</span></li>
+      <li>Кремень должен быть твёрже кресала и иметь острый край<span class="why"> — только тогда от стали откалываются частицы. Кресало по кресалу вряд ли даст искру.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Розжиг</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Сделайте «гнездо»</span> из самого тонкого сухого материала: распушённая кора, сухая трава, ватный диск. <span class="kv-b">В середину положите кусочек</span> <span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">трута</span>&#8203;<span class="rst-reveal-body">(обугленная хлопковая ткань или мякоть сухого гриба-трутовика — твёрдого серо-бурого гриба в форме копыта на стволах берёз; срежьте корку и наскоблите волокнистую мякоть изнутри)</span></span> <span class="kv-b">— искру от кремня и кресала надёжно ловит только он.</span> Гнездо положите на твёрдый материал, который можно перенести.</li>
+      <li><span class="kv-b">Трута нет — этот способ, скорее всего, не сработает: выберите другой.</span></li>
+      <li><span class="kv-b">Сделайте шалаш из растопки</span> заранее<span class="why"> — к нему вы потом понесёте гнездо.</span></li>
+      <li><span class="kv-b">Держите кремень у самого гнезда, острым краем вверх. Кресалом резко бейте по этому краю вскользь, сверху вниз</span> — искры полетят в гнездо.</li>
+      <li>Как только гнездо задымилось и затлело — аккуратно раздуйте.</li>
+      <li><span class="kv-b">Перенесите тлеющее гнездо</span> в подготовленный шалашик из растопки.</li>
+    </ul></div></details>
+    ${EXTINGUISH}
+    <div class="footnote"><p>Способ требует небольшой тренировки заранее<span class="why"> — в первый раз в стрессовой ситуации может не получиться сразу.</span></p></div>`},
+
+  m_ferro: {
+    type:'terminal', sev:'action', badge:'Ферро-стержень',
+    title:'Высеките искру ферро-стержнем',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Что это</summary><div class="callout-body"><p>Сплав на основе церия и железа. Работает даже мокрым, на морозе и при сильном ветре.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Где взять</summary><div class="callout-body"><p>Туристические и охотничьи магазины, маркетплейсы. Продаётся как «ферроцериевый стержень», «firesteel», иногда тоже под общим названием «огниво».</p></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Как работает</summary><div class="callout-body"><p><span class="why">В отличие от кремня, не нужно искать твёрдый камень.</span> Сам стержень не горит и не расходуется быстро — хватает на <span class="kv-b">тысячи чирканий</span>. <span class="why">Как правило, продаётся в комплекте со скребком.</span></p>
+    <div class="img-row">
+      <img src="../img/ferro-1.jpg" alt="Пример ферро-стержня" style="width:180px;height:180px;">
+    </div></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Как разжечь</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Соберите материал</span> по правилу трёх: тиндер (сухая трава, берёста, вата) → растопка (тонкие веточки) → дрова от тонких к толстым.</li>
+      <li><span class="kv-b">Сложите растопку</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">шалашиком</span>&#8203;<span class="rst-reveal-body">(веточки наклонно, верхушками вместе)</span></span> или <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">колодцем</span>&#8203;<span class="rst-reveal-body">(веточки рядами крест-накрест, как сруб)</span></span>, оставьте щель для воздуха.</li>
+      <li><span class="kv-b">Отдельно сделайте рыхлое гнездо</span> из тиндера — само по себе, не под растопкой. Положите гнездо на то, что можно перенести.</li>
+      <li>Стержень новый — <span class="kv-b">соскоблите с него защитный чёрный лак</span>, если он есть.</li>
+      <li><span class="kv-b">Поднесите кончик стержня</span> вплотную к гнезду.</li>
+      <li>Скребок (обычно в комплекте) или обух ножа <span class="kv-b">прижмите к стержню</span> под углом около 45°, с сильным нажимом.</li>
+      <li>Не двигая скребок, <span class="kv-b">резко потяните сам стержень назад, к себе</span>, одним уверенным движением.</li>
+      <li>Искры летят в гнездо.</li>
+      <li><span class="kv-b">Дайте тлению немного разгореться</span>, затем аккуратно и равномерно раздуйте до открытого пламени.</li>
+      <li><span class="kv-b">Перенесите горящее гнездо</span> к шалашику из растопки, потом постепенно подкладывайте дрова — от тонких к толстым.</li>
+    </ul></div></details>
+    ${EXTINGUISH}`},
+
+  m_battery: {
+    type:'choice', sev:'action', badge:'Батарейка',
+    title:'Разожгите от батарейки и стальной ваты',
+    body:`<div class="inline-callout critical"><strong>Важно</strong>Стальную вату поджигайте только обычной одноразовой батарейкой (щелочной «кроной» и т. п.). Литиевые аккумуляторы из телефона, повербанка, ноутбука к вате не прикладывайте: аккумулятор может вздуться, перегреться, загореться или взорваться. Для элемента из повербанка или ноутбука (не телефона) есть свой способ — издалека, проводником на палке; кнопка внизу карточки.</div>
+    <details class="inline-callout info accordion fold-m" open><summary>Что нужно</summary><div class="callout-body"><p>Батарейка и очень тонкая <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">стальная вата</span>&#8203;<span class="rst-reveal-body">— мягкий клубок тончайших стальных волокон, похожий на пух; в строительном магазине ищите № 0000 или 000. Блестящая кухонная мочалка из спиральной ленты толще и может не загореться; другой ваты нет — распушите мочалку и попробуйте</span></span>.</p>
+    <div class="img-row">
+      <img src="../img/battery-1.jpg" alt="Пример батарейки">
+      <img src="../img/vata-1.jpg" alt="Пример стальной ваты">
+    </div></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Розжиг</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Сделайте «гнездо»</span> из самого тонкого сухого материала: кора, сухая трава, ватный диск, трут (обугленная хлопковая ткань или сухой гриб-трутовик). Положите гнездо на твёрдый материал, который можно перенести.</li>
+      <li><span class="kv-b">Сделайте шалаш из растопки</span> заранее<span class="why"> — к нему вы потом понесёте гнездо.</span></li>
+      <li><span class="kv-b">Слегка распушите стальную вату</span> (используйте вату целиком, а не отдельную проволоку).</li>
+      <li><span class="kv-b">Положите стальную вату</span> в гнездо.</li>
+      <li>Батарейку (лучше «крону» на 9 вольт — у неё оба контакта рядом, сверху) <span class="kv-b">приложите к вате</span> так, чтобы оба контакта одновременно касались волокон.</li>
+      <li><span class="kv-b">Батарейка пальчиковая — вытяните из ваты полоску и прижмите её концы к «+» и «–» одновременно. Держите батарейку и полоску через сложенную ткань или в перчатках.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span>&#8203;<span class="rst-reveal-body">Вата раскаляется сразу, а батарейка, пока замкнута, греется — можно обжечь пальцы.</span></span></li>
+      <li>В точке касания волокна сразу начинают ярко искрить и тлеть<span class="why"> — тление само побежит дальше по вате.</span></li>
+      <li><span class="kv-b">Как только вата затлела — уберите батарейку</span> и отложите подальше от огня. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span>&#8203;<span class="rst-reveal-body">Пока контакты касаются ваты, батарейка замкнута и греется, а в огне может потечь или лопнуть.</span></span></li>
+      <li><span class="kv-b">Аккуратно раздуйте тлеющее гнездо</span> до открытого пламени.</li>
+      <li><span class="kv-b">Перенесите горящее гнездо</span> к подготовленному шалашику из растопки.</li>
+    </ul></div></details>
+    ${EXTINGUISH}
+    <p class="lead-warn opts-q">У меня нет ничего, кроме литиевого аккумулятора</p>`,
+    options:[
+      {label:'Перейти к литиевым аккумуляторам', next:'m_lithium'}
+    ]
+  },
+
+  m_lens: {
+    type:'terminal', sev:'action', badge:'Линза и солнце',
+    title:'Сфокусируйте солнечный луч',
+    body:`<div class="inline-callout caution"><p>Работает только при ярком прямом солнце<span class="why"> — в пасмурную погоду и ночью не сработает.</span></p></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Выбор линзы</summary><div class="callout-body"><p>Подойдут: лупа, дно прозрачной бутылки (наполненной водой), очки «плюс» — для чтения или для дальнозорких.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Подойдут ли очки — как проверить</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">По форме.</span> Нужна линза, которая толще в центре, чем по краям — как классическая лупа или дно стакана. <span class="why">Если посмотреть на очки сбоку, профиль линзы должен «бугриться» наружу в середине.</span> Линза, которая, наоборот, тоньше в центре и толще по краю, не подойдёт.</li>
+      <li><span class="kv-b">По увеличению.</span> Подержите линзу над текстом на странице: буквы стали крупнее — линза подходит, буквы стали мельче — не подходит.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Розжиг</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Соберите шалаш из растопки</span> заранее.</li>
+      <li>Отдельно <span class="kv-b">соберите как можно более тёмный тиндер</span> (сухая древесная труха, тёмная сухая трава) и положите его на то, что можно перенести.</li>
+      <li><span class="kv-b">Двигайте линзу</span> то ближе к тиндеру, то дальше, пока световое пятно от луча не стянется в самую маленькую и яркую точку.</li>
+      <li><span class="kv-b">Обопритесь на что-нибудь или закрепите линзу</span> рядом с тиндером<span class="why"> — даже лёгкое покачивание или дрожь в руке сдвигает сфокусированную точку быстрее, чем тиндер успевает прогреться до тления.</span></li>
+      <li><span class="kv-b">Держите линзу неподвижно</span>, пока не появится дымок и тлеющая точка.</li>
+      <li>Аккуратно раздуйте тлеющий тиндер и перенесите его в шалашик из растопки.</li>
+    </ul></div></details>
+    ${EXTINGUISH}`},
+
+  m_friction: {
+    type:'terminal', sev:'caution', badge:'Трение — лучковая дрель',
+    body:`<div class="inline-callout caution"><p>Самый трудоёмкий и ненадёжный способ без практики.</p>
+    <p class="lead-warn accent">Если есть любой другой способ — даже батарейка и стальная вата — используйте его вместо трения. Литиевый аккумулятор — исключение: только если трением не вышло.</p></div>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Что нужно</summary><div class="callout-body"><ul>
+      <li>Мягкая сухая древесина для доски и веретена: ива, тополь, кедр, липа, бузина, сосна. Проверьте: ноготь легко продавливает вмятину на дереве.</li>
+      <li>Твёрдый материал для опорного блока (верхний упор): камень с ямкой, кость, твёрдая порода дерева. <span class="kv-b">Смажьте ямку</span> чем-то скользким (сало, масло, ушная сера)<span class="why">: верх будет меньше греться и дымить.</span></li>
+      <li>Крепкая, слегка изогнутая и чуть пружинящая палка длиной с руку — от подмышки до кончиков пальцев — и прочный шнур: шнурок от обуви, паракорд, верёвка. Из них сделайте лук — такой же, как у лучника: туго привяжите шнур к обоим концам палки, это тетива. Луком вы будете вращать веретено.</li>
+      <li>Прямое веретено толщиной с большой палец, длиной с предплечье, оба конца слегка заострены.</li>
+      <li>Дощечка-основание толщиной 1–2 см, шириной с ладонь.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Сборка</summary><div class="callout-body"><ul>
+      <li>Ножом (или острым камнем) <span class="kv-b">выдолбите в доске неглубокую лунку</span> недалеко от края.</li>
+      <li>Один раз (<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не два</span>&#8203;<span class="rst-reveal-body">— второй виток трётся о первый, и шнур быстро перетирается</span></span>) <span class="kv-b">оберните тетиву лука вокруг веретена</span> — оно должно быть зажато между тетивой и луком, но свободно вращаться.</li>
+      <li>Нижний конец веретена <span class="kv-b">вставьте в лунку доски</span>, верхний — в ямку опорного блока.</li>
+      <li>Прижмите доску ногой к земле, чтобы не двигалась. Запястьем руки с опорным блоком упритесь в голень<span class="why"> — для устойчивости.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Разработка лунки</summary><div class="callout-body"><p>Обязательный этап<span class="why"> — без него прорезь ниже не сработает.</span></p>
+    <ul>
+      <li><span class="kv-b">Пилите луком ровными широкими движениями</span>, слегка нажимая сверху, пока лунка не почернеет и не задымится по всей окружности, а кончик веретена не станет ровным чёрным конусом.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Вырезание прорези</summary><div class="callout-body"><ul>
+      <li>Выньте веретено. <span class="kv-b">Вырежьте от края доски</span> узкий клин (как кусок пиццы, примерно 1/8 круга) — до центра чёрной лунки и чуть дальше.</li>
+      <li><span class="kv-b">Подложите под прорезь щепку</span> или кусок коры<span class="why"> — на неё будет сыпаться угольная пыль, и уголёк будет легко перенести.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Розжиг</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Заранее соберите гнездо из тиндера</span> (сухая трава, берёста, вата) и положите рядом. Шалаш из растопки — тоже заранее.</li>
+      <li>Вставьте веретено обратно в лунку. <span class="kv-b">Пилите луком быстро и ровно</span>, с сильным нажимом сверху вниз.</li>
+      <li>Из-под прорези пойдёт густой дым, на щепку начнёт сыпаться чёрная пыль.</li>
+      <li><span class="kv-b">Продолжайте ещё несколько секунд</span> после первого дыма — дайте угольку окрепнуть, не хватайте сразу.</li>
+      <li>Аккуратно уберите лук и веретено в сторону, не сдувая уголёк.</li>
+      <li><span class="kv-b">Пересыпьте тлеющий уголёк</span> со щепки в гнездо.</li>
+      <li><span class="kv-b">Аккуратно и равномерно раздувайте</span>, постепенно усиливая, пока не появится открытое пламя.</li>
+      <li><span class="kv-b">Перенесите горящее гнездо</span> к подготовленному шалашику из растопки.</li>
+    </ul></div></details>
+    ${EXTINGUISH}
+    <div class="footnote"><p><span class="why">Успех сильно зависит от тренировки заранее.</span> В реальной аварийной ситуации это не гарантированный способ — рассчитывайте на него в последнюю очередь.</p></div>`},
+
+  m_lithium: {
+    type:'terminal', sev:'danger', badge:'Литиевый аккумулятор — крайний случай',
+    title:'Используйте только как крайнюю меру!',
+    body:`<div class="inline-callout critical"><strong>Внимание</strong>Элемент аккумулятора может выстрелить пламенем, зашипеть, лопнуть по шву, разлететься на куски. Используйте, только если огонь необходим, а других способов нет.</div>
+    <div class="inline-callout critical"><strong>Дым от горящего литиевого аккумулятора ядовит</strong>При горении выделяется в том числе фтороводород — <span class="hl-danger">едкий и ядовитый газ.</span> Поэтому разжигайте только на открытом воздухе, встаньте с наветренной стороны (чтобы дым сносило от вас) и не наклоняйтесь над элементом, даже когда раздуваете огонь. Если дым всё же попал в лицо — отойдите и дышите чистым воздухом, промывайте глаза чистой водой 15–20 минут.</div>
+
+    <details class="inline-callout caution accordion" open><summary>Оцените аккумулятор перед использованием</summary><div class="callout-body"><ul>
+      <li>Вздутие, трещины, подтёки, химический запах — такой элемент опаснее целого. При выборе <span class="kv-b">берите наименее повреждённый и наиболее разряженный элемент</span>.</li>
+      <li><span class="kv-b">Годится только цилиндрический элемент</span> — он похож на толстую пальчиковую батарейку и стоит во многих повербанках и ноутбуках. Аккумулятор телефона не замкнуть: контакты у него закрыты платой защиты. Телефон берегите для связи и света.</li>
+      <li>Степень заряда влияет на реакцию<span class="why">: чем выше заряд, тем бурнее может быть реакция.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion" open><summary>Меры безопасности</summary><div class="callout-body"><ul>
+      <li>Наденьте перчатки, защитите глаза любыми очками.</li>
+      <li>Разжигайте только на открытом воздухе, никогда — в замкнутом пространстве.</li>
+      <li><span class="kv-b">Зафиксируйте элемент на земле или в ямке</span>, чтобы не отскочил. Не держите его в руках.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Розжиг замыканием</summary><div class="callout-body"><ul>
+      <li>Достаньте из аккумулятора отдельный цилиндрический элемент — не замыкайте аккумулятор целиком через его разъём<span class="why"> (там часто стоит защита, гасящая замыкание).</span></li>
+      <li><span class="kv-b">Вскрывая корпус повербанка или батареи ноутбука, не тычьте ножом или отвёрткой вглубь и не мните элементы внутри.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span>&#8203;<span class="rst-reveal-body">Проколотый или помятый элемент может загореться или взорваться прямо у вас в руках.</span></span></li>
+      <li>«+» — торец с выступом-кнопкой, «–» — плоский торец с другой стороны.</li>
+      <li>Тиндер (сухая трава, берёста, вата, бумага, тонкая стружка) <span class="kv-b">положите на кусок коры или дощечку вплотную к плоскому торцу «–»</span>.</li>
+      <li>Отдельно <span class="kv-b">подготовьте растопку</span>.</li>
+      <li>Один конец проводника (проволока или полоска стальной ваты) <span class="kv-b">плотно закрепите на торце с кнопкой «+»</span>, чтобы держался сам.</li>
+      <li>Другой конец проводника <span class="kv-b">примотайте или закрепите на конце длинной палки</span>.</li>
+      <li><span class="kv-b">Отойдите</span>. Коснитесь плоского торца «–» длинной палкой с проводником на конце.</li>
+      <li><span class="kv-b">Тиндер загорелся — сразу отведите палку.</span> Не загорелся за несколько секунд — тоже отведите палку и перед новой попыткой дайте элементу остыть. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span>&#8203;<span class="rst-reveal-body">Пока проводник касается контакта, элемент замкнут и греется изнутри. Чем дольше замыкание, тем вероятнее элемент выбросит пламя.</span></span> Элемент зашипел или задымил — не подходите, пока не стихнет шипение и не рассеется дым.</li>
+      <li><span class="kv-b">Другой палкой — не той, что с проводником, — отодвиньте кору с горящим тиндером на шаг от элемента</span> и только там подносите растопку — сначала тонкие ветки.</li>
+      <li>Раздуйте пламя.</li>
+    </ul></div></details>
+
+    ${EXTINGUISH}`}
+};
+
+const RAIL_LABELS = {
+  start:'Подготовка',
+  m_flame:'Спички / зажигалка', m_flame_no_fuel:'Нет топлива', m_flame_no_box:'Нет тёрки',
+  m_flint:'Кремень и кресало', m_ferro:'Ферро-стержень',
+  m_battery:'Батарейка', m_lens:'Линза и солнце',
+  m_friction:'Трение', m_lithium:'Литиевый аккумулятор'
+};
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла кнопка, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+const BACK_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* scroll:true — переход вперёд (кнопка выбора, шаг шкалы, «Начать заново»): страница встаёт
+   к верху новой карточки на телефоне и к верху страницы на ПК (T-30). Без этого на телефоне
+   новая карточка открывалась там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата — кнопка выбора, по которой ушли на карточку id. Две кнопки на один адрес
+   на одном экране разводит near — положение опоры в момент ухода. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ (T-31): страница встаёт к той кнопке, по которой читатель ушёл,
+   примерно на треть экрана сверху, но не выше верха карточки. Обе «Назад» — в панели
+   телефона и в действиях карточки на ПК — ведут сюда. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title){ html += `<h2>${step.title}</h2>`; }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    step.options.forEach((opt) => {
+      html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>`;
+    });
+    html += '</div>';
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий (как в «Пожаре»).
+     Заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg></a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39, N-43) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении.
+   Хвосты, стоящие подряд через один пробел, — одна группа и одна метка «…» сразу за группой; групп
+   больше двух — одна метка в конце пункта (data-wg="*"). В «подробно» меток в разметке нет вовсе. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (N-38, N-43) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  applyMode();                             /* «кратко» начинается с чистого листа: все хвосты свёрнуты */
+}
+/* Смена ширины возвращает режим по умолчанию. Подписка с подстраховкой addListener (T-44):
+   у MediaQueryList метод addEventListener есть только с Safari 14. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Касание по метке открывает только её хвост, по раскрытому хвосту — сворачивает его, по тексту
+   пункта вне метки — раскрывает или сворачивает все хвосты пункта. Ссылки, кнопки и заголовки
+   details касание не перехватывают. Вешается ОДИН раз при старте: панель не пересоздаётся. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+/* N-43: на широком экране плоская сноска не сворачивается — касание заголовка гасится. */
+function bindFlatFold(panel){
+  panel.addEventListener('click', e => { if(!isNarrow() && e.target.closest('details.fold-flat > summary')) e.preventDefault(); });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}. Помощник
+   гасит smooth инлайновым стилем на время одного прыжка; строка void root.offsetHeight
+   обязательна — без неё браузер читает прежнее значение и прыжок остаётся полётом на ПК. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция от верха документа по цепочке offsetTop: карточка в этот момент ещё в анимации
+   fadeIn с translateY(4px), и getBoundingClientRect врёт на эти 4 px. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, плюс переключатель.
+   На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${BACK_SVG}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+bindWhy(document.getElementById('panel'));
+bindFlatFold(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

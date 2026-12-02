@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Термический ожог — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ФИКС УТЕЧКИ СЕЛЕКТОРА (общий style.css не трогаем, чиним только здесь):
+     правило .inline-callout.accordion summary написано через пробел, поэтому задевает
+     и вложенные обычные summary внутри цветного аккордеона. Возвращаем им обычный вид. */
+  .inline-callout.accordion .callout-body details.expand > summary{
+    position:static;padding:11px 14px;font-family:inherit;font-size:13.5px;
+    letter-spacing:normal;text-transform:none;line-height:normal;
+  }
+  .inline-callout.accordion .callout-body details.expand > summary::before{
+    position:static;top:auto;left:auto;display:inline-block;
+    color:var(--accent);font-size:11px;margin-right:8px;transform:none;
+  }
+  /* T-40, поворот стрелки (правка после проверки 04.10.2026). Правило общего файла
+     .inline-callout.accordion[open] summary::before тоже написано через пробел и поворачивало
+     стрелку ЗАКРЫТОЙ вложенной кнопки, как только открыт блок вокруг неё («Чем обезболить» →
+     «Ибупрофен…»; рамки «Что делать» в пунктах мест открыты сразу). Закрытая — стрелка
+     прямо, открытая — повёрнута. */
+  .inline-callout.accordion .callout-body details.expand[open] > summary::before{transform:rotate(90deg);}
+  .inline-callout.accordion > summary::before{
+    top:50%;transform:translateY(calc(-50% - 2px));
+  }
+  .inline-callout.accordion[open] > summary::before{
+    transform:translateY(calc(-50% - 2px)) rotate(90deg);
+  }
+
+  /* ==================================================================
+     ЛОКАЛЬНЫЕ ПРАВИЛА ЭТОЙ СТАТЬИ. Префикс .brn- — чтобы гарантированно
+     ничего не задеть в общем style.css и в других темах
+     («Ковчег — style.css: инцидент и правила», пункт 3).
+     ================================================================== */
+
+  /* N-21 · красная сноска БЕЗ заливки. В общем style.css есть только .critical
+     (рамка + заливка), а залитый красным блок в карточке допустим только один.
+     ПЕРЕНЕСТИ В style.css — см. реестр для апгрейда движка. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger > strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* Фикс размера иконки в контурной кнопке .btn-line (N-16): у .btn-line размер svg
+     не задан, и стрелка растягивалась по высоте флекс-контейнера, раздувая кнопку.
+     ПЕРЕНЕСТИ В style.css к правилу .btn-line. */
+  .panel .body .btn-line > svg{width:14px;height:14px;flex:none;}
+  .panel .body .brn-go{margin-top:12px;line-height:1.25;text-align:left;}
+
+  /* Подзаголовок внутри тела аккордеона. Обычный <strong> тут не подходит:
+     .inline-callout strong в общем CSS красит его красным (роль «предупреждение»). */
+  .panel .body .brn-sub{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:18px 0 7px;
+  }
+  .panel .body .brn-sub.brn-sub-danger{color:var(--danger);}
+  .panel .body .brn-sub.brn-sub-caution{color:var(--caution);}
+  .panel .body .callout-body > .brn-sub:first-child,
+  .panel .body .expand-body > .brn-sub:first-child{margin-top:0;}
+
+  /* Подблок внутри красного блока: открытым остаётся главное, подробности прячутся.
+     Стрелка и слово-подсказка — жёлтые, иначе строку не замечают на красном фоне. */
+  .panel .body .brn-subfold{margin-top:11px;}
+  .panel .body .brn-subfold > summary{
+    cursor:pointer;list-style:none;color:var(--danger);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel .body .brn-subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body .brn-subfold > summary::before{
+    content:"\25B8";color:var(--caution);font-size:10px;
+    display:inline-block;transition:transform .15s ease;
+  }
+  .panel .body .brn-subfold[open] > summary::before{transform:rotate(90deg);}
+  /* Д-13 · слово-подсказка дорисовывается CSS-ом, а не пишется в разметку, —
+     иначе оно не может смениться на «Свернуть» в раскрытом виде. */
+  .panel .body .brn-subfold > summary::after{content:"Подробнее";margin-left:auto;color:var(--caution);}
+  .panel .body .brn-subfold[open] > summary::after{content:"Свернуть";}
+  .panel .body .brn-subfold-body{margin-top:9px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+  .panel .body .brn-subfold-body ul{margin:2px 0 0;padding-left:20px;}
+  .panel .body .brn-subfold-body li{margin-bottom:7px;}
+  .panel .body .brn-subfold-body li:last-child{margin-bottom:0;}
+
+  /* Внешние отступы у переиспользуемых вставных блоков — своих у них нет. */
+  .panel .body .brn-gap{height:14px;}
+  /* Е-2 · подзаголовок-группа стоит между аккордеонами: без своего отступа он
+     слипается с предыдущим блоком и читается как его продолжение. */
+  .panel .body .inline-callout + .brn-sub{margin-top:20px;}
+  /* Телефон прямо в строке текста. Цвет НЕ задаётся: номер живёт и в красном
+     заголовке, и в жёлтом, и в подвале страницы, поэтому берёт цвет соседнего
+     текста, а нажимаемость показывает подчёркивание. Селектор продублирован для
+     .panel .body и подвала — там свои правила для <a> перебивают одиночный класс. */
+  a.brn-tel,
+  .panel .body a.brn-tel,
+  .site-footer a.brn-tel,
+  .emergency-strip a.brn-tel{
+    color:inherit;text-decoration:none;border-bottom:1px solid currentColor;
+  }
+  /* Решение владельца 04.10.2026 (правка после проверки, как в «Судорогах» 30.09.2026): кнопок
+     «Позвонить 103» в статье нет, звонят по цифре — поэтому в тексте карточек она красная,
+     подчёркивание того же цвета. В полосе срочности она красная и так, в подвале — цвета строки. */
+  .panel .body a.brn-tel{color:var(--danger);}
+  /* Кнопок «Позвонить 103» в статье нет — ни в теле карточек, ни внизу карточки (решение
+     владельца 04.10.2026, правка после проверки; как в «Судорогах» и «Переохлаждении»).
+     Звонят по цифре 103 в тексте, на телефоне — ещё кнопкой нижней панели. Вместе с кнопками
+     сняты их правила .brn-call-in и .brn-call-big. */
+
+  /* Е-2 · абзац сразу после списка. В общем style.css у .callout-body ul нижний
+     отступ обнулён, поэтому текст под списком слипался с последним пунктом. */
+  .panel .body .callout-body ul + p,
+  .panel .body .brn-subfold-body ul + p{margin-top:14px;}
+  /* У раскрывающейся подсказки хвостовой абзац под списком стоял вплотную.
+     Сверху ему даётся свой отступ, снизу воздух уже даёт padding самого блока —
+     поэтому собственный нижний margin у последнего абзаца снимается, иначе
+     снизу пусто вдвое больше, чем сверху. */
+  .panel .body .expand-body ul + p{margin-top:16px;}
+  .panel .body .expand-body > p:last-child{margin-bottom:0;}
+
+  /* T-11 · у .options и .acc-list в общем style.css есть margin-top и нет
+     margin-bottom, поэтому первый блок из afterOptions встаёт вплотную к последней
+     кнопке. Префикс именно .panel: .options и .acc-list — СЁСТРЫ .body, а не
+     потомки (.badge → .body → .options → afterOptions → .panel-actions).
+     Кандидат в общий style.css — задача T-11. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* N-19 · аккордеон-список мест стоит ВНУТРИ тела карточки, а не отдельным
+     блоком панели, поэтому отступы ему задаются здесь. Первому элементу
+     раскрытого пункта верхний отступ снимается, последнему — нижний: воздух
+     сверху и снизу уже даёт padding самой панели пункта, и без этих двух строк
+     он удваивается сверху и утраивается снизу. Общее правило снимает отступ
+     только у прямых детей .callout-body, а тут родитель другой. */
+  .panel .body .acc-list{margin-bottom:0;}
+  .panel .body .acc-panel-inner > :first-child{margin-top:0;}
+  .panel .body .acc-panel-inner > :last-child{margin-bottom:0;}
+
+  /* Кнопка-каталог «Несколько мест сразу» — девятый пункт того же списка мест,
+     а не отдельный блок под ним. Между пунктами .acc-list стоит gap 10px, и
+     кнопка обязана встать на том же расстоянии. По умолчанию между ними
+     набегало 48 px: 24 снизу у списка плюс 24 сверху у .options — и кнопка
+     отрывалась от группы, читаясь как что-то постороннее. Нижний отступ снят у
+     списка (строка выше) и задан один раз кнопкой: так значение не складывается
+     из двух и правится в одном месте. Класс ставится только там, где список
+     мест и кнопка стоят подряд, — на стартовой карточке кнопки выбора идут
+     после обычного текста, и там прежние 24 px верны. */
+  .panel .options.options-tight{margin-top:10px;}
+
+  /* Раскрывающаяся справка прямо в строке текста: пояснение важно, но разрывает
+     инструкцию. Клик по фразе дописывает продолжение в тот же абзац.
+
+     Д-31 · ПУНКТИР БЕЛЫЙ, А НЕ ЗЕЛЁНЫЙ. Прежняя редакция красила пунктир в
+     --accent, то есть дословно повторяла вид ссылки .card-link: человек жал на
+     ссылку в расчёте, что фраза дораскроется здесь, — и уезжал на другой экран.
+     Различие проходит по ЛИНИИ: пунктир = дочитаешь на месте, сплошная линия
+     со стрелкой = уйдёшь на другую карточку. Редакция взята из «Химического
+     ожога», она признана канонической. */
+  .panel .body .brn-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  /* Наведение не перекрашивает текст: триггер бывает белым (.kv-b), красным
+     (.hl-danger) и обычным, и любой один цвет на hover ломает два случая из трёх.
+     Отзыв даёт нейтральная подложка — тот же тон, что у раскрытой части. */
+  .panel .body .brn-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .brn-reveal.is-open > .brn-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .brn-reveal > .brn-reveal-body{display:none;}
+  /* Д-29 · раскрытая часть отличается от текста вокруг тоном, а не цветом:
+     иначе после клика не видно, где кончается инструкция и начинается справка.
+     font-weight сбит намеренно — подсказка висит на жирной фразе и наследовала
+     её вес. НИ БОКОВЫХ ОТСТУПОВ, НИ ПОЛОСЫ СЛЕВА: box-decoration-break:clone
+     повторил бы их на КАЖДОМ куске переносимой строки — три полосы и рваная
+     лестница левых краёв вместо одной подсветки. */
+  .panel .body .brn-reveal.is-open > .brn-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);
+    border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+
+  /* ССЫЛКА НА ДРУГУЮ КАРТОЧКУ (Д-31).
+     .card-link выглядела так же, как подсказка .brn-reveal-t, — зелёный текст
+     с пунктиром, — и человек ждал, что фраза дораскроется прямо здесь, а вместо
+     этого уезжал на другой экран. Различие теперь в самой линии:
+       пунктир            = дочитаешь на месте (.brn-reveal-t);
+       сплошная + стрелка = уйдёшь отсюда на другую карточку (.card-link).
+
+     text-decoration:none ОБЯЗАТЕЛЕН и снимает пунктир, прилетающий из общего
+     файла: там объявлено .card-link{text-decoration:underline dotted}. Одна
+     сплошная линия бордюром пунктир не гасит — под ссылкой рисуются ОБЕ линии
+     сразу. Причина в общем style.css отсюда не устраняется — задача T-17.
+
+     Селектор начинается с .panel, а не с .panel .body: так правило достаёт и до
+     содержимого afterOptions, которое лежит вне тела карточки. Кавычки-ёлочки
+     в разметке заведены ВНУТРЬ span-а, чтобы стрелка вставала за закрывающей
+     кавычкой, а не перед ней. */
+  .panel .card-link{
+    color:var(--accent);cursor:pointer;text-decoration:none;
+    border-bottom:1px solid var(--accent);
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .panel .card-link::after{
+    content:"\2197";font-size:.85em;margin-left:3px;
+    display:inline-block;line-height:1;
+  }
+  .panel .card-link:hover{color:var(--ink);border-bottom-color:var(--ink);}
+
+  /* Е-3 · граница между списком мест и общим хвостом карточки. Без неё хвостовые
+     аккордеоны (глубина, обезболить, следующие дни, особые случаи, врача нет)
+     читаются как продолжение списка мест. Набор строки — тот же, что у подписей
+     групп, но с линией сверху: это не ещё одна группа мест, а конец списка.
+     Дословно совпадает с .chm-split в «Химическом ожоге». */
+  .panel .body .brn-split{
+    margin:26px 0 18px;padding-top:15px;border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);
+  }
+
+  /* N-30 · кнопка-каталог «Несколько мест сразу». Правка 3 после проверки (05.10.2026, решение
+     владельца): стоит последней внутри блока мест на «Огне…», «Горит одежда» и «Ударе током» и
+     внутри выглядит как пункт места — тот же фон, шрифт и поля, красная точка слева; рамка красная
+     (правка 4, 05.10.2026, решение владельца); стрелка вместо уголка,
+     потому что кнопка уводит на другой экран, а не раскрывается (Г-4). Это .opt-btn в теле
+     карточки: переход и опору «Назад» движок находит по .opt-btn[data-next] (T-31).
+     T-52: подсветка — только мышью (hover:hover), на телефоне касание оставляет обычный вид. */
+  .panel .body .brn-places .opt-btn.multi-btn{
+    width:100%;margin-top:10px;justify-content:flex-start;gap:9px;
+    padding:14px 16px;border:1px solid var(--danger);border-radius:14px;background:var(--paper);
+    font-size:15px;line-height:1.35;color:var(--ink);box-shadow:none;
+  }
+  .panel .body .brn-places .opt-btn.multi-btn > .multi-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:var(--danger);}
+  .panel .body .brn-places .opt-btn.multi-btn > .multi-tx{flex:1 1 auto;text-align:left;}
+  .panel .body .brn-places .opt-btn.multi-btn > svg{width:18px;height:18px;color:var(--ink-soft);}
+  @media (hover:hover){
+    .panel .body .brn-places .opt-btn.multi-btn:hover{color:var(--accent);border-color:var(--danger);background:var(--paper);}
+  }
+  @media (hover:none){
+    html .panel .body .brn-places .opt-btn.multi-btn:hover{color:var(--ink);border-color:var(--danger);background:var(--paper);}
+  }
+  @media (max-width:600px){
+    .panel .body .brn-places .opt-btn.multi-btn{padding:12px 13px;}
+  }
+
+  /* N-24 · срочный выход (Ж-2). Ветка, где счёт идёт на секунды, стоит отдельной
+     кнопкой под красным блоком, а не пунктом общего списка. Заливки нет намеренно:
+     залитый красным блок на экране уже есть, и второй его обесценит (Д-3). */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body .urgent-exit .ue-cap{
+    display:flex;align-items:center;gap:8px;margin-bottom:9px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1;color:var(--danger);
+  }
+  .panel .body .urgent-exit .ue-cap::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);
+  }
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;
+  }
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{
+    background:var(--danger);border-color:var(--danger);color:var(--bg-2);
+  }
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+  .panel .body .urgent-exit .ue-sub{margin:8px 0 0;font-size:12.5px;color:var(--ink-soft);}
+
+  /* Правка после проверки 04.10.2026 (замечание владельца). Старт — развилка: красный блок
+     «Сделайте это прямо сейчас, по порядку» и плашка «20 мин» с него сняты (порядок первой помощи
+     открыт первым блоком на «Огонь, кипяток…» и шагами на «Горит одежда»), кнопка подготовки
+     ушла вниз (Г-12, дополнение 30.09.2026). Срочный выход стал первым в теле карточки — верхнее
+     поле у него снято, иначе он отрывается от бейджа. Подпись «Чем обожгло?…» прижата к своим
+     кнопкам по T-19: 24 px сверху, 10 до кнопок (флаг optionsTight у start). */
+  .panel .body > .urgent-exit:first-child{margin-top:0;}
+  .panel .body > .lead-warn:last-child{margin-top:24px;margin-bottom:0;}
+
+  /* N-05 · шаги с крупным номером: «Горит одежда», «Удар током», «Несколько мест сразу» (правка
+     после проверки 04.10.2026: владелец просил конкретные шаги вместо сплошного текста). Элемент
+     общий (style.css), здесь только отступы. Подпись группы шагов — .brn-sub. В шаге «Несколько
+     мест» внутри .tx стоят абзацы и раскрывашки: у последнего абзаца нижнее поле снято, иначе снизу
+     рамка шага вдвое шире, чем сверху. Рамка под шагами отходит от них на 16 px, как блок от блока. */
+  .panel .body .step-call > .tx > p:last-child{margin-bottom:0;}
+  .panel .body .step-call + .inline-callout{margin-top:16px;}
+
+  /* «Если обожглись ребёнок, беременная…»: четыре случая — кнопки details.expand (замечание
+     владельца 04.10.2026). Первая стоит сразу под заголовком блока, без своего верхнего поля. */
+  .panel .body .callout-body > details.expand:first-child{margin-top:0;}
+
+
+  /* N-23 · кнопка-подготовка. В общем style.css пока НЕ живёт — блок копируется
+     в <style> каждой статьи, где она есть (задача техдолга T-8). Правила ниже
+     дословно совпадают с каноническими из «Вёрстка: дефекты и техдолг», чтобы
+     после переноса в общий файл вид кнопки не поехал. Опирается на .opt-btn:
+     в разметке класс ставится парой — class="opt-btn prep-btn". */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* ---- Плашка источников (N-20) — свёрнутая обёртка .src-fold вокруг .src-box, форма «Пожара».
+     Правка после проверки 04.10.2026 (замечание владельца «исправить плашку согласно правилам»):
+     прежняя details.brn-sources со своей шапкой «Источники: по чему проверена эта статья», свёрнутая
+     на любой ширине, переведена в канон — «Проверено по официальным источникам (месяц год)», строки
+     «о чём — откуда». Атрибут open ставит applyMode (N-38): на ПК открыта, на телефоне свёрнута.
+     Правила — копия из «Пожара»; .src-box и его ссылки — общий style.css (N-13, N-20). ---- */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально: общий style.css
+     не тронут. На узком экране (≤600 px) карточка показывает СКЕЛЕТ — команду,
+     красное, жёлтое, цифры, ссылки, — а «почему» и подробности лежат в одно
+     нажатие. На широком экране ни одно правило ниже не действует, и вид статьи
+     остаётся прежним. Копия N-24 из инструкции сюда не переносилась: срочный выход
+     у статьи свой (выше по файлу). Плашка источников с 04.10.2026 — .src-fold
+     (правила выше по файлу), open ставит applyMode.
+     ====================================================================== */
+
+  /* N-37 · .why — четвёртая роль текста по Д-17, сделанная явной. На широком
+     экране класс не делает ничего. На узком в режиме «кратко» хвост спрятан, а на
+     его МЕСТЕ стоит метка-многоточие .why-mark, раскрывающая только свой хвост.
+     Раскрытая часть получает нейтральную подложку Д-29 — ту же, что у раскрывашки
+     в строке. Имя .is-on занято (N-36, .chip) — состояние живёт на .why-on. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;
+  }
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  /* Хвост в начале пункта не оставляет пустого пробела перед видимым текстом.
+     T-32 · :not(.why-mark) обязателен: метку движок ставит СРАЗУ за хвостом, то есть
+     она и есть тот самый «+ *», и без исключения правило гасило её левое поле —
+     буфер в 3 px, заложенный каноном в пользу метки, не работал вовсе. Само правило
+     после этого продолжает работать там, где метки за хвостом нет: в пункте больше
+     чем с двумя группами движок ставит одну метку в конец. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 · details.fold-m — цветная сноска, открытая на ПК и свёрнутая на телефоне.
+     Своего CSS у неё нет: это обычный цветной аккордеон, а атрибут open ставит и
+     снимает движок (applyMode). Класс — только метка для движка. */
+
+  /* N-39 · .m-bar — панель действий на телефоне. На широком экране скрыта. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    /* T-26 · шкала с 800 px становится лентой с прокруткой, и «Начать заново»
+       уезжает за край экрана. Дефект общего файла, чиненный локально. */
+    .rail{flex-wrap:wrap;overflow:visible;}
+    .rail-reset{margin-top:0;margin-left:auto;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body .brn-sub{margin:14px 0 6px;}
+    .panel .body .inline-callout + .brn-sub{margin-top:15px;}
+    .panel .body .brn-subfold{margin-top:9px;}
+    .panel .body .brn-subfold-body{font-size:13px;}
+    .panel .body .brn-split{margin:20px 0 14px;padding-top:12px;}
+    .panel .body .brn-gap{height:10px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .body .urgent-exit .ue-sub{font-size:12px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* Длинный список мест сжимается самим пунктом, а не отступами карточки
+       (урок «Передозировки»): восемь пунктов на узком экране дают лишний экран. */
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .panel .body .acc-list{margin-bottom:0;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* N-05 на узком экране — канон слоя (раздел 7 инструкции по слою) */
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);
+    }
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;
+    }
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;
+    }
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;
+    }
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и там, где её нет (visibility, не display),
+       чтобы «Назад» стояла на одном месте. На старте спрятаны обе — место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+
+    /* T-38 · у свёрнутой цветной плашки нажималась только строка заголовка: отступы стояли
+       на коробке блока (10 сверху, 12 снизу). У закрытого блока они переезжают на summary —
+       поровну, 11 / 11, высота прежняя. Стрелка ▸ здесь на top:50% (фикс в начале стилей),
+       поэтому поправка top не нужна, а равные поля держат её по центру строки. */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:11px 0 11px 17px;}
+  }
+
+  /* .m-bar на узких телефонах (360 px и меньше) переливалась за край. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding:10px 13px;}
+    .m-bar .mb-call{padding:10px 11px;}
+  }
+
+  /* ===== Правка 2 после проверки, 04.10.2026 (замечание владельца) ===== */
+
+  /* Кнопки-раскрывашки внутри блоков (details.expand) — три вида, решения владельца:
+     А «строка с пунктиром» (правка 3, 05.10.2026) — везде по умолчанию: шаги «Нескольких мест»,
+       сводка про охлаждение;
+     Б «лёгкая кнопка по тексту» (правка 2, 04.10.2026) — только внутри мест ожога (.acc-panel);
+     прежняя тёмная плашка из общего файла (.brn-plate) — в «Чем обезболить» (правка 3) и в «Если
+       обожглись ребёнок, беременная…» (правка 4); она воспроизводит вид до правки 2 целиком:
+       стрелка отстоит от надписи на 8 px, на телефоне поля и шрифт те же, что на ПК.
+     Свёрнутая раскрывашка А и Б шириной с надпись, чтобы нажималась вся её коробка (T-38);
+     раскрытая — во всю ширину, текст под ней с линией слева. Селектор
+     .inline-callout.accordion .callout-body … повторён: правило-фикс утечки в начале стилей
+     сильнее и внутри цветных блоков вернуло бы прежние поля. */
+  .panel .body details.expand{border:0;border-radius:0;background:none;overflow:visible;margin:8px 0 10px;}
+  .panel .body details.expand:not([open]){width:fit-content;max-width:100%;}
+  .panel .body details.expand > summary,
+  .inline-callout.accordion .callout-body details.expand > summary{
+    display:flex;align-items:baseline;gap:8px;width:fit-content;max-width:100%;box-sizing:border-box;
+    padding:6px 0;border:0;border-radius:0;background:none;
+    font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);
+    text-transform:none;letter-spacing:normal;line-height:1.45;
+    text-decoration:underline dotted var(--ink-soft);text-underline-offset:5px;text-decoration-thickness:1px;
+  }
+  .panel .body details.expand > summary::before,
+  .inline-callout.accordion .callout-body details.expand > summary::before{margin-right:0;}
+  .panel .body details.expand .expand-body{margin:6px 0 0 5px;padding:2px 0 2px 14px;border-top:0;border-left:2px solid var(--line-bright);}
+  /* Б · внутри мест ожога */
+  .panel .body .acc-panel details.expand > summary,
+  .panel .body .acc-panel .callout-body details.expand > summary{
+    align-items:center;padding:8px 14px;border:1px solid var(--line-bright);border-radius:18px;background:transparent;
+    font-size:13.5px;line-height:1.35;text-decoration:none;
+  }
+  .panel .body .acc-panel details.expand[open] > summary{border-color:var(--accent);}
+  .panel .body .acc-panel details.expand .expand-body{margin:10px 0 0 6px;}
+  /* прежняя тёмная плашка · «Чем обезболить», «Если обожглись ребёнок…» */
+  .panel .body .brn-plate details.expand{margin-top:12px;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);overflow:hidden;}
+  .panel .body .brn-plate details.expand:not([open]){width:auto;}
+  .panel .body .brn-plate details.expand:last-child{margin-bottom:0;}
+  .panel .body .brn-plate .callout-body details.expand > summary{
+    align-items:center;width:auto;padding:11px 14px;border:0;border-radius:0;background:none;
+    font-size:13.5px;line-height:normal;text-decoration:none;
+  }
+  .panel .body .brn-plate .callout-body details.expand > summary::before{margin-right:8px;}
+  .panel .body .brn-plate details.expand .expand-body{margin:0;padding:12px 14px 14px;border-top:1px solid var(--line);border-left:0;}
+
+  /* Блок мест .brn-places — на «Нескольких местах» (правка 2) и на «Огне…», «Горит одежда», «Ударе
+     током» (правка 3, решение владельца: одинаково на всех экранах с местами). Блок нейтральный:
+     внутри стоят красные рамки «Когда звонить» (Д-27); подпись — жёлтая, как «место, где именно
+     ожог» в строке под ней. */
+  .panel .body .inline-callout.brn-places > strong{color:var(--caution);}
+  .panel .body .inline-callout.brn-places > p{margin:0;}
+  /* Второй круг перекрёстной проверки, 12.11.2026: над «Откройте место…» встала строка о глубоком
+     ожоге (решение владельца) — абзацы блока мест разводятся на 10 px. */
+  .panel .body .inline-callout.brn-places > p + p{margin-top:10px;}
+  .panel .body .inline-callout.brn-places > .acc-list{margin-top:12px;}
+  .panel .body + .body{margin-top:14px;}
+
+  /* п. 13 · «Два признака, которые меняют всё» — своя красная рамка в пункте «Лицо или голова»,
+     под свёрнутой «Что делать»: видна сразу, как только пункт раскрыт. */
+  .panel .body .acc-panel-inner > details.inline-callout + .inline-callout{margin-top:12px;}
+
+  @media (max-width:600px){
+    .panel .body details.expand{margin-top:8px;margin-bottom:8px;}
+    .panel .body details.expand .expand-body{padding:2px 0 2px 12px;font-size:13.5px;}
+    .panel .body .acc-panel details.expand > summary,
+    .panel .body .acc-panel .callout-body details.expand > summary{padding:8px 13px;font-size:13px;}
+    .panel .body .brn-plate details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body .brn-plate details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .inline-callout.brn-places{padding:10px 8px 8px;}
+    .panel .body + .body{margin-top:10px;}
+    .panel .body .inline-callout.brn-places > strong,
+    .panel .body .inline-callout.brn-places > p{padding:0 3px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+/* ===================================================================
+   НАПОЛНЕНИЕ ТЕМЫ «Термический ожог»
+   Ревизия 08.2026. Фактика сверена с NHS / NHS inform, British Burn
+   Association (через Adult Burn Support UK), Британским и Американским
+   Красным Крестом (включая научный обзор ARC SAC по охлаждению ожога),
+   Mayo Clinic, American Burn Association, Cleveland Clinic, St John
+   Ambulance. Полный список — в плашке источников в правой колонке первого экрана.
+
+   ДВИЖОК. 18.08.2026 тема переведена с фигуры человека (bodymap.js) на
+   классическое дерево решений — тот же движок, что в «Укусе». Причина:
+   54 зоны фигуры схлопывались в 8 карточек, то есть выбор места давал
+   восемь исходов, а требовал точного попадания пальцем по мелкой зоне.
+   Содержание карточек при переводе не менялось, менялся только способ
+   до них добраться: вместо силуэта — список кнопок.
+
+   ПРАВКА ПОСЛЕ ПРОВЕРКИ 04.10.2026 (замечание владельца, 14 пунктов): со старта сняты
+   красный порядок первой помощи, плашка «20 мин» и открытый «С ожогом нельзя»; кнопка
+   подготовки — внизу старта; кнопок «Позвонить 103» нет; «Горит одежда», «Удар током»
+   и «Несколько мест сразу» переписаны шагами; в пунктах мест — рамки; особые случаи —
+   кнопками; плашка источников — .src-fold. Пункт 1 ниже этим изменён.
+
+   РЕШЕНИЯ ПО СТРУКТУРЕ:
+   1. Первый экран больше не «просто выбор зоны». Первая помощь при ожоге
+      одинакова везде и решает исход в первые минуты — поэтому она стоит
+      ДО выбора места и читается без единого клика. Список мест ниже
+      отвечает только на вопрос «чем это место опасно отдельно».
+   2. Тип ожога (ток, солнце, дыхательные пути) — аккордеон-список N-19 на
+      том же первом экране, а не отдельный экран выбора: там первая помощь
+      другая, и узнать об этом надо сразу, а не после двух переходов.
+   2а. Химия вынесена в ОТДЕЛЬНУЮ статью «Химический ожог» (08.2026): там
+      другой ПОРЯДОК действий — сухое стряхнуть до воды, снять одежду,
+      промывать кратно дольше, — и ошибка в порядке увеличивает ожог.
+      Здесь от неё остались только вход в ту статью из аккордеона и
+      свёрнутый блок «чем термический отличается от химического», который
+      заодно закрывает случай «не знаю, чем обожгло».
+   3. Зоны сгруппированы в 8 логических карточек: у ожога значение имеет не
+      «левое колено против правого», а класс места — лицо, шея, кисть, стопа,
+      сустав, конечность, туловище, пах.
+   =================================================================== */
+
+const li = arr => arr.map(t => '<li>' + t + '</li>').join('');
+const GAP = '<div class="brn-gap"></div>';
+
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ------------------------------------------------------------------
+   ПЕРВАЯ ПОМОЩЬ — ВНУТРИ КАЖДОГО МЕСТА
+   Правка 2 после проверки (04.10.2026, решение владельца): общего блока «Сделайте это прямо
+   сейчас, по порядку» и свёрнутого «Порядка первой помощи…» больше нет — ни на «Огне…», ни на
+   «Ударе током», ни на «Нескольких местах». Читатель читал порядок дважды: сначала общий, потом
+   в своём месте. Теперь полный порядок — что снять, вода, чем накрыть, тепло — лежит в «Что
+   делать» каждого места (ZONE). Ниже — три строки, одинаковые в нескольких местах: держатся в
+   одном месте, чтобы не разойтись при правке.
+   ------------------------------------------------------------------ */
+const COOL_WHY = '<span class="why">Охлаждение помогает, даже если вы начали через час-два: оно имеет смысл до 3 часов после ожога.</span>';
+const WARM_LI = '<li><span class="kv-b">Остальное тело держите укрытым.</span> <span class="why">Ожог охлаждают, человека согревают: ребёнок и пожилой переохлаждаются на холодной воде за считаные минуты.</span></li>';
+const FILM_ALT = 'Нет плёнки — чистый полиэтиленовый пакет или чистая ткань без ворса.';
+
+/* Подпись над списком мест — строка внутри блока мест PLACES_SRC (правка 3, 05.10.2026). */
+
+/* Карточка зоны одна на все источники, а источник меняет акценты. Строку берём
+   по тому, что человек выбрал шагом раньше: путь лежит в history. */
+const SRC_LINE = {
+  electro: 'Вы выбрали удар током: <span class="hl-danger">врач нужен в любом случае</span> — снаружи бывает точка, а под кожей разрушена мышца.'
+};
+/* Строка «Вы выбрали огонь, кипяток…» снята (правка 2, 04.10.2026, решение владельца): она
+   пересказывала общий порядок помощи, который теперь лежит в каждом месте. Строка удара током
+   остаётся — в ней своё: врач нужен в любом случае.
+   У «горящей одежды» своей строки нет намеренно: она пересказывала порядок
+   помощи, который на той же карточке уже стоит открытым красным блоком и ещё
+   раз лежит в свёрнутом «Порядке первой помощи». Строки не находится — карточка
+   обходится без неё, а не подставляет чужую: подпись «вы выбрали огонь» человеку,
+   который сбивал пламя, читается как ошибка. */
+function srcLine(){
+  for(let i = history.length - 1; i >= 0; i--){
+    if(SRC_LINE[history[i]]) return SRC_LINE[history[i]];
+  }
+  return '';
+}
+function srcLineP(){ const t = srcLine(); return t ? `<p class="lead-warn">${t}</p>` : ''; }
+
+const NEVER_ITEMS = `
+      <li><span class="hl-danger">Мазать маслом, сметаной, кефиром, зубной пастой, мукой, тёртой картошкой, а сразу после ожога — и кремом, мазью.</span> <span class="why">Жир держит тепло внутри и ожог продолжает углубляться под ним; остальное заносит грязь в рану и мешает врачу увидеть настоящую глубину. Вазелин и мёд — только потом, при перевязке, на остывший ожог.</span></li>
+      <li><span class="hl-danger">Прикладывать лёд, снег, замороженные продукты.</span> <span class="why">Резкий холод сжимает сосуды в обожжённой коже и добивает её — к ожогу добавляется отморожение.</span></li>
+      <li><span class="hl-danger">Прокалывать пузыри.</span> <span class="why">Целый пузырь — это стерильная повязка, которую организм сделал сам. Вскрытый пузырь — открытые ворота для инфекции.</span></li>
+      <li><span class="hl-danger">Заклеивать пластырем и накрывать ватой.</span> <span class="why">И то, и другое прилипает к ране, а ворс потом достают из ожога.</span></li>
+      <li><span class="hl-danger">Отрывать прилипшую одежду.</span> <span class="why">Вместе с ней снимается кожа.</span> Обрежьте ткань вокруг и оставьте прилипший кусок врачу.</li>
+`;
+
+/* Список «чего нельзя» — только свёрнутым. Открытый блок «С ожогом нельзя» со старта
+   снят 04.10.2026 решением владельца; свёрнутый стоит на карточках источников и
+   «Несколько мест сразу». */
+const NEVER_FOLD = `
+  <details class="inline-callout danger accordion">
+    <summary>Чего с ожогом делать нельзя</summary>
+    <div class="callout-body"><ul>${NEVER_ITEMS}</ul></div>
+  </details>`;
+
+/* ------------------------------------------------------------------
+   ОБЩИЙ ХВОСТ КАРТОЧКИ (пять аккордеонов, порядок везде одинаковый)
+   ------------------------------------------------------------------ */
+
+/* Порог звонка в блоке глубины — тот же, что на первом экране (решение владельца 26.09.2026,
+   как в «Химическом ожоге» 24.09.2026). У солнечного ожога порог свой: Mayo Clinic, Sunburn —
+   к врачу при больших пузырях или пузырях на лице, кистях, половых органах, скорая — только при
+   общих признаках. Поэтому на карточке «Солнечный ожог» строка прежняя (DEPTH_SUN). */
+const DEPTH_CALL = 'Звоните <a class="brn-tel" href="tel:103">103</a>, если такой ожог больше ладони пострадавшего или попал на «особое» место — лицо, шею, кисть, стопу, пах, сустав.';
+const DEPTH_DOC = 'Врач нужен, если такой ожог больше ладони пострадавшего или попал на «особое» место — лицо, шею, кисть, стопу, пах, сустав.';
+
+const DEPTH = `
+  <details class="inline-callout accordion">
+    <summary>Насколько глубокий ожог и <span class="hl-danger">когда идти к врачу</span></summary>
+    <div class="callout-body">
+      <p><span class="kv-b">Кожа красная и сухая, пузырей нет, больно.</span> <span class="why">Поверхностный ожог — как от солнца.</span> Заживает за 3–7 дней сам, следа обычно не остаётся.</p>
+      <p><span class="kv-b">Кожа красная или розовая, влажная, блестит, есть пузыри, очень больно.</span> <span class="why">Ожог средней глубины. Заживает 2–3 недели, может остаться пятно другого цвета.</span> ${DEPTH_CALL}</p>
+      <p><span class="kv-b">Кожа белая, восковая, коричневая, чёрная или жёсткая, как ремень, — звоните <a class="brn-tel" href="tel:103">103</a>.</span> Скорее всего, это глубокий ожог, и может понадобиться пересадка кожи. <span class="why">Глубокий ожог может почти не болеть из-за повреждения нервов.</span></p>
+      <p><span class="kv-b">Простая проверка глубины:</span> нажмите чистым пальцем на край ожога и отпустите. <span class="why">Здоровая и поверхностно обожжённая кожа белеет и снова краснеет.</span> <span class="hl-danger">Если кожа не белеет и не чувствует нажатия — ожог глубокий.</span></p>
+      <span class="brn-sub brn-sub-danger">Показаться врачу, если</span>
+      <ul>
+        <li><span class="kv-b">Ожог не зажил за 2 недели</span> или зажил и снова открылся.</li>
+        <li><span class="kv-b">Достаточно одного признака</span> — на коже рядом с ожогом появились красные полосы, из раны идёт гной или от неё появился неприятный запах, поднялась температура или на 2–3-й день боль усиливается. <span class="why">В повреждённую кожу могут попасть бактерии. Если инфекция распространяется, рана заживает хуже.</span></li>
+        <li><span class="kv-b">Пузырь лопнул сам,</span> особенно на кисти, стопе или лице.</li>
+        <li><span class="kv-b">С последней прививки от столбняка прошло 5 лет и больше</span> или вы не помните, когда её делали, а на ожоге есть пузыри или повреждённая кожа.</li>
+        <li><span class="kv-b">Обожглись ребёнок до 5 лет, беременная, человек старше 65 лет,</span> человек с диабетом или сниженным иммунитетом <span class="why">— им врач нужен и при небольшом ожоге.</span></li>
+      </ul>
+    </div>
+  </details>`;
+
+const DEPTH_SUN = DEPTH.replace(DEPTH_CALL, DEPTH_DOC);
+
+/* Второй круг перекрёстной проверки, 12.11.2026 (решение владельца). У «Чем обезболить» первая строка —
+   запрет таблеток при признаках ожога дыхательных путей, вторая начинается «Ничего из этого нет — …».
+   К солнечному ожогу это не относится: на его карточке блок прежний (MEDS_SUN), как DEPTH_SUN выше. */
+const MEDS_STOP = `      <p><span class="hl-danger">Был в дыму в закрытом помещении, осип голос, трудно дышать или глотать — хватает одного из этого: таблеток не давайте, ни с водой, ни без воды.</span> <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему и без воды нельзя?</span><span class="brn-reveal-body">Опасна не вода, а сам глоток: таблетка проходит через отекающее горло, может застрять или вызвать кашель — и дыхание может перекрыться.</span></span></p>
+`;
+const MEDS_OPEN = `<p><span class="kv-b">Ничего из этого нет — работают обычные безрецептурные препараты,</span> лучше начать до того, как боль станет максимальной. <span class="why">Ожог болит сильно и долго; терпеть незачем.</span></p>`;
+const MEDS_OPEN_SUN = `<p><span class="why">Ожог болит сильно и долго; терпеть незачем.</span> <span class="kv-b">Работают обычные безрецептурные препараты,</span> лучше начать до того, как боль станет максимальной.</p>`;
+
+const MEDS = `
+  <details class="inline-callout accordion brn-plate">
+    <summary>Чем обезболить</summary>
+    <div class="callout-body">
+      <p><span class="hl-danger">Был в дыму в закрытом помещении, осип голос, трудно дышать или глотать — хватает одного из этого: таблеток не давайте, ни с водой, ни без воды.</span> <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему и без воды нельзя?</span><span class="brn-reveal-body">Опасна не вода, а сам глоток: таблетка проходит через отекающее горло, может застрять или вызвать кашель — и дыхание может перекрыться.</span></span></p>
+      <p><span class="kv-b">Ничего из этого нет — работают обычные безрецептурные препараты,</span> лучше начать до того, как боль станет максимальной. <span class="why">Ожог болит сильно и долго; терпеть незачем.</span></p>
+      <details class="expand">
+        <summary>Ибупрофен — при ожоге первый выбор</summary>
+        <div class="expand-body"><p><span class="why">Снимает и боль, и воспаление, а при ожоге воспаления много.</span> <span class="hl-danger">Нельзя при язве желудка, тяжёлых болезнях почек, с 20-й недели беременности и если после ибупрофена, аспирина или другого обезболивающего уже были аллергия или приступ астмы.</span></p><p>До приёма проконсультируйтесь с врачом, если принимаете лекарства, <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">разжижающие кровь</span><span class="brn-reveal-body">— например, аспирин «для сердца» (Кардиомагнил, ТромбоАСС), варфарин, Ксарелто, Эликвис, Прадакса, клопидогрел: вместе с ибупрофеном они повышают риск кровотечения, а защиту аспирина для сердца ибупрофен ещё и ослабляет</span></span>.</p><p>Взрослым: <span class="kv-b">200–400 мг каждые 4–6 часов</span>, максимум <span class="kv-b">1200 мг в сутки</span> без назначения врача. Принимайте с едой — меньше раздражает желудок.</p></div>
+      </details>
+      <details class="expand">
+        <summary>Парацетамол — если ибупрофен нельзя</summary>
+        <div class="expand-body"><p><span class="why">Обезболивает, но воспаление и отёк не снимает.</span> Взрослым: <span class="kv-b">500 мг — не чаще раза в 4 часа, 1000 мг — не чаще раза в 6 часов.</span> Без врача — не больше <span class="kv-b">3000 мг в сутки.</span> <span class="why">Мягче для желудка.</span> <span class="hl-danger">Осторожно при болезнях печени и при регулярном употреблении алкоголя.</span> Проверьте, нет ли парацетамола в других ваших лекарствах <span class="why">— в порошках от простуды он почти всегда.</span></p></div>
+      </details>
+      <p>Парацетамол и ибупрофен можно сочетать друг с другом. <span class="hl-danger">Два противовоспалительных от боли сразу (ибупрофен плюс напроксен или аспирин) не сочетают</span> <span class="why">— обезболит не сильнее, а риск для желудка и почек вырастет.</span></p>
+      <p><span class="hl-danger">Аспирин не давайте детям и подросткам младше 19 лет</span> — риск <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">синдрома Рея</span><span class="brn-reveal-body">— редкое, но <span class="kv-b">угрожающее жизни</span> поражение печени и мозга; возникает, если дать аспирин ребёнку на фоне вирусной инфекции. Детям — парацетамол или ибупрофен в детской дозе по весу</span></span>.</p>
+      <p>Что есть в домашней аптечке и чем её дополнить — в статье «<a href="../block_05_avtonomnaya_zhizn/Аптечка.html">Аптечка</a>».</p>
+    </div>
+  </details>`;
+const MEDS_SUN = MEDS.replace(MEDS_STOP + '      ' + MEDS_OPEN, MEDS_OPEN_SUN);
+
+const AFTER = `
+  <details class="inline-callout accordion">
+    <summary>Что делать в следующие дни</summary>
+    <div class="callout-body">
+      <p><span class="kv-b">Меняйте повязку раз в 1–2 дня</span> и всякий раз, когда она промокла или испачкалась. Перед сменой вымойте руки.</p>
+      <p><span class="kv-b">Повязка — неприлипающая, из аптеки.</span> Нет такой — смажьте ожог тонким слоем вазелина и накройте стерильной салфеткой. Пищевая плёнка — только на первые часы, до перевязки.</p>
+      <p><span class="kv-b">Повязка присохла — смочите тёплой водой саму повязку</span> и снимите, когда она отмокнет; насухо не отрывайте.</p>
+      <p><span class="kv-b">Пузыри оставьте целыми.</span> Если пузырь лопнул сам — промойте это место чистой водой с мылом, кожицу сверху не срывайте, накройте неприлипающей повязкой.</p>
+      <p><span class="kv-b">Мойтесь как обычно,</span> но не трите ожог мочалкой и не отмачивайте корку. Струя тёплой воды поверх — можно.</p>
+      <p><span class="kv-b">Двигайте обожжённой частью тела каждый день,</span> даже если неприятно. <span class="why">Заживающая кожа стягивается, и сустав, который несколько недель держали согнутым, потом не разгибается.</span></p>
+      <p><span class="kv-b">Когда заживёт — мажьте увлажняющим кремом без запаха</span> и <span class="kv-b">прячьте зажившее место от солнца весь ближайший год</span><span class="why">: молодая кожа выгорает в тёмное пятно за один день на пляже.</span></p>
+      <span class="brn-sub brn-sub-danger">Признаки заражения — это к врачу</span>
+      <ul>
+        <li><span class="kv-b">На коже рядом с ожогом появились красные полосы</span> или она стала горячей на ощупь.</li>
+        <li><span class="kv-b">Появился гной,</span> мутная жидкость или неприятный запах из-под повязки.</li>
+        <li><span class="kv-b">Поднялась температура,</span> знобит, человеку в целом плохо.</li>
+        <li><span class="kv-b">Боль на 2–3-й день не стихает,</span> а становится сильнее.</li>
+      </ul>
+    </div>
+  </details>`;
+
+const SPECIAL = `
+  <details class="inline-callout special accordion brn-plate">
+    <summary>Если обожглись ребёнок, беременная, пожилой человек или животное</summary>
+    <div class="callout-body">
+      <details class="expand">
+        <summary>Ребёнок</summary>
+        <div class="expand-body">
+          <p><span class="why">У ребёнка кожа тоньше, а площадь тела меньше: тот же пролитый чайник даёт ему втрое больший процент ожога, чем взрослому.</span> <span class="kv-b">Любой ожог у ребёнка до 5 лет — повод показать его врачу</span><span class="why">, даже если выглядит пустяком.</span></p>
+          <p><span class="hl-danger">Охлаждайте ожог, но не самого ребёнка.</span> <span class="why">Маленький ребёнок под холодной водой переохлаждается за минуты:</span> держите под струёй только обожжённое место, остальное укройте, следите, чтобы не начал дрожать и бледнеть.</p>
+          <p>Ожог у ребёнка в форме ровного отпечатка предмета, «перчатки» или «носка», ожог на ягодицах и на тыле кистей — то, о чём врач обязан спросить отдельно. Не оправдывайтесь и не откладывайте визит из-за страха вопросов: ребёнку нужна помощь.</p>
+        </div>
+      </details>
+      <details class="expand">
+        <summary>Беременная</summary>
+        <div class="expand-body">
+          <p><span class="kv-b">Помощь та же: вода 20 минут, плёнка.</span> Разница в обезболивании — <span class="hl-danger">ибупрофен с 20-й недели нельзя</span>, остаётся парацетамол. Обширный ожог опасен и для плода из-за потери жидкости, поэтому порог обращения к врачу ниже обычного.</p>
+        </div>
+      </details>
+      <details class="expand">
+        <summary>Пожилой человек</summary>
+        <div class="expand-body">
+          <p><span class="why">Кожа тонкая, ожог оказывается глубже, чем кажется, и заживает хуже — особенно при диабете и болезнях сосудов.</span> Тот же ожог, который у молодого пройдёт сам, здесь требует врача.</p>
+        </div>
+      </details>
+      <details class="expand">
+        <summary>Собака или кошка</summary>
+        <div class="expand-body">
+          <p>Промойте обожжённое место прохладной водой <span class="why">(шерсть держит тепло, поэтому лить нужно дольше и обильнее)</span> и везите к ветеринару. <span class="hl-danger">Не давайте животным обезболивающие из своей аптечки:</span> ибупрофен и аспирин токсичны для собак и кошек, а парацетамол смертелен для кошки даже в маленькой дозе.</p>
+          <p>Отдельная беда — <span class="kv-b">ожог лап от раскалённого асфальта</span>: <span class="why">животное хромает, подушечки красные или сходят пластами.</span> Держите лапы в прохладной воде, не давайте вылизывать и идите к ветеринару.</p>
+        </div>
+      </details>
+    </div>
+  </details>`;
+
+const NODOC = `
+  <details class="inline-callout danger accordion">
+    <summary>Если врача нет и не будет</summary>
+    <div class="callout-body">
+      <p>Дальше — режим, когда помощи ждать неоткуда. <span class="why">Он не заменяет врача и рассчитан на ожог, который вы всё-таки решили вести дома.</span></p>
+      <span class="brn-sub">Чистота — главное, что вы можете дать</span>
+      <ul>
+        <li><span class="kv-b">Мойте руки с мылом</span> перед каждым касанием повязки.</li>
+        <li><span class="kv-b">Промывайте ожог кипячёной и остывшей водой,</span> а не сырой из ручья или колодца.</li>
+        <li><span class="kv-b">Ткань для повязки прокипятите или прогладьте горячим утюгом</span> с двух сторон и храните в чистом пакете.</li>
+      </ul>
+      <span class="brn-sub">Чем закрывать, если бинтов нет</span>
+      <p>Первые часы ожог можно держать под пищевой плёнкой или чистым полиэтиленовым пакетом.</p>
+      <p>Дальше — <span class="kv-b">проглаженная хлопковая ткань без ворса поверх тонкого слоя чистого мёда или вазелина:</span> без них ткань присохнет к ране. <span class="why">Из «домашних» средств у мёда самые убедительные доказательства при неглубоких ожогах.</span> Меняйте каждый день.</p>
+      <p>Ткань присохла — отмочите тёплой кипячёной водой, насухо не отрывайте.</p>
+      <span class="brn-sub">Большой ожог: главное — питьё</span>
+      <p><span class="kv-b">Не отвечает, рвёт, клонит в сон, трудно глотать или осип голос — не поите:</span> человек может захлебнуться. Снова давайте пить глотками, когда рвота прошла, он отвечает и не сонный, глотает свободно и голос прежний.</p>
+      <p>При ожоге больше примерно десяти ладоней пострадавшего <span class="kv-b">поите понемногу, но постоянно.</span> <span class="why">Через рану уходит жидкость, и от обезвоживания можно погибнуть раньше, чем от самой раны.</span> Раствор: <span class="kv-b">на 1 литр чистой воды — половина чайной ложки соли и 6 чайных ложек сахара, всё без горки.</span> Ориентир — моча должна оставаться светлой.</p>
+      <span class="brn-sub brn-sub-danger">Когда становится ясно, что дома не справиться</span>
+      <ul>
+        <li><span class="kv-b">На коже рядом с ожогом появились красные полосы,</span> поднялась температура или человека знобит.</li>
+        <li><span class="kv-b">Ожог чернеет,</span> появляется запах, вокруг раны кожа теряет чувствительность.</li>
+        <li><span class="kv-b">Обожжённая рука или нога холодная, бледная, немеет</span> <span class="why">— сдавление из-за отёка.</span></li>
+        <li><span class="kv-b">Мочи мало,</span> и она цвета крепкого чая.</li>
+      </ul>
+      <p>Любой из этих признаков — добирайтесь до врача любой ценой, даже если ехать далеко.</p>
+    </div>
+  </details>`;
+
+/* Общий хвост карточки. NODOC в него НЕ входит: он приклеивается последним при
+   сборке дерева, потому что на карточках источников общий хвост уезжает под
+   кнопку выбора (afterOptions), а «врача нет и не будет» обязан остаться самым
+   последним блоком карточки (Г-14). */
+const TAIL = DEPTH + MEDS + AFTER + SPECIAL;
+
+/* Г-18 · ВСТРОЕННЫЕ ПОДСКАЗКИ. Раньше на их месте стояли переходы на другие
+   карточки. Человек с обожжённым на руках уходить никуда не может, поэтому
+   ответ раскрывается прямо в строке. Обе подсказки вставляются больше одного раза
+   (в проверки карточки «несколько мест» и в блоки мест) намеренно: свёрнутый блок
+   стоит одну строку, а искать ответ по длинной карточке в аварийном режиме человек
+   не будет. Общий источник один — разойтись при правке им нечему.
+   Правка 2 (04.10.2026, решение владельца): в подсказке про дыхательные пути ссылки на
+   карточку «Ожог дыхательных путей» больше нет — человек с тяжёлыми ожогами не должен
+   прыгать по темам; вместо «полного разбора» — пять конкретных шагов из той же карточки.
+   Признаки стоят первым абзацем там, где строка над кнопкой их не перечисляет целиком
+   («Несколько мест сразу», шаг 2); в «Лице или голове» они стоят открыто в рамке «Два
+   признака…» над кнопкой и второй раз не повторяются.
+
+   ПОРЯДОК ОБЪЯВЛЕНИЯ. Блок стоит здесь, а не ниже по файлу, потому что на него
+   опираются блоки мест (ZONE), а те собираются ещё до карточек источников. */
+function airwayFold(signs){
+  return `
+        <details class="expand">
+          <summary>Ожог дыхательных путей: что делать</summary>
+          <div class="expand-body">${signs ? `
+            <p>Копоть у носа и рта, опалённые брови и волоски в носу, осипший или пропавший голос, лающий кашель, свист на вдохе, ожог лица или шеи, человек был в дыму в закрытом помещении. <span class="hl-danger">Хватает одного признака.</span></p>` : ''}
+            <ul>
+              <li><span class="kv-b">В дым за человеком не входите.</span> Если к нему можно подойти безопасно, выведите его на свежий воздух.</li>
+              <li><span class="kv-b">Посадите прямо и не давайте лечь,</span> расстегните воротник, ремень, всё тесное на шее и груди. <span class="why">Лёжа отёк перекрывает дыхание быстрее.</span></li>
+              <li><span class="kv-b">При подаче кислорода держите баллон, маску и трубку не ближе 1,5 м от огня и обогревателей. Рядом не курите.</span> <span class="why">С кислородом всё горит быстрее и сильнее.</span> <span class="kv-b">Дайте кислород,</span> если он есть. <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как пользоваться кислородным баллоном</span><span class="brn-reveal-body">— отверните вентиль на один оборот против часовой стрелки и поставьте на регуляторе поток: для маски — 10–15 литров в минуту, лучше 15. Носовая трубка даёт кислорода намного меньше — берите её, только если маски нет, и ставьте 6 литров в минуту. <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как понять, сколько литров в минуту?</span><span class="brn-reveal-body">Ищите на регуляторе сверху баллона ручку с цифрами или прозрачную колбу с шариком внутри: цифры на них — литры в минуту. Круглая шкала со стрелкой показывает не поток, а сколько кислорода осталось в баллоне. Если ручка с цифрами — поверните её так, чтобы нужное число встало в окошко или напротив метки. Если колба — крутите ручку рядом с ней, пока середина шарика не встанет на черту с нужным числом.</span></span> Прежде чем надеть маску с мешком, наполните мешок: прижмите большим пальцем клапан внутри маски, над входом в мешок, пока мешок не надуется примерно на две трети. Проверьте, что кислород идёт: слышно шипение, из маски или трубки чувствуется струя. Наденьте маску на нос и рот или вставьте трубку в нос.</span></span></li>
+              <li><span class="kv-b">Не давайте есть и пить.</span> <span class="why">При отёке горла глоток вызывает удушье.</span></li>
+              <li><span class="kv-b">Оставайтесь рядом и постоянно следите за дыханием.</span> <span class="why">Отёк может нарастать целые сутки.</span></li>
+              <li><span class="kv-b">Перестал реагировать, но дышит нормально — сидя больше не держите:</span> уложите на бок, под голову и плечи вместе подложите свёрнутую одежду.</li>
+              <li><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+            </ul>
+          </div>
+        </details>`;
+}
+
+const SIT_FOLD = `
+        <details class="expand">
+          <summary>Сидеть больно или человек не может — как быть</summary>
+          <div class="expand-body">
+            <ul>
+              <li><span class="kv-b">Сажайте настолько высоко, насколько человек терпит.</span> Полусидя — уже хорошо, важно одно: голова выше груди. Плашмя — худший из вариантов.</li>
+              <li><span class="kv-b">Не может сидеть из-за боли, ожогов спины или ягодиц — поднимайте изголовье целиком.</span> Свёрнутая одежда, подушки, рюкзак идут <span class="hl-danger">под голову И плечи вместе, а не под одну голову:</span> <span class="why">от подушки только под затылком подбородок прижимается к груди, и дыхание перекрывается сильнее, чем было.</span></li>
+              <li><span class="kv-b">Боль — повод обезболить, а не повод уложить.</span> <span class="hl-caution">Чем и сколько — в кнопке «Чем обезболить» ниже.</span></li>
+              <li><span class="kv-b">Не реагирует, но дышит нормально — не усаживайте.</span> Поверните на бок, приподнимите верхнюю половину тела и следите за дыханием. Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+              <li><span class="kv-b">Падал с высоты, ударило током, был взрыв — шею не сгибайте.</span> Приподнимайте голову вместе с плечами и спиной, не поворачивая её.</li>
+            </ul>
+          </div>
+        </details>`;
+
+/* ------------------------------------------------------------------
+   МЕСТА ОЖОГА — один текст, две подачи (Г-17, Г-18)
+
+   Раньше каждое место было отдельной карточкой за своей кнопкой, и в каждой
+   лежал один и тот же общий хвост: чего нельзя, порядок первой помощи, глубина,
+   чем обезболить, следующие дни, особые случаи, врача нет. Человек уходил со
+   страницы ради пяти строк, которые отличают его место от остальных, и по
+   дороге шесть раз подряд читал одно и то же. Теперь места раскрываются прямо
+   на карточке источника, а общий хвост стоит на уровне карточки ровно один раз.
+
+   ОДИН ИСТОЧНИК НА ДВА СПИСКА. Те же блоки нужны и в карточке «Несколько мест
+   сразу», поэтому текст лежит здесь, а списки собираются из него:
+     zoneItem(k)       — список мест на карточке источника (выбрано одно место);
+     zoneItem(k, true) — тот же список внутри «Несколько мест сразу» (правка 2, 04.10.2026).
+   Разница между подачами описана полями, а не второй копией текста:
+     lead    — вводный абзац: почему место опасно (04.10.2026; в «Нескольких местах»
+               стоит первым, как раньше, в списке мест — в рамке «Когда звонить»);
+     solo    — строка, которая нужна, только когда обожжено ОДНО место
+               («покажите врачу даже при маленьком ожоге»): при нескольких
+               ожогах врач нужен по любому критерию выше, и она там лишняя;
+     soloEndCall / soloEndAct — то же у «Груди…»: подсчёт площади и действия при большой
+               площади (до 04.10.2026 — одно поле soloEnd в конце блока);
+     sev / sevMulti — цвет аккордеона. Он разный намеренно: в списке одного
+               места цвет = насколько срочно ЭТО место (тот же, что был у бейджа
+               прежней карточки), в «нескольких местах» цвет = приоритет группы,
+               с чего начинать (Г-17).
+   ------------------------------------------------------------------ */
+
+const ZONE = {
+
+  head: {
+    cap:'Лицо или голова', sev:'danger', sevMulti:'danger',
+    solo:`<p><span class="kv-b">Ожог лица — это вызов скорой независимо от размера:</span> <a class="brn-tel" href="tel:103">103</a>.</p>`,
+    lead:`<p><span class="kv-b">Отёк лица нарастает часами и может перекрыть дыхание</span> <span class="why">— независимо от того, большой ожог или с монету.</span></p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Посадите человека прямо</span> и не давайте лечь. <span class="why">Сидя отёк меньше и дышать легче.</span>${SIT_FOLD}</li>
+        <li><span class="kv-b">Снимите серьги,</span> пирсинг, очки, съёмные зубные протезы — до отёка.</li>
+        <li><span class="kv-b">Охлаждайте 20 минут</span> слабой струёй душа или чистой мокрой тканью, меняя её каждые 2–3 минуты. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте ожог чистой тканью</span> без ворса. <span class="hl-danger">Пищевую плёнку, которой накрывают ожоги на теле, на лицо не кладите.</span></li>
+        <li><span class="kv-b">Не давайте есть и пить.</span> <span class="why">Может понадобиться наркоз, а при отёке горла глоток вызывает удушье.</span></li>
+      </ul>
+`,
+    alarm:`
+        <div class="inline-callout danger">
+          <strong>Дыхательные пути и глаза</strong>
+          <p>Копоть у носа или рта, опалённые брови или волоски в носу, осипший голос, лающий кашель или свист на вдохе — <span class="kv-b">даже одного признака достаточно, чтобы звонить <a class="brn-tel" href="tel:103">103</a>.</span> Это может быть <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ожог дыхательных путей</span><span class="brn-reveal-body">(от ожога горло может отечь и перекрыть проход для воздуха. Отёк может усилиться спустя несколько часов, даже если сейчас человек говорит нормально)</span></span>.</p>${airwayFold(false)}
+          <p><span class="kv-b">Обожжён или залит чем-то глаз.</span> Промывайте глаз прохладной чистой водой не меньше 20 минут, держа веки открытыми и направляя струю от переносицы наружу<span class="why">, чтобы не залить второй глаз.</span> Снимите контактные линзы. <span class="kv-b">Не трите глаз и не капайте в него ничего</span> — ни капель, ни масла.</p>
+        </div>`
+  },
+
+  neck: {
+    cap:'Шея', sev:'danger', sevMulti:'danger',
+    solo:`<p><span class="kv-b">Ожог шеи — это вызов скорой независимо от размера:</span> <a class="brn-tel" href="tel:103">103</a>.</p>`,
+    lead:`<p><span class="kv-b">Человек, который сейчас разговаривает нормально, через час может задыхаться.</span> <span class="why">При ожоге шеи это обычный ход событий, а не редкость: отёк сдавливает дыхательные пути изнутри.</span></p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Посадите человека прямо</span> и не давайте лечь.${SIT_FOLD}</li>
+        <li><span class="kv-b">Снимите цепочки,</span> воротник, галстук, всё тесное на шее.</li>
+        <li><span class="kv-b">Охлаждайте 20 минут</span> мокрой чистой тканью, меняя её каждые 2–3 минуты. Вода не ледяная. ${COOL_WHY}</li>
+        <li><span class="kv-b">После охлаждения накройте ожог пищевой плёнкой</span> — кладите её полосами, <span class="hl-danger">не обматывая шею по кругу.</span> Нет плёнки — чистая ткань без ворса.</li>
+        <li><span class="kv-b">Не давайте есть и пить.</span></li>
+      </ul>
+      <p><span class="hl-danger">Ожог опоясывает шею кольцом — это прямая угроза дыханию, помощь нужна немедленно,</span> даже если сейчас человеку легко. <span class="why">Кожа при глубоком ожоге стягивается, как севший свитер, и сдавливает то, что под ней.</span></p>
+      <p><span class="kv-b">Горело в закрытом помещении или человек был в дыму</span> — откройте <span class="card-link" data-card="airway" onclick="goToCard('airway', this)">«Ожог дыхательных путей»</span>.</p>`
+  },
+
+  hands: {
+    cap:'Кисть или запястье', sev:'caution', sevMulti:'',
+    solo:`<p><span class="kv-b">Ожог кисти с пузырями, даже маленький, — это вызов скорой:</span> <a class="brn-tel" href="tel:103">103</a>. <span class="why">На кисти заживающая кожа стягивается, и пальцы перестают разгибаться. Это одно из мест, где специалисты рекомендуют показывать врачу любой ожог с пузырями.</span> Покраснение без пузырей — лёгкий ожог, лечите дома.</p>`,
+    body:`
+      <ul>
+        <li><span class="hl-danger">Снимите кольца, часы и браслеты прямо сейчас.</span> <span class="why">Обожжённый палец отекает быстро, и кольцо превращается в жгут; потом его снимают только кусачками.</span></li>
+        <li><span class="kv-b">Держите кисть под прохладной проточной водой 20 минут</span> — из-под крана или из бутылки. Вода не ледяная. ${COOL_WHY}</li>
+        <li><span class="kv-b">После охлаждения накройте кисть пищевой плёнкой</span> — полосами, не обматывая по кругу, — или наденьте на неё чистый полиэтиленовый пакет.</li>
+        <li><span class="kv-b">Держите кисть выше уровня сердца</span> <span class="why">— на подушке, на спинке дивана.</span></li>
+        <li><span class="kv-b">При перевязке закрывайте каждый палец отдельно и не туго.</span> <span class="why">Забинтованные вместе пальцы срастаются кожей и мокнут между собой.</span></li>
+        <li><span class="kv-b">Шевелите пальцами несколько раз в день,</span> даже если это неприятно. <span class="why">Кисть, пролежавшая неподвижно две недели, потом не сжимается в кулак.</span></li>
+      </ul>
+      <p><span class="hl-danger">Немедленно снимите повязку, если боль нарастает или пальцы бледнеют, синеют, холодеют, немеют.</span> <span class="why">Это сдавление отёком под повязкой.</span></p>`
+  },
+
+  feet: {
+    cap:'Стопа', sev:'caution', sevMulti:'',
+    solo:`<p><span class="kv-b">Ожог стопы с пузырями, даже маленький, — это вызов скорой:</span> <a class="brn-tel" href="tel:103">103</a>. <span class="why">Как и на кисти, здесь специалисты рекомендуют показывать врачу любой ожог с пузырями.</span> Покраснение без пузырей — лёгкий ожог, лечите дома.</p>`,
+    body:`
+      <ul>
+        <li><span class="hl-danger">Снимите обувь и носки немедленно.</span> <span class="why">Ткань держит тепло у кожи, и ожог продолжает углубляться, а стянутый носок при отёке работает как жгут.</span> <span class="kv-b">Прилипшее к коже не отрывайте</span> — обрежьте вокруг.</li>
+        <li><span class="kv-b">Держите стопу под прохладной проточной водой 20 минут</span> — из душа, из-под крана или из бутылки. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте стопу пищевой плёнкой</span> — полосами, не обматывая по кругу, — или чистым полиэтиленовым пакетом.</li>
+        <li><span class="kv-b">Держите ногу выше уровня сердца,</span> когда сидите или лежите.</li>
+        <li><span class="kv-b">Не наступайте на обожжённую стопу:</span> костыли, палка или прыжки на здоровой ноге. <span class="why">Каждый шаг снимает заживающий слой заново.</span></li>
+        <li><span class="kv-b">Прокладывайте между пальцами чистую ткань,</span> <span class="why">иначе между ними мокнет и они срастаются.</span></li>
+        <li><span class="kv-b">При диабете идите к врачу в любом случае и сразу:</span> <span class="why">на стопе ожог может почти не болеть и при этом быть глубоким.</span></li>
+      </ul>
+      <p><span class="hl-danger">Пальцы бледнеют, синеют, холодеют или немеют, а боль нарастает — снимите всё тесное и поднимите ногу: помощь нужна немедленно.</span> <span class="why">Так выглядит сдавление отёком.</span></p>`
+  },
+
+  groin: {
+    cap:'Пах, ягодицы, промежность', sev:'danger', sevMulti:'caution',
+    solo:`<p><span class="kv-b">Ожог паха, ягодиц или промежности с пузырями, даже маленький, — это вызов скорой:</span> <a class="brn-tel" href="tel:103">103</a>. Покраснение без пузырей — лёгкий ожог, лечите дома.</p>`,
+    lead:`<p><span class="why">Кожа здесь тонкая, отёк сильный, а рядом мочеиспускательный канал и задний проход, из-за чего рана почти неизбежно загрязняется.</span> <span class="kv-b">Размер тут значения не имеет.</span></p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Снимите всю одежду с этой области,</span> включая подгузник у ребёнка. <span class="kv-b">Прилипшее к коже не отрывайте</span> — обрежьте вокруг.</li>
+        <li><span class="kv-b">Охлаждайте 20 минут</span> слабой струёй прохладной воды или душем. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте ожог чистой тканью</span> без ворса или пищевой плёнкой, положенной свободно.</li>
+        <li><span class="kv-b">Подмывайтесь чистой водой после каждого посещения туалета</span> и меняйте повязку.</li>
+        <li><span class="kv-b">Разводите ноги, когда лежите:</span> <span class="why">обожжённые поверхности, прижатые друг к другу, срастаются между собой.</span></li>
+      </ul>
+      <p><span class="hl-danger">Человек несколько часов не может помочиться, а живот внизу распирает — помощь нужна немедленно.</span> <span class="why">Отёк перекрыл отток мочи, ждать нельзя.</span></p>`
+  },
+
+  torso: {
+    cap:'Грудь, живот или спина', sev:'caution', sevMulti:'danger',
+    lead:`<p><span class="kv-b">Ожог опоясывает грудную клетку кольцом — помощь нужна немедленно,</span> даже если дышится пока нормально<span class="why">: стянувшаяся кожа не даёт грудной клетке расшириться на вдохе.</span></p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Снимите одежду с обожжённого места,</span> ремень и украшения. <span class="kv-b">Прилипшее к коже не отрывайте</span> — обрежьте вокруг.</li>
+        <li><span class="kv-b">Охлаждайте 20 минут</span> прохладной водой из душа или из бутылки. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте ожог пищевой плёнкой</span> полосами вдоль тела, <span class="hl-danger">никогда не обматывая грудь и живот по кругу.</span> ${FILM_ALT}</li>
+        <li><span class="kv-b">При кольцевом ожоге груди дыхание стало частым и неглубоким — немедленно звоните <a class="brn-tel" href="tel:103">103</a>.</span> <span class="why">Обожжённая кожа может стянуть грудную клетку и помешать ей расширяться на вдохе.</span></li>
+        <li><span class="kv-b">Обожжена спина — не укладывайте человека на неё.</span> Держите его на боку или на животе<span class="why">: так повязка не сдирается и не прилипает под весом тела.</span></li>
+      </ul>`,
+    soloEndCall:`
+      <p><span class="kv-b">Площадь здесь набирается быстро — посчитайте её.</span> Ладонь пострадавшего вместе с пальцами — примерно 1% поверхности тела. Приложите её мысленно несколько раз.</p>
+      <ul>
+        <li>Пузыри или повреждённая кожа <span class="kv-b">больше одной ладони — звоните <a class="brn-tel" href="tel:103">103</a>.</span></li>
+        <li><span class="kv-b">Больше десяти ладоней</span> (это примерно половина спины или вся грудь) — ожог тяжёлый, так и скажите диспетчеру: при такой площади человек теряет через рану жидкость и тепло.</li>
+      </ul>`,
+    soloEndAct:`
+      <span class="brn-sub brn-sub-danger">Если площадь большая</span>
+      <ul>
+        <li><span class="hl-danger">Охлаждайте участками и не дольше 20 минут на участок,</span> а не весь корпус разом. <span class="why">Большая площадь под холодной водой уводит человека в переохлаждение, а оно опаснее самого ожога.</span> Как его распознать — в статье «<a href="Переохлаждение.html">Переохлаждение</a>».</li>
+        <li><span class="kv-b">Укройте человека сухим одеялом поверх плёнки</span> и держите в тепле.</li>
+        <li><span class="kv-b">Пить не давайте.</span> <span class="why">Жидкость ему дадут в вену или как решит врач.</span></li>
+        <li><span class="kv-b">Следите за признаками шока:</span> бледная липкая кожа, частое дыхание, слабый пульс, спутанность.</li><li><span class="kv-b">Появились признаки шока, а лицо или шея обожжены, человек <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вдыхал дым</span><span class="brn-reveal-body">(от дыма горло может отечь и перекрыть проход для воздуха. Отёк может нарастать, даже если человек пока говорит нормально)</span></span> или ему трудно дышать — не укладывайте.</span> Пусть сидит или устроится полусидя с опорой.</li><li><span class="kv-b">При признаках шока уложите человека на спину, если лицо и шея целы, он не вдыхал дым и дышит свободно.</span> Укройте и не оставляйте его одного. Обожжена спина — на бок. Если человек не падал и не ушибался, приподнимите ему ноги на 15–30 см. Стало больнее или труднее дышать — опустите.</li><li><span class="kv-b">Перестал реагировать, но дышит нормально — поверните на бок.</span> <span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+      </ul>`
+  },
+
+  joints: {
+    cap:'Локоть, колено или сгиб сустава', sev:'caution', sevMulti:'',
+    solo:`<p><span class="kv-b">Ожог над суставом с пузырями, даже маленький, — это вызов скорой:</span> <a class="brn-tel" href="tel:103">103</a>. Покраснение без пузырей — лёгкий ожог, лечите дома.</p>`,
+    lead:`<p>Дело не в площади, а в том, что заживающая кожа стягивается<span class="why">: сустав перестаёт полностью разгибаться, и лечить такое потом сложнее, чем сам ожог.</span></p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Снимите с этой руки или ноги облитую или обгоревшую одежду и всё тесное</span> — кольца, часы, браслеты, обувь, узкую штанину — сразу, до отёка. <span class="kv-b">Прилипшее к коже не отрывайте</span> — обрежьте вокруг.</li>
+        <li><span class="kv-b">Держите сустав под прохладной проточной водой 20 минут</span> — из-под крана, из душа или из бутылки. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте ожог пищевой плёнкой</span> полосами вдоль руки или ноги, <span class="hl-danger">не обматывая по кругу.</span> ${FILM_ALT} <span class="kv-b">Плёнку и повязку кладите так, чтобы сустав двигался:</span> тугая круговая повязка на согнутом суставе — худший вариант.</li>
+        <li><span class="kv-b">Разгибайте и сгибайте сустав в полном объёме несколько раз в день</span> с первого же дня, если боль терпима.</li>
+        <li><span class="kv-b">Оставляйте конечность выпрямленной, когда отдыхаете.</span> <span class="why">Именно в согнутом положении, в котором её держат «чтобы не тревожить», кожа и стягивается.</span></li>
+        <li><span class="kv-b">Держите конечность выше уровня сердца</span> в покое.</li>
+      </ul>`
+  },
+
+  limb: {
+    cap:'Плечо, предплечье, бедро, голень', sev:'caution', sevMulti:'caution', soloIsArea:true,
+    solo:`<p><span class="kv-b">Прикиньте площадь ладонью:</span> ладонь пострадавшего вместе с пальцами — примерно 1% поверхности тела. <span class="kv-b">Пузыри или повреждённая кожа больше одной ладони — звоните</span> <a class="brn-tel" href="tel:103">103</a>.</p>`,
+    body:`
+      <ul>
+        <li><span class="kv-b">Снимите с этой руки или ноги облитую или обгоревшую одежду и всё тесное</span> — кольца, часы, браслеты, обувь, узкую штанину — сразу, до отёка. <span class="kv-b">Прилипшее к коже не отрывайте</span> — обрежьте вокруг.</li>
+        <li><span class="kv-b">Держите ожог под прохладной проточной водой 20 минут</span> — из-под крана, из душа или из бутылки. Вода не ледяная. ${COOL_WHY}</li>
+        ${WARM_LI}
+        <li><span class="kv-b">После охлаждения накройте ожог пищевой плёнкой</span> полосами вдоль руки или ноги, <span class="hl-danger">не обматывая по кругу.</span> ${FILM_ALT}</li>
+        <li><span class="kv-b">Держите конечность выше уровня сердца</span> первые двое суток<span class="why">: это заметно уменьшает отёк и боль.</span></li>
+        <li><span class="kv-b">Проверьте, не идёт ли ожог кольцом вокруг конечности.</span> Идёт — <span class="kv-b">звоните <a class="brn-tel" href="tel:103">103</a>,</span> даже если человеку пока легко. <span class="why">Глубокий кольцевой ожог стягивает руку или ногу, как манжета тонометра, и передавливает кровоток.</span></li>
+      </ul>
+      <p><span class="hl-danger">Любой признак ниже — помощь нужна немедленно:</span></p>
+      <ul>
+        <li>Боль нарастает, а не стихает через час-два.</li>
+        <li>Пальцы ниже ожога бледные, синюшные, холодные или онемели.</li>
+        <li>Конечность на ощупь тугая и напряжённая, как перекачанный мяч.</li>
+      </ul>`
+  }
+
+};
+
+/* ПОДАЧА 1 · карточка источника — аккордеон-список N-19 (.acc-list / .acc-item /
+   .acc-trigger / .acc-dot / .acc-chev / .acc-panel), образец — «Кто конкретно
+   укусил?» в «Укусе потенциально опасного животного».
+
+   ПОЧЕМУ НЕ ЦВЕТНОЙ АККОРДЕОН (Д-30). Цветным аккордеоном на этой карточке
+   набран весь общий хвост: «чего нельзя», «порядок первой помощи», «глубина»,
+   «чем обезболить», «следующие дни», «особые случаи», «врача нет». Восемь мест
+   в том же обрамлении сразу над ним превращали карточку в четырнадцать
+   одинаковых полосок, и граница между «выбери своё место» и «прочти общее»
+   пропадала. Д-30 требует, чтобы отдельный блок карточки не был безрамочным, —
+   у N-19 рамка есть; она просто другой формы, и это именно то различие, которое
+   здесь нужно.
+
+   ВИД. Фон .acc-item — var(--paper), то есть ровно фон самой панели: на экране
+   пункт читается как прозрачный. У обычной кнопки-перехода .opt-btn фон var(--bg),
+   заметно темнее. Разница намеренная: тёмная кнопка уводит на другой экран,
+   прозрачная строка раскрывается на месте.
+
+   Элемент ГЛОБАЛЬНЫЙ, живёт в общем style.css — локальной копии на именах
+   .accordion / .accordion-item здесь нет и быть не должно (правило от 17.08.2026).
+   Раскрытие делает мини-JS ниже; без него рисуется закрытое состояние.
+   Точка слева окрашивается классом sev-*; у нейтральных мест класса нет, и точка
+   остаётся серой. */
+/* В раскрытом пункте текст стоит в рамках (правка после проверки 04.10.2026). Сверху — красная
+   рамка «Когда звонить»: строка solo, за ней вводный абзац места (lead — почему звонить при любом
+   размере); у «Груди, живота или спины» — подсчёт площади (soloEndCall). Под ней — свёрнутая
+   нейтральная рамка «Что делать» (правка 2, решение владельца: свёрнута всегда, на ПК и на
+   телефоне) — полный порядок для этого места: что снять, вода, чем накрыть, тепло. Нейтральная,
+   а не цветная: внутри стоят красные строки, а внутри цветной сноски красное не ставится (Д-27).
+   В красной рамке по той же причине вывод не красный, а белый (.kv-b). У «Лица или головы» под
+   «Что делать» — своя красная рамка «Два признака, которые меняют всё» (alarm, правка 2).
+
+   ДВЕ ПОДАЧИ. zoneItem(k) — список на карточке источника (выбрано одно место); zoneItem(k, true) —
+   тот же пункт в «Нескольких местах сразу» (правка 2: места там такие же, как на «Огне…»).
+   Разница — в полях: точка по приоритету (sevMulti); у «Груди…» подсчёта площади и действий при
+   большой площади нет — порог и охлаждение участками стоят выше, в блоке «Звоните 103, охлаждайте участками…»;
+   у «Плеча…» строка-порог по площади не повторяется (soloIsArea). */
+function zoneItem(k, multi){
+  const z = ZONE[k];
+  const sev = multi ? (z.sevMulti || '') : (z.sev || '');
+  const solo = (multi && z.soloIsArea) ? '' : (z.solo || '');
+  const callTx = solo + (z.lead || '') + (multi ? '' : (z.soloEndCall || ''));
+  const call = callTx ? `
+        <div class="inline-callout danger">
+          <strong>Когда звонить</strong>
+          ${callTx}
+        </div>` : '';
+  return `<div class="acc-item${sev ? ' sev-' + sev : ''}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${z.cap}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">${call}
+        <details class="inline-callout accordion">
+          <summary>Что делать</summary>
+          <div class="callout-body">${z.body}${multi ? '' : (z.soloEndAct || '')}</div>
+        </details>${z.alarm || ''}</div>
+      </div>
+    </div>`;
+}
+
+/* Порядок мест на карточке источника — параллельные варианты: читатель выбирает
+   СВОЁ место, а не самое важное, поэтому список идёт логическим порядком ZONE_KEYS,
+   без подписанных групп (Г-10, исключение про параллельные варианты). В карточке
+   «несколько мест» всё наоборот — там разбор идёт по цене пропуска (Г-17, MULTI_ORDER).
+   map передаёт вторым аргументом номер — поэтому стрелка с одним k, а не map(zoneItem). */
+const ZONE_KEYS = ['head','neck','hands','feet','groin','torso','joints','limb'];
+const ZONE_FOLDS = `<div class="acc-list">${ZONE_KEYS.map(k => zoneItem(k)).join('')}</div>`;
+
+/* Блок мест на карточке источника — как на «Нескольких местах» (решение владельца, правка 3,
+   05.10.2026): подпись, строка «Откройте место, где именно ожог:» (текст владельца, жёлтым — то,
+   что читатель ищет глазами), список мест и последней — кнопка «Несколько мест сразу» (N-30)
+   в виде пункта места. Строки «Откройте каждое обожжённое место…» здесь нет: она про порядок
+   разбора, когда обожжено всё сразу. */
+const MULTI_DOT = '<span class="multi-dot" aria-hidden="true"></span>';
+const PLACES_SRC = `
+  <div class="inline-callout brn-places">
+    <strong>Места ожога</strong>
+    <p><span class="hl-danger">Кожа на ожоге белая, восковая, коричневая, чёрная или жёсткая, как ремень, — звоните <a class="brn-tel" href="tel:103">103</a>, даже если ожог маленький и почти не болит: скорее всего, это <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">глубокий ожог</span><span class="brn-reveal-body">— кожа погибла на всю толщину вместе с нервами, поэтому почти не болит, а пузырей может не быть. Сам такой ожог не заживёт: обычно нужна пересадка кожи. Пока рана открыта, в неё легко попадает инфекция, вплоть до заражения крови. Если такой ожог идёт кольцом вокруг руки, ноги или шеи, он стягивается и может пережать кровоток или дыхание</span></span>.</span></p>
+    <p>Откройте <span class="hl-caution">место, где именно ожог</span>:</p>
+    ${ZONE_FOLDS}
+    <button type="button" class="opt-btn multi-btn" data-next="multi">${MULTI_DOT}<span class="multi-tx">Несколько мест сразу</span>${ARROW}</button>
+  </div>`;
+
+/* ------------------------------------------------------------------
+   КАРТОЧКИ ПО ТИПУ ОЖОГА (переход из аккордеона-списка первого экрана)
+   ------------------------------------------------------------------ */
+
+const TYPE_CARDS = {
+
+  /* Раньше этот вариант был единственным пунктом списка источников, который никуда
+     не вёл: он говорил «вы уже делаете правильно, теперь выберите место ниже» и
+     отсылал во ВТОРОЙ список на той же карточке. Теперь это обычный узел — со своим
+     содержанием (что в порядке помощи меняет конкретный источник) и списком зон внизу. */
+  flame: {
+    sev: 'caution', badge: 'Огонь, кипяток, пар, масло',
+    title: 'Ожог огнём, кипятком, паром, маслом или горячим предметом',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Если на человеке ещё горит одежда</strong>
+        <p><span class="hl-danger">Не давайте человеку бежать.</span> <span class="kv-b">Уроните его на землю и катайте, пока пламя не погаснет, или накройте плотной тканью, оставив голову открытой.</span> Весь порядок — в карточке <span class="card-link" data-card="burning" onclick="goToCard('burning', this)">«На человеке горит одежда»</span>.</p>
+      </div>
+      <div class="inline-callout caution">
+        <strong>Сразу — под прохладную воду</strong>
+        <p><span class="kv-b">Облитую или обгоревшую одежду, кольца и всё тесное снимите сразу</span> — можно прямо под струёй; прилипшее к коже не отрывайте — обрежьте вокруг.</p>
+        <p><span class="kv-b">Лейте на ожог прохладную проточную воду 20 минут</span> — из-под крана, из душа или из бутылки.</p>
+        <p><span class="kv-b">Остальное тело держите укрытым.</span></p>
+      </div>
+      <details class="inline-callout danger accordion">
+        <summary>Четыре источника жгут глубже, чем выглядят в первый час</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Пар обжигает глубже кипятка,</span> хотя температура у них одна — 100 °C. <span class="why">Касаясь кожи, пар превращается обратно в воду и разом отдаёт ей всю запасённую энергию.</span> Ожог паром из кастрюли, чайника, мультиварки или отпаривателя оценивайте строже, чем он выглядит.</li>
+          <li><span class="kv-b">Горячее масло прогрето вдвое сильнее кипятка</span> — на сковороде это 170–200 °C против 100 °C у воды. <span class="why">Масло густое и остаётся на коже, продолжая жечь.</span> <span class="kv-b">Промокните лишнее чистой тканью и сразу лейте воду;</span> пропитанную маслом одежду снимите, а не оставляйте на теле.</li>
+          <li><span class="kv-b">Кипяток через одежду жжёт дольше, чем по голой коже.</span> <span class="why">Ткань удерживает горячую жидкость у тела и не даёт ей стечь.</span> Снимайте облитое немедленно, можно прямо под струёй воды. Прилипшее не отрывайте — обрежьте вокруг.</li>
+          <li><span class="kv-b">Раскалённый предмет даёт маленький, но глубокий ожог.</span> <span class="why">Утюг, конфорка, дверца духовки, мангал, глушитель, паяльник: площадь с монету, а глубина нередко на всю толщину кожи.</span> Такой ожог показывают врачу чаще, чем он «просит» на вид.</li>
+        </ul></div>
+      </details>`
+      + NEVER_FOLD + PLACES_SRC
+  },
+
+  /* Ж-2 · СРОЧНЫЙ ВЫХОД. Единственная ветка темы, где счёт идёт на секунды, а не
+     на минуты: горящая одежда прожигает кожу насквозь за время, за которое человек
+     успевает пробежать коридор. Ошибка здесь инстинктивная и смертельная — человек
+     бежит, и встречный воздух гонит пламя в лицо. По Ж-3 приоритет посчитан по
+     худшему сценарию: горит на самом читателе, рядом никого, и начать за него
+     некому — поэтому в карточке есть отдельный шаг для самопомощи. */
+  burning: {
+    sev: 'danger', badge: 'На человеке горит одежда', title: 'Сбить пламя',
+    /* Правка после проверки 04.10.2026 (замечание владельца: «тонна текста», нужны конкретные
+       шаги). Красный блок — два коротких абзаца: сбить пламя, самопомощь. Порядок после того,
+       как пламя сбито, — шесть шагов с номером (N-05) вместо красного списка из пяти абзацев:
+       проверка дыхания (реанимация раньше воды), вода, звонок, кольца, тепло, плёнка. Правка 2
+       (04.10.2026, решение владельца): шагов три — проверка дыхания, снять обгоревшую одежду,
+       «Звоните 103 и лейте…»; кольца, тепло и плёнка — в «Что делать» каждого места ниже. Плашка
+       «20 мин» снята — цифра стоит во втором шаге. Строка про дым — красной рамкой под шагами:
+       кто уйдёт по ней, воду уже видел. */
+    body: `
+      <div class="inline-callout critical">
+        <strong>Не давайте человеку бежать</strong>
+        <p><span class="kv-b">Уроните его на землю и катайте,</span> пока пламя не погаснет, или накройте плотной тканью — пальто, одеялом, курткой, — <span class="kv-b">кроме головы</span><span class="why"> (под тканью человек надышится дымом)</span>, и прижмите ткань руками. Пламя у лица и шеи сбивайте первым. <span class="why">Бег раздувает огонь и гонит пламя к лицу.</span></p>
+        <p><span class="kv-b">Горит на вас, и рядом никого:</span> падайте, закройте лицо ладонями и катайтесь.</p>
+      </div>
+      <span class="brn-sub">Пламя сбито — дальше по порядку</span>
+      <div class="step-call"><span class="num">1</span><div class="tx"><p><span class="kv-b">Окликните человека. Если он не отвечает, наклонитесь щекой к его рту и носу. Не дольше 10 секунд смотрите, поднимается ли грудь, слушайте дыхание и попробуйте почувствовать выдох щекой.</span></p><p>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>». Сначала реанимация, охлаждение подождёт.</p><p><span class="kv-b">Не реагирует, но дышит нормально</span> — поверните его на бок и не оставляйте одного: «<a href="Потеря_сознания.html">Потеря сознания</a>».</p></div></div>
+      <div class="step-call"><span class="num">2</span><div class="tx"><span class="kv-b">Снимите обгоревшую одежду.</span> <span class="hl-danger">Прилипшую к коже ткань не отрывайте</span> — обрежьте вокруг.</div></div>
+      <div class="step-call"><span class="num">3</span><div class="tx"><p><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a> и лейте на ожоги прохладную воду — 20 минут.</span> Душ, кран или бутылка — что ближе. Лейте прямо поверх прилипшей ткани.</p><p><span class="kv-b">Остальное тело держите укрытым.</span> Ожогов много — лейте по очереди, участками, не дольше 20 минут на участок. <span class="why">Ожог охлаждают, человека согревают: под водой на большой площади человек переохлаждается быстро.</span></p><p><span class="kv-b">Задрожал, кожа стала холодной или он стал вялым — перестаньте лить,</span> снимите мокрое (прилипшее к коже не трогайте) и укройте сухим.</p></div></div>
+      <div class="inline-callout danger">
+        <strong>Горело в закрытом помещении или человек был в дыму</strong>
+        <p>Откройте <span class="card-link" data-card="airway" onclick="goToCard('airway', this)">«Ожог дыхательных путей»</span>: отёк горла нарастает часами и опаснее ожога на коже.</p>
+      </div>`
+      + NEVER_FOLD + PLACES_SRC
+  },
+
+  electro: {
+    sev: 'danger', badge: 'Удар током', title: 'Ожог от электричества',
+    /* Правка после проверки 04.10.2026 (замечание владельца: «слишком много текста»). Красный
+       блок — главное открыто: обесточить; как отделить человека от тока, если обесточить не
+       вышло, — свёрнуто внутри блока (Д-10), с оговоркой «только дома». Молния — своим
+       подзаголовком в том же блоке: это исключение из его правила, и под свёрнутым высоким
+       напряжением её не было бы видно. Высокое напряжение — свёрнутый красный блок на любой
+       ширине, главный запрет («не подходите ближе 10 метров») — в его заголовке. «Дальше по
+       порядку» — пять шагов с номером (N-05), текст прежний. */
+    body: `
+      <div class="inline-callout critical">
+        <strong>Не прикасайтесь к человеку, пока он под током</strong>
+        <span class="brn-sub">Розетка, удлинитель, прибор, щиток в квартире</span>
+        <p><span class="hl-danger">Сначала обесточьте:</span> выключите автомат в электрощитке, выдерните вилку, выключите рубильник. <span class="why">Это быстрее и безопаснее, чем оттаскивать человека: через его тело ток пойдёт и в вас.</span></p>
+        <details class="brn-subfold">
+          <summary>Обесточить не получается — как отделить человека от тока</summary>
+          <div class="brn-subfold-body">
+            <p><span class="kv-b">Только дома — не у упавшего провода на улице.</span> Отделяйте человека от тока, не касаясь его голой кожи:</p>
+            <ul>
+              <li><span class="kv-b">Встаньте на сухое и не проводящее ток:</span> резиновый коврик, сухая деревянная доска, толстая стопка сухих газет или книг. <span class="hl-danger">Если под ногами вода или мокрый пол — не подходите совсем: ждите, пока ток отключат.</span></li>
+              <li><span class="kv-b">Отбросьте провод сухой непроводящей вещью:</span> деревянной ручкой швабры, пластиковым стулом, сухой скалкой, толстой пластиковой трубой. <span class="hl-danger">Ничего металлического и ничего мокрого.</span></li>
+              <li><span class="kv-b">Тащите человека только за сухую одежду</span> — за воротник, за ремень, за накинутую сверху сухую куртку или одеяло. Работайте одной рукой, вторую держите за спиной<span class="why">: так ток не пойдёт через вашу грудь от руки к руке.</span></li>
+              <li><span class="hl-danger">Не хватайте за голую кожу, за волосы и за мокрую одежду.</span></li>
+            </ul>
+          </div>
+        </details>
+        <span class="brn-sub">Молния — исключение</span>
+        <p><span class="hl-danger">Пострадавшего можно трогать сразу.</span> <span class="why">Заряда на человеке не остаётся, и страх «ударит и меня» здесь стоит потерянных минут.</span> Гроза не кончилась — сначала перенесите его под крышу<span class="why">: молния может ударить туда же снова.</span></p>
+      </div>
+      <details class="inline-callout danger accordion">
+        <summary>Упавший провод, опора высоковольтной линии, подстанция, трансформаторная будка, поезд — не подходите ближе 10 метров</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>. К пострадавшему не подходите, пока линию не отключили.</span></p>
+          <p><span class="hl-danger">Способы для домашней электропроводки здесь не подходят.</span> При высоком напряжении проводит всё: сырое дерево, верёвка, ткань, струя воды. <span class="kv-b">Отбрасывать провод палкой нельзя</span> <span class="why">— так гибнут те, кто пришёл спасать.</span> Обесточить линию может только энергетик.</p>
+          <ul>
+            <li><span class="hl-danger">Держитесь не ближе 10 метров</span> от провода и от всего, чего он касается: забора, дерева, лужи, машины. <span class="why">Десять метров — это примерно длина городского автобуса.</span> От опор высоковольтной линии электропередачи (ЛЭП) и от подстанции — тоже не ближе 10 метров.</li>
+            <li><span class="hl-danger">Земля вокруг провода сама под напряжением,</span> и шаг между двумя её точками может убить. Уходите <span class="kv-b">мелкими шажками, не отрывая ступни от земли и не разводя ноги.</span> Если из-за кочек, камней или ступеней так не пройти — <span class="kv-b">стойте на месте, ноги вместе.</span></li>
+            <li><span class="kv-b">Ток попал в машину — оставайтесь внутри</span> и ждите, пока линию отключат. Выходить только если машина горит: прыгайте наружу, поставив ноги вместе, не касаясь машины и земли одновременно, и дальше уходите теми же шажками.</li>
+          </ul>
+        </div>
+      </details>
+      <span class="brn-sub">К человеку уже безопасно подойти — что делать дальше</span>
+      <div class="step-call"><span class="num">1</span><div class="tx"><span class="kv-b">Если помощь ещё не вызвали, звоните <a class="brn-tel" href="tel:103">103</a>.</span> <span class="why">Электротравма — это вызов скорой всегда, а не по обстоятельствам.</span></div></div>
+      <div class="step-call"><span class="num">2</span><div class="tx"><p><span class="kv-b">Проверьте, реагирует ли человек и дышит ли он.</span> Не реагирует на оклик и лёгкое похлопывание по плечу и при этом не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>». <span class="why">Ток чаще убивает не ожогом, а остановкой сердца.</span></p><p><span class="kv-b">Не реагирует, но дышит нормально</span> — действуйте по статье «<a href="Потеря_сознания.html">Потеря сознания</a>».</p></div></div>
+      <div class="step-call"><span class="num">3</span><div class="tx"><span class="kv-b">Найдите вторую точку.</span> У тока есть вход и выход — осмотрите кисти, стопы, всё, чего человек касался. <span class="why">Вторую рану часто не замечают.</span></div></div>
+      <div class="step-call"><span class="num">4</span><div class="tx"><span class="kv-b">Оставьте человека там, где он лежит,</span> если ему больше ничего не угрожает: <span class="why">при ударе током бывает и падение, и перелом, и травма позвоночника.</span></div></div>
+      <div class="step-call"><span class="num">5</span><div class="tx"><span class="kv-b">Охлаждайте обожжённые места прохладной водой 20 минут.</span> Что ещё делать с каждым — в списке мест ниже.</div></div>`
+      + NEVER_FOLD + PLACES_SRC,
+    /* Ж-1 · разбор «почему врач нужен даже с маленькой точкой» — объяснение,
+       а не действие: уезжает под кнопки выбора места. NODOC добавляется
+       позже, при сборке STEPS, и остаётся последним по Г-14. */
+    after: `
+      <details class="inline-callout info accordion fold-m">
+        <summary>Почему к врачу нужно даже с точкой размером со спичечную головку</summary>
+        <div class="callout-body">
+        <p><span class="why">Ток идёт по телу насквозь и греет мышцы и сосуды изнутри.</span> Снаружи видна маленькая обугленная точка, а под ней может быть разрушена мышца на всю глубину. Кроме того, нарушение ритма сердца иногда проявляется спустя часы.</p>
+        <p><span class="hl-danger">Моча цвета крепкого чая или колы</span> после удара током — признак распада мышц, при котором отказывают почки. Это срочно.</p>
+        <p><span class="kv-b">Ребёнок, взявший в рот провод или удлинитель:</span> ожог угла рта выглядит скромно, но <span class="hl-danger">через 2–21 день, когда отойдёт корочка (струп), может начаться сильное кровотечение из губы.</span> Такого ребёнка врач должен осмотреть обязательно.</p>
+        <p>Подробный разбор — в статье «<a href="Электротравма.html">Электротравма</a>».</p>
+        </div>
+      </details>`
+  },
+
+  sun: {
+    sev: 'caution', badge: 'Солнечный ожог', title: 'Солнечный ожог',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Когда нужна помощь</strong>
+        <p>Человек путается, у него кружится голова, он терял сознание, кожа стала холодной или температура выше 39 °C со рвотой — <span class="kv-b">звоните <a class="brn-tel" href="tel:103">103</a>:</span> это может быть тепловой удар. Что делать до скорой — в статье «<a href="Тепловой_удар.html">Тепловой удар</a>».</p>
+        <span class="brn-sub">Покажитесь врачу, если</span>
+        <ul>
+          <li><span class="kv-b">Пузыри покрывают большую площадь</span> — примерно больше десяти ладоней пострадавшего.</li>
+          <li><span class="kv-b">Пузыри крупные или есть на лице, кистях, половых органах</span> — даже если их немного.</li>
+          <li>Обгорел ребёнок младше года, или у ребёнка постарше появились пузыри.</li>
+          <li><span class="kv-b">Кожа отекла так,</span> что закрылись глаза или не сгибаются пальцы.</li>
+        </ul>
+      </div>
+      <details class="inline-callout accordion fold-m">
+        <summary>Если к ожогу добавились озноб, температура или тошнота</summary>
+        <div class="callout-body">
+        <p><span class="kv-b">Озноб, температура, тошнота или головная боль</span> бывают и от сильного солнечного ожога, и от перегревания — <span class="kv-b">покажитесь врачу.</span></p>
+        </div>
+      </details>
+      <div class="inline-callout caution">
+        <strong>Что делать сейчас</strong>
+        <ul>
+          <li><span class="kv-b">Уйдите с солнца</span> и не возвращайтесь на него, пока краснота не сойдёт полностью.</li>
+          <li><span class="kv-b">Охладите кожу:</span> прохладный душ или влажные ткани на 10–20 минут, несколько раз за день. Тереть и растирать не нужно.</li>
+          <li><span class="kv-b">Пейте больше воды.</span> <span class="why">Обожжённая кожа теряет жидкость, и обезвоживание подкрадывается незаметно.</span></li>
+          <li><span class="kv-b">Нанесите простой увлажняющий крем, лосьон или гель алоэ</span> на подсохшую кожу. Средства с обезболивающим в составе (названия оканчиваются на «-каин») лучше не брать<span class="why">: они часто дают аллергию на обожжённой коже.</span></li>
+          <li>Болит ожог — откройте ниже блок <span class="kv-b">«Чем обезболить»</span> и проверьте, подходит ли вам ибупрофен.</li>
+          <li><span class="kv-b">Носите свободную одежду</span> и <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">оставьте пузыри целыми</span><span class="brn-reveal-body">(кожа над пузырём закрывает рану от микробов. Если вскрыть пузырь, рана может заразиться и будет дольше заживать)</span></span>.</li>
+        </ul>
+      </div>
+      <details class="inline-callout info accordion fold-m">
+        <summary>Что помнить дальше</summary>
+        <div class="callout-body">
+        <p>Кожа шелушится 3–7 дней; отслоившееся не сдирайте, срежьте только то, что уже висит. Новая кожа под ним сгорает мгновенно — держите это место закрытым одеждой минимум пару недель.</p>
+        <p>В жару обгорают заодно с перегревом. С 10 до 16 часов держитесь в тени, закрывайте кожу одеждой и шляпой и пейте воду, не дожидаясь жажды.</p>
+        </div>
+      </details>`
+      + GAP + DEPTH_SUN + MEDS_SUN + AFTER + SPECIAL + NODOC
+  },
+
+  airway: {
+    sev: 'danger', badge: 'Ожог дыхательных путей', title: 'Ожог дыхательных путей и дым',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Признаки, по которым это опознают</strong>
+        <ul>
+          <li>Копоть вокруг носа и рта, в слюне или в мокроте.</li>
+          <li>Опалённые волоски в носу, брови, ресницы, борода.</li>
+          <li>Осипший или пропавший голос, лающий кашель, свист или хрип на вдохе.</li>
+          <li>Ожог лица или шеи.</li>
+          <li>Человек был в дыму в закрытом помещении, особенно если терял сознание.</li>
+        </ul>
+        <p>Хватает <span class="hl-danger">одного</span> признака, чтобы вызвать скорую.</p>
+      </div>
+      <div class="inline-callout critical">
+        <strong>Звоните <a class="brn-tel" href="tel:103">103</a> немедленно</strong>
+        <p>Обожжённые дыхательные пути отекают изнутри, и отёк нарастает часами. <span class="kv-b">То, что человек сейчас разговаривает нормально, ничего не гарантирует</span> <span class="why">— врачи считают такое состояние поводом действовать заранее, а не ждать удушья.</span></p>
+        <span class="brn-sub">Что сделать, пока едет помощь</span>
+        <ul>
+          <li><span class="kv-b">В дым за человеком не входите.</span> Если к нему можно подойти безопасно, выведите его на свежий воздух.</li>
+          <li><span class="kv-b">Посадите прямо,</span> расстегните воротник, ремень, всё тесное на шее и груди.</li>
+          <li><span class="kv-b">При подаче кислорода держите баллон, маску и трубку не ближе 1,5 м от огня и обогревателей. Рядом не курите.</span> <span class="why">С кислородом всё горит быстрее и сильнее.</span> <span class="kv-b">Дайте кислород,</span> если он есть. <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как пользоваться кислородным баллоном</span><span class="brn-reveal-body">— отверните вентиль на один оборот против часовой стрелки и поставьте на регуляторе поток: для маски — 10–15 литров в минуту, лучше 15. Носовая трубка даёт кислорода намного меньше — берите её, только если маски нет, и ставьте 6 литров в минуту. <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как понять, сколько литров в минуту?</span><span class="brn-reveal-body">Ищите на регуляторе сверху баллона ручку с цифрами или прозрачную колбу с шариком внутри: цифры на них — литры в минуту. Круглая шкала со стрелкой показывает не поток, а сколько кислорода осталось в баллоне. Если ручка с цифрами — поверните её так, чтобы нужное число встало в окошко или напротив метки. Если колба — крутите ручку рядом с ней, пока середина шарика не встанет на черту с нужным числом.</span></span> Прежде чем надеть маску с мешком, наполните мешок: прижмите большим пальцем клапан внутри маски, над входом в мешок, пока мешок не надуется примерно на две трети. Проверьте, что кислород идёт: слышно шипение, из маски или трубки чувствуется струя. Наденьте маску на нос и рот или вставьте трубку в нос.</span></span></li>
+          <li><span class="kv-b">Не давайте есть и пить.</span></li>
+          <li><span class="kv-b">Оставайтесь рядом</span> и следите за дыханием.</li>
+          <li><span class="kv-b">Перестал реагировать, но дышит нормально — сидя больше не держите:</span> уложите на бок, под голову и плечи вместе подложите свёрнутую одежду и следите за дыханием.</li>
+          <li><span class="hl-danger">Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами)</span> — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+        </ul>
+      </div>
+      <details class="inline-callout info accordion fold-m">
+        <summary>Угарный газ действует без ожога вообще</summary>
+        <div class="callout-body">
+        <p>После дыма у человека болит голова, его тошнит, появилась слабость или он путается? Это может быть отравление угарным газом, даже если на коже нет ожогов. <span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>.</span></p>
+        <p>Что делать при пожаре и как выходить из задымлённого помещения — в статье «<a href="../block_02_chs/Пожар.html">Пожар</a>».</p>
+        </div>
+      </details>`
+      /* Блок «если помощи не будет» здесь свой, не общий NODOC: дыхательные пути
+         дома не лечат, и советы другие. По Г-14 он должен стоять последним —
+         поэтому общий хвост карточки вклеивается ПЕРЕД ним, а не после. */
+      + GAP + MEDS + AFTER + SPECIAL + `
+      <details class="inline-callout danger accordion">
+        <summary>Если помощи не будет</summary>
+        <div class="callout-body">
+          <p>Дыхательные пути дома не лечат, и заменить врача тут нечем. Остаётся то, что реально влияет на исход.</p>
+          <ul>
+            <li><span class="kv-b">Держите человека сидя,</span> прислонённым к стене или подушкам, и не давайте лечь — даже ночью. <span class="why">Лёжа отёк перекрывает дыхание быстрее.</span></li>
+            <li><span class="kv-b">Дайте прохладный влажный воздух:</span> открытое окно, мокрая ткань рядом с лицом. <span class="why">Горячий и сухой воздух усиливает отёк.</span></li>
+            <li><span class="kv-b">Не давайте есть и пить,</span> пока голос и глотание не вернутся к норме: <span class="why">при отёке горла глоток вызывает удушье.</span></li>
+            <li><span class="kv-b">Кто-то должен бодрствовать рядом всю ночь.</span> <span class="why">Отёк может нарастать целые сутки, а во сне ухудшение легко пропустить.</span></li>
+            <li><span class="kv-b">Перестал реагировать, но дышит нормально — уложите на бок,</span> под голову и плечи вместе подложите свёрнутую одежду и не отходите.</li>
+            <li><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+          </ul>
+          <p>Если есть хоть какая-то возможность довезти человека до больницы — везите немедленно, не дожидаясь ухудшения.</p>
+        </div>
+      </details>`
+  }
+,
+
+  prep: {
+    sev: 'info', badge: 'Как подготовиться заранее?', title: 'Как подготовиться заранее',
+    body: `
+      <p>Почти все домашние ожоги — это несколько одинаковых сценариев: чайник, сковорода с маслом, горячая ванна, обогреватель, костёр. Ниже — то, что реально их отменяет.</p>
+      <details class="inline-callout caution accordion">
+        <summary>Пять привычек, которые стоит завести до происшествия</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Разворачивайте ручки кастрюль и сковород к стене.</span> <span class="why">Ребёнок может потянуть за ручку и опрокинуть горячую посуду на себя.</span></li>
+          <li><span class="kv-b">Проверьте температуру горячей воды в кране.</span> Вода за 60 °C обваривает детскую кожу за секунды, за 49 °C — за несколько минут. Если бойлер регулируется, поставьте не выше 49 °C.</li>
+          <li><span class="kv-b">Ванну набирайте сначала холодной, потом горячей</span> и проверяйте локтем, а не рукой. Ребёнка не оставляйте в ванной одного даже на минуту.</li>
+          <li><span class="kv-b">Держите кружку с кипятком дальше от края стола,</span> а скатерть со свисающими краями уберите совсем: за неё дёргают.</li>
+          <li><span class="kv-b">Купите дымовой извещатель,</span> проверяйте его кнопкой раз в месяц, а батарейку меняйте раз в год. При пожаре в доме людей чаще убивает дым, чем пламя.</li>
+        </ul></div>
+      </details>
+      <details class="inline-callout danger accordion">
+        <summary>Горящее масло тушат крышкой, а не водой</summary>
+        <div class="callout-body">
+        <p>Вода в раскалённом масле мгновенно превращается в пар и выбрасывает горящее масло вверх столбом. <span class="hl-danger">Так получают ожог лица и рук те, кто пытался потушить сковороду.</span></p>
+        <p>Правильно: выключить конфорку, накрыть сковороду крышкой или металлическим противнем, не двигать её и не снимать крышку, пока сковорода не остынет. Что делать, если огонь уже пошёл дальше, — в статье «<a href="../block_02_chs/Пожар.html">Пожар</a>».</p>
+        </div>
+      </details>
+      <details class="inline-callout info accordion">
+        <summary>Что положить в аптечку именно под ожог</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Рулон пищевой плёнки</span> — ею удобно накрыть ожог: к ране она не прилипает, и почти в каждом доме она уже есть.</li>
+          <li><span class="kv-b">Неприлипающие (сетчатые) повязки</span> нескольких размеров и <span class="kv-b">стерильные салфетки</span>.</li>
+          <li><span class="kv-b">Ножницы</span>, которыми можно разрезать одежду вокруг прилипшего куска.</li>
+          <li><span class="kv-b">Ибупрофен и парацетамол</span> — взрослые и детские формы, с проверенным сроком годности.</li>
+          <li><span class="kv-b">Гель или спрей с пантенолом</span> — только на зажившую или поверхностную покрасневшую кожу, не на свежий глубокий ожог.</li>
+        </ul>
+        <p>Общий состав аптечки — в статье «<a href="../block_05_avtonomnaya_zhizn/Аптечка.html">Аптечка</a>».</p>
+        </div>
+      </details>
+      <p>Если дома есть едкая химия, добавьте к этому очки, перчатки и запас воды: там порядок помощи другой, он разобран в статье «<a href="Химический_ожог.html">Химический ожог</a>».</p>`
+      + GAP + NODOC
+  }
+};
+
+/* ------------------------------------------------------------------
+   ПЕРВЫЙ ЭКРАН — развилка (Ж-1).
+   Правка после проверки 04.10.2026, решение владельца: красный блок «Сделайте это
+   прямо сейчас, по порядку» и плашка «20 мин» с первого экрана сняты — порядок
+   первой помощи повторялся на карточках источников, и читатель читал его дважды.
+   С правки 2 (04.10.2026) он лежит в «Что делать» каждого места, на «Горит одежда» —
+   короткими шагами. Над кнопками — срочный выход и вопрос «Чем обожгло?».
+   ------------------------------------------------------------------ */
+
+const START_BODY = `
+  <div class="urgent-exit">
+    <div class="ue-cap">Счёт идёт на секунды</div>
+    <button class="opt-btn" data-next="burning">На человеке горит одежда${ARROW}</button>
+    <p class="ue-sub">Сюда же, если горит на вас и рядом никого нет.</p>
+  </div>
+
+  <p class="lead-warn"><span class="hl-caution">Чем обожгло? От этого зависит, что делать дальше.</span></p>`;
+
+/* Ж-1 · НИЗ СТАРТОВОЙ КАРТОЧКИ, ПОД КНОПКАМИ ВЫБОРА: поводы позвонить, отличие от
+   химического, сноска про сухой лёд, «врача нет и не будет», ниже — кнопка подготовки
+   (Г-12, дополнение 30.09.2026) и плашка источников. Красное первым (Д-14).
+   Правка после проверки 04.10.2026, решения владельца: открытый блок «С ожогом нельзя»
+   со старта снят (свёрнутый стоит на карточках источников), кнопки «Позвонить 103» в
+   статье нет — звонят по цифре 103 в тексте. */
+const START_AFTER = `
+  <div class="inline-callout danger">
+    <strong>Звоните <a class="brn-tel" href="tel:103">103</a>, если</strong>
+    <ul>
+      <li><span class="hl-danger">Ожог с пузырями или с повреждённой кожей больше ладони пострадавшего</span> (его ладонь вместе с пальцами — примерно 1% поверхности тела). <span class="why">Просто покрасневшая кожа без пузырей сюда не относится. Солнечный ожог тоже — для него отдельная кнопка выше: «Солнце или солярий».</span></li>
+      <li><span class="hl-danger">Ожог на лице или шее</span> — любой. <span class="hl-danger">На кисти, стопе, в паху или над суставом</span> — если есть пузыри, даже маленькие.</li>
+      <li><span class="hl-danger">Кожа белая, восковая, коричневая, чёрная или жёсткая, как ремень.</span> <span class="why">Глубокий ожог может почти не болеть из-за повреждения нервов.</span></li>
+      <li><span class="hl-danger">Ожог опоясывает кольцом</span> палец, руку, ногу, шею или грудную клетку.</li>
+      <li><span class="hl-danger">Человек был в дыму в закрытом помещении, даже если сейчас говорит нормально.</span></li>
+    </ul>
+    <p><span class="hl-info">Звоните и сразу лейте на ожог прохладную воду 20 минут. Задрожал — перестаньте лить и укройте.</span> <span class="why">При долгом охлаждении ожога может переохладиться всё тело. У детей и пожилых это происходит быстрее.</span></p>
+    <details class="brn-subfold">
+      <summary>Ещё поводы позвонить</summary>
+      <div class="brn-subfold-body">
+        <ul>
+          <li><span class="kv-b">Ожог от электричества или молнии — любой,</span> независимо от размера. Ожог химией — тоже, и порядок помощи там другой: «<a href="Химический_ожог.html">Химический ожог</a>».</li>
+          <li>После дыма появилась <span class="kv-b">копоть у носа или рта, осип голос, начался кашель или стало трудно дышать</span>.</li>
+          <li><span class="kv-b">Ожог быстро отекает,</span> или человек бледный, липкий от пота, часто дышит <span class="why">— так выглядит шок.</span></li>
+          <li>Вы не знаете, чем именно обожгло.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <details class="inline-callout info accordion">
+    <summary>Чем термический ожог отличается от химического</summary>
+    <div class="callout-body">
+      <p><span class="kv-b">Сухой порошок на коже — сначала стряхните его.</span> Если сомневаетесь, чем обожгло, снимите облитую одежду и промывайте ожог водой. <span class="why">Вода может превратить сухой порошок в едкую жидкость и разнести её по коже.</span></p>
+      <span class="brn-sub">Похоже на термический</span>
+      <ul>
+        <li>Боль максимальна сразу и стихает под прохладной водой.</li>
+        <li>Источник очевиден: огонь, кипяток, пар, раскалённый предмет, горячее масло.</li>
+      </ul>
+      <span class="brn-sub brn-sub-danger">Похоже на химический</span>
+      <ul>
+        <li>Жжение <span class="kv-b">нарастает,</span> хотя источник убран и ожог уже под водой.</li>
+        <li>Кожа скользкая, «мыльная» на ощупь (щёлочь) или белеет и твердеет.</li>
+        <li>Есть запах, потёк на коже, пятно на одежде.</li>
+        <li>Боли нет вообще, а место выглядит подозрительно, — так ведут себя щёлочь и цемент.</li>
+      </ul>
+      <p>Если это химия — вам в статью «<a href="Химический_ожог.html">Химический ожог</a>»: там снимают всю облитую одежду, стряхивают сухое до воды и промывают час и дольше.</p>
+    </div>
+  </details>
+
+  <div class="footnote" style="margin-bottom:16px">
+    <p><span class="kv-b">Ожог сухим льдом, жидким азотом или примерзанием к металлу</span> ведёт себя как отморожение, и помощь там другая: греть постепенно тёплой (не горячей) водой и не растирать. См. статью «<a href="Переохлаждение.html">Переохлаждение</a>».</p>
+  </div>
+
+  ${NODOC}`;
+
+/* Г-12, дополнение 30.09.2026 (новое правило владельца; правка после проверки 04.10.2026):
+   кнопка подготовки — в самом низу стартовой карточки, под входом «Если врача нет и не будет»,
+   над плашкой источников. Над подписью «Чем обожгло?» её больше нет. */
+const PREP_SLOT = `
+  <div class="prep-slot">
+    <button type="button" class="opt-btn prep-btn" data-card="prep" onclick="goToCard('prep', this)">
+      <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="prep-tx">Как подготовиться заранее?</span>
+      ${ARROW}
+    </button>
+  </div>`;
+
+
+/* ЗВОНОК, ОХЛАЖДЕНИЕ УЧАСТКАМИ, ТЕПЛО, ШОК (правка 3, 05.10.2026, решение владельца: подсчёт площади на этом
+   экране не нужен — при нескольких ожогах сразу площадь и так большая; осталась одна строка-порог
+   «в сумме больше ладони — звоните 103»: без неё здесь не было бы повода звонить при ожогах рук,
+   ног и туловища). Прежнее название — «Сложите площадь всех ожогов».
+   СВОДКА ПЛОЩАДИ + ВЕДЕНИЕ БОЛЬШОГО ОЖОГА. Раньше вторая половина этого блока
+   жила в карточке «Грудь, живот или спина» под заголовком «Что важно при большой
+   площади». Место было выбрано неудачно: при нескольких ожогах большая суммарная
+   площадь — случай по умолчанию, а не частность туловища, и человек узнавал про
+   переохлаждение и шок, только если открывал именно грудь. Здесь этот гайд стоит
+   на уровне карточки, до разбора мест. */
+const AREA = `
+    <div class="inline-callout danger">
+      <strong>Звоните 103, охлаждайте участками, держите в тепле</strong>
+      <ul>
+        <li><span class="hl-danger">Пузыри или повреждённая кожа в сумме больше одной ладони пострадавшего (вместе с пальцами) — звоните <a class="brn-tel" href="tel:103">103</a>,</span> если ещё не позвонили.</li>
+        <li><span class="hl-danger">Кожа на любом из ожогов белая, восковая, коричневая, чёрная или жёсткая, как ремень, — звоните <a class="brn-tel" href="tel:103">103</a>, даже если ожог маленький и почти не болит.</span></li>
+        <li><span class="hl-danger">Охлаждайте по одному участку, не дольше 20 минут на каждый.</span> Остальное тело держите под сухим одеялом. <span class="kv-b">Человек задрожал, кожа стала холодной или он стал вялым — прекратите охлаждение,</span> снимите мокрое и укройте сухим. Прилипшую ткань не срывайте. <span class="why">При охлаждении большой площади тело быстро теряет тепло.</span>
+        <details class="expand">
+          <summary>Как понять, что человек переохлаждается</summary>
+          <div class="expand-body">
+            <p>Дрожь и гусиная кожа, побелевшие или синеющие губы и пальцы, холодная кожа на животе и спине, заторможенность, невнятная речь, сонливость. <span class="hl-danger">Дрожь прекратилась, а человек всё такой же холодный и вялый — это ухудшение, а не улучшение.</span></p>
+            <p><span class="hl-caution">Подробно — в статье «<a href="Переохлаждение.html">Переохлаждение</a>».</span></p>
+          </div>
+        </details></li>
+        <li><span class="kv-b">Пить не давайте.</span> <span class="why">Жидкость ему дадут в вену или как решит врач.</span></li>
+        <li><span class="kv-b">Следите за признаками шока:</span> бледная липкая кожа, частое дыхание, слабый пульс, спутанность.</li><li><span class="kv-b">Появились признаки шока, а лицо или шея обожжены, человек <span class="brn-reveal"><span class="brn-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вдыхал дым</span><span class="brn-reveal-body">(от дыма горло может отечь и перекрыть проход для воздуха. Отёк может нарастать, даже если человек пока говорит нормально)</span></span> или ему трудно дышать — не укладывайте.</span> Пусть сидит или устроится полусидя с опорой.</li><li><span class="kv-b">При признаках шока уложите человека на спину, если лицо и шея целы, он не вдыхал дым и дышит свободно.</span> Укройте и не оставляйте его одного. Обожжена спина — на бок. Если человек не падал и не ушибался, приподнимите ему ноги на 15–30 см. Стало больнее или труднее дышать — опустите.</li><li><span class="kv-b">Перестал реагировать, но дышит нормально — поверните на бок.</span> <span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>».</li>
+      </ul>
+    </div>`;
+
+/* Г-17 · МЕСТА ПРЯМО В КАРТОЧКЕ, А НЕ ЗА ПЕРЕХОДАМИ.
+   Раньше отсюда вели восемь кнопок на полные карточки мест. Человек с несколькими
+   ожогами вынужден был обойти их все, каждый раз возвращаясь назад. Текст мест лежит
+   в ZONE и общий с карточками источников.
+   Правка 2 после проверки (04.10.2026, решение владельца): места — тем же аккордеон-списком,
+   что на «Огне…» (zoneItem(k, true)), и все — внутри одного блока с подписью; три подзаголовка
+   групп сняты. Порядок — по цене пропуска: сначала то, от чего зависит дыхание, потом кровоток,
+   последними — места, где решается функция, а не жизнь; точка — по тому же приоритету
+   (sevMulti: красная, жёлтая, серая). Порядок НЕ совпадает с ZONE_KEYS, и это намеренно: там
+   человек выбирает одно место из списка, здесь у него обожжено всё сразу. */
+const MULTI_ORDER = ['head','neck','torso','limb','groin','hands','feet','joints'];
+const MULTI_PLACES = `
+  <div class="inline-callout brn-places">
+    <strong>Места ожога — сверху вниз по важности</strong>
+    <p>Откройте каждое обожжённое место. <span class="kv-b">Начинайте с верхних,</span> даже если там ожог слабее.</p>
+    <div class="acc-list">${MULTI_ORDER.map(k => zoneItem(k, true)).join('')}</div>
+  </div>`;
+
+/* Е-3 · конец списка мест. Без этой строки хвостовые аккордеоны (обезболить,
+   следующие дни, особые случаи, врача нет) вставали вплотную к блокам мест и
+   читались как ещё одна их группа. */
+const MULTI_SPLIT = `
+  <div class="brn-split">Дальше — общее для всех обожжённых мест</div>`;
+
+/* ЧТО СПАСАТЬ ПЕРВЫМ. Главный вопрос этой карточки — не «где ожог», а «с чего
+   начать»: ожоги выглядят страшнее всего, но в первые минуты человека убивают
+   дыхательные пути и остановка сердца, а не обожжённая кожа. Порядок взят из
+   ABCDE-подхода к ожоговому пострадавшему (сначала проходимость дыхательных
+   путей, потом дыхание, потом кровоток, и только затем сама рана).
+   Правка после проверки 04.10.2026 (замечание владельца: «нечитабельно, страшно»):
+   залитый красный блок со вложенными списками заменён четырьмя шагами с номером (N-05);
+   уточняющие вопросы-раскрывашки стоят в своих шагах, текст проверок прежний. */
+const MULTI_FIRST = `
+    <span class="brn-sub brn-sub-danger">Четыре проверки — раньше, чем вода</span>
+    <div class="step-call"><span class="num">1</span><div class="tx">
+      <p><span class="hl-danger">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию),</span> как в статье «<a href="Остановка_сердца.html">Остановка сердца</a>». <span class="why">Не реагирует — значит не отзывается на оклик, не открывает глаза и не двигается, когда его слегка хлопают по плечу.</span></p>
+      <p><span class="hl-caution">Обожжённая кожа на груди давить не мешает</span> — нажимайте прямо по ней. <span class="kv-b">Не прекращайте реанимацию, чтобы полить ожог водой.</span> <span class="why">Охлаждение имеет смысл до 3 часов после ожога, а при остановке сердца счёт идёт на минуты.</span></p>
+      <p><span class="kv-b">Не реагирует, но дышит нормально</span> — поверните на бок, чтобы не задохнулся, укройте и не оставляйте одного ни на минуту: «<a href="Потеря_сознания.html">Потеря сознания</a>».</p>
+      <details class="expand">
+        <summary>Он в сознании, но дышит часто и тяжело — реанимацию не делайте</summary>
+        <div class="expand-body">
+          <p>Человек, который отзывается, следит за вами глазами или тянется к обожжённому месту, — в сознании, и сердце у него работает. <span class="why">Частое, поверхностное, тяжёлое дыхание бывает у него от боли, страха и потери жидкости.</span> Ему нужны обезболивание, тепло и врач, а не нажатия на грудь.</p>
+          <p><span class="kv-b">Реанимацию начинают, только когда совпало и то, и другое: не реагирует И не дышит нормально.</span> А вот редкие судорожные всхлипы, хрип или всхрапывание у человека <span class="kv-b">без сознания</span> — это уже не дыхание, а признак остановки сердца. <span class="why">Именно их чаще всего и принимают за «он же дышит», и именно на этом теряют минуты.</span></p>
+        </div>
+      </details>
+    </div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><span class="hl-danger">Был дым, есть копоть у носа и рта, осип голос или появился лающий кашель</span> — <span class="kv-b">звоните <a class="brn-tel" href="tel:103">103</a> немедленно.</span> <span class="why">Это дыхательные пути: они отекают часами и перекрывают дыхание, даже когда человек сейчас говорит нормально.</span>${airwayFold(true)}</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><span class="hl-danger">Обожжены лицо или шея,</span> а человек в сознании — <span class="kv-b">посадите его прямо и не давайте лечь.</span> <span class="why">Так отёк меньше и дышать легче.</span>${SIT_FOLD}</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><span class="hl-danger">Ожог идёт кольцом вокруг груди, шеи, руки или ноги</span> — <span class="kv-b">звоните <a class="brn-tel" href="tel:103">103</a>, даже если человеку пока легко.</span> <span class="why">Стянувшаяся кожа сдавливает то, что под ней: кольцо на груди мешает вдоху, кольцо на руке или ноге передавливает кровоток.</span>
+      <details class="expand">
+        <summary>Кольцевой ожог: что делать прямо сейчас</summary>
+        <div class="expand-body">
+          <ul>
+            <li><span class="kv-b">Снимите с этого места всё, что сжимает:</span> кольца, часы, браслеты, ремень, воротник, цепочку, обувь, узкую штанину. <span class="why">Отёк нарастает быстро, и потом их снимут только кусачками.</span></li>
+            <li><span class="hl-danger">Не накладывайте плёнку и повязку по кругу.</span> Кладите полосами вдоль тела или конечности, оставляя место для отёка.</li>
+            <li><span class="kv-b">Руку или ногу положите выше уровня сердца.</span> При кольце на груди или шее держите человека сидя.</li>
+            <li><span class="hl-danger">Кожу не надрезайте.</span> <span class="why">Стягивающий струп разрезают только в больнице; попытка сделать это самому даёт кровотечение, которое дома нечем остановить.</span></li>
+            <li><span class="hl-danger">Не ждите, пока станет хуже:</span> сдавление нарастает часами.</li>
+          </ul>
+        </div>
+      </details></div></div>`;
+
+/* ------------------------------------------------------------------
+   ПЛАШКА ИСТОЧНИКОВ — низ стартовой карточки, через afterOptions
+   ------------------------------------------------------------------ */
+
+const SOURCES_HTML = `
+<details class="src-fold fold-m"><summary>Проверено по официальным источникам (октябрь — ноябрь 2026)</summary>
+  <div class="src-box">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+    <div class="tx">
+      Первая помощь: 20 минут воды в пределах 3 часов, плёнка полосами, «ожог охлаждают, человека согревают» — <a href="https://adultburnsupportuk.org/service-type/burns-first-aid-and-after-care/" target="_blank" rel="noopener">British Burn Association, Burns first aid and after care</a> · <a href="https://www.nhs.uk/conditions/burns-and-scalds/" target="_blank" rel="noopener">NHS, Burns and scalds</a> · <a href="https://www.nhsinform.scot/illnesses-and-conditions/injuries/skin-injuries/burns-and-scalds/" target="_blank" rel="noopener">NHS inform, Burns and scalds</a> · <a href="https://www.redcross.org.uk/first-aid/learn-first-aid/burns" target="_blank" rel="noopener">British Red Cross, First aid for burns</a> · <a href="https://www.sja.org.uk/first-aid-advice/burns-and-scalds/" target="_blank" rel="noopener">St John Ambulance, Burns and scalds</a>.<br>
+      Предел в 40 минут и риск переохлаждения — <a href="https://www.redcross.org/content/dam/redcross/docs/Burn%20Cooling%E2%80%94ADVISORY.pdf" target="_blank" rel="noopener">American Red Cross, Burn Cooling Advisory</a> · <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/burns" target="_blank" rel="noopener">American Red Cross, Burns</a>.<br>
+      Пар, горячее масло, раскалённый предмет — <a href="https://www.ameriburn.org/patients/common-types-of-burns/scald-burns" target="_blank" rel="noopener">American Burn Association, Scald Burns</a> · <a href="https://www.ameriburn.org/patients/common-types-of-burns/contact-burns" target="_blank" rel="noopener">Contact Burns</a> · <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: first aid</a> · <a href="https://scienceinsights.org/why-is-a-steam-burn-more-severe-than-a-hot-water-burn/" target="_blank" rel="noopener">популярный разбор, почему пар обжигает глубже кипятка</a>.<br>
+      Когда ожог тяжёлый и когда звонить (лицо, кисти, стопы, пах, суставы; кожа белая, коричневая, чёрная) — <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: first aid</a> · <a href="https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral" target="_blank" rel="noopener">American Burn Association, Guidelines for Burn Patient Referral</a>.<br>
+      Площадь — по ладони пострадавшего, а не своей (ладонь с пальцами — 1% тела) — <a href="https://www.health.mn.gov/communities/ep/surge/burn/tbsa.html" target="_blank" rel="noopener">Minnesota Department of Health, Burn Surge: TBSA</a>.<br>
+      Шок: на спину, ноги — только без травмы; без сознания, но дышит — на бок — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, 2024 First Aid Guidelines</a>.<br>
+      Повязка в следующие дни: вазелин и неприлипающая повязка — <a href="https://www.aad.org/public/everyday-care/injured-skin/burns/treat-minor-burns" target="_blank" rel="noopener">American Academy of Dermatology, How to treat a minor burn</a>.<br>
+      Столбняк: прививка, если с прошлой прошло 5 лет и больше — <a href="https://www.cdc.gov/tetanus/hcp/clinical-guidance/" target="_blank" rel="noopener">CDC, Wound Management to Prevent Tetanus</a>.<br>
+      Солнечный ожог у ребёнка — <a href="https://www.uhhospitals.org/rainbow/health-information/health-and-wellness-library/diseases-and-conditions/article/pediatric-diseases-and-conditions-v0/sunburn-and-children" target="_blank" rel="noopener">UH Rainbow Babies &amp; Children’s, Sunburn and Children</a>; когда к врачу и когда звонить — <a href="https://www.mayoclinic.org/diseases-conditions/sunburn/symptoms-causes/syc-20355922" target="_blank" rel="noopener">Mayo Clinic, Sunburn</a>.<br>
+      Ожог током: врач нужен и при маленькой точке — <a href="https://www.mayoclinic.org/first-aid/first-aid-electrical-burns/basics/art-20056687" target="_blank" rel="noopener">Mayo Clinic, Electrical burns: first aid</a> · <a href="https://www.mayoclinic.org/first-aid/first-aid-electrical-shock/basics/art-20056695" target="_blank" rel="noopener">Electrical shock: first aid</a> · <a href="https://my.clevelandclinic.org/health/diseases/electrical-burn" target="_blank" rel="noopener">Cleveland Clinic, Electrical burn</a>.<br>
+      Ожог дыхательных путей: отёк может нарастать внезапно, наблюдать первые сутки — <a href="https://www.ncbi.nlm.nih.gov/books/NBK513261/" target="_blank" rel="noopener">StatPearls (NIH), Inhalation Injury</a>.<br>
+      Кислород: вентиль, поток, маска и трубка, проверка, что кислород идёт, огонь рядом — <a href="https://www.lummi-nsn.gov/userfiles/332_m3240082_AdministeringEmergencyOxygenFactandSkill.pdf" target="_blank" rel="noopener">American Red Cross, Administering Emergency Oxygen</a> · <a href="https://www.usfa.fema.gov/gallery/pictographs/pictograph45.html" target="_blank" rel="noopener">U.S. Fire Administration, Oxygen tank safety</a> · <a href="https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/index.html" target="_blank" rel="noopener">CDC, Carbon Monoxide Poisoning: Clinical Guidance</a>.<br>
+      Счётчик потока: окошко с цифрой, колба с шариком, шкала со стрелкой — <a href="https://www.apria.com/hubfs/Patient%20Education%20Doc%20Page/RES-2087_Manual_O2-Cylindr-Concentr_ONLINE_03-21_v1_FNL.pdf" target="_blank" rel="noopener">Apria, Oxygen Cylinder and Concentrator Systems: Patient/Caregiver Instructions</a> · <a href="https://wtcs.pressbooks.pub/nursingskills/chapter/11-3-oxygenation-equipment/" target="_blank" rel="noopener">WisTech Open, Nursing Skills 2e: Oxygenation Equipment</a>.<br>
+      Кому нельзя ибупрофен — <a href="https://www.drugs.com/otc/109296/advil.html" target="_blank" rel="noopener">Drug Facts к ибупрофену Advil (текст FDA, drugs.com)</a>.<br>
+      Таблетки и питьё при ожоге дыхательных путей — <a href="https://medlineplus.gov/ency/article/000030.htm" target="_blank" rel="noopener">MedlinePlus, Burns</a>.<br>
+      Горящая одежда: голову не накрывать — <a href="https://10.mchs.gov.ru/deyatelnost/poleznaya-informaciya/rekomendacii-naseleniyu/protivopozharnaya-propaganda/esli-zagorelas-odezhda" target="_blank" rel="noopener">ГУ МЧС России по Республике Карелия, «Если загорелась одежда»</a>.<br>
+      Дозы обезболивающих — по инструкциям производителей и ориентирам NHS; сверяйтесь с вкладышем своей упаковки: концентрации отличаются.
+    </div>
+  </div>
+</details>`;
+
+/* ==================================================================
+   СБОРКА ДЕРЕВА
+   Подписи кнопок и бейджи целевых карточек совпадают дословно (Г-1),
+   и обе перечисляют ровно то, что карточка покрывает.
+   ================================================================== */
+
+/* ПОРЯДОК ВОПРОСОВ. Источник и место — не два способа войти в тему, а два разных
+   вопроса про одно событие, и раньше они стояли на стартовой карточке двумя
+   параллельными списками. Кто выбирал источник, не узнавал про кольца, обувь и
+   направление струи; кто выбирал место — что ток жжёт изнутри, а дым отекает
+   часами. Теперь вопросы идут цепочкой: источник решает, применим ли вообще
+   обычный порядок (вода 20 минут и плёнка), место — что снять и куда лить.
+
+   К выбору места ведут только огонь и ток: там обожжена кожа в конкретной зоне.
+   Дым — это дыхательные пути, а не зона; солнце — большая площадь и малая
+   глубина, и разбирать её по локтям и коленям нечего. Химия лечится в другой
+   статье, поэтому стоит красной ссылкой над списком, а не кнопкой выбора. */
+const SOURCES = [
+  ['flame',   '🔥 Огонь, кипяток, пар, горячее масло, раскалённый предмет'],
+  ['electro', '⚡ Удар током: розетка, провод, электрощит, молния'],
+  ['airway',  '💨 Ожог дыхательных путей: дым, горячий воздух, пожар в помещении'],
+  ['sun',     '☀️ Солнце или солярий']
+];
+/* Карточки источников, на которых снизу разбираются места. */
+const SRC_WITH_PLACES = ['flame', 'electro', 'burning'];
+
+/* N-30 · КНОПКА-КАТАЛОГ «Несколько мест сразу» ведёт на отдельный экран не по недосмотру: там
+   другой вопрос — не «где ожог», а «с чего начать», и своя карточка с четырьмя проверками (Г-17).
+   С правки 3 (05.10.2026) кнопка стоит последней внутри блока мест (PLACES_SRC), а не вариантом
+   выбора под ним; карточки источников поэтому без кнопок выбора (terminal). */
+
+
+const STEPS = {};
+
+/* Отдельных карточек мест больше нет: восемь узлов дерева свернулись в восемь
+   аккордеонов внутри карточки источника (ZONE_FOLDS). Причина — весь их общий
+   хвост, из-за которого человек уходил на отдельный экран ради пяти строк
+   и там же в шестой раз читал «чем обезболить» и «что делать в следующие дни».
+   Глубоких ссылок поиска (N-25) на эти узлы в index.html не было — проверено
+   грепом по «Термический_ожог.html#», поэтому удаление узлов ничего не ломает. */
+
+/* Карточки источников. У огня, тока и горящей одежды снизу кнопка-каталог
+   «несколько мест сразу», а под ней — общий хвост карточки: он перестал
+   принадлежать местам и лежит на уровне карточки ровно один раз.
+   Всё, что идёт после кнопки, вклеивается в afterOptions: по Ж-1 выбор обязан
+   стоять вплотную к подписи-вопросу, а по Г-14 «врача нет» — последним. */
+Object.keys(TYPE_CARDS).forEach(k => {
+  const c = TYPE_CARDS[k];
+  const withPlaces = SRC_WITH_PLACES.includes(k);
+  STEPS[k] = { type:'terminal', sev:c.sev, badge:c.badge, title:c.title, body:c.body };
+  if(withPlaces){
+    /* Порядка первой помощи отдельным блоком нет нигде (правка 2, 04.10.2026): он в каждом месте.
+       Кнопка «Несколько мест сразу» — в блоке мест (правка 3), поэтому вариантов выбора нет. */
+    STEPS[k].afterOptions = (c.after || '') + TAIL + NODOC;
+  }
+});
+/* Кнопок «Позвонить 103» в статье нет (решение владельца 04.10.2026): звонят по цифре 103
+   в тексте, на телефоне — ещё кнопкой нижней панели (поле tel ниже). */
+
+/* Карточка терминальная: переходов из неё больше нет. Всё, за чем человек раньше
+   уходил в восемь карточек мест, лежит здесь же в свёрнутом виде. Общий хвост
+   собран без DEPTH: «насколько глубокий ожог и когда идти к врачу» здесь теряет
+   смысл — при нескольких ожогах врач нужен по любому из критериев выше. */
+STEPS.multi = {
+  type:'terminal', sev:'danger', badge:'Несколько мест сразу',
+  title:'СНАЧАЛА — ДЫХАНИЕ',
+  body: () => MULTI_FIRST + AREA + NEVER_FOLD
+    + srcLineP() + MULTI_PLACES + MULTI_SPLIT + MEDS + AFTER + SPECIAL + NODOC
+};
+
+/* Заголовка у стартовой карточки нет: бейдж «Термический ожог» уже назвал тему,
+   а первое действие стоит строкой ниже красным. */
+STEPS.start = {
+  type:'choice', sev:'danger', badge:'Термический ожог',
+  title:'',
+  body: START_BODY,
+  options: SOURCES.map(s => ({ label: s[1], next: s[0] })),
+  /* T-19: подпись «Чем обожгло?…» прижата к своим кнопкам (правка после проверки 04.10.2026). */
+  optionsTight: true,
+  afterOptions: START_AFTER + PREP_SLOT + SOURCES_HTML
+};
+
+/* Г-8 · подписи шкалы остаются короткими. Мест в шкале больше нет: они не
+   отдельные шаги, а аккордеоны внутри карточки источника. */
+/* N-39 · номер службы в нижней панели телефона: tel называет карточки, где статья САМА
+   решает звонить. Кнопок «Позвонить 103» в теле карточек и в .panel-actions нет
+   (решение владельца 04.10.2026), поэтому на ПК звонят по цифре 103 в тексте, на телефоне —
+   ещё этой кнопкой. У «Солнечного ожога», «Огня и кипятка» и подготовки её нет намеренно. */
+['start', 'burning', 'electro', 'airway', 'multi'].forEach(k => { STEPS[k].tel = true; });
+
+const RAIL_LABELS = {
+  start:'Начало',
+  flame:'Огонь и кипяток', burning:'Горит одежда',
+  multi:'Несколько мест',
+  electro:'Удар током', sun:'Солнечный ожог', airway:'Дыхательные пути',
+  prep:'Подготовка'
+};
+
+/* ==================================================================
+   ДВИЖОК DECISION-TREE. Перенесён из «Укус потенциально опасного
+   животного.html» — образцового файла этого движка — без изменений,
+   кроме снятой пасхалки и добавленного входа по якорю.
+   ================================================================== */
+
+
+/* ==================================================================
+   N-19 · РАСКРЫТИЕ АККОРДЕОН-СПИСКА МЕСТ
+   Перенесено без изменений из «Укуса потенциально опасного животного» —
+   образцового файла этого движка. Обработчики вешаются ВНУТРИ renderPanel:
+   движок заменяет panel.innerHTML на каждом переходе, и всё, что повешено
+   снаружи, теряется.
+   ================================================================== */
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  if(panelEl && inner) panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  /* Открытым остаётся один пункт: два раскрытых места на экране — это два
+     разных набора действий одновременно, и человек начинает их смешивать. */
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана. Прокрутка повторяется по
+       окончании анимации max-height: она двигает страницу ещё 300 мс после касания,
+       и одиночная прокрутка недоезжает. */
+    if(isNarrow()){
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      const panelEl = item.querySelector('.acc-panel');
+      if(panelEl) panelEl.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+function bindZoneAccordion(panel){
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Высота раскрытого пункта фиксируется в пикселях, поэтому всё, что меняет
+     содержимое внутри него, обязано её пересчитывать: вложенный <details>
+     (подсказки «сидеть больно», «дыхательные пути») и раскрывашка в строке. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel').forEach(p => {
+    p.addEventListener('click', () => {
+      const item = p.closest('.acc-item');
+      if(item && item.classList.contains('open')){
+        requestAnimationFrame(() => refreshAccordionHeight(item));
+      }
+    });
+  });
+}
+
+/* Поворот телефона и смена ширины окна меняют высоту текста внутри открытого
+   пункта. Слушатель один на страницу и панель не переживает — вешается снаружи. */
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше,
+   слово в слово. Переключатель живёт в нижней панели .m-bar; выбор читателя держится до
+   перезагрузки страницы, в память браузера ничего не пишется. */
+
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                 /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели: вызывается после каждой отрисовки и при
+   переключении. Хвосты, стоящие подряд через один пробел, — одна группа и одна метка;
+   групп больше двух — ни одной метки на месте, одна в конце пункта (data-wg="*").
+   Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+   В режиме «подробно» меток нет в разметке вовсе — скрывать стилем недостаточно. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+
+  /* цветные сноски, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){ modeUser = mode; applyMode(); }
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44 · у MediaQueryList метод addEventListener есть только с Safari 14; в старых Safari
+   вызов без проверки роняет скрипт до первой отрисовки, и карточка остаётся пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и раскрывашка в строке касание
+   не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.brn-reveal), а не её триггер, — иначе
+   клик по уже раскрытому телу справки считается касанием пункта. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+/* Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML,
+   и обработчики иначе копятся — касание срабатывало бы несколько раз. */
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .brn-reveal, .acc-trigger, .chip')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+let history = ['start'];
+/* T-31 · список, идущий ПАРАЛЛЕЛЬНО маршруту: для каждой карточки здесь лежит место опоры,
+   по которой на неё ушли. Режется всюду, где режется history (шкала, «Начать заново»), иначе
+   индексы разъезжаются и «Назад» уводит к чужой опоре. */
+let backAnchor = [null];
+
+/* T-30 · ПРОКРУТКА ДВИЖКА ТОЛЬКО МГНОВЕННАЯ.
+   В общем style.css стоит html{scroll-behavior:smooth}, и window.scrollTo({behavior:'auto'})
+   по спецификации CSSOM берёт значение именно из CSS — то есть летит к цели ~0,4 с, и всё это
+   время читатель смотрит на текст прежней карточки. Помощник гасит smooth инлайновым стилем на
+   время одного прыжка и возвращает как было.
+   Строка void root.offsetHeight ОБЯЗАТЕЛЬНА: браузер держит пересчёт стилей отложенным и на
+   момент scrollTo прочитал бы ПРЕЖНЕЕ значение scroll-behavior — только что снятый smooth.
+   Без неё правка срабатывает на узком экране и не срабатывает на широком, то есть дефект
+   остаётся, но виден не везде.
+   Значение 'instant' не годится: браузер, который этого имени не знает, вызов не роняет —
+   он молча читает его как 'auto' и возвращает ту же плавную прокрутку. Инлайновый стиль
+   работает везде, где scroll-behavior вообще есть, и безвреден там, где его нет. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. getBoundingClientRect в момент
+   отрисовки врёт на 4 px: карточка ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+/* Прежняя цель прокрутки: на телефоне верх карточки минус 8 px, на широком экране верх страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* scroll:true — переход по нажатию: страница ставится к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней.
+   Второй аргумент goToCard — элемент, ПО КОТОРОМУ ушли: он и есть опора возврата. */
+function goToCard(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* T-31 · опора ищется среди ВИДИМЫХ элементов вернувшейся карточки. near — где она стояла в
+   момент ухода: если один и тот же адрес открывается с двух мест, берём ближайшее к нему.
+   Пункт аккордеон-списка опорой не бывает — он раскрывает место НА МЕСТЕ, а не уводит на него,
+   и возврата с такого пункта не существует. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"], .prep-btn[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* T-31 · «Назад» — это ВОЗВРАТ, а не приход, и механика у него своя. Страница ставится не к
+   верху карточки, а к той кнопке или ссылке, по которой читатель ушёл, примерно на треть экрана
+   сверху: заголовок и красный блок он читал минуту назад, а вернулся за своим прошлым выбором и
+   соседними вариантами. Math.max не даёт подняться выше верха карточки; опоры нет — ведём себя
+   как раньше. Обе кнопки «Назад» — .mb-back в панели телефона и #backBtn в .panel-actions —
+   висят на этой функции. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function render(scroll){
+  const id = history[history.length-1];
+  renderRail(id);
+  renderPanel(id, STEPS[id]);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor = 'pointer';
+      div.title = 'Вернуться к этому шагу';
+      /* Список опор режется вместе с маршрутом: иначе длины расходятся и «Назад» уводит к чужой. */
+      div.addEventListener('click', () => { history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  /* Заголовок необязателен: у стартовой карточки его нет, и пустой <h2> оставлял бы дыру. */
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  /* body может быть функцией — тогда карточка собирается в момент показа и видит
+     путь в history (карточки зон подставляют строку про выбранный источник). */
+  html += `<div class="body">${typeof step.body === 'function' ? step.body() : step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += `<div class="options${step.optionsTight ? ' options-tight' : ''}">`;
+    step.options.forEach(opt => {
+      /* N-30 · класс кнопки задаётся штучно через opt.cls: список вариантов
+         обычно однороден, но одна кнопка в нём бывает заметно информативнее
+         соседних и получает собственный вид. */
+      html += `<button class="opt-btn ${opt.cls || ''}" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Через него по правилу Ж-1 выводится всё, что помогает разобраться, но выбором
+     не является: поводы позвонить, «нельзя», отличие от химического, плашка источников.
+     T-12 · содержимое ОБЯЗАТЕЛЬНО заворачивается в .body. Иначе оно оказывается
+     снаружи контейнера, и до него не дотягивается ни одно правило вида
+     `.panel .body …` — ни типографика, ни цвет ссылок, ни локальные элементы
+     статьи (.brn-*, .brn-reveal, .footnote). Двух .body в панели ничто не боится:
+     все правила потомковые, селекторов .panel > .body в style.css нет. */
+  if(step.afterOptions) html += `<div class="body">${step.afterOptions}</div>`;
+
+  html += '<div class="panel-actions">';
+  html += history.length > 1 ? `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>` : '<span></span>';
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    /* Через goToCard, а не своим push + render(): переход обязан прокручивать страницу
+       к верху карточки (render(true)), иначе на телефоне новая карточка открывается
+       с середины — там, где стояла прокрутка прежней. */
+    btn.addEventListener('click', () => goToCard(btn.dataset.next, btn));
+  });
+  bindZoneAccordion(panel);
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 · нижняя панель телефона: та же «Назад» и та же кнопка службы, что в .panel-actions,
+   плюс переключатель «Кратко / Подробно». На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+bindWhy(document.getElementById('panel'));
+render(false);
+
+/* Вход по якорю: файл.html#prep открывает карточку подготовки сразу.
+   Нужно странице-развилке «Ожог — какой у меня?» — на ней кнопка
+   «Как подготовиться» ведёт именно сюда, а не на стартовый экран (Г-4).
+   Работает для любого ключа STEPS. «Назад» после такого входа
+   возвращает на старт: goToCard добавляет шаг, а не подменяет историю. */
+(function(){
+  const id = decodeURIComponent((location.hash || '').slice(1));
+  if(id && STEPS[id] && id !== 'start') goToCard(id);
+})();
+
+</script>
+
+</body>
+</html>

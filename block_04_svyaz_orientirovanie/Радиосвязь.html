@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Радиосвязь — что делать, когда нет связи</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ============================================================
+     ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ
+     Общий style.css не трогается (см. «Ковчег — что случилось со style.css»).
+     Аккордеон-список берётся глобальный, N-19 (.acc-*), — своей копии здесь нет.
+     ============================================================ */
+
+  /* --- .subfold — подблок внутри цветной сноски. Перенесено из «Аптечки» целиком,
+     включая пять строк с цветами модификаторов и три правила наводящих знаков.
+     Кандидат на глобализацию как N-22. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Наводящие знаки — только для подблока внутри .critical (Д-13 регламента). */
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* --- .art-link — кнопка-ссылка на другую статью сайта. Перенесено из «Укуса»
+     вместе с фиксом размера иконки (> svg{width;height;flex:none}). */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Г-15 · T-11 — цифра 112 нажимается: полоса срочности, подвал, заголовок и текст карточки.
+     Формулировка из реестра «Вёрстки» после пятого адреса, имени элемента не заводится:
+     цвет от соседнего текста, сплошное подчёркивание; кнопки звонка .btn-call правило не трогает. */
+  .emergency-strip a, footer.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel a[href^="tel:"]:not(.btn-call){color:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:3px;}
+
+  /* --- .rs-rows — НОВЫЙ локальный элемент этой статьи.
+     Двухколоночный справочник «значение — что это»: частоты, каналы, дальности.
+     Слева моно-колонка фиксированной ширины, справа обычный текст.
+     На узком экране колонки складываются в две строки, чтобы частота не рвалась.
+     Имя rs-rows в проекте свободно (проверено grep по style.css и статьям). */
+  .panel .body .rs-rows{
+    border:1px solid var(--line);border-radius:12px;background:var(--bg-2);
+    padding:2px 14px;margin:0 0 14px;}
+  .panel .body .rs-rows:last-child{margin-bottom:0;}
+  .panel .body .rs-rows > div{
+    display:flex;gap:12px;align-items:baseline;padding:9px 0;
+    border-top:1px solid var(--line);
+    font-size:13.5px;line-height:1.55;color:var(--ink-soft);}
+  .panel .body .rs-rows > div:first-child{border-top:none;}
+  .panel .body .rs-rows > div > b{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;
+    color:var(--ink);min-width:120px;flex:none;}
+  @media (max-width:560px){
+    .panel .body .rs-rows > div{flex-direction:column;gap:2px;}
+    .panel .body .rs-rows > div > b{min-width:0;}
+  }
+
+  /* N-23 · кнопка-подготовка. Статья блока 04, род подготовки — навыки и
+     договорённости, поэтому фосфорный вариант (--accent) и щит с галочкой (Г-13).
+     Класс ставится парой: class="opt-btn prep-btn" — своих бордюра, шрифта
+     и флекса у .prep-btn нет, он наследует их у .opt-btn.
+     В общем style.css элемента пока нет — задача T-8. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+  /* Замечание владельца 23.10.2026: подпись «Что нужно прямо сейчас?» — вплотную к кнопкам старта
+     (тот же зазор, что у подписи над списком-аккордеоном: 10 px поля абзаца + 6 px), а кнопка
+     подготовки — под кнопками выбора, над плашкой источников (Г-12, дополнение 30.09.2026).
+     .options в статье только на старте; .panel — flex-колонка, поля не складываются. */
+  .panel .body + .options{margin-top:6px;}
+  .panel .options + .prep-slot{margin:22px 0 0;}
+
+  /* Раскрывашка в строке — канон «Укуса» (редакция Д-34). Один адрес: «А в России?» в пункте
+     списка «Переговоры служб, авиации и моряков». :hover — только при мыши (T-52). */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+    border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+
+  /* --- Локальная копия задачи техдолга T-3: у .timeline и .duo в общем style.css
+     нет внешних отступов, и всё, что стоит под ними, налезает.
+     Правило живёт здесь и на другие страницы не влияет. */
+  .panel .body .timeline{margin-bottom:14px;}
+  .panel .body .timeline:last-child{margin-bottom:0;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css
+     не тронут. Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда,
+     красное, жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно
+     нажатие. На широком экране ни одно правило ниже не действует, кроме .src-fold.
+
+     Случая нет — не заведено за отсутствием адресата:
+     · N-24 (.urgent-exit) — ветки «счёт на секунды» в теме нет, а Ж-2 запрещает
+       назначать срочный выход «чтобы был»; самая срочная ветка и так первой
+       кнопкой списка на старте;
+     · двойники .panel .options .io-slot — слотов N-28 в статье нет;
+     · .step-call — элемента в статье нет.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Селектор писан от .panel, а не от .panel .body: в этой статье afterOptions
+     вставляется без обёртки .body, и правило с .body до плашки не дотянулось бы
+     (T-14 в обратную сторону; обёртку не заводим — она сузила бы плашку до 58ch
+     и изменила вид широкого экрана). */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p).
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный аккордеон, а атрибут open ставит и снимает движок
+     (applyMode). Класс — только метка для движка. Адресат в этой статье один —
+     плашка источников: все цветные сноски здесь плоские (div.inline-callout), а
+     переводить плоскую сноску в details запрещает рамка «на широком экране вид
+     прежний» — открытый details даёт стрелку, отступ заголовка и другой зазор
+     (запись по «Переохлаждению»). Сноски карточки prep и пять details.plain в
+     howto свёрнуты на ОБОИХ экранах и fold-m не получают (Д-8). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Номер в статье один — 112, дубля на одной цифре не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    /* .subfold: padding-top заголовка и top его стрелки ▸ вносятся ПАРОЙ — стрелка
+       стоит на абсолютном top в пикселях и иначе уезжает со своей строки (T-37,
+       запись по «Землетрясению»). */
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .body .rs-rows{padding:0 11px;margin-bottom:10px;}
+    .panel .body .rs-rows > div{padding:8px 0;font-size:13px;}
+    .panel .body .timeline{margin-bottom:10px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    /* под кнопками старта зазор держит нижнее поле .options (18 px), снизу — поле плашки (16 px) */
+    .panel .options + .prep-slot{margin:0;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    /* кнопка звонка внутри раскрытого пункта аккордеон-списка гасится — ту же цифру
+       несёт .m-bar, две кнопки на один номер запрещены (Г-16) */
+    .panel .acc-call{display:none;}
+    /* T-38 — проба касания: у свёрнутого блока нажимается вся его коробка, а не только
+       строка заголовка. Отступ переносится с коробки на summary отрицательным полем и
+       равным ему padding — текст не двигается, площадь касания дорастает до края.
+       Стрелка ▸ у .accordion и .src-fold стоит на position:absolute, поэтому left и top
+       вносятся той же парой, иначе она уезжает со своей строки.
+       Широкий экран не тронут намеренно: перенос отступа вида не меняет, но меняет
+       площадь курсора, а рамка «вид прежний» такую правку без спроса запрещает —
+       это адрес общего файла и задача «Вёрстки», а не правка статьи. */
+    .panel .body details.plain > summary{margin-bottom:0;padding-bottom:8px;}
+    .panel .body details.plain[open] > summary{margin-bottom:8px;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{margin:-10px -11px -12px;padding:10px 11px 12px 28px;}
+    .panel .body details.inline-callout.accordion[open] > summary{margin-bottom:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{left:11px;top:calc(10px + .15em);}
+    .panel details.src-fold{margin-top:16px;padding-top:0;}
+    .panel details.src-fold > summary{padding-top:12px;}
+    .panel details.src-fold > summary::before{top:calc(12px + .15em);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа — через
+       order; разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливалась за правый край. Поля самих кнопок сужены тоже — канон 16.09.2026
+     (T-24): без них «Назад» и 112 выходили за поле панели на 6,1 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_04_Связь_и_ориентирование.html">блок 04</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Нужна помощь и телефон в руках — сначала звонок, потом всё остальное.</span>
+    <strong><a href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Справки, которые стоят в нескольких карточках: текст в одном месте (перекрёстная проверка, 02.11.2026). */
+const HIGH_RISK = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не опаснее, чем внизу.</span><span class="rst-reveal-body">В грозу на холме и на крыше вы с антенной — самая высокая точка, туда бьёт молния. Под обстрелом у окна и на крыше ранят осколки и стекло. Если дом горит или пошёл трещинами, наверх не идите вовсе.</span></span>`;
+const WHY_NOT_FRS = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не FRS?</span><span class="rst-reveal-body">FRS — американские рации: в России выходить на их частотах в эфир нельзя. Без оформления у нас разрешены PMR (только каналы 1–8, до 0,5 Вт) и LPD (до 10 мВт, бьют ближе, чем PMR).</span></span>`;
+/* Как выбрать основной и запасной канал для своих — блок «Договоритесь о трёх вещах» в talk и «Радиоплан семьи» в prep (вторая перекрёстная проверка, 14.11.2026). */
+const CH_PICK = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как выбрать эти каналы?</span><span class="rst-reveal-body"><span class="kv-b">Это каналы для разговоров со своими.</span> Подойдут любые два, на которых работают все ваши рации: у PMR в России — со 2-го по 8-й. Первый не берите: на нём по умолчанию стоит большинство раций — вас услышат все, и вы займёте канал, на котором другие зовут на помощь. Заранее послушайте выбранные каналы по несколько минут в разное время дня и возьмите те, где тихо. Код поставьте одинаковый у всех. Номера каналов и код запишите каждому. <span class="kv-b">Звать на помощь — по-прежнему с первого канала, а код при этом поставьте 0 или OFF.</span></span></span>`;
+
+/* Третья проверка, 30.11.2026: кнопка передачи, как снять код, авиарежим — одним текстом в нескольких местах. */
+const PTT_BODY = '(большая кнопка на боку рации, у автомобильной — на микрофоне; часто подписана PTT)';
+function ptt(word){ return `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${word}</span><span class="rst-reveal-body">${PTT_BODY}</span></span>`; }
+const CODE_HOW = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как это сделать?</span><span class="rst-reveal-body">Обычно так: нажимайте кнопку MENU (или «М»), пока не замигает цифра кода. Кнопками «+» и «−» поставьте 0 или OFF и нажмите кнопку передачи — так выходят из меню.</span></span>`;
+const AIRPLANE = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">авиарежим</span><span class="rst-reveal-body">(режим, в котором телефон не ищет сеть и не тратит на это заряд, но звонки и СМС не проходят. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как включить?</span><span class="rst-reveal-body">На iPhone: «Настройки» → «Авиарежим» — переключатель в самом верху. На Android: «Настройки» → «Сеть и интернет» (на Samsung — «Подключения») → «Режим полёта» или «Авиарежим». Не нашли — наберите «полёт» в поиске вверху настроек. Выключают там же</span></span>)</span></span>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Радиосвязь',
+    title:'',
+    body:`<div class="inline-callout critical"><strong>Всё сказанное в эфир слышат посторонние</strong>
+      <p style="margin:0">При беспорядках, боевых действиях и мародёрстве это угроза жизни: по открытому эфиру находят и людей, и адреса, и запасы.</p>
+      <p>Зовёте на помощь — <span class="kv-b">место и число людей называйте прямо:</span> по ним вас найдут и решат, кого и что везти. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А если вас услышат не те?</span><span class="rst-reveal-body">Можете идти — назовите не место, где вы сейчас, а место, куда придёте и где будете ждать: заметное и такое, куда точно дойдёте. Так чужие не узнают, где ваш дом и запасы. Идти не можете — называйте своё настоящее местоположение.</span></span></p>
+      <p>В остальных разговорах <span class="kv-b">говорите только то, что не пригодится чужому:</span> без адресов, маршрутов, числа людей, запасов еды, топлива и оружия.</p>
+      <p>Договоритесь заранее об условных словах: «дядя приехал» вместо «мы дома», «нужен хлеб» вместо «кончилась вода».</p>
+      <details class="subfold">
+        <summary>Почему «приватный код» и цифровая рация не помогают</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Приватный код (CTCSS, DCS, «субтон») не шифрует ничего.</span> Он лишь глушит в вашем динамике чужие разговоры. Любой человек, поставивший код 0, слышит вас полностью и без усилий.</p>
+          <p>Цифровая рация (DMR, dPMR) тоже не шифрует по умолчанию — она просто передаёт голос иначе. Другая такая же рация принимает вас так же свободно, как аналоговая аналоговую.</p>
+          <p>Кроме содержания разговора, вас выдаёт и сам факт передачи: направление на работающий передатчик определяется простыми средствами, а по нескольким замерам вычисляется точка. Чем короче и реже выходы в эфир, тем труднее это сделать.</p>
+        </div>
+      </details>
+      <p></p>
+      <a class="art-link danger" href="../block_03_kriticheskie_ugrozy/Боевые_действия.html">Открыть «Боевые действия»${ARROW}</a></div>
+
+    <div class="inline-callout caution"><strong>Радио работает без сети, но рация бьёт недалеко</strong>
+      <p style="margin:0">Радио — единственная связь, которая продолжает работать, когда нет ни интернета, ни сотовой сети, ни электричества<span class="why">: у него нет ни вышек, ни серверов, ни оператора.</span></p>
+      <p><span class="kv-b">Дальность зависит не столько от мощности, сколько от высоты и препятствий.</span> <span class="why">Обещанные на коробке «до 10 км» — это ровное поле без единого дерева.</span> В городе та же рация даёт 0,5–2 км.</p>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Слушать можно почти везде, говорить — не на любой частоте</summary>
+      <div class="callout-body">
+        <p>Слушать эфир в большинстве стран можно любым приёмником и любой рацией.</p>
+        <p>Передавать — только на частотах, разрешённых для вашей рации: у туристических раций и Си-Би это их собственные каналы, у любительской — диапазоны, которые открывает позывной. <span class="kv-b">На чужие частоты — морские, авиационные, служебные — выходить нельзя.</span> <span class="why">Такой передатчик находят по сигналу и изымают.</span></p>
+        <p>Исключение одно: <span class="kv-b">при угрозе жизни, когда до <a href="tel:112">112</a> не дозвониться, звать на помощь можно на любой частоте и с любой рации.</span> <span class="why">В американских правилах это записано прямо, а в России это крайняя необходимость: нарушения нет (статья 2.7 КоАП).</span></p>
+      </div>
+    </details>
+
+    <p class="lead-warn">Что нужно прямо сейчас?</p>`,
+    options:[
+      {label:'Нужно позвать на помощь', next:'sos'},
+      {label:'Хочу узнать, что происходит', next:'listen'},
+      {label:'Нужно связаться со своими', next:'talk'},
+      {label:'Рация есть — как ей пользоваться?', next:'howto'}
+    ],
+    afterOptions:`<div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3.2 19 6v6.1c0 4-2.8 6.7-7 8.7-4.2-2-7-4.7-7-8.7V6l7-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Морской аварийный канал 16 и вызов MAYDAY — <a href="https://www.navcen.uscg.gov/radio-information-for-boaters" target="_blank" rel="noopener">Береговая охрана США, Radio Information for Boaters</a>.<br>
+          Спутниковые аварийные маяки 406 МГц — <a href="https://www.sarsat.noaa.gov/emergency-406-beacons/" target="_blank" rel="noopener">NOAA SARSAT</a> · <a href="https://www.cospas-sarsat.int/en/18-frontpage-articles/603-what-is-a-cospas-sarsat-beacon" target="_blank" rel="noopener">Cospas-Sarsat</a>.<br>
+          Рации без лицензии, США — <a href="https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs" target="_blank" rel="noopener">FCC, Family Radio Service</a> · <a href="https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs" target="_blank" rel="noopener">FCC, General Mobile Radio Service</a>.<br>
+          Рации без лицензии, Европа и Великобритания (PMR446) — <a href="https://www.ofcom.org.uk/spectrum/rules/licence-exempt-radio-use/licence-exempt-devices" target="_blank" rel="noopener">Ofcom, Licence-exempt devices</a>.<br>
+          Аварийные частоты радиолюбителей — <a href="https://www.iaru-r1.org/about-us/committees-and-working-groups/emcomm/emergency-communications-frequencies/" target="_blank" rel="noopener">IARU Region 1, Emergency Communications Frequencies</a>.<br>
+          Право выйти в эфир любыми средствами в бедствии — <a href="https://www.ecfr.gov/current/title-47/chapter-I/subchapter-D/part-97/subpart-E" target="_blank" rel="noopener">47 CFR § 97.403 и § 97.405</a> · <a href="https://rulaws.ru/koap/Razdel-I/Glava-2/Statya-2.7" target="_blank" rel="noopener">КоАП РФ, статья 2.7 (крайняя необходимость)</a> · <a href="https://www.fcc.gov/wildfire-communications-advisory" target="_blank" rel="noopener">FCC, Wildfire Communications Advisory</a>.<br>
+          Спутниковый SOS в телефоне и список стран — <a href="https://support.apple.com/en-us/101573" target="_blank" rel="noopener">Apple Support, Emergency SOS via satellite</a>.<br>
+          Режимы LSB и USB на коротких волнах — <a href="https://www.iaru-r1.org/wp-content/uploads/2019/08/hf_r1_bandplan.pdf" target="_blank" rel="noopener">IARU Region 1, HF Band Plan</a>.<br>
+          Рации без оформления в России (PMR, LPD, Си-Би) — <a href="https://www.kontur-extern.ru/info/normativ/document/1/489983-postanovlenie-pravitelstva-rf-ot-20-10-2021-n-1800" target="_blank" rel="noopener">постановление Правительства РФ № 1800, приложение, пп. 4, 13, 18</a>.<br>
+          Си-Би: рации только с AM и только с FM — <a href="https://www.cobra.com/blogs/news/faq-fm-for-cb-radio" target="_blank" rel="noopener">Cobra, FAQ — FM for CB Radio</a>.<br>
+          Вызов SOS с мессенджера — <a href="https://www8.garmin.com/manuals-apac/webhelp/inreachmini2/EN-SG/GUID-2E920437-4A1F-4DCE-90D7-0C6073ADE7AB-4547.html" target="_blank" rel="noopener">Garmin, inReach Mini 2 — Initiating an SOS Rescue</a> · покрытие SPOT — <a href="https://www.findmespot.com/en-us/products-services/coverage-maps" target="_blank" rel="noopener">SPOT, Coverage Maps</a>.<br>
+          Спутниковые мессенджеры и телефоны: Россия, переписка, покрытие — <a href="https://support.garmin.ru/support/solutions/articles/26000023890-%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D1%8C-inreach-%D0%B2-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8-" target="_blank" rel="noopener">Garmin Russia, «Можно использовать inReach в России?»</a> · <a href="https://support.zoleo.com/hc/en-us/articles/42175030858516-Countries-Where-You-Can-Create-a-ZOLEO-Account" target="_blank" rel="noopener">ZOLEO, Countries Where You Can Create a ZOLEO Account</a> · <a href="https://www.findmespot.com/en-us/products-services/spot-gen4" target="_blank" rel="noopener">SPOT Gen4</a> · <a href="https://www.thuraya.com/en/about-us" target="_blank" rel="noopener">Thuraya, About us</a>.<br>
+          Речная радиосвязь в России — <a href="https://rulaws.ru/acts/Prikaz-Mintransa-Rossii-ot-25.03.2019-N-83/" target="_blank" rel="noopener">приказ Минтранса России от 25.03.2019 № 83, Правила радиосвязи на внутренних водных путях</a>.<br>
+          Гроза и возвышенности — <a href="https://www.weather.gov/safety/lightning-tips" target="_blank" rel="noopener">NWS, Lightning Safety Tips</a>.<br>
+          Повтор экстренного сообщения по радио — <a href="https://42.mchs.gov.ru/deyatelnost/rabota-s-obrashcheniyami-grazhdan/chasto-zadavaemye-voprosy/voprosy-grazhdanskoy-oborony/kakoy-poryadok-dovedeniya-signalov-opoveshcheniya-do-naseleniya-i-chto-neobhodimo-delat-uslyshav-signal-vnimanie-vsem" target="_blank" rel="noopener">ГУ МЧС России по Кемеровской области, сигнал «Внимание всем!»</a>.<br>
+          Радиоприёмник в аварийном наборе — <a href="https://www.ready.gov/kit" target="_blank" rel="noopener">Ready.gov, Build A Kit</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== 1. ПОЗВАТЬ НА ПОМОЩЬ ===================== */
+  sos: {
+    type:'choice', sev:'danger', badge:'Нужно позвать на помощь', tel:true,
+    title:'',
+    body:`<div class="inline-callout caution"><strong>Скажите пять вещей — в этом порядке</strong>
+      <p style="margin:0"><span class="why">Сообщение из пяти частей понимают с первого раза даже при сильных помехах.</span> Говорите медленно, ровным голосом, без крика: крик в микрофон превращается в хрип.</p>
+      <div class="timeline" style="margin-top:12px;">
+        <span class="tl-chip"><b>1</b> кто зовёт</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>2</b> где вы</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>3</b> что случилось</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>4</b> сколько людей</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>5</b> что нужно</span>
+      </div>
+      <p>Пример: <span class="kv-b">«Всем, кто слышит. Говорит Андрей. Я на просеке в двух километрах севернее деревни Малое Поле. Упал, сломана нога, идти не могу. Нас двое, второй здоров. Нужны спасатели и носилки. Приём.»</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Не знаете, где вы?</span><span class="rst-reveal-body">Назовите, откуда и сколько времени вы шли и что видно вокруг: река, дорога, вышка, деревня. По этим приметам спасатели сузят район поиска.</span></span></p>
+      <p>Затем <span class="kv-b">отпустите ${ptt('кнопку передачи')} и молчите минуту</span> — иначе вы не услышите ответ. Повторяйте вызов каждые три-пять минут, слово в слово<span class="why">: одинаковый текст легче разобрать по кускам.</span></p>
+    </div>
+
+    <div class="inline-callout info"><strong>В беде можно звать на любой частоте</strong>
+      <p style="margin:0">Обычно рация работает только на своих каналах, а морские, авиационные и служебные частоты для чужих закрыты. При угрозе жизни, когда до <a href="tel:112">112</a> не дозвониться, этот запрет снимается: <span class="kv-b">звать на помощь можно на любой частоте, с любой рации и на любой мощности.</span> <span class="why">В американских правилах это записано прямо, а в России это крайняя необходимость: нарушения нет (статья 2.7 КоАП).</span></p>
+      <p>Вне беды чужая частота и повышенная мощность — обычное нарушение<span class="why">, за которое отвечают.</span></p>
+    </div>
+
+    <p class="lead-warn">Что у вас есть под рукой?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🛰 Спутниковый маячок или мессенджер', next:'s_plb'},
+      {label:'📱 Смартфон, но сети нет', next:'s_phone'},
+      {label:'📡 Любительская, морская или авиационная рация', next:'s_ham'},
+      {label:'🚚 Автомобильная рация Си-Би, 27 МГц', next:'s_cb'},
+      {label:'📻 Туристическая рация PMR, LPD или FRS', next:'s_pmr'},
+      {label:'🔇 Радио нет вообще', next:'s_none'}
+    ]
+  },
+
+  s_plb: {type:'terminal', sev:'action', badge:'Спутниковый маячок или мессенджер',
+    title:'Включите маячок, поднимите его к небу и не выключайте',
+    body:`<ul>
+      <li><span class="kv-b">Откройте крышку или выдерните чеку, разверните антенну, если она сложена, и нажмите кнопку SOS или ON.</span> У мессенджера (Garmin inReach, ZOLEO, SPOT и подобных) <span class="kv-b">кнопку SOS держите, пока он не даст знак</span> — отсчётом на экране, миганием или звуком: короткое нажатие вызов не отправит. Держите устройство <span class="hl-danger">антенной вверх, на открытом месте, с видом на небо</span><span class="why"> — под плотными кронами, в машине и в пещере сигнал не выйдет.</span></li>
+      <li><span class="kv-b">У мессенджера с перепиской ждите ответа спасательной службы</span> — он придёт на экран или в приложение на телефоне, — <span class="kv-b">и ответьте на него.</span> <span class="why">Отсчёт и мигание значат лишь, что прибор отправляет вызов; что его приняли, видно только по ответу.</span></li>
+      <li><span class="kv-b">Пока ответа нет или у вас прибор без переписки — маячок, SPOT Gen3 или Gen4, — зовите на помощь и другими способами:</span> телефоном, рацией, свистом, светом.</li>
+      <li><span class="kv-b">Оставьте маячок включённым.</span> <span class="why">Сигнал повторяется, и по нему спасатели наводятся на последних сотнях метров.</span> Экономить батарею смысла нет: аварийные маячки рассчитаны минимум на 24 часа непрерывной работы<span class="why">, у многих запас вдвое больше.</span></li>
+      <li><span class="kv-b">Оставайтесь на месте, если это безопасно.</span> <span class="why">Маячок передал точку, и уход от неё сводит всю работу на нет.</span> Если уйти пришлось — оставьте на прежнем месте заметный знак и стрелку направления.</li>
+      <li><span class="kv-b">Пишите текстом, если у вас мессенджер с перепиской</span> (Garmin inReach, ZOLEO, SPOT X и подобные), а не только маячок: <span class="hl-info">переписка ценнее самой кнопки SOS.</span> Сообщите характер травмы, число людей, есть ли среди них дети и раненые<span class="why"> — под это спасатели соберут нужный состав группы.</span></li>
+    </ul>
+    <div class="inline-callout info"><strong>Как это устроено, коротко</strong>
+      <p style="margin:0">Маячок передаёт на частоте <span class="kv-b">406 МГц</span> в международную спутниковую систему Cospas-Sarsat. <span class="why">Сигнал уходит в спасательный центр той страны, где вы находитесь, за минуты. У моделей со встроенным GPS вместе с сигналом уходят и координаты.</span></p>
+      <p>Старые маячки на 121,5 МГц спутники больше не принимают — их сняли с приёма ещё в 2009 году. <span class="why">Если у вас такой, его услышит только самолёт, случайно оказавшийся рядом.</span></p>
+      <p>Незарегистрированный маячок тоже примут, но сначала будут выяснять, чей он и не ложное ли это срабатывание. <span class="why">Регистрация занимает десять минут и делается заранее.</span></p>
+    </div>`},
+
+  s_phone: {type:'terminal', sev:'caution', badge:'Смартфон, но сети нет', tel:true,
+    title:'Наберите 112, не дозвонились — пишите СМС',
+    body:`<ul>
+      <li><span class="kv-b">Наберите <a href="tel:112">112</a> обычным способом.</span></li>
+      <li><span class="kv-b">Не дозвонились — пишите СМС.</span> <span class="why">Короткое сообщение может уйти при таком слабом сигнале, при котором голос уже не держится.</span> Напишите нескольким близким сразу: адрес, что случилось, сколько вас, — и попросите позвонить <a href="tel:112">112</a> за вас.</li>
+      <li><span class="kv-b">В России спутникового вызова в телефоне нет.</span> Если едете за границу, проверьте заранее, есть ли эта функция у вас: она работает на iPhone 14 и новее и на части современных Android, но <span class="hl-caution">включена не во всех странах.</span> На август 2026 года она включена примерно в двадцати странах — России и большей части Восточной Европы среди них нет.<span class="why"> iPhone, купленный в России, Беларуси, Казахстане, Киргизии или Армении, к спутнику не подключается нигде, даже за границей.</span></li>
+      <li><span class="kv-b">Если вы за границей и после набора <a href="tel:112">112</a> телефон сам предложил спутниковый вызов, выйдите</span> <span class="hl-danger">на открытое место с видом на небо:</span> из-под крыши, из-под деревьев, из машины. Держите телефон ровно и медленно ведите за подсказкой на экране<span class="why"> — связь идёт узким лучом.</span></li>
+      <li><span class="kv-b">Отвечайте на вопросы анкеты коротко.</span> <span class="why">Телефон сам передаёт координаты, высоту, заряд батареи и данные из медицинской карточки, если вы её заполняли.</span></li>
+    </ul>
+    <div class="inline-callout caution"><strong>Заряд может кончиться раньше, чем придёт помощь</strong>
+      <p style="margin:0"><span class="why">Телефон, который непрерывно ищет сеть, садится за несколько часов.</span> Между попытками включайте ${AIRPLANE}, убавляйте яркость до минимума, закрывайте все приложения, кроме «Телефона».</p>
+      <p>Фонарик в режиме SOS и экран на полной яркости ночью видно за километр — приберегите заряд на этот случай. <span class="why">Свет — тоже способ позвать на помощь, когда связи нет.</span></p>
+    </div>`},
+
+  s_ham: {type:'terminal', sev:'action', badge:'Любительская, морская или авиационная рация',
+    title:'Вызывайте на аварийной частоте, между вызовами слушайте',
+    body:`<p>Морской канал 16 и авиационную частоту 121,5 МГц слушают постоянно — береговые службы, экипажи и диспетчеры, если вы в пределах их связи. На частотах радиолюбителей дежурства нет: ответит тот, кто сейчас в эфире. Выберите в списке ниже частоту, которая подходит вашей технике, и <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">выставьте её на рации.</span><span class="rst-reveal-body">На морской рации — канал 16: на многих есть отдельная кнопка «16» или «16/9». На авиационной — наберите 121,5 на клавиатуре. На любительской переведите рацию из каналов в режим частоты (кнопка VFO, на Baofeng — «VFO/MR») и наберите цифры. На коротковолновой выберите диапазон и докрутите ручкой до нужной частоты, режим — как указано у частоты ниже.</span></span></p>
+    <div class="rs-rows">
+      <div><b>156,800 МГц</b><p style="margin:0">Морской канал 16 — международный аварийный. <span class="why">Береговые службы слушают его круглосуточно.</span> Начните со слова MAYDAY, произнесённого трижды.</p></div>
+      <div><b>121,5 МГц</b><p style="margin:0">Международная авиационная аварийная частота. <span class="why">Слушают экипажи в воздухе и диспетчеры.</span> Модуляция AM, не FM.</p></div>
+      <div><b>145,500 МГц</b>Вызывная частота радиолюбителей на 2 метрах в Европе, России, Африке и на Ближнем Востоке. Режим FM.</div>
+      <div><b>146,520 МГц</b>То же самое в Северной Америке.</div>
+      <div><b>433,500 МГц</b><p style="margin:0">Вызывная частота на 70 сантиметрах, режим FM. <span class="why">Работает там, где 2 метра забиты помехами.</span></p></div>
+      <div><b>7,110 МГц</b>Коротковолновый центр аварийной активности для Европы и Африки. Ночью — основной. Ещё один такой центр — 3,760 МГц. Режим LSB.</div>
+      <div><b>14,300 МГц</b>Всемирный коротковолновый центр аварийной активности, лучше работает днём. Такие же центры — 18,160 и 21,360 МГц. Режим USB.</div>
+    </div>
+    <p>Порядок вызова простой и повторяется по кругу:</p>
+    <ul>
+      <li><span class="kv-b">Скажите MAYDAY три раза,</span> затем пять частей сообщения (кто, где, что случилось, сколько людей, что нужно) и слово «приём».</li>
+      <li><span class="hl-caution">Отпустите кнопку и молчите минуту.</span> <span class="why">Пока вы держите передачу, вы глухи — принять ответ рация в этот момент не может.</span></li>
+      <li><span class="kv-b">Ответа нет — повторите тем же текстом через три-пять минут.</span> <span class="why">Одинаковые слова легче собрать из обрывков.</span></li>
+      <li><span class="kv-b">Не помогло — пройдите по тем частотам из списка, на которых умеет передавать ваша рация,</span> задерживаясь на каждой минут по пять.</li>
+    </ul>
+    <div class="inline-callout caution"><strong>Высота даёт больше, чем любая настройка</strong>
+      <p style="margin:0">Поднимитесь на крышу, на гребень холма, к верхнему окну, <span class="kv-b">если там ${HIGH_RISK}</span> <span class="kv-b">Десять метров подъёма дают прибавку к дальности, которой не даст ни один регулятор мощности.</span> Держите антенну строго вертикально и не зажимайте её в кулаке<span class="why"> — рука на антенне глушит сигнал.</span></p>
+      <p>Репитер (ретранслятор на вышке), если знаете местный, — лучший вариант из всех<span class="why">: он поднимает ваш голос на высоту вышки и раздаёт его на десятки километров.</span></p>
+    </div>`},
+
+  s_cb: {type:'terminal', sev:'caution', badge:'Автомобильная рация Си-Би, 27 МГц',
+    title:'Зовите на 9-м канале, потом обязательно на дорожном',
+    body:`<p>Сверяйтесь по частоте, а не только по номеру канала: у раций 27 МГц есть несколько «сеток» (таблиц частот), и один и тот же номер канала в разных сетках даёт разные частоты. Ниже указана европейская сетка, она же основная в России.</p>
+    <div class="rs-rows">
+      <div><b>Канал 9</b><p style="margin:0">27,065 МГц. <span class="why">Аварийный: в США его закрепили за спасением ещё в 1970 году.</span> Начните с него, но не задерживайтесь — сегодня его слушают редко.</p></div>
+      <div><b>Канал 15 AM</b><p style="margin:0">27,135 МГц. Дорожный канал в России: на нём действительно сидят дальнобойщики и все, у кого рация в машине. <span class="why">Шанс быть услышанным здесь заметно выше.</span></p></div>
+      <div><b>Канал 19</b>27,185 МГц. Дорожный канал в США и в части Европы.</div>
+    </div>
+    <p>Дальнейшее — по кругу, как и на любой другой рации:</p>
+    <ul>
+      <li><span class="kv-b">Начните с 9-го канала,</span> потом перейдите на дорожный, потом пройдите остальные подряд, задерживаясь на каждом на минуту-две.</li>
+      <li><span class="kv-b">Переключите модуляцию на <span class="hl-info">AM</span></span> (переключатель AM/FM или кнопка MOD) — на дорожных каналах говорят именно в ней.</li>
+      <li><span class="kv-b">Если рация умеет только FM,</span> всё равно повторяйте вызов на дорожных каналах, а ответ ищите на каналах, где речь в динамике звучит чисто: там говорят в FM. <span class="why">Тем, кто говорит в AM, разобрать вас трудно, и разговора может не выйти.</span></li>
+      <li><span class="kv-b">Убавьте шумоподавитель</span> (регулятор SQL или «шумодав») почти до минимума<span class="why">: тогда рация пропускает слабые далёкие сигналы, а не только громкие ближние.</span></li>
+      <li><span class="kv-b">Отгоните машину на открытое место или на возвышение и там заглушите двигатель.</span> <span class="why">Антенна на крыше работает заметно лучше антенны на багажнике или на стекле.</span></li>
+    </ul>
+    <div class="inline-callout caution"><strong>Работайте от аккумулятора, двигатель не заводите</strong>
+      <p style="margin:0"><span class="why">Рация на приёме тратит очень мало: аккумулятора хватит на сутки и больше.</span> <span class="kv-b">Запуск двигателя в гараже, под навесом или в любом закрытом месте может убить угарным газом за минуты — без запаха и без предупреждения.</span></p>
+      <p>Если двигатель всё-таки придётся завести, а машина стоит в снегу или в завале, сначала откопайте выхлопную трубу<span class="why">, иначе газ пойдёт прямо в салон.</span></p>
+    </div>
+    <div class="inline-callout info"><strong>Ночью 27 МГц может «прыгнуть» за сотни километров</strong>
+      <p style="margin:0"><span class="why">Диапазон 27 МГц отражается от верхних слоёв атмосферы.</span> В отдельные часы и при высокой солнечной активности сигнал уходит за сотни, иногда за тысячи километров<span class="why"> — и вас может услышать человек, до которого напрямую не докричаться.</span></p>
+      <p>Предсказать это нельзя, поэтому вывод простой: зовите и в неурочное время, в том числе ночью. <span class="why">Это ничего не стоит, а иногда срабатывает.</span></p>
+    </div>`},
+
+  s_pmr: {type:'terminal', sev:'caution', badge:'Туристическая рация PMR, LPD или FRS',
+    title:'Снимите приватный код и пройдите все каналы по очереди',
+    body:`<div class="inline-callout caution"><strong>Сначала уберите «приватный код» — из-за него вы не слышите ответ</strong>
+      <p style="margin:0">Приватный код (CTCSS, DCS, «субтон», на экране часто просто цифра рядом с номером канала) не шифрует ничего. <span class="why">Он только глушит в вашем динамике всех, у кого код другой.</span></p>
+      <p>Поставьте код <span class="kv-b">0 или OFF</span> — иначе вы не услышите тех, кто отвечает вам без кода. <span class="why">Это самая частая причина, по которой человек «зовёт и не получает ответа».</span> ${CODE_HOW}</p>
+    </div>
+    <ul>
+      <li><span class="kv-b">Начинайте с 1-го канала:</span> официального аварийного у этих раций <span class="hl-caution">нет вовсе,</span> а на первом по умолчанию стоит большинство таких раций<span class="why"> — людей там больше всего.</span></li>
+      <li><span class="kv-b">Дальше идите по всем каналам подряд,</span> задерживаясь на каждом по одной-две минуты: вызов, потом молчание и приём.</li>
+      <li><span class="kv-b">Поднимитесь как можно выше</span> — на крышу, на холм, к окну верхнего этажа, — если там ${HIGH_RISK} У рации на полватта <span class="hl-caution">высота решает всё,</span> а регулятор мощности почти ничего.</li>
+      <li><span class="kv-b">Держите микрофон в пяти сантиметрах от губ и говорите ровно.</span> <span class="why">Крик в упор превращается в неразборчивый хрип.</span></li>
+      <li><span class="kv-b">Берегите батарею сразу, не ждите, пока она начнёт садиться:</span> зовите коротко и больше слушайте. <span class="why">Минута передачи съедает примерно столько же, сколько десять-двадцать минут приёма.</span> <span class="kv-b">Вам ответили — договоритесь, когда выходить на связь дальше.</span></li>
+    </ul>
+    <p>Про реальную дальность стоит знать заранее, чтобы не рассчитывать на невозможное:</p>
+    <div class="rs-rows">
+      <div><b>0,5–2 км</b><p style="margin:0">Город, застройка, из дома в дом. <span class="why">Стены и железобетон съедают почти всё.</span></p></div>
+      <div><b>3–5 км</b>Открытое поле, прямая видимость, ничего между вами.</div>
+      <div><b>10–20 км</b>С высокой точки вниз: гребень холма, крыша высотки, вышка.</div>
+    </div>`},
+
+  s_none: {type:'terminal', sev:'info', badge:'Радио нет вообще', tel:true,
+    title:'Делайте себя заметным звуком, светом и формой',
+    body:`<ul>
+      <li><span class="hl-info">Свистите шесть раз подряд,</span> потом минута молчания, потом снова. <span class="why">Это международный горный сигнал бедствия. Свисток слышно в разы дальше голоса, и он не сажает горло — кричать бесполезно уже через полчаса.</span></li>
+      <li><span class="hl-info">Подавайте свет:</span> фонарём, фарой, зеркалом, экраном телефона. Сигнал SOS — три коротких вспышки, три длинных, три коротких. Зеркалом ловите солнце и ведите зайчик по горизонту и по любому самолёту.</li>
+      <li><span class="kv-b">Сухо или ветрено — костёр не разводите:</span> пожар догонит вас быстрее спасателей; зовите свистом, светом и знаком на земле. В остальных случаях <span class="hl-info">разведите костёр</span> на голой земле, подальше от травы и деревьев. Ночью видно огонь, днём — дым. Для дыма бросайте в огонь сырые ветки, мох или резину. Три костра треугольником издавна читаются как просьба о помощи.</li>
+      <li><span class="hl-info">Выложите знак на земле</span> из веток, камней или яркой одежды: буква <span class="kv-b">V</span> означает «нужна помощь», буква <span class="kv-b">X</span> — «нужен врач». Размер от трёх метров<span class="why">, иначе с воздуха не разглядят.</span></li>
+      <li><span class="kv-b">Стойте на открытом месте:</span> поляна, отмель, вершина. <span class="why">Под кронами леса вас не увидит ни вертолёт, ни дрон.</span> В грозу с вершины спуститесь.</li>
+    </ul>
+    <div class="inline-callout caution"><strong>Оставайтесь на месте, если вас будут искать</strong>
+      <p style="margin:0"><span class="why">Человек, который идёт, уходит из района поиска быстрее, чем поиск разворачивается.</span> <span class="kv-b">Стойте там, где вас в последний раз ждали, если это не опасно само по себе.</span></p>
+      <p>Уйти всё-таки пришлось — оставьте на прежнем месте заметный знак и стрелку из веток в сторону движения<span class="why"> и повторяйте такие стрелки по пути.</span></p>
+    </div>
+    <p>Как определить своё место и не уйти дальше в лес — в соседней статье.</p>
+    <a class="art-link" href="Потеря_ориентирования.html">Открыть «Потеря ориентирования»${ARROW}</a>`},
+
+  /* ===================== 2. УЗНАТЬ, ЧТО ПРОИСХОДИТ ===================== */
+  listen: {
+    type:'choice', sev:'info', badge:'Хочу узнать, что происходит',
+    title:'Включите приёмник и начните с местного FM',
+    body:`<div class="inline-callout caution"><strong>Проверяйте услышанное, прежде чем действовать</strong>
+      <p style="margin:0"><span class="why">В эфире после аварии всегда идут слухи, пересказы и паника — и звучат они увереннее официальных сообщений.</span> <span class="kv-b">Считайте новость подтверждённой, только когда она пришла из двух независимых источников</span> или прозвучала на официальной станции.</p>
+      <p>Решения, которые нельзя отменить, — выезд из дома, выход на улицу, эвакуация — принимайте по подтверждённым сообщениям, а не по одному голосу в эфире. Если опасность видна вам самим — дым, вода, трещины в доме, — уходите сразу, подтверждения не ждите.</p>
+    </div>
+
+    <p>Самый мощный приёмник у большинства людей стоит во дворе: <span class="hl-info">это автомагнитола.</span> <span class="why">Хорошая антенна на крыше, питание от аккумулятора, ловит там, где карманный приёмник молчит.</span></p>
+
+    <div class="inline-callout caution"><strong>Слушайте магнитолу без запущенного двигателя</strong>
+      <p style="margin:0"><span class="why">Аккумулятора хватает на много часов приёма.</span> <span class="kv-b">Заводить двигатель в гараже, под навесом или в закрытом дворе нельзя: выхлоп может убить угарным газом за минуты, без запаха и без предупреждения.</span></p>
+      <p>Если двигатель всё-таки придётся завести, а машина стоит в снегу или в завале, сначала откопайте выхлопную трубу<span class="why">, иначе газ пойдёт в салон.</span></p>
+    </div>
+
+    <div class="inline-callout info"><strong>Чем и как ловить станции</strong>
+      <p style="margin:0">Ещё один приёмник, о котором забывают, — телефон. <span class="why">У части моделей Android есть встроенный FM-приёмник, работающий совсем без интернета и сотовой сети.</span> Ему нужны <span class="kv-b">проводные наушники в роли антенны</span> — беспроводные не годятся. Ищите приложение с названием «Радио» или «FM»<span class="why">; если его нет, значит, FM-приёмника в вашей модели нет.</span></p>
+      <p>Порядок, в котором стоит крутить ручку:</p>
+      <div class="rs-rows">
+        <div><b>FM · 87,5–108 МГц</b><p style="margin:0">Местные станции. <span class="why">Здесь идут городские объявления и указания служб.</span> Ищите первым делом.</p></div>
+        <div><b>AM · 530–1710 кГц</b>Средние волны. Днём — соседний город, ночью ловит за сотни километров. Крутите медленно, станции узкие.</div>
+        <div><b>SW · 5,9–17,9 МГц</b><p style="margin:0">Короткие волны, иностранное вещание. <span class="why">Единственный способ услышать мир, когда своё вещание замолчало.</span></p></div>
+      </div>
+    </div>
+
+    <div class="inline-callout caution fill"><p style="margin:0">Если завыла сирена, а вы не знаете сигнала, — почти везде он означает одно и то же: <span class="kv-b">включить радио и слушать.</span></p></div>
+
+    <p class="lead-warn">Что именно вы хотите поймать?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'📻 Местные объявления и новости', next:'l_local'},
+      {label:'🌍 Что происходит в стране и в мире', next:'l_sw'},
+      {label:'🚨 Переговоры служб, авиации и моряков', next:'l_scan'},
+      {label:'📡 Радиолюбителей — они в эфире раньше всех', next:'l_ham'}
+    ]
+  },
+
+  l_local: {type:'terminal', sev:'info', badge:'Местные объявления и новости',
+    title:'Пройдите весь диапазон FM снизу вверх, потом AM',
+    body:`<ul>
+      <li><span class="kv-b">Крутите FM (87,5–108 МГц) от начала до конца,</span> а не только по сохранённым станциям<span class="why">: в аварии вещание часто переносят на другую частоту или включают резервный передатчик.</span></li>
+      <li><span class="kv-b">Смотрите на строку RDS</span> (название станции текстом на экране приёмника), если она есть<span class="why">: по ней быстрее понять, кто именно вещает, а многие станции в чрезвычайной ситуации пускают туда бегущей строкой суть сообщения.</span></li>
+      <li><span class="kv-b">Поймали обрывок сообщения — не выключайте приёмник и не уходите со станции:</span> ждите повтора.</li>
+      <li><span class="kv-b">Ночью переходите на AM</span> (средние волны, 530–1710 кГц)<span class="why">: после захода солнца сигнал отражается от атмосферы и станция за сотни километров слышна как соседняя. Днём та же станция пропадает.</span></li>
+      <li>В США и Канаде есть отдельное аварийное вещание на <span class="hl-info">162,400–162,550 МГц</span> <span class="why">(семь каналов NOAA Weather Radio)</span> — оно круглосуточное и передаёт предупреждения автоматически. В Европе и России отдельного такого диапазона нет, всё идёт через обычные FM-станции.</li>
+    </ul>
+    <div class="inline-callout info"><strong>Частоты выписывают заранее, а не ищут в аварии</strong>
+      Пока связь есть, выпишите на бумагу частоты двух-трёх местных станций, областного радио и государственного вещателя. <span class="kv-b">Приклейте список к приёмнику скотчем.</span>
+      <p>Искать станцию в панике на слух — потеря двадцати минут в момент, когда их нет. <span class="why">Бумажка решает это раз и навсегда и не разряжается.</span></p>
+    </div>`},
+
+  l_sw: {type:'terminal', sev:'info', badge:'Что происходит в стране и в мире',
+    title:'Ищите на коротких волнах — ночью внизу, днём вверху',
+    body:`<p><span class="why">Короткие волны (SW, КВ) отражаются от верхних слоёв атмосферы и приходят из другой страны.</span> Станции и расписания меняются каждый год, а вот сами вещательные участки стоят на месте десятилетиями — поэтому запоминать надо их.</p>
+    <div class="rs-rows">
+      <div><b>5,9–6,2 МГц</b>Ночь. Первое место, куда стоит заглянуть после заката.</div>
+      <div><b>7,2–7,45 МГц</b>Ночь и сумерки. Один из самых загруженных участков.</div>
+      <div><b>9,4–9,9 МГц</b>Вечер и раннее утро, переходное время.</div>
+      <div><b>11,6–12,1 МГц</b>День и вечер.</div>
+      <div><b>15,1–15,8 МГц</b>День. Дальние станции лучше всего слышно именно здесь.</div>
+      <div><b>17,5–17,9 МГц</b>Яркий день, дальние трассы.</div>
+    </div>
+    <p>Правило запоминается одной фразой: <span class="hl-info">чем светлее на улице, тем выше по частоте искать.</span> <span class="why">Ночью работают нижние участки, днём — верхние, на рассвете и закате — средние.</span></p>
+    <ul>
+      <li><span class="kv-b">Крутите ручку очень медленно.</span> <span class="why">Станции на КВ узкие, и на быстром прокруте вы проскочите их, не заметив.</span></li>
+      <li><span class="kv-b">Вытяните телескопическую антенну целиком и встаньте к окну.</span> <span class="hl-info">Кусок обычного провода длиной три-пять метров, выброшенный в окно и накинутый на антенну,</span> даёт прибавку больше, чем любая настройка приёмника.</li>
+      <li><span class="kv-b">Держите приёмник подальше от зарядок, ламп и роутеров</span><span class="why">: импульсные блоки питания забивают весь диапазон шумом.</span></li>
+      <li><span class="why">Русскоязычные передачи из-за рубежа обычно идут в фиксированные часы, а не круглосуточно.</span> <span class="kv-b">Найдя станцию, запишите частоту и время</span><span class="why"> — на следующий день она будет там же.</span></li>
+    </ul>`},
+
+  l_scan: {type:'terminal', sev:'info', badge:'Переговоры служб, авиации и моряков',
+    title:'Слушайте авиацию и море — там всё ещё открытый эфир',
+    body:`<div class="rs-rows">
+      <div><b>118–137 МГц</b><p style="margin:0">Авиационный диапазон, модуляция AM. Переговоры экипажей и диспетчеров, открытым текстом. <span class="why">По ним видно, работает ли аэропорт и есть ли ограничения в небе.</span></p></div>
+      <div><b>156–162 МГц</b>Морской диапазон, FM. Канал 16 (156,800 МГц) — аварийный и вызывной, слушают круглосуточно.</div>
+      <div><b>300,200 МГц</b>Речная связь в России: суда и береговые службы. Это 5-й канал — бедствие и вызов; остальные речные каналы — около 300 и 336 МГц. Эти частоты берёт не каждый приёмник: ищите их в описании сканера или SDR.</div>
+      <div><b>162,400–162,550 МГц</b>Аварийное метеовещание NOAA — только США и Канада, круглосуточно и автоматически.</div>
+      <div><b>136–174 МГц</b><p style="margin:0">Служебный диапазон: такси, охрана, коммунальщики, малые предприятия. <span class="why">Часто открыто и часто информативно.</span></p></div>
+    </div>
+    <div class="inline-callout caution"><strong>Полицию и скорую в городах вы, скорее всего, не услышите</strong>
+      <p style="margin:0"><span class="why">Экстренные службы во многих странах перешли на цифровую связь (TETRA, DMR, APCO P25), и часть из них ещё и шифрует переговоры.</span> Обычный сканер поймает на их частотах только шипение — <span class="kv-b">и это не поломка приёмника.</span></p>
+      <p>В сельской местности и у небольших служб аналоговые каналы кое-где остались, но полагаться на это как на источник информации нельзя.</p>
+    </div>
+    <ul>
+      <li>Слушать эфир почти везде разрешено, но <span class="hl-caution">в ряде стран есть отдельные ограничения на прослушивание служебных частот и на пересказ услышанного.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А в России?</span><span class="rst-reveal-body">Слушать можно. Приёмник, в том числе сканер, регистрировать не нужно; списка частот, которые запрещено слушать, нет. Рискованно выкладывать в сеть или пересказывать переговоры полиции, скорой, такси: закон охраняет тайну чужих переговоров (статья 138 УК), и юристы спорят, касается ли это служебного эфира.</span></span></li>
+      <li><span class="kv-b">Слушайте всё сразу через SDR-приёмник</span> — это устройство размером с флешку (самая распространённая модель называется RTL-SDR), которое втыкается в ноутбук и превращает его в приёмник на все диапазоны, перечисленные выше, и дальше — почти до 2 гигагерц. Короткие волны ловит не каждая модель: ищите в описании «HF». Стоит недорого, но <span class="hl-caution">программу и драйверы надо скачать заранее</span><span class="why"> — без интернета они не появятся.</span></li>
+    </ul>`},
+
+  l_ham: {type:'terminal', sev:'info', badge:'Радиолюбителей — они в эфире раньше всех',
+    title:'Проверьте вызывные частоты и аварийные центры активности',
+    body:`<p><span class="why">В крупных катастрофах радиолюбители выходят в эфир раньше, чем разворачиваются штабы, и передают то, чего ещё нет в новостях: где прошла волна, какая дорога перекрыта, куда везут людей.</span> Слушать радиолюбителей можно любым приёмником, который берёт эти частоты.</p>
+    <div class="rs-rows">
+      <div><b>145,500 МГц</b>Вызывная частота на 2 метрах, FM — Европа, Россия, Африка, Ближний Восток. Начинать стоит с неё.</div>
+      <div><b>146,520 МГц</b>То же самое в Северной Америке.</div>
+      <div><b>433,500 МГц</b>Вызывная на 70 сантиметрах, FM.</div>
+      <div><b>3,760 / 7,110 МГц</b>Коротковолновые центры аварийной активности для Европы и Африки. Лучше слышно ночью.</div>
+      <div><b>14,300 МГц</b>Всемирный центр аварийной активности, лучше слышно днём. Такие же центры — 18,160 и 21,360 МГц.</div>
+    </div>
+    <ul>
+      <li>Эти частоты — не точки, а <span class="hl-info">центры: переговоры могут идти в двадцати килогерцах в обе стороны.</span> Пройдите участок целиком, а не только точное значение.</li>
+      <li><span class="why">На коротких волнах голос передают не в FM, а в однополосной модуляции (SSB, на приёмнике режимы USB и LSB).</span> В FM голос на коротких волнах звучит как каша — переключите приёмник в режим USB или LSB, и речь станет разборчивой.</li>
+      <li>Правило простое: выше 10 МГц слушайте в USB, ниже — в LSB.</li>
+      <li>Местные репитеры (ретрансляторы на вышках) дают самую полезную местную картину. <span class="kv-b">Их частоты стоит выписать заранее</span><span class="why"> — искать их в эфире вслепую долго.</span></li>
+    </ul>`},
+
+  /* ===================== 3. СВЯЗАТЬСЯ СО СВОИМИ ===================== */
+  talk: {
+    type:'choice', sev:'action', badge:'Нужно связаться со своими',
+    title:'Договоритесь о канале и времени — это важнее выбора рации',
+    body:`<div class="kv-call"><span class="big">10 метров</span><span class="cap">высоты дают больше, чем 10 ватт мощности</span></div>
+
+    <p>Реальная дальность любой ручной рации выглядит так — и она почти не зависит от того, сколько ватт написано на коробке:</p>
+    <div class="rs-rows">
+      <div><b>0,5–2 км</b><p style="margin:0">Город, из квартиры в квартиру. <span class="why">Железобетон съедает почти весь сигнал.</span></p></div>
+      <div><b>3–6 км</b>Открытое поле или вода, прямая видимость.</div>
+      <div><b>10–20 км</b>С высокой точки вниз: холм, крыша высотки, склон горы.</div>
+      <div><b>30–80 км</b>Через репитер (ретранслятор на вышке) — только у любительских и служебных раций.</div>
+    </div>
+
+    <div class="inline-callout caution"><strong>Договоритесь о трёх вещах, пока связь ещё есть</strong>
+      <p style="margin:0"><span class="why">Рации в руках без общего плана бесполезны: люди крутят разные каналы и не находят друг друга.</span> Запишите на бумаге и раздайте всем:</p>
+      <ul>
+        <li><span class="kv-b">Основной канал и запасной.</span> Каждый выход в эфир начинайте на основном. За две минуты своих там не услышали — все переходят на запасной, а в следующий раз снова начинают с основного. ${CH_PICK}</li>
+        <li><span class="kv-b">Время выхода в эфир.</span> Например, первые пять минут каждого чётного часа. Остальное время рации выключены<span class="why"> — так батарей хватит на недели.</span></li>
+        <li><span class="kv-b">Условное слово «всё плохо».</span> Одна фраза, после которой все идут в заранее оговорённое место и не задают вопросов в эфире.</li>
+      </ul>
+    </div>
+
+    <div class="inline-callout special"><strong>Дети и пожилые: рацию надо упростить заранее</strong>
+      Ребёнку зафиксируйте канал и заклейте переключатель скотчем, чтобы канал не сбился, и выучите с ним одну фразу: его имя, где он и что случилось. Проверьте, что ему хватает силы пальца нажать на кнопку передачи.
+      <p>Пожилому человеку берите модель с крупными кнопками и отдельным колесом громкости, а голосовую активацию (VOX) сразу отключите<span class="why">: она включает передачу от любого шороха и сажает батарею за ночь.</span></p>
+    </div>
+
+    <p class="lead-warn">Что у вас есть или что покупать?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'📻 Туристическая рация PMR, LPD или FRS', next:'t_pmr'},
+      {label:'🚚 Си-Би, 27 МГц — для машины и трассы', next:'t_cb'},
+      {label:'📡 Любительская рация — дальше всех, но нужен позывной', next:'t_ham'},
+      {label:'🛰 Спутниковый мессенджер — связь там, где нет сети', next:'t_sat'},
+      {label:'🛒 Ничего нет — что купить сегодня', next:'t_buy'}
+    ]
+  },
+
+  t_pmr: {type:'terminal', sev:'action', badge:'Туристическая рация PMR, LPD или FRS',
+    title:'Поставьте всем один канал и один код — и проверьте связь заранее',
+    body:`<p><span class="why">Это «рации из супермаркета»: маленькие, с несъёмной антенной, продаются парами.</span> Такие рации разрешены без всякого оформления, но в разных странах диапазоны разные.</p>
+    <div class="rs-rows">
+      <div><b>PMR446</b>446,0–446,2 МГц, 16 каналов, мощность до 0,5 Вт, антенна несъёмная. Разрешено без лицензии в Великобритании и большинстве стран Европы. В России — только 446,0–446,1 МГц: это каналы 1–8.</div>
+      <div><b>LPD433</b>433,075–434,775 МГц, 69 каналов, мощность до 10 мВт. Разрешено без оформления в России; в Европе тот же участок используется маломощными устройствами.</div>
+      <div><b>FRS</b>22 канала около 462 и 467 МГц. Мощность до 2 Вт на каналах 1–7 и 15–22 и до 0,5 Вт на каналах 8–14. США и Канада, лицензия не нужна. В России выходить в эфир на этих частотах нельзя.</div>
+    </div>
+    <p>Что важно на практике:</p>
+    <ul>
+      <li>Совпадать должны <span class="hl-danger">и номер канала, и приватный код.</span> <span class="why">Код (CTCSS, DCS, «субтон») — это цифра рядом с номером канала. Разные коды на одном канале означают, что люди друг друга не слышат, хотя рации исправны.</span></li>
+      <li><span class="kv-b">Проверьте связь заранее и в тех местах, где она реально понадобится:</span> из подвала, из подъезда, между этажами. <span class="why">Проверка «в комнате рядом» не значит ничего.</span></li>
+      <li><span class="kv-b">Берите модель на <span class="hl-info">обычных батарейках AA или AAA,</span></span> а не только на фирменном аккумуляторе<span class="why">: пальчиковые батарейки можно достать где угодно, фирменный блок — нигде.</span></li>
+      <li><span class="why">Правила отличаются по странам.</span> Рация, законная дома, может оказаться незаконной за границей — если везёте с собой, проверьте местные правила заранее.</li>
+      <li>Мощнее эти рации не сделать: и малая мощность, и несъёмная антенна — обязательное условие разрешения. <span class="why">Заявленные «до 10 км» относятся к идеально ровной местности.</span></li>
+      <li>В США есть промежуточный вариант — <span class="hl-info">лицензия GMRS.</span> <span class="why">Экзамена нет, стоит 35 долларов на десять лет и покрывает всю семью, а даёт те же каналы при мощности до 50 Вт, съёмную антенну и доступ к ретрансляторам.</span> За пределами США такого упрощённого варианта нет.</li>
+    </ul>`},
+
+  t_cb: {type:'terminal', sev:'action', badge:'Си-Би, 27 МГц — для машины и трассы',
+    title:'Ставьте антенну на крышу — она решает больше самой рации',
+    body:`<p>Гражданский диапазон 27 МГц: 40 каналов, мощность до 4 Вт, оформления в большинстве стран не требует. <span class="why">Дальше туристических раций, но платой за это идёт большая антенна.</span></p>
+    <p><span class="why">Частоты ниже даны по европейской сетке (у раций 27 МГц несколько «сеток» — таблиц частот, и один и тот же номер канала в разных сетках означает разные частоты).</span> Сверяйтесь по частоте, а не по номеру.</p>
+    <div class="rs-rows">
+      <div><b>Канал 15 AM</b>27,135 МГц. Дорожный канал в России: дальнобойщики и водители с рацией.</div>
+      <div><b>Канал 19</b>27,185 МГц. Дорожный канал в США и части Европы.</div>
+      <div><b>Канал 9</b>27,065 МГц. Аварийный. Разговоры не по делу на нём считаются нарушением.</div>
+    </div>
+    <ul>
+      <li>Дальность по трассе — <span class="hl-info">5–15 км между машинами,</span> в городе меньше. <span class="why">Ночью и при высокой солнечной активности сигнал непредсказуемо уходит на сотни километров.</span></li>
+      <li>Антенна важнее рации. <span class="hl-caution">На крыше — заметно лучше, чем на багажнике или на стекле.</span> <span class="why">Длинная антенна работает лучше короткой: волна на 27 МГц длиной одиннадцать метров.</span></li>
+      <li><span class="kv-b">Настройте антенну по прибору КСВ при установке</span> (КСВ показывает, какая часть мощности уходит в эфир, а какая возвращается обратно в рацию). Плохо настроенная антенна хуже работает, а ещё греет передатчик и выводит его из строя.</li>
+      <li><span class="why">На дорожных каналах говорят в AM.</span> Если рация переключается между AM и FM, для трассы ставьте AM.</li>
+      <li>Носимая рация на 27 МГц почти бессмысленна: коротенькая антенна в руке сводит преимущество диапазона на нет. <span class="why">Этот диапазон — для машины и для стационарной точки.</span></li>
+    </ul>`},
+
+  t_ham: {type:'terminal', sev:'caution', badge:'Любительская рация — дальше всех, но нужен позывной',
+    title:'Получите позывной заранее',
+    body:`<div class="rs-rows">
+      <div><b>144–146 МГц</b>Диапазон 2 метра. С руки на 5 Вт — 5–15 км по прямой видимости, через репитер 30–80 км.</div>
+      <div><b>430–440 МГц</b>Диапазон 70 сантиметров. Лучше проходит внутри зданий и в плотной застройке.</div>
+      <div><b>3–30 МГц</b>Короткие волны. Связь на всю страну и дальше без всякой инфраструктуры, но нужны большая антенна и место для неё.</div>
+    </div>
+    <ul>
+      <li>Позывной получают заранее: экзамен по основам и регистрация. Порядок и сроки различаются по странам, но <span class="hl-caution">во всех странах это делается до аварии, а не во время.</span></li>
+      <li>Главная ценность — репитеры (ретрансляторы на вышках и высотных зданиях). <span class="why">Они поднимают ваш голос на высоту вышки и раздают на десятки километров.</span> <span class="kv-b">Их частоты и тоны доступа выпишите на бумагу.</span></li>
+      <li><span class="why">Дешёвые рации вроде Baofeng покупают именно ради этого.</span> Купить такую рацию и слушать — обычно можно; выходить в эфир без разрешения — нет.</li>
+      <li><span class="why">Короткие волны — единственный вид связи, который работает через полстраны без единой вышки.</span> Короткие волны — это и самый сложный путь: нужны антенна, питание и навык.</li>
+      <li><span class="why">Батарея на 5 ваттах уходит быстро.</span> <span class="kv-b">Возьмите запасной аккумулятор и адаптер под обычные батарейки AA</span><span class="why"> — он стоит копейки и спасает, когда заряжать негде.</span></li>
+    </ul>
+    <p>Чем питать всё это, когда электричества нет, — в статье блока 05.</p>
+    <a class="art-link" href="../block_05_avtonomnaya_zhizn/Электричество.html">Открыть «Электричество»${ARROW}</a>`},
+
+  t_sat: {type:'terminal', sev:'info', badge:'Спутниковый мессенджер — связь там, где нет сети',
+    title:'Берите переписку, а не только кнопку SOS',
+    body:`<ul>
+      <li>Спутниковый мессенджер (Garmin inReach, ZOLEO, SPOT X и подобные) шлёт короткие текстовые сообщения там, где нет сотовой сети, — нужен открытый вид на небо. <span class="kv-b">Где он работает, зависит от модели:</span> спутники inReach и ZOLEO покрывают всю планету, SPOT — не везде. Карту покрытия своей модели проверьте до поездки. Нужна подписка, и оплатить её надо заранее.</li>
+      <li><span class="kv-b">В России проверьте до покупки, сможете ли вы его подключить и оплатить.</span> Garmin в России пишет, что пользоваться inReach здесь сейчас невозможно, а ZOLEO открывает счёт только с картой и адресом из стран своего списка — России в нём нет.</li>
+      <li>Переписка ценнее кнопки SOS.<span class="why"> Она позволяет сообщить характер травмы, число людей, наличие детей и раненых — и получить ответ.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Умеет ли это любой мессенджер?</span><span class="rst-reveal-body">Нет. Простые SPOT Gen3 и Gen4 шлют только SOS и сообщения, заготовленные заранее, и ответов не получают. Для переписки нужен мессенджер с клавиатурой или приложением на телефоне: inReach, ZOLEO, SPOT X.</span></span></li>
+      <li>Спутниковый телефон (Iridium, Thuraya) даёт голос, но стоит заметно дороже и в некоторых странах требует оформления. <span class="kv-b">Покрытие у них разное:</span> у Iridium — вся планета, у Thuraya — Европа, Африка и Азия. Карту для своего маршрута проверьте до покупки.</li>
+      <li>Спутниковый SOS в обычном смартфоне бесплатен два года с первого включения телефона, но доступен <span class="hl-caution">только в части стран и, как правило, только для вызова экстренных служб.</span> Как повседневная связь со своими он не годится.</li>
+      <li>Сообщение уходит не мгновенно: под кронами, в ущелье и в машине оно может не пройти вовсе. Отправляйте с открытого места и дождитесь отметки о доставке.</li>
+    </ul>
+    <div class="inline-callout info"><strong>Это дополнение к рации, а не замена</strong>
+      <p style="margin:0"><span class="why">Мессенджер связывает вас с внешним миром, но не связывает членов группы между собой: каждое сообщение идёт через спутник и стоит денег и времени.</span> Для разговора внутри группы всё равно нужны рации.</p>
+      <p>Разумная связка на выезде: <span class="kv-b">рации для своих и один спутниковый мессенджер на группу для связи наружу.</span></p>
+    </div>`},
+
+  t_buy: {type:'terminal', sev:'info', badge:'Ничего нет — что купить сегодня',
+    title:'Возьмите приёмник, пару раций и запас батареек',
+    body:`<div class="kv-call"><span class="big">3 предмета</span><span class="cap">закрывают почти все бытовые сценарии</span></div>
+    <ul>
+      <li><span class="hl-info">Приёмник AM/FM с ручной динамо-зарядкой.</span> Обязательно с обычными батарейками как вторым питанием<span class="why"> — встроенный аккумулятор через несколько лет хранения умирает.</span> Хорошо, если ловит и короткие волны.</li>
+      <li><span class="hl-info">Пара раций PMR или LPD на батарейках AA.</span> Берите комплект из двух-четырёх штук одного вида: PMR и LPD друг друга не слышат.<span class="why"> В семье рация нужна каждому, кто может уйти один.</span> ${WHY_NOT_FRS}</li>
+      <li><span class="hl-info">Батарейки: щелочные в запас и аккумуляторы с зарядкой от USB.</span> <span class="why">Щелочные хранятся годами, аккумуляторы переживают сотни циклов.</span> Нужны оба вида.</li>
+    </ul>
+    <p>Что стоит добавить, если бюджет позволяет: автомобильная рация Си-Би, если много ездите; спутниковый мессенджер, если ходите в безлюдные места, <span class="kv-b">но в России сначала проверьте, подключится ли он</span>; SDR-приёмник за небольшие деньги, чтобы слушать всё подряд с ноутбука.</p>
+    <div class="inline-callout caution"><strong>Купить мало — надо один раз попробовать</strong>
+      <p style="margin:0"><span class="why">Нераспакованная рация в ящике не работает.</span> <span class="kv-b">Достаньте рации, вставьте батарейки, выйдите с домашними на улицу и разойдитесь на пару кварталов.</span> <span class="why">Полчаса времени, и вы узнаете реальную дальность своей техники, а не написанную на коробке.</span></p>
+      <p>Заодно проверьте приёмник и запишите частоты местных станций на бумажку.</p>
+    </div>
+    <p>Что ещё держать в запасе на такой случай — в статье блока 05.</p>
+    <a class="art-link" href="../block_05_avtonomnaya_zhizn/Запасы.html">Открыть «Запасы»${ARROW}</a>`},
+
+  /* ===================== 4. КАК ПОЛЬЗОВАТЬСЯ ===================== */
+  howto: {
+    type:'terminal', sev:'action', badge:'Рация есть — как ей пользоваться?',
+    title:'Нажмите кнопку, подождите секунду и только потом говорите',
+    body:`<p><span class="why">Это ошибка номер один: человек нажимает и говорит одновременно, а первое слово — обычно самое важное — не уходит в эфир.</span> Рации нужна примерно секунда после нажатия ${ptt('кнопки передачи')}, чтобы включить передатчик.</p>
+    <div class="timeline">
+      <span class="tl-chip"><b>1</b> нажать и держать</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>2</b> считать про себя «раз»</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>3</b> говорить</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>4</b> сказать «приём»</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>5</b> отпустить</span>
+    </div>
+    <p>Держите микрофон в пяти сантиметрах от губ и говорите ровно, чуть медленнее обычного. <span class="why">Крик в упор превращается в неразборчивый хрип, а шёпот тонет в шуме.</span></p>
+
+    <div class="inline-callout caution"><strong>Пока вы держите кнопку — вы глухи</strong>
+      <p style="margin:0">Обычная рация не может передавать и принимать одновременно. <span class="why">Всё, что вам говорят в этот момент, пропадает бесследно.</span></p>
+      <p>Отсюда два правила, которые в беде решают всё: <span class="kv-b">говорите коротко и после каждой фразы отпускайте кнопку и слушайте.</span> <span class="why">Двое, зажавшие кнопки одновременно, не услышат друг друга никогда — и оба будут уверены, что связь есть.</span></p>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Что настроить до первого выхода в эфир</summary>
+      <div class="callout-body">
+      <ul>
+        <li>Поставьте <span class="kv-b">один и тот же номер канала у всех.</span> Больший номер не значит «дальше»: номера идут просто по порядку частот.</li>
+        <li>Сверьте приватный код (CTCSS, DCS, «субтон» — цифра рядом с номером канала). Разные коды на одном канале означают, что люди друг друга не слышат при исправных рациях.</li>
+        <li>Выставьте шумоподавитель (SQL, «шумодав») в минимальное значение, при котором шипение уже пропало. Выкрутите сильнее — отрежете слабые далёкие сигналы вместе с шумом.</li>
+        <li>Отключите голосовую активацию (VOX). Она включает передачу от любого шороха, сажает батарею и выдаёт вас в эфир, когда вы этого не хотите.</li>
+        <li>Проверьте связь заранее в тех местах, где она понадобится: подвал, лестница, соседний квартал.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Как говорить, чтобы поняли с первого раза</summary>
+      <div class="callout-body">
+      <ul>
+        <li>Стройте фразу коротко: одна мысль — одна передача. Длинный монолог разваливается на помехах, и переспрашивать придётся всё целиком.</li>
+        <li>Заканчивайте фразу словом <span class="kv-b">«приём»</span> — это значит «я закончил, отвечайте». Слова «конец связи» означают «разговор окончен, ответа не жду».</li>
+        <li>Цифры произносите по одной: не «двадцать три», а «два, три». Так их не перепутают с другими.</li>
+        <li>Трудное слово или имя передавайте по буквам, называя на каждую букву слово: «Анна, Николай, Дмитрий, Роман, Елена, Йот» вместо «Андрей».</li>
+        <li>Услышали и поняли — скажите «принял» и повторите ключевое: место, время, число. Молчание в ответ читается как «связи нет».</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Ошибки, из-за которых связи нет при исправной рации</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Передача без антенны сжигает передатчик.</span> С отвинченной или сломанной антенной рация выходит из строя за несколько нажатий.</li>
+        <li>Рука, обхватившая антенну, глушит сигнал. Держите рацию за корпус, антенна должна стоять вертикально и свободно.</li>
+        <li>«Приватный код» не даёт приватности — он глушит чужих только в вашем динамике. Вас слышит любой, у кого стоит код 0.</li>
+        <li>Больше ватт не значит дальше. Подъём на десять метров даёт больше, чем удвоение мощности.</li>
+        <li>Рация на поясе под курткой и рация в кармане работают заметно хуже рации в поднятой руке. Тело поглощает сигнал.</li>
+        <li>Два человека, нажавшие кнопку одновременно, глушат друг друга. Отсюда правило очереди: сказал — отпустил — послушал.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Как растянуть батарею на дни, а не на часы</summary>
+      <div class="callout-body">
+      <ul>
+        <li>Договоритесь о расписании, например: <span class="kv-b">выход в эфир в первые пять минут каждого чётного часа,</span> остальное время рации выключены. Так комплект батареек живёт неделями.</li>
+        <li>Приём тратит куда меньше передачи: минута разговора съедает примерно столько же, сколько десять-двадцать минут прослушивания. Меньше говорите — дольше живёте в эфире.</li>
+        <li>Снизьте мощность до минимальной, при которой связь ещё держится. На ближней дистанции полная мощность просто сжигает заряд.</li>
+        <li>Держите рацию в тепле. На морозе батарея отдаёт заметно меньше; носите рацию под верхней одеждой и вынимайте только на время сеанса.</li>
+        <li>При долгом хранении вынимайте батарейки из рации: потёкший электролит разъедает контакты и убивает исправную технику.</li>
+      </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Что делать, если вас не слышат</summary>
+      <div class="callout-body">
+      <ul>
+        <li>Поднимитесь выше — на верхний этаж, на крышу, холм или к окну, если там ${HIGH_RISK} Подъём помогает больше, чем всё остальное, вместе взятое.</li>
+        <li>Выйдите из-за угла здания, из низины, из-под линии электропередачи. Прямая видимость важнее расстояния.</li>
+        <li>Снимите приватный код (поставьте 0 или OFF) — возможно, вам отвечают, а вы этого не слышите. ${CODE_HOW}</li>
+        <li>Смените канал: соседний может быть свободен от помех. Заранее оговорённый запасной канал нужен именно для этого.</li>
+        <li>Говорите короче и повторяйте одно и то же слово в слово. Одинаковый текст собирается из обрывков, разный — нет.</li>
+        <li>Ничего не помогло — попробуйте в другое время. Проходимость эфира меняется в течение суток, особенно на коротких волнах.</li>
+      </ul>
+      </div>
+    </details>`},
+
+  /* ===================== 5. ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Соберите приёмник, пару раций и бумажный план',
+    body:`<div class="kv-call"><span class="big">3 предмета</span><span class="cap">и один лист бумаги закрывают почти всё</span></div>
+    <div class="inline-callout info"><strong>Что собрать</strong>
+      <ul>
+        <li><span class="kv-b">Приёмник AM/FM (лучше и с короткими волнами) с ручной динамо-зарядкой</span> и обязательно с обычными батарейками как вторым питанием.</li>
+        <li><span class="kv-b">Пара раций PMR или LPD на батарейках AA</span> — по одной каждому, кто может оказаться отдельно от остальных. ${WHY_NOT_FRS}</li>
+        <li><span class="kv-b">Запас батареек: щелочные плюс аккумуляторы с зарядкой от USB.</span> <span class="why">Нужны оба вида, они решают разные задачи.</span></li>
+        <li><span class="kv-b">Лист бумаги с частотами и планом,</span> приклеенный прямо к приёмнику. <span class="why">Он не разряжается и не требует, чтобы вы что-то вспомнили в панике.</span></li>
+      </ul>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Приёмник: что проверить прямо в магазине</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Два независимых питания: <span class="kv-b">обычные батарейки плюс динамо или солнечная панель.</span> Модель только со встроенным аккумулятором через несколько лет хранения окажется мёртвой.</li>
+          <li>Наличие коротких волн (SW). Без них вы услышите только то, что вещают рядом.</li>
+          <li>Плавная настройка и нормальная шкала. По грубой шкале узкую станцию на коротких волнах не поймать.</li>
+          <li>Разъём для наушников: экономит батарею и позволяет слушать, не привлекая внимания.</li>
+          <li>Функция «пауэрбанк» приятна, но не должна быть главным критерием: приёмник, отдавший заряд телефону, замолчит сам.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Рации: сколько брать и на каких батарейках</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Считайте по людям, а не по парам: рация нужна каждому, кто может оказаться отдельно, плюс одна запасная.</li>
+          <li>Питание — <span class="kv-b">обычные батарейки AA или AAA</span> либо аккумулятор с адаптером под них. Фирменный блок без розетки — просто груз.</li>
+          <li>Все рации в группе должны быть одного диапазона. Рация PMR и рация LPD друг друга не услышат, как бы вы ни настраивали каналы.</li>
+          <li>Клипса на пояс, шнурок на руку и гарнитура — мелочи, но именно без них рацию теряют и роняют.</li>
+          <li>Влагозащита нужна, если впереди лес, вода или дождь. В городе можно обойтись пакетом.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Радиоплан семьи: что записать на бумаге</summary>
+      <div class="callout-body">
+        <p>Один лист, распечатанный в нескольких копиях: по копии каждому в карман и по копии к каждой рации и к приёмнику.</p>
+        <ul>
+          <li><span class="kv-b">Основной канал и код.</span> Крупно, первой строкой. ${CH_PICK}</li>
+          <li><span class="kv-b">Запасной канал и код.</span> Каждый выход в эфир — сначала на основном. За две минуты своих не услышали — переходят все, а в следующий раз снова начинают с основного.</li>
+          <li><span class="kv-b">Расписание.</span> Например: первые пять минут каждого чётного часа.</li>
+          <li><span class="kv-b">Условное слово «всё плохо»</span> и что все делают после него.</li>
+          <li><span class="kv-b">Две точки сбора:</span> рядом с домом и за городом.</li>
+        <li><span class="kv-b">Кто забирает животных.</span> Назначьте его заранее и впишите имя в план — в эфире выяснять это будет некогда, а вернуться за питомцем потом почти никогда не выходит.</li>
+          <li><span class="kv-b">Частоты местных радиостанций</span> и два-три номера телефонов, записанных от руки.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Питание: батарейки, аккумуляторы, динамо, солнце</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Щелочные батарейки хранятся годами и годятся для долгого запаса. Аккумуляторы выдерживают сотни зарядов и годятся для повседневной работы. Держите оба вида.</li>
+          <li>Храните батарейки <span class="kv-b">отдельно от техники, в прохладном сухом месте.</span> Потёкший элемент разъедает контакты и убивает исправную рацию.</li>
+          <li>Раз в год проверяйте срок годности и меняйте старые: разряженный запас хуже, чем его отсутствие, потому что на него рассчитывают.</li>
+          <li>Динамо-ручка спасает на короткое прослушивание, но питать ею рацию на передачу бесполезно — крутить придётся часами.</li>
+          <li>Солнечная панель работает медленно и только в ясный день. Это дополнение к батарейкам, а не замена им.</li>
+        </ul>
+        <p>Как организовать электричество в доме без сети — в статье блока 05.</p>
+        <a class="art-link" href="../block_05_avtonomnaya_zhizn/Электричество.html">Открыть «Электричество»${ARROW}</a>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Что проверять раз в полгода, чтобы техника не подвела</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Вставьте свежие батарейки и включите каждую рацию и приёмник. Работает — верните на место, вынув батарейки.</li>
+          <li>Проверьте связь на реальной дистанции: разойдитесь на пару кварталов, попробуйте из подвала и с верхнего этажа.</li>
+          <li>Обновите бумажный план: частоты станций и телефоны меняются.</li>
+          <li>Осмотрите антенны и контакты: зелёный налёт или трещины — повод заменить деталь сейчас, а не потом.</li>
+          <li>Проверьте, что все домашние помнят канал и расписание. План, который знает один человек, не работает.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Если хотите идти дальше: позывной и любительская лицензия</summary>
+      <div class="callout-body">
+        <p>Любительский позывной открывает диапазоны, на которых связь идёт на десятки и сотни километров, доступ к репитерам (ретрансляторам на вышках) и к организованным аварийным сетям.</p>
+        <ul>
+          <li>Нужен экзамен по основам и регистрация. Порядок различается по странам, но делается это <span class="kv-b">заранее — в аварии позывной не выдадут.</span></li>
+          <li>Вместе с позывным приходит главное, чего не купишь: навык. Человек, который год работал в эфире, в аварии действует, а не разбирается с настройками.</li>
+          <li>Местный радиоклуб полезнее любого руководства: там знают частоты репитеров, местные сети и реальную проходимость в вашем районе.</li>
+        </ul>
+      </div>
+    </details>`}
+};
+
+/* Подписи для шкалы слева. Пункты аккордеон-списков сюда не входят намеренно:
+   аккордеон разворачивается внутри карточки и в историю шагов не попадает (Г-8). */
+const RAIL_LABELS = {
+  start:'Что нужно',
+  sos:'Позвать помощь',
+  listen:'Что происходит',
+  talk:'Связь со своими',
+  howto:'Как пользоваться',
+  prep:'Подготовка'
+};
+
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). Маршрут в этой статье называется trail, а не history:
+   имя history перекрывает window.history (N-25). Список опор возврата назван по той же схеме. */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Селектор без .step-call > .tx: элемента нет. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   T-44: у MediaQueryList метод addEventListener есть только с Safari 14 — старым айфонам нужен addListener,
+   иначе скрипт падает до первой отрисовки и карточка остаётся пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и раскрывашка в строке
+   (.rst-reveal) касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    /* Раскрывашка в строке внутри раскрытого пункта аккордеон-списка меняет его высоту в любом режиме:
+       без пересчёта на ПК раскрытый текст обрезался бы (перекрёстная проверка, 02.11.2026). */
+    const rv0 = e.target.closest('.rst-reveal');
+    if(rv0 && panel.contains(rv0)){
+      const it0 = rv0.closest('.acc-item.open');
+      if(it0) refreshAccordionHeight(it0);
+    }
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    const rv = e.target.closest('.rst-reveal');
+    if(rv){
+      const it = rv.closest('.acc-item.open');
+      if(it) refreshAccordionHeight(it);
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с, и читатель это время смотрит на текст прежней. Помощник гасит smooth инлайновым
+   стилем на время одного прыжка и возвращает как было. Строка void root.offsetHeight обязательна:
+   без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior, и на широком экране прыжок остаётся
+   полётом. Имя 'instant' не годится — браузер, который его не знает, молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Только среди ВИДИМЫХ
+   элементов. Пункт аккордеон-списка опорой не бывает: он раскрывает карточку на месте,
+   а не уводит на неё, — возврата с такого пункта не существует.
+   Случая нет: .io-btn[data-open] и .card-link[data-card] — слотов N-28 и переходов из
+   текста в карточки этой статьи нет вовсе, копия правила без адресата не вставляется. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница встаёт к той опоре, по которой читатель ушёл,
+   примерно на треть экрана сверху, но не выше верха карточки. Заголовок и красный блок он
+   читал минуту назад, а вернулся за своим прошлым выбором и соседними вариантами (T-31). */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка службы, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом.
+   Кнопка службы идёт по отдельному полю tel:true, а не по call:true: развилка sos сама
+   терминальной не является, но номер её детей на телефоне погашен по Г-16, и без tel читатель
+   остался бы без цифры (запись по «Массовому отключению электричества»). */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА. Поиск на главной ведёт на «…/Статья.html#узел»
+   и статья открывается сразу на нужной карточке. Неизвестный или пустой якорь
+   молча даёт старт — сломанная ссылка не оставляет читателя с пустым экраном.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = trail.map(() => null);
+
+/* scroll:true — переход по нажатию: страница ставится к верху новой карточки, иначе на телефоне
+   она открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = trail.map(() => null);
+  render(true);
+});
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    /* У карточек, открытых глубокой ссылкой (#s_ham и т. п.), своей подписи в RAIL_LABELS нет:
+       на шкале встаёт их бейдж, а не служебное имя узла. */
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || STEPS[id].badge || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Аккордеон-список — глобальный N-19 (.acc-*). Разметка собирается здесь,
+   обработчики вешаются в renderPanel: движок заменяет panel.innerHTML при каждом
+   переходе, поэтому одноразовая привязка к готовому DOM тут не работает. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:112">Позвонить 112${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется, поэтому прыжок повторяется по transitionend: одиночный
+       вызов недоезжает — цели прокрутки на этот момент ещё не существует. На широком экране
+       не двигается ничего: раскрытие на месте экран не меняет. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Через него вставлена плашка источников на стартовом экране. */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:112">Позвонить 112${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

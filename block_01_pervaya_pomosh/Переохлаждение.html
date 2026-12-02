@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Переохлаждение — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Статья пересобрана 11.09.2026 по регламенту, выдана 13.09.2026, правки владельца внесены 13.09.2026.
+     Слой для телефона (N-37, N-38, N-39) поставлен 13.09.2026 отдельной сессией по инструкции по слою;
+     родными в нём сразу T-24 (порядок кнопок панели и запрос ≤370 px), T-28 (метка на месте хвоста),
+     T-32 (поле метки не гасится соседним правилом) и T-38 (нажимается вся свёрнутая плашка).
+     T-30 и T-31 лежали в движке с прошлой сессии и не переписывались.
+     Всё ниже — локально, общий style.css не тронут.
+     Правка после проверки 01.10.2026 (замечание владельца, 35 пунктов): кнопка подготовки — внизу старта,
+     большие кнопки «Позвонить 103» сняты, текст по пунктам; дерево и узлы прежние.
+     Правка после перекрёстной проверки 27.10.2026 (решения владельца): списки действий открыты и на телефоне
+     (fold-m остался у справки «Как понять…» и плашки источников), callout-light снят со всех рамок
+     («перебор белого»), кнопка .art-link снята вместе с её CSS, ссылка на «Остановку сердца» — словами;
+     дерево и узлы прежние.
+     Правка после второй перекрёстной проверки 12.11.2026 (решения владельца): антибиотик при больных почках
+     (ABX_PNEU, ABX_GANG), детская доза по виду суспензии (ABX_GANG), питьё по моче с рвотой, поносом и жаром
+     (KIDNEY_NOMED), маленькие грелки не на голую кожу, «Больница ближе 2 часов» со справкой о тёплой воде,
+     врач при любом обморожении; плашка источников. Дерево, узлы и CSS прежние. */
+
+  /* N-23 — кнопка-подготовка (Г-12, Г-13, Д-16). В общем style.css элемента пока нет — задача T-8.
+     Класс ставится парой, class="opt-btn prep-btn": бордюр, шрифт и флекс наследуются от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Г-15 · нажимаемый номер службы. Готовая формулировка T-11 из «Вёрстки»: два правила на
+     атрибут, без имени элемента. Цвет НЕ задаётся — цифра берёт цвет соседнего текста
+     (красного блока, полосы срочности, подвала), нажимаемость показывает подчёркивание. */
+  .emergency-strip a, footer.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel a[href^="tel:"]:not(.btn-call){color:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:3px;}
+
+  /* Абзацы внутри сносок: несколько мыслей подряд без отступа читаются одной простынёй. */
+  .panel .body .inline-callout > p{margin:0 0 9px;}
+  .panel .body .inline-callout > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .callout-body > p{margin:0 0 9px;}
+  .panel .body .inline-callout .callout-body > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout > ul{margin-top:9px;}
+  .panel .body .callout-body > p + ul{margin-top:10px;}
+  /* Е-2 · воздух после плитки и перед следующим блоком */
+  .panel .body .kv-call{margin-bottom:16px;}
+
+  /* N-21 · .inline-callout.danger — красная рамка БЕЗ заливки (Д-3; задача T-1).
+     Редакция «Растяжения»: прямой потомок. Плюс цвет заголовка свёрнутого входа N-34 и подблока. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger > strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion > summary::before{color:var(--danger);}
+  .panel .body .inline-callout.danger details.subfold > summary{color:var(--danger);}
+
+  /* N-22 · .subfold — подблок внутри цветной сноски (Д-10) с наводящими знаками Д-13.
+     Редакция «Инфаркта», 16 правил, переносится ЦЕЛИКОМ: потеря знаков не ловится ни одной проверкой. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);
+  }
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;
+  }
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body details.subfold > .subfold-body > ul{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{content:"Подробнее";margin-left:9px;color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* Раскрывашка в строке, нейтральная редакция Д-31 + Д-34 (подсветка триггера ярче тела: .34 против .09).
+     Имя .rst-reveal взято из «Растяжения» намеренно — новый префикс не заводится (T-7). */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* N-24 · срочный выход (Ж-2), редакция «Спазма»: кнопка во всю ширину с красной рамкой, без заливки (Д-3).
+     Капс-подпись .ue-cap и строка .ue-lead по оговорке Ж-2 («Спазм», 07.09.2026) не ставятся:
+     срочна одна ветка, а не тема целиком, и «счёт идёт на секунды» противоречил бы минуте на проверку
+     дыхания. Правила .ue-cap / .ue-lead не восстанавливать. */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  /* 01.10.2026 · старт (замечание владельца). Кнопка подготовки ушла вниз карточки (Г-12, дополнение
+     30.09.2026). Заголовок «Если ситуация критическая:» подтянут к своей кнопке «Не отвечает…»: у срочного
+     выхода, первого в теле, верхнего поля нет — от заголовка столько же, сколько до первого блока любого
+     экрана. Подпись «Насколько сильно замёрз?» стоит ближе к своим кнопкам (T-19, решение владельца
+     29.09.2026): 24 px сверху, 10 до кнопок. .panel — flex, нижнее поле подписи и верхнее поле .options
+     складываются: 24 − 14 = 10 на ПК, 14 − 4 = 10 на телефоне (медиаблок ниже). */
+  .panel .body > .urgent-exit:first-child{margin-top:0;}
+  .panel .body .urgent-exit + .lead-warn{margin-top:24px;}
+  .panel .body > p.lead-warn:last-child{margin-bottom:-14px;}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+
+  /* N-34 · аккордеон-вход в карточку nohelp (.acc-host / .acc-card). Сброс типографики обязателен:
+     у .inline-callout она своя, 13.5px и --ink-soft, и без сброса подставленная карточка мельчает. */
+  .panel .body details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > .body > :last-child{margin-bottom:0;}
+  /* T-40 · правила цветного аккордеона написаны потомком и протекают во вложенный details.expand
+     внутри подставленной карточки: заголовок уходит в моно-капс, стрелка — в угол и стоит повёрнутой.
+     Сброс только для .expand: у .subfold свои правила сильнее протекающих. */
+  .panel .body .acc-card details.expand > summary{
+    font-family:inherit;text-transform:none;letter-spacing:normal;display:flex;align-items:center;gap:8px;
+    padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ink);position:static;}
+  .panel .body .acc-card details.expand > summary::before{position:static;flex:none;color:var(--accent);font-size:11px;transform:none;}
+  .panel .body .acc-card details.expand[open] > summary::before{transform:rotate(90deg);}
+  /* Е-2 · вход N-34 стоит последним, под ним панель действий или плашка источников.
+     Правило .panel .body details.acc-host + .src-box снято вместе с постановкой слоя: плашка
+     переехала внутрь details.src-fold, соседом входа стал сам details, и отступ 24 px ему
+     задаёт собственное правило .src-fold ниже — тем же числом, вид на широком экране прежний. */
+
+  /* T-17 · Д-31: ссылка на другую карточку и на другую статью — сплошная линия и стрелка ↗,
+     text-decoration:none гасит пунктир из общего файла; :not(.art-link) — кнопка-таблетка линии не получает.
+     Плашка источников под правило не попадает по [target]. Селектор от .panel — достаёт до afterOptions. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* T-13 · у .options в общем файле есть margin-top и нет margin-bottom: первый блок из afterOptions
+     (перенос по Ж-1) вставал бы вплотную к последней кнопке. Карточка с вариантами в статье одна. */
+  .panel .options{margin-bottom:24px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     ====================================================================== */
+
+  /* N-24 из раздела 7 инструкции сюда НЕ копируется: свой .urgent-exit в статье уже есть
+     (выше по файлу), и он сознательно стоит без .ue-cap и .ue-lead по оговорке Ж-2 —
+     восстанавливать их нельзя. Правила .panel .options .io-slot тоже не заводятся:
+     слотов N-28 в статье нет, а копия правила без адресата не вставляется. */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p). Пункт со спрятанным хвостом
+     помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято в общем файле — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. Хвост метки из правила исключён
+     (T-32): метку движок ставит сразу ЗА хвостом, и без :not(.why-mark) это правило
+     гасило бы её собственное левое поле — буфер в 3 px исчезал у всех меток сразу. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. Карточке подготовки
+     он не ставится: там по Д-8 всё свёрнуто на ОБОИХ экранах, и open на широком читался
+     бы как дефект. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Номер в панели тот же, что в статье, — 103. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body > p.lead-warn:last-child{margin-bottom:-4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 · у свёрнутой цветной плашки нажималась только строка заголовка: отступы стоят
+       на самом блоке, а не на summary, и сверху и снизу оставались мёртвые полосы. Отступы
+       переезжают на summary, открытому блоку нижний возвращается — высота не меняется.
+       Стрелка ▸ стоит absolute от верха summary, поэтому её верх сдвигается на ту же
+       величину, иначе на телефоне она уезжает над своей строкой. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    /* то же для плашки источников: её мёртвая полоса — собственный padding-top над заголовком */
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель с «Назад» и номером службы переливалась за правый край (T-24).
+     Канон с 16.09.2026 («Пандемия»): поля панели 8 px и узкие поля у кнопок «Назад» и номера. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Перестал отвечать, дышит редко или не дышит — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Переиспользуемые блоки над STEPS (В-12): один источник текста, копий в карточках нет. */
+
+/* Большой кнопки «Позвонить 103» в теле карточек нет — решение владельца 01.10.2026 (как в «Судорогах»,
+   30.09.2026): на ПК звонят по цифре 103 в тексте, на телефоне — ещё кнопкой нижней панели. */
+
+/* N-34 · вход в узел nohelp. Стоит везде, где сценарий «врача нет» встречается (Д-11), текст живёт в одном узле. */
+const NOHELP_ENTRY = `<details class="inline-callout danger accordion acc-host"><summary>Врача и скорой не будет — что это меняет?</summary><div class="acc-card" data-pane="nohelp"></div></details>`;
+
+/* Укутывание — общий список для «Дрожь прекратилась» и «Не отвечает» (Д-33: список действий обрамлён, открыт).
+   Функция с параметрами, а не константа (В-12): в двух карточках содержательно расходятся ровно две вещи —
+   заголовок (когда укутывать; при нажатиях это делается параллельно) и пункт про грелки (грудь занята
+   нажатиями, класть на неё нечего). Копии списка не заводятся, разойтись остальным пунктам негде. */
+const HEAT_PLAIN = `<li><span class="kv-b">Грелки — на грудь, подмышки и спину, через слой ткани.</span> <span class="hl-caution">Большие грелки — не на руки и ноги.</span> Маленькие грелки для рук тело не согреют — ими закройте кисти и стопы от обморожения. Кладите их поверх перчаток или носков, не на голую кожу и не под тесную обувь. Каждые 20–30 минут смотрите на кожу под грелкой: покраснела — уберите<span class="why">: замёрзшая кожа обжигается легко и незаметно.</span></li>`;
+const HEAT_CPR = `<li><span class="kv-b">Дышит — грелки на грудь, подмышки и спину, через слой ткани.</span> Идут нажатия — грудь свободна: грелки в подмышки и на шею.</li>
+        <li><span class="kv-b">Кисти и стопы закройте маленькими грелками для рук</span><span class="why">: тело они не согреют, но от обморожения защитят.</span> Кладите их поверх перчаток или носков, не на голую кожу и не под тесную обувь. Каждые 20–30 минут смотрите на кожу под грелкой: покраснела — уберите<span class="why">: замёрзшая кожа обжигается легко и незаметно.</span></li>`;
+/* 27.10.2026: третий параметр cpr — при нажатиях грудь остаётся открытой (решение владельца). */
+const WRAP = (summary, heat, cpr) => `<details class="inline-callout info accordion" open><summary>${summary}</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Подстелите под него</span> коврик, куртки, ветки, картон — что угодно между телом и землёй<span class="why">: в землю и в пол тепло уходит быстрее всего.</span></li>
+        <li><span class="kv-b">Заверните целиком, с головой и шеей,</span> открытым оставьте только лицо${cpr ? ', а пока идут нажатия — и грудь' : ''}. Спальник застегните, а не набрасывайте сверху.</li>
+        <li><span class="kv-b">Поверх одеял — что-то непродуваемое:</span> плёнка, тент, спасательное одеяло, мусорные мешки с дыркой для лица. <span class="why">Ветер уносит тепло сквозь любое одеяло, а мокрое одеяло не греет вовсе.</span></li>
+        ${heat}
+      </ul></div></details>`;
+
+/* 27.10.2026 · одна редакция запретов ибупрофена на две карточки (frostbite и nohelp), слово в слово. */
+const RV = (t, b) => `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${t}</span><span class="rst-reveal-body">&#8203;${b}</span></span>`;
+const IBU_NO = `<li><span class="kv-b">Ибупрофен не давайте, если есть хоть что-то из этого:</span> беременность; язва желудка; болезнь почек; аллергия на ибупрофен или другие обезболивающие; мочи мало или она тёмная; человек пьёт ${RV('таблетки, разжижающие кровь.', 'Варфарин, «Ксарелто», «Эликвис», «Прадакса», клопидогрел или аспирин каждый день — их пьют от тромбов, после инфаркта или инсульта. Вместе с ибупрофеном они могут вызвать кровотечение в желудке.')} ${RV('Почему?', 'Ибупрофен может открыть кровотечение из язвы. Больным почкам и почкам, которым не хватает воды, он урезает приток крови и может их добить. У беременной он может навредить ребёнку.')}</li>
+<li><span class="kv-b">Есть хоть что-то из этого — дайте от боли парацетамол:</span> взрослому 500 мг не чаще раза в 4 часа или 1000 мг не чаще раза в 6 часов, не больше 3000 мг в сутки; ребёнку — по весу из инструкции.</li>`;
+/* 27.10.2026 · если врача нет совсем — решения владельца: схема антибиотика и почки без врача.
+   Меняет решение «Аптечки» 25.09.2026 («схемы не будет»): «Аптечку» привести в её чате. */
+const NOMED_Q = 'Врача нет совсем и не найти — что тогда?'; /* у трёх справок свои вопросы, чтобы две в одной раскрывашке не путались */
+const ABX_PNEU = RV('Врача нет совсем и не найти — какой антибиотик?', `<span class="hl-danger">Антибиотик без врача — крайняя мера:</span> не тот антибиотик или выпитый неправильно не поможет, а аллергия на него может дойти до анафилактического шока.<br>Взрослому — амоксициллин («Амоксициллин», «Флемоксин Солютаб») по 1 г 3 раза в день. Подойдёт и амоксициллин с клавулановой кислотой («Амоксиклав», «Аугментин») по 875/125 мг 2 раза в день.<br>Почки не справляются — мочи мало и за сутки не прибавилось, а ноги или лицо отекли, — взрослому давайте меньше: по 500 мг 2 раза в день (амоксициллин 500 мг или одна таблетка «Амоксиклава» 500/125 — не две по 250/125), а не 1 г и не 875/125. Мочи нет совсем — по 500 мг 1 раз в сутки. Больные почки выводят антибиотик медленно, и обычная доза копится.<br>Ребёнку — амоксициллин по весу: 45 мг на килограмм 2 раза в день, не больше 2 г за раз.<br>Аллергия на пенициллин или амоксициллин — взрослому доксициклин по 100 мг 2 раза в день. С такой аллергией беременной и ребёнку без врача не давайте ничего.<br>Взрослому — не меньше 5 дней; если к этому сроку температура ещё есть — пока её не будет 2 суток подряд. Ребёнку — 10 дней.<br>Сыпь, отёк лица или стало трудно дышать — больше не давайте антибиотик и откройте <a href="Анафилактический_шок.html">«Анафилактический шок»</a>.`);
+const ABX_GANG = RV(NOMED_Q, `<span class="hl-danger">Без хирурга шанс мал: таблетки могут не остановить заражение крови. Всё равно начинайте сразу.</span><br>Взрослому — амоксициллин с клавулановой кислотой («Амоксиклав», «Аугментин») по 875/125 мг 2 раза в день. Беременной — то же.<br>Почки не справляются — мочи мало и за сутки не прибавилось, а ноги или лицо отекли, — взрослому давайте меньше: по одной таблетке 500/125 мг (не две по 250/125) 2 раза в день, а не 875/125. Мочи нет совсем — по одной таблетке 500/125 мг 1 раз в сутки. Больные почки выводят антибиотик медленно, и обычная доза копится.<br>Ребёнку легче 40 кг — суспензия; дозу считайте по первому числу на флаконе. 400 мг + 57 мг или 200 мг + 28,5 мг в 5 мл — по 22,5 мг на килограмм 2 раза в день. 125 мг + 31,25 мг или 250 мг + 62,5 мг в 5 мл — по 13 мг на килограмм 3 раза в день.<br>Ребёнку легче 40 кг (примерно до 12 лет) таблетки не давайте — только суспензию: дозу по весу таблетками не набрать, а в таблетках 250/125 мг ещё и слишком много клавулановой кислоты, от неё бывает сильный понос. Ребёнку от 40 кг — как взрослому: 875/125 мг 2 раза в день.<br>Аллергия на пенициллин или амоксициллин — взрослому клиндамицин («Далацин») по 300 мг 4 раза в день; беременной и ребёнку с такой аллергией без врача не давайте ничего.<br>Давайте, пока не спадут краснота и температура, и не меньше 7 дней. Мёртвое по-прежнему не отрезайте.<br>Сыпь, отёк лица или стало трудно дышать — больше не давайте антибиотик и откройте <a href="Анафилактический_шок.html">«Анафилактический шок»</a>.`);
+const KIDNEY_NOMED = RV('Врача нет совсем и не найти — как помочь почкам?', `Почки нередко восстанавливаются сами за несколько недель; задача — продержаться.<br>Сколько пить, считайте по моче. Собирайте всю мочу за сутки в банку и отмеряйте, сколько вышло. На следующие сутки дайте выпить столько же и ещё 2 стакана (500 мл), а при температуре 38 °C и выше — столько же и ещё 4 стакана (1 л). Была рвота или понос — по возможности собирайте и их в посуду и отмеряйте так же: добавьте столько воды, сколько вышло с ними. Собрать не удалось — добавляйте воду только по жажде, глотками. Сверх этого не давайте: то, что почки не выведут, уйдёт в отёки и в лёгкие.<br>Мочи с каждым днём больше — почки восстанавливаются, питьё прибавляйте вслед за мочой. Мочи всё меньше или нет совсем — почки не восстанавливаются, и это опаснее всего: продолжайте искать помощь где угодно.<br>Еду не солите. Не давайте бананов, картошки, апельсинов, помидоров, сухофруктов: в них много калия, а больные почки его не выводят.<br>От боли и температуры — только парацетамол, не больше 3000 мг в сутки. Ибупрофен и аспирин не давайте.<br>Одышка — посадите полусидя.<br><span class="hl-danger">Перебои в сердце, сильная слабость в руках и ногах или онемение — это может быть лишний калий, он может остановить сердце:</span> дома его не убрать — продолжайте искать помощь где угодно.`);
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'caution', badge:'Переохлаждение',
+    title:'Если ситуация критическая:',
+    body:`<div class="urgent-exit">
+        <button class="opt-btn" data-next="unresp">Не отвечает, еле дышит или не дышит${ARROW}</button>
+      </div>
+
+      <p class="lead-warn">Насколько сильно замёрз?</p>`,
+    options:[
+      {label:'Дрожит, замёрз, но отвечает и соображает', next:'mild'},
+      {label:'Дрожь прекратилась или он путается, вялый, речь невнятная', next:'severe'},
+      {label:'Побелели и онемели пальцы, нос, уши, щёки', next:'frostbite'},
+      {label:'Замёрзла собака или кошка', next:'pet'}
+    ],
+    afterOptions:`<div class="inline-callout caution"><strong>Как понять, насколько всё плохо</strong>
+        <p><span class="kv-b">Дрожит, отвечает и соображает — организм ещё греется сам.</span> <span class="why">Такой человек переодевается и идёт сам.</span></p>
+        <p><span class="kv-b">Дрожь прекратилась, хотя он ещё на холоде, или есть хоть что-то из этого: путает слова, спотыкается, засыпает, отказывается от помощи, — это тяжёлое переохлаждение,</span> даже если он уверяет, что всё нормально. <span class="why">Дрожь ушла не потому, что он согрелся, а потому, что тело больше не может греть себя само.</span></p>
+        <p><span class="kv-b">Сомневаетесь — считайте, что переохлаждение тяжёлое:</span> <span class="why">лишняя осторожность ничего не стоит, а ошибка в другую сторону может стоить жизни.</span></p>
+        <p><span class="kv-b">Младенец (до 1 года) не дрожит вообще</span> — он вялый, кожа холодная и ярко-красная: звоните <a href="tel:103">103</a>. ${RV('Красная — это точно?', 'Да, так переохлаждение у младенца описывает ' + RV('CDC', '— Центры по контролю и профилактике заболеваний, государственное агентство здравоохранения США') + '. Кожа красная, но холодная на ощупь: не принимайте красноту за признак того, что ему тепло, — так легко упустить время.')} Пожилой замерзает и дома, при +16 °C в квартире, и часто без дрожи — «просто сонный». <span class="why">Обычный градусник тут не помощник: многие из них не показывают ниже 34 °C, а вне больницы переохлаждение определяют по признакам.</span></p>
+      </div>
+      ${NOHELP_ENTRY}
+      <div class="prep-slot">
+        <button class="opt-btn prep-btn" data-next="prep">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+        </button>
+      </div>
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь — ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Стадии, бережное обращение, минута на проверку дыхания, чем и куда греть — <a href="https://journals.sagepub.com/doi/full/10.1016/j.wem.2019.10.002" target="_blank" rel="noopener">Wilderness Medical Society, Accidental Hypothermia, 2019 Update</a> · <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a> · <a href="https://www.redcross.org/take-a-class/resources/guidelines" target="_blank" rel="noopener">American Red Cross, Guidelines summary</a>.<br>
+          Признаки, младенцы и пожилые, что делать дома — <a href="https://www.cdc.gov/winter-weather/prevention/index.html" target="_blank" rel="noopener">CDC, Preventing Hypothermia</a> · <a href="https://www.nia.nih.gov/health/safety/cold-weather-safety-older-adults" target="_blank" rel="noopener">NIA (NIH), Cold Weather Safety for Older Adults</a>.<br>
+          Обморожение: вода 37–39 °C, ибупрофен, пузыри, повторное замерзание — <a href="https://journals.sagepub.com/doi/10.1177/10806032231222359" target="_blank" rel="noopener">Wilderness Medical Society, Frostbite, 2024 Update</a> · <a href="https://www.aafp.org/afp/2020/0401/p440" target="_blank" rel="noopener">AAFP, Frostbite: Recommendations from the WMS</a> · <a href="https://www.cdc.gov/winter-weather/prevention/preventing-frostbite.html" target="_blank" rel="noopener">CDC, Preventing Frostbite</a> · <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/frostbite" target="_blank" rel="noopener">American Red Cross, Frostbite</a>.<br>
+          Температура дома и сон младенца в холод — <a href="https://www.ncbi.nlm.nih.gov/books/NBK535281/table/fm-ch1.tab1/" target="_blank" rel="noopener">WHO, Housing and Health Guidelines 2018</a> · <a href="https://publications.aap.org/pediatrics/article/150/1/e2022057990/188304/Sleep-Related-Infant-Deaths-Updated-2022" target="_blank" rel="noopener">AAP, Safe Sleep 2022</a> · <a href="https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Cold-Weather-Safety.aspx" target="_blank" rel="noopener">AAP (HealthyChildren), Cold Weather Safety</a>.<br>
+          Три слоя одежды и пот — <a href="https://www.osha.gov/winter-weather/preparedness" target="_blank" rel="noopener">OSHA, Winter Weather Preparedness</a>. Снять мокрое и вытереть — <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/hypothermia-and-frostbite.html" target="_blank" rel="noopener">American Red Cross, Hypothermia and Frostbite</a>. Не растирать — <a href="https://mchs.gov.ru/deyatelnost/bezopasnost-grazhdan/pervaya-pomoshch-pri-obshchem-pereohlazhdenii" target="_blank" rel="noopener">МЧС России, Первая помощь при общем переохлаждении</a>. Ибупрофен и почки — <a href="https://www.kidney.org/kidney-topics/pain-medicines-and-kidney-disease" target="_blank" rel="noopener">National Kidney Foundation, Pain medicines and kidney disease</a>. Когда ибупрофен не давать — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89" target="_blank" rel="noopener">DailyMed (NIH), Advil (ибупрофен 200 мг): Drug Facts</a>.<br>
+          Врача нет совсем: антибиотик — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/" target="_blank" rel="noopener">ATS / IDSA, Community-Acquired Pneumonia in Adults, 2019</a> · <a href="https://academic.oup.com/cid/article/53/7/e25/424286" target="_blank" rel="noopener">IDSA, Pediatric Community-Acquired Pneumonia, 2011</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e99b1-c14a-40bf-adbd-c2794fa92c72" target="_blank" rel="noopener">DailyMed (FDA), Amoxicillin and Clavulanate Potassium</a> · <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050542s032,050754s022,050760s023,050761s019lbl.pdf" target="_blank" rel="noopener">FDA, Amoxil (amoxicillin) Label 2024</a> · <a href="https://www.msdmanuals.com/professional/injuries-poisoning/cold-injury/frostbite" target="_blank" rel="noopener">MSD Manual, Frostbite</a>; почки — <a href="https://www.merckmanuals.com/professional/nephrology/acute-kidney-injury/acute-kidney-injury-aki" target="_blank" rel="noopener">Merck Manual, Acute Kidney Injury</a> · <a href="https://www.kidney.org/kidney-topics/potassium" target="_blank" rel="noopener">National Kidney Foundation, Potassium</a>.<br>
+          Собаки и кошки — <a href="https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/hypothermia" target="_blank" rel="noopener">American Red Cross, Dog Hypothermia</a> · <a href="https://www.avma.org/resources-tools/pet-owners/petcare/cold-weather-animal-safety" target="_blank" rel="noopener">AVMA, Cold weather animal safety</a> · <a href="https://www.aaha.org/resources/cold-safety-for-pets/" target="_blank" rel="noopener">AAHA, Cold Weather Pet Safety</a> · <a href="https://vcahospitals.com/know-your-pet/frostbite-in-dogs" target="_blank" rel="noopener">VCA Animal Hospitals, Frostbite in Dogs</a>.
+        </div>
+      </div>
+      </details>`
+  },
+
+  /* ===================== НЕ ОТВЕЧАЕТ ===================== */
+  unresp: {
+    type:'terminal', sev:'danger', tel:true, badge:'Не отвечает, еле дышит или не дышит',
+    title:'Проверяйте дыхание целую минуту — и не трясите',
+    body:`<div class="inline-callout critical"><strong>Не трясите и не растирайте — звоните <a href="tel:103">103</a> и смотрите на дыхание</strong>
+        <p>Сначала звоните <a href="tel:103">103</a> — скажите: «сильно переохлаждён, не отвечает», — потом проверяйте дыхание.</p>
+        <p><span class="kv-b">Переносите лёжа, без рывков, поддерживая целиком.</span> <span class="hl-danger">У сильно замёрзшего человека резкое движение, встряхивание или растирание может остановить сердце.</span></p>
+      </div>
+
+      <div class="kv-call danger"><span class="big">60 сек</span><span class="cap">смотрите, слушайте и чувствуйте дыхание</span></div>
+
+      <details class="inline-callout caution accordion" open><summary>Дышит или нет — решает минута, а не 10 секунд</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Наклонитесь щекой к его рту и смотрите на грудь.</span> <span class="hl-caution">Считайте до 60, а не до 10:</span> <span class="why">в холоде дыхание бывает 2–3 раза в минуту. За 10 секунд его легко пропустить и начать нажатия, а они могут сбить ещё бьющееся замёрзшее сердце.</span> Пульс не ищите<span class="why"> — у замёрзшего его можно не нащупать, даже если человек жив.</span></li>
+          <li><span class="kv-b">Грудь хоть раз за минуту спокойно поднялась — он дышит:</span> у замёрзшего даже редкий слабый вдох — это дыхание, нажатия не нужны.<br>Поверните на бок и укутайте по списку ниже. ${RV('Как повернуть?', 'Ближнюю к вам руку отведите вверх. Дальнюю прижмите тыльной стороной ладони к его щеке, ближней к вам. Дальнюю ногу согните в колене и плавно, без рывков, потяните человека на себя за колено и плечо — он перекатится к вам лицом. Голову чуть запрокиньте и наклоните лицо немного к полу.')}<br>Не отходите и смотрите на дыхание до приезда скорой.<br><span class="kv-b">Перестал дышать нормально — переверните на спину и начинайте нажатия.</span></li>
+          <li><span class="hl-danger">Не реагирует и не дышит нормально — грудь не поднялась за всю минуту или только редкие судорожные всхлипы —</span> начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</li>
+        </ul>
+      </div></details>
+
+      <div class="inline-callout danger"><strong>Реанимацию замёрзшего не прекращают рано</strong>
+        <p><span class="kv-b">Продолжайте до приезда скорой, даже если прошёл час.</span> <span class="why">Холод защищает мозг: описаны полные выздоровления после нескольких часов нажатий.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Когда прекращать, решают врачи, а не вы.</span><span class="rst-reveal-body">Врачебное правило: «никто не мёртв, пока не согрет». Расширенные зрачки, окоченевшие суставы, бледная холодная кожа у замёрзшего ничего не доказывают — так выглядят и те, кого потом вернули. Не начинают только тогда, когда грудь замёрзла настолько, что её не продавить.</span></span></p>
+        <p>Если вы проводите реанимацию (нажатия на грудь) один и выбились из сил — <span class="kv-b">нажимайте 5 минут, отдыхайте не дольше 5 минут, и снова 5 минут нажатий.</span> <span class="why">Холод замедляет обмен веществ, и мозгу замёрзшего нужно меньше кислорода: 5 минут без нажатий мозг переносит, а у обычного человека за такой перерыв он уже начинает гибнуть.</span></p>
+        <p><span class="kv-b">Грелки, если есть, — через ткань в подмышки, на шею и, если плоские, под спину.</span> Кладёт их и укутывает второй человек, пока вы нажимаете: нажатия ради этого не прерывайте. Вы один — укутайте его в перерыве на отдых.</p>
+      </div>
+
+      ${WRAP('Укутайте в любом случае — и если он дышит, и если идёт реанимация', HEAT_CPR, true)}
+      ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ДРОЖИТ ===================== */
+  mild: {
+    type:'terminal', sev:'caution', badge:'Дрожит, замёрз, но отвечает и соображает',
+    title:'Согреть можно самим — но по порядку',
+    body:`<div class="inline-callout critical"><strong>Ни горячей ванны, ни алкоголя, ни растирания</strong>
+        <p><span class="kv-b">Горячую ванну или душ — нельзя:</span> <span class="why">резкий прилив крови к коже роняет давление и температуру в глубине тела, у замёрзшего — вплоть до остановки сердца.</span> Ванну или душ — только когда согрелся и дрожь прошла. Тёплые, не горячие.</p>
+        <p><span class="kv-b">Алкоголь — нельзя:</span><span class="why"> он расширяет сосуды кожи: чувство тепла есть, но тело остывает быстрее, и человек перестаёт замечать, что замерзает.</span></p>
+        <p><span class="kv-b">Растирать руки и ноги — снегом или руками — нельзя:</span> <span class="why">холодная кровь из них хлынет к сердцу, и тело остынет ещё сильнее. А если кожа замёрзла, растирание её ранит.</span></p>
+        <details class="subfold"><summary>Почему греют середину тела, а не руки и ноги</summary><div class="subfold-body">
+          <p>В холоде сосуды рук и ног сжаты, и в них стоит холодная кровь. Если согреть или растереть конечности, сосуды раскроются, и эта кровь хлынет к сердцу: температура в глубине тела упадёт ещё ниже уже после того, как вы начали «греть». Врачи называют это «афтердроп»; из-за него же опасны и горячие ванны. Грейте грудь, подмышки и спину — конечности согреются следом сами.</p>
+        </div></details>
+      </div>
+
+      <details class="inline-callout caution accordion" open><summary>Согрейте по порядку</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Уведите с холода и ветра.</span> Нет помещения — за стену, в машину, в палатку<span class="why">: главное — закрыть от ветра.</span></li>
+          <li><span class="kv-b">В доме, машине или палатке снимите всё мокрое и наденьте сухое.</span> <span class="why">Мокрая одежда уносит тепло в разы быстрее сухой.</span> Шапку — обязательно. Сухой одежды нет — мокрое всё равно снимите и сразу укутайте человека.</li>
+          <li><span class="kv-b">Под открытым небом — даже за стеной — целиком не раздевайте:</span> укутайте в плёнку или мусорный мешок прямо поверх мокрой одежды, сверху — одеяла; переоденьте уже в доме, машине или палатке<span class="why">: на ветру мокрая одежда остужает, потому что вода из неё испаряется; плёнка останавливает и ветер, и испарение, а мокрый слой под ней нагревается от тела.</span></li>
+          <li><span class="kv-b">Под открытым небом есть сухие носки или перчатки — смените сразу:</span> сняли мокрый носок — тут же наденьте сухой, с перчатками так же. Сухих нет — мокрые не снимайте: натяните поверх пакеты, сверху — что-нибудь тёплое<span class="why">: на морозе мокрые ноги и руки обмораживаются первыми, а голые — ещё быстрее.</span></li>
+          <li><span class="kv-b">Подстелите под него</span> коврик, куртку, картон<span class="why">: через пол и землю тепло уходит быстрее, чем через воздух.</span></li>
+          <li><span class="kv-b">Укутайте целиком,</span> включая голову и шею.</li>
+          <li><span class="kv-b">Грелки или бутылки с тёплой водой — на грудь, подмышки и спину, через ткань.</span> Не на руки и ноги<span class="why">: грейте середину тела, конечности согреются следом сами.</span></li>
+          <li><span class="kv-b">Дайте тёплое сладкое питьё и еду,</span> если глотает уверенно. Тёплое, а не обжигающее.</li>
+          <li><span class="kv-b">Дрожь не «успокаивайте»:</span> <span class="why">дрожью тело греет само себя — укрытый человек так согревается на 3–4 градуса в час. На дрожь уходит сахар, поэтому и нужно сладкое питьё.</span></li>
+          <li><span class="hl-caution">Дрожит так, что не может сам переодеться, — первые 30 минут пусть сидит или лежит под одеялами,</span> потом пусть встанет и понемногу походит<span class="why">: первые шаги гонят холодную кровь от ног к сердцу.</span> Сам всё делает и твёрдо стоит — ждать не обязательно.</li>
+        </ul></div></details>
+
+      <div class="inline-callout caution"><strong>Если есть хотя бы один пункт ниже — звоните <a href="tel:103">103</a></strong>
+        <ul>
+          <li>Дрожь не проходит через час в тепле, или он снова начал мёрзнуть под одеялами.</li>
+          <li>Стал путаться, засыпать или говорить невнятно либо перестал дрожать, хотя ${RV('ещё не согрелся', '(согревшийся перестаёт дрожать в тепле, говорит ясно и уверенно двигается сам)')}, — это уже тяжёлая стадия: откройте <a class="card-link" data-goto="severe">«Дрожь прекратилась или он путается, вялый, речь невнятная»</a>.</li>
+          <li>Это младенец (до 1 года), пожилой человек или сильно пьяный<span class="why">: у них признаки стёрты, а переохлаждение идёт быстрее, чем у других.</span></li>
+          <li>Он долго пробыл в холодной воде, или есть травма<span class="why">: по виду не понять, насколько всё серьёзно.</span></li>
+        </ul>
+      </div>
+
+      <div class="inline-callout special"><strong>Младенец, ребёнок, пожилой, пьяный</strong>
+        <p><span class="kv-b">Младенец не дрожит:</span> он становится вялым, кожа холодная и ярко-красная. Это всегда вызов <a href="tel:103">103</a>. Пока едет скорая, грейте кожа к коже под общим одеялом, на голову наденьте шапочку.</p>
+        <p><span class="kv-b">Ребёнок</span> остывает быстрее взрослого и не жалуется, пока играет: переодевайте в сухое сразу, как промок, а не когда попросит.</p>
+        <p><span class="kv-b">Пожилой</span> замерзает и дома, при +16 °C в квартире, и часто без дрожи — «просто сонный и путается». Согрели — всё равно покажите врачу<span class="why">: холод может прикрывать инсульт, инфекцию или передозировку лекарства.</span></p>
+        <p><span class="kv-b">Пьяный на холоде</span> не чувствует, что замерзает, и почти не дрожит: считайте, что переохлаждение тяжелее, чем выглядит, и не оставляйте одного, пока не согреется.</p>
+      </div>
+
+      <div class="inline-callout info"><strong>Его достали из холодной воды</strong>
+        <p><span class="kv-b">Пробыл в воде несколько минут, вылез сам и дрожит</span> — снимите с него мокрое, промокните кожу полотенцем насухо, не растирая, и согревайте по списку «Согрейте по порядку» выше.</p>
+        <p><span class="kv-b">Пробыл долго или не смог выбраться сам — первые 30 минут только лёжа:</span> не давайте ему сидеть, вставать и ходить, даже если он разговаривает. <span class="why">В первые минуты после спасения из воды давление падает, и сердце может остановиться — чаще всего у того, кто встал на ноги.</span></p>
+        <p>Согревайте его лёжа: мокрое срежьте или снимите, не усаживая, кожу промокните насухо, не растирая; укутайте, грелки через ткань положите на грудь, подмышки и спину. Глотает уверенно — дайте тёплое сладкое питьё, приподняв ему голову только на время питья.</p>
+        <p>Как вытаскивать и что делать с тем, кто нахлебался, — в <a href="Утопление.html">«Утоплении»</a>.</p>
+      </div>`
+  },
+
+  /* ===================== ДРОЖЬ ПРЕКРАТИЛАСЬ ===================== */
+  severe: {
+    type:'terminal', sev:'danger', tel:true, badge:'Дрожь прекратилась или он путается, вялый, речь невнятная',
+    title:'Сам он уже не согреется — укутывайте, грейте и звоните',
+    body:`<div class="inline-callout critical"><strong>Уложите, не давайте вставать и звоните <a href="tel:103">103</a></strong>
+        <p><span class="kv-b">Не сажайте, не ставьте на ноги, не заставляйте идти, не растирайте.</span> Переносите лёжа, поддерживая всего, без рывков. <span class="hl-danger">У сильно замёрзшего человека резкое движение или растирание может остановить сердце.</span></p>
+        <p>Звоните <a href="tel:103">103</a> и скажите: «сильно переохлаждён, не дрожит, путается».</p>
+        <details class="subfold"><summary>Почему нельзя двигать, растирать и греть руки и ноги</summary><div class="subfold-body">
+          <p>В холоде сосуды рук и ног сжаты, и в них стоит холодная кровь. Встал, пошёл, ему растёрли или согрели конечности — сосуды раскрылись, и эта кровь хлынула к сердцу: температура в глубине тела падает ещё ниже уже после того, как его начали «греть», а остывшее сердце от такого прилива может остановиться. Врачи называют это «афтердроп». Поэтому лёжа, бережно, и тепло — только на корпус.</p>
+        </div></details>
+      </div>
+
+      <details class="inline-callout caution accordion" open><summary>Пока едет скорая</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Уложите горизонтально туда, где нет ветра:</span> в машину, за стену, в палатку. Голову не поднимайте выше тела.</li>
+          <li><span class="hl-caution">На улице — даже за стеной — не раздевайте:</span> укутайте его в плёнку или мешок прямо поверх мокрой одежды — так она не промочит одеяла, — сверху укройте одеялами. <span class="kv-b">В доме, машине или палатке мокрую одежду срежьте ножницами или ножом, а не стягивайте; кожу не растирайте</span><span class="why">: от рывков и растирания холодная кровь из рук и ног хлынет к сердцу, и оно может остановиться. МЧС России тоже запрещает растирать, в том числе спиртом.</span></li>
+          <li><span class="kv-b">Ничего не давайте пить и есть, пока путается:</span> <span class="why">может захлебнуться.</span> Заговорил ясно и глотает уверенно — дайте тёплой сладкой воды, приподняв ему голову только на время питья.</li>
+          <li><span class="kv-b">Говорите с ним и не давайте засыпать.</span> <span class="why">По ответам сразу видно, если ему становится хуже.</span></li>
+          <li><span class="kv-b">Проверяйте каждые пару минут, отвечает ли.</span> Перестал отвечать — откройте <a class="card-link" data-goto="unresp">«Не отвечает, еле дышит или не дышит»</a>: проверять дыхание нужно целую минуту.</li>
+        </ul></div></details>
+
+      ${WRAP('Укутайте так, чтобы тепло больше не уходило', HEAT_PLAIN)}
+
+      <div class="inline-callout caution"><strong>Что здесь легче всего перепутать</strong>
+        <p><span class="kv-b">«Он говорит, что ему нормально».</span> На этой стадии отказ от помощи — симптом, а не мнение<span class="why">: остывший мозг не оценивает опасность.</span></p>
+        <p><span class="kv-b">«Дрожь прошла — значит, согрелся».</span> <span class="why">Согревшийся перестаёт дрожать в тепле и говорит ясно.</span> Дрожь, пропавшая на холоде у вялого человека, значит другое: тело больше не может греть себя само и будет остывать дальше, пока его не согреют снаружи.</p>
+        <p><span class="kv-b">«Пьяный, проспится».</span> Пьяный, уснувший на холоде, не проспится<span class="why">: алкоголь выключает и дрожь, и чувство холода.</span> Будите голосом, ${RV('не тряся', '(у сильно замёрзшего от толчков сердце может сбиться в смертельный ритм и остановиться)')}, и укутывайте; не отвечает — <a class="card-link" data-goto="unresp">«Не отвечает, еле дышит или не дышит»</a>.</p>
+      </div>
+
+      <div class="inline-callout special"><strong>Ребёнок и беременная</strong>
+        <p><span class="kv-b">Ребёнка</span> грейте телом: кожа к коже под общим одеялом, голову закройте обязательно<span class="why"> — маленькое тело остывает быстрее взрослого.</span> <span class="kv-b">Беременную с заметным животом</span> укладывайте на левый бок. ${RV('Почему?', 'На спине живот давит на крупную вену, по которой кровь возвращается к сердцу: крови к нему приходит меньше, и давление падает — это опасно и ей, и ребёнку.')}</p>
+      </div>
+
+      ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ОБМОРОЖЕНИЕ ===================== */
+  frostbite: {
+    type:'terminal', sev:'caution', badge:'Побелели и онемели пальцы, нос, уши, щёки',
+    title:'Отогревать — только если выходить на мороз больше не придётся',
+    body:`<div class="inline-callout critical"><strong>Сначала весь человек, потом пальцы</strong>
+        <p><span class="kv-b">Он перестал дрожать, хотя ${RV('ещё не согрелся', '(согревшийся перестаёт дрожать в тепле, говорит ясно и уверенно двигается сам)')}, путается или вялый — это тяжёлое переохлаждение:</span> откройте <a class="card-link" data-goto="severe">«Дрожь прекратилась или он путается, вялый, речь невнятная»</a> и делайте сначала то, что написано там. <span class="why">Замёрзший целиком человек умирает раньше, чем теряет пальцы; пальцы отогреете уже в тепле.</span></p>
+        <p><span class="hl-danger">Не отогревайте участок, если по дороге он может замёрзнуть снова:</span> <span class="why">оттаявшая и снова замёрзшая ткань разрушается сильнее, чем та, что дотерпела замёрзшей до тепла.</span> Человека лучше довезти или донести до укрытия. Если иначе не добраться — пусть идёт на замёрзшей ноге, не отогревая её в пути: на оттаявшей ноге каждый шаг ранит ткань сильнее, чем на замёрзшей.</p>
+        <details class="subfold"><summary>Что делать по дороге к теплу</summary><div class="subfold-body"><ul>
+          <li>Снимите кольца, часы, браслеты и всё тесное — до того, как начнётся отёк.</li>
+          <li>Закройте участок от ветра сухим: шарфом, варежкой, рукавом. Не трите его и не хлопайте по нему.</li>
+          <li>Кисти можно сунуть под мышки или на живот — только если уверены, что больше не замёрзнут.</li>
+          <li>Пейте что-нибудь тёплое, если есть, и <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не курите.</span><span class="rst-reveal-body">&#8203;Никотин сужает сосуды, а участку и так не хватает крови.</span></span></li>
+        </ul></div></details>
+      </div>
+
+      <details class="inline-callout caution accordion" open><summary>В тепле: больница близко — везите, далеко — отогревайте сами</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Больница ближе 2 часов — укройте участок сухим и сразу везите, ${RV('не тратя время на тёплую воду', 'В больнице отогреют под присмотром и сразу начнут лечение, а ванночка на месте с подготовкой отнимет полчаса и больше. Если тёплая вода уже под рукой, в машине тепло и в пути участок точно не замёрзнет снова, можно держать его в воде и по дороге: 37–39 °C, остыла — подливайте тёплую. Иначе не задерживайте выезд из-за воды')}.</span> Участок оттаивает сам в тепле — пусть оттаивает, только не дайте ему замёрзнуть снова.</p>
+          <p><span class="kv-b">До больницы больше 2 часов или её нет — отогревайте сами, по списку ниже:</span></p>
+          <ul>
+            <li><span class="kv-b">Опустите в воду 37–39 °C на 15–30 минут</span> — пока кожа не станет мягкой и розово-красной или багровой. <span class="hl-caution">Без термометра: подержите в воде свою здоровую руку 30 секунд — должно быть тепло, а не горячо.</span> Вода остывает — подливайте тёплую. Нос, уши, щёки — компрессы той же температуры, меняйте, как остынут.</li>
+            <li><span class="kv-b">Дайте высохнуть на воздухе,</span> не трите полотенцем.</li>
+            ${IBU_NO}
+            <li><span class="kv-b">Ничего из этого нет — обезбольте: ибупрофен, взрослому 400 мг 2 раза в день;</span> ребёнку — доза как от температуры, по весу из инструкции. Давайте ибупрофен, пока не покажете врачу; больницы нет совсем — до заживления: он не только снимает боль, но и уменьшает потерю ткани. <span class="kv-b">Прекратите сразу,</span> если заболел живот, стул стал чёрным, вырвало кровью или мочи стало мало. <span class="why">Оттаивание болезненное, и это нормально: боль значит, что в ткань вернулась кровь.</span></li>
+            <li><span class="kv-b">Наложите сухую свободную повязку,</span> между пальцами — прокладки из марли, чтобы не слипались. Есть гель алоэ — под повязку.</li>
+            <li><span class="kv-b">Обмороженную руку или ногу держите выше сердца,</span> а человека поите больше обычного.</li>
+          </ul>
+        </div></details>
+
+      <div class="inline-callout info"><strong>Если есть хотя бы один пункт ниже — врач нужен сегодня</strong>
+        <ul>
+          <li>После 30 минут в тёплой воде кожа осталась белой, восковой, твёрдой или ничего не чувствует.</li>
+          <li>Появились пузыри — прозрачные или с кровью.</li>
+          <li>Участок больше вашей ладони, или обморожена стопа или кисть целиком.</li>
+          <li>Это ребёнок.</li>
+        </ul>
+        <p>Ничего из списка нет, но до отогревания кожа была восковой или твёрдой на ощупь, — <span class="kv-b">всё равно покажите участок врачу, как только сможете,</span> даже если «уже не болит»: глубокое обморожение в первые часы выглядит обманчиво спокойно. <span class="why">В больнице есть лекарства, которые спасают пальцы, но действуют они только в первые двое-трое суток после отогревания — чем раньше, тем лучше.</span></p>
+      </div>
+
+      <div class="inline-callout danger"><strong>Чего делать нельзя</strong>
+        <ul>
+          <li><span class="kv-b">Растирать снегом, тканью или руками:</span> лёд в тканях режет их изнутри, а через трещины входит инфекция.</li>
+          <li><span class="kv-b">Греть костром, батареей, феном, печкой, горячей водой:</span> обмороженная кожа почти не чувствует жара, и человек получает глубокий ожог, не заметив.</li>
+          <li><span class="kv-b">Вскрывать пузыри:</span> под ними идёт заживление, а без них — инфекция.</li>
+          <li><span class="kv-b">Ходить на оттаявшей стопе:</span> каждый шаг добивает то, что ещё живо.</li>
+          <li><span class="kv-b">Курить:</span> никотин сужает сосуды, а участок и так почти без крови.</li>
+        </ul>
+      </div>
+
+      <details class="inline-callout caution accordion fold-m"><summary>Как понять: обморожение или просто замёрзли</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Просто замёрзли:</span> пальцы или щёки бледнеют и немеют, но после того как их закрыли и согрели, за несколько минут розовеют и снова чувствуют. Пузырей потом нет — это проходит без следа.</p>
+          <p><span class="kv-b">Обморожение:</span> кожа белая или серо-жёлтая, восковая или твёрдая на ощупь. За несколько минут в тепле она не отходит; после отогревания краснеет или багровеет и отекает, а через несколько часов могут появиться пузыри.</p>
+        </div></details>
+
+      ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ПИТОМЕЦ ===================== */
+  pet: {
+    type:'terminal', sev:'info', badge:'Замёрзла собака или кошка',
+    title:'Греть постепенно и показать ветеринару',
+    body:`<div class="inline-callout danger"><strong>Не феном, не батареей, не горячей водой</strong>
+        <p><span class="kv-b">Замёрзший зверь почти не чувствует жара: обожжётся и не заметит.</span> Тёплое — да, горячее — нет.</p>
+        <p><span class="kv-b">Провалился под лёд — не лезьте за ним сами:</span> как вытаскивать, чтобы не утонуть обоим, — в <a href="Утопление.html">«Утоплении»</a>.</p>
+      </div>
+
+      <details class="inline-callout caution accordion" open><summary>Как согреть</summary>
+        <div class="callout-body">
+          <p><span class="hl-danger">Не реагирует, не встаёт или дышит редко — сразу везите в ветклинику:</span> заверните в одеяло, грелки через полотенце — к груди и животу, грейте по дороге. Звоните в клинику по дороге, чтобы там ждали.</p>
+          <p>Признаки переохлаждения — хватит одного: дрожит, скулит, замедляется или ложится, слабый, ищет, куда зарыться. <span class="why">Мелкие, старые, больные, короткошёрстные и мокрые замерзают быстрее остальных.</span></p>
+          <ul>
+            <li><span class="kv-b">Домой и насухо:</span> мокрую шерсть вытрите полотенцем. <span class="hl-danger">Уши, лапы, нос и хвост не трите:</span> <span class="why">если они обморожены, растирание рвёт ткань.</span></li>
+            <li><span class="kv-b">Заверните в одеяла или в тёплые полотенца.</span> Грелки или бутылки с тёплой водой — через полотенце, к груди и животу, не к лапам.</li>
+            <li><span class="kv-b">Обмороженные уши, лапы, хвост</span> — бледные, серые или синеватые, холодные, твёрдые — отогревайте ${RV('тёплой, не горячей, водой', '(40–42 °C: руке в ней тепло, а не горячо; можно мокрым тёплым полотенцем)')}, потом сухая повязка. Не давайте лизать и грызть.</li>
+            <li><span class="kv-b">Пришёл в себя — дайте тёплой воды и еды.</span></li>
+            <li><span class="kv-b">Покажите ветеринару сразу, как согрели, — даже если зверь пришёл в себя:</span> <span class="why">тяжёлое переохлаждение бьёт по сердцу и почкам, а обморожение видно полностью только через несколько дней — потемневшие уши и кончик хвоста могут отмереть.</span></li>
+          </ul>
+        </div></details>`
+  },
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Что решается до мороза, а не на нём',
+    body:`<div class="inline-callout critical"><strong>В машине и в рюкзаке зимой — чем согреться, если застряли</strong>
+        <p><span class="kv-b">Положите заранее:</span> одеяло или спальник, большие химические грелки для тела, сухие носки, шапку и перчатки в пакете, термос, кусок плёнки или спасательное одеяло.</p>
+        <p>Всего этого не достать в поле, когда машина встала в метель или ноги промокли за 10 км от дороги.</p>
+        <details class="subfold"><summary>Почему именно это</summary><div class="subfold-body"><ul>
+          <li>Маленькие грелки для рук тело не согреют: их хватает только на то, чтобы не обморозить пальцы. Для корпуса нужны большие, на грудь и подмышки, или грелка-одеяло.</li>
+          <li>Плёнка поверх одеяла останавливает ветер и не даёт утеплителю промокнуть — это половина всей защиты.</li>
+          <li>Термос со сладким горячим чаем: дрожью тело греет само себя и тратит на это сахар. Без еды и сладкого питья дрожь со временем стихает, и человек начинает остывать.</li>
+          <li>Сухие носки и шапка в герметичном пакете: промокшие на морозе не высушить.</li>
+        </ul></div></details>
+      </div>
+
+      <details class="inline-callout caution accordion"><summary>Одежда: три слоя, без хлопка, и сухая смена</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Хлопок в холод не надевают:</span> он впитывает пот и мокрым отнимает тепло быстрее, чем голая кожа. Первый слой — бельё из синтетики или шерсти: оно отводит пот от кожи. Второй — флис или шерстяной свитер: они греют, даже если отсырели. Третий — куртка и штаны, которые не пропускают ветер и воду.</p>
+          <p><span class="kv-b">Промок — переодевайтесь сразу,</span> а не «когда дойдём»: мокрая одежда остужает в разы быстрее сухой. Расстёгивайтесь, пока не вспотели: пот мочит одежду изнутри, и она холодит так же, как промокшая под дождём.</p>
+          <p><span class="kv-b">Шапка, перчатки и сухая обувь не в обтяжку:</span> тесный ботинок пережимает сосуды, и обморожение возможно уже при −5 °C.</p>
+        </div></details>
+
+      <details class="inline-callout special accordion"><summary>Кто замерзает первым: младенцы, пожилые, пьяные, больные</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Младенец (до 1 года)</span> остывает в холодной комнате во сне: не дрожит, а становится вялым, кожа холодная и ярко-красная. Надевайте на него на один слой больше, чем на себя, — не на два: перегрев во сне тоже опасен. Если в его комнате стало ниже +18 °C — например, пропало отопление, — укладывайте его спать в самой тёплой комнате дома, лучше в спальном мешке для младенцев. Шапочку на сон не надевайте: она может сползти на лицо.</p>
+          <p><span class="kv-b">Пожилой</span> может замёрзнуть даже дома, когда в квартире всего +16 °C, — и часто без дрожи. Следите, чтобы у него дома было не ниже +20 °C. В холода проверяйте пожилых родных и соседей: замёрзший не жалуется, он «просто сонный». Снотворные, успокоительные и часть лекарств от давления глушат дрожь.</p>
+          <p><span class="kv-b">Алкоголь перед выходом на холод и на холоде</span> — частая причина того, что в городе замерзают насмерть: он глушит дрожь и чувство холода, а спящего пьяного никто не будит.</p>
+          <p><span class="kv-b">Диабет, болезни щитовидки и сердца, истощение</span> — у таких людей дрожь слабее, а замерзают они быстрее здоровых.</p>
+        </div></details>
+
+      <details class="inline-callout info accordion"><summary>Дом без отопления: одна тёплая комната</summary>
+        <div class="callout-body">
+          <p>Отопление пропало — грейтесь одеждой в несколько слоёв и одеялами, всей семьёй в одной комнате. Эту комнату выберите заранее: маленькую, с дверью и не угловую — в ней тепло держится дольше, а у угловой две стены выходят на улицу.</p>
+        </div></details>
+
+      <details class="inline-callout calm accordion"><summary>Что уметь: минута на дыхание, реанимация, лёд</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Дыхание у замёрзшего проверяют целую минуту.</span> Наклонитесь щекой к его рту и смотрите на грудь: так дыхание можно и увидеть, и услышать, и почувствовать.</p>
+          <p>Считайте до 60, а не до 10: в холоде дыхание бывает 2–3 раза в минуту. Не трясите его: у сильно замёрзшего резкое движение может остановить сердце.</p>
+          <p><span class="kv-b">Реанимация</span> — <a href="Остановка_сердца.html">«Остановка сердца»</a>. <span class="kv-b">Провалился под лёд</span> — <a href="Утопление.html">«Утопление»</a>.</p>
+        </div></details>
+
+      <details class="inline-callout special accordion"><summary>Собаки и кошки: тёплая будка, не в машине, лапы после прогулки</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Шерсть греет, но не бесконечно и не всех:</span> короткошёрстные, мелкие, щенки, пожилые, больные и просто мокрые звери мёрзнут почти как человек.</p>
+          <p>В сильный мороз держите собак и кошек дома. Уличную будку утеплите, поднимите над землёй и закройте от ветра пологом.</p>
+          <p>Зимой не оставляйте их в машине — заглушённая машина на морозе держит холод, как холодильник.</p>
+          <p>После прогулки мойте лапы: реагенты разъедают подушечки, а слизанный антифриз смертелен.</p>
+          <p>Перед тем как завести машину, постучите по капоту — кошки греются на двигателе.</p>
+        </div></details>
+
+      ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ВРАЧА НЕТ ===================== */
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Врача и скорой не будет — что это меняет?',
+    title:'Согреть можно самим; обмороженное отрезать нельзя',
+    body:`<div class="inline-callout danger"><strong>Замёрзшего выхаживают дома, пока сердце бьётся</strong>
+        <p><span class="kv-b">Грейте корпус, укутывайте, не двигайте резко — столько часов, сколько понадобится.</span> Вернулась дрожь, речь стала яснее — идёт на поправку. Глотает уверенно — дайте тёплой сладкой воды, потом поесть<span class="why">: из еды и сладкого тело вырабатывает тепло.</span></p>
+        <p><span class="kv-b">Ванну — только когда согрелся и дрожь прошла.</span> Тёплую, не горячую. Первые сутки не торопите его: вставать, ходить и мыться — понемногу.</p>
+        <p><span class="kv-b">Не реагирует и не дышит нормально</span> (дыхание проверяйте ${RV('целую минуту', '— в холоде дыхание бывает 2–3 раза в минуту, и за 10 секунд его легко пропустить и начать нажатия, а они могут сбить ещё бьющееся замёрзшее сердце')}), <span class="kv-b">а больницы нет:</span> нажимайте на грудную клетку столько, сколько можете, — описаны выздоровления после нескольких часов нажатий. Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать. <span class="why">Но это шанс, а не план: без больницы, где кровь греют аппаратом, он мал.</span></p>
+        <details class="expand"><summary>Чего ждать в следующие дни</summary><div class="expand-body">
+          <p>После тяжёлого переохлаждения нередко начинается воспаление лёгких: через 1–3 дня — кашель, температура, одышка. Покой, полусидя, тепло; пить больше обычного, если мочи не стало меньше. <span class="kv-b">Ищите врача или фельдшера любой ценой, даже далёкого, хотя бы по телефону:</span> воспаление лёгких лечат антибиотиком, и выбрать его должен врач. ${ABX_PNEU}</p>
+          <p>Мочи мало или она тёмная — тело потеряло воду, а могли пострадать и почки. <span class="kv-b">Поите чистой водой часто, небольшими порциями, и следите, чтобы за сутки мочи становилось больше</span><span class="why">: чаще всего мочи мало потому, что после холода тело потеряло воду, — питьё восполняет потерю.</span></p>
+          <p><span class="kv-b">Мочи не прибавилось, а ноги или лицо отекли или появилась одышка — почки не справляются:</span> ищите врача любой ценой<span class="why">. Вода, которую почки не выводят, копится в ногах и в лёгких.</span> ${KIDNEY_NOMED}</p>
+          <p>Ибупрофен не давайте, пока моча не посветлеет и её не станет больше: больным почкам он вредит.</p>
+        </div></details>
+      </div>
+
+      <div class="inline-callout danger"><strong>Обморожение без врача: ничего не отрезайте сами</strong>
+        <p><span class="kv-b">Глубокое обморожение без больницы почти всегда значит потерю части пальцев;</span> задача — не сделать хуже.</p>
+        <p><span class="kv-b">Ничего не срезайте и не отрезайте:</span> где кончается мёртвая ткань и начинается живая, становится видно только через недели, иногда через 1–3 месяца. <span class="why">Отрежете раньше — вместе с мёртвым уйдёт и то, что зажило бы и работало дальше. Мёртвое со временем отделяется само.</span></p>
+        <p><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А как же гангрена?</span><span class="rst-reveal-body">&#8203;Почерневшая после обморожения ткань — это сухая гангрена (её ещё называют мумификацией). Она либо отделится сама, либо её отрежет хирург — но не раньше, чем станет видна граница мёртвой ткани. Сразу, не дожидаясь границы, отрезают только влажную гангрену с заражением крови — и тоже в больнице. Как её узнать — ниже, в блоке «Два исхода — и только один из них смертельный».</span></span></p>
+        <ul>
+          <li><span class="kv-b">Сухо и чисто:</span> свободная повязка, марлевые прокладки между пальцами, меняйте каждый день; гель алоэ под повязку, если есть.</li>
+          ${IBU_NO}
+          <li><span class="kv-b">Ничего из этого нет — ибупрофен до заживления,</span> взрослому 400 мг 2 раза в день, ребёнку — доза как от температуры, по весу из инструкции<span class="why">: он уменьшает потерю ткани, не только боль.</span> <span class="kv-b">Прекратите сразу,</span> если заболел живот, стул стал чёрным, вырвало кровью или мочи стало мало.</li>
+          <li><span class="kv-b">Пузыри не вскрывайте.</span> Пузырь лопнул сам — промойте чистой водой, накройте сухим.</li>
+          <li><span class="kv-b">Не давайте ходить на обмороженной стопе,</span> ногу держите выше сердца, поите больше обычного. Мочи стало мало — сколько поить, сказано выше, в «Чего ждать в следующие дни».</li>
+        </ul>
+        <details class="expand"><summary>Два исхода — и только один из них смертельный</summary><div class="expand-body">
+          <p><span class="kv-b">Сухая мумификация.</span> Ткань чернеет, высыхает, не пахнет, температуры нет, граница чёткая. Тяжело смотреть, но не смертельно: мёртвое со временем отделяется само, под ним заживает.</p>
+          <p><span class="kv-b">Влажная гангрена.</span> Ткань мокрая, отёчная, зловонная, краснота ползёт вверх по конечности, поднимается температура, человек путается. Это сепсис (заражение крови): даже в больнице он убивает примерно каждого пятого, а без лечения — гораздо чаще. <span class="kv-b">Ради этого случая ищите врача любой ценой и на любом расстоянии:</span> здесь нужны и антибиотик, и хирург. ${ABX_GANG}</p>
+        </div></details>
+      </div>`
+  }
+};
+
+/* Подписи для шкалы слева — короткие, Г-1 на них не распространяется (Г-8). */
+const RAIL_LABELS = {
+  start:'Насколько замёрз', unresp:'Не отвечает', mild:'Дрожит', severe:'Дрожь прошла',
+  frostbite:'Обморожение', pet:'Питомец', prep:'Подготовка', nohelp:'Врача нет'
+};
+
+/* ===================== ДВИЖОК ===================== */
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). Та же константа NARROW обслуживает механику прокрутки
+   T-30 и T-31, которая стояла в файле до слоя. */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут.
+     Ищем по li и p: .step-call в статье нет ни одного, и селектора без адресата здесь не заводим. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14; в старом Safari без проверки
+   скрипт падал раньше первой отрисовки. Подстраховка — старый addListener. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, раскрывашки в строке и заголовки details касание
+   не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер, — иначе
+   клик по уже раскрытому телу справки считается касанием пункта. Пунктов аккордеон-списка и чипов
+   в статье нет, и в фильтр они не вписаны. Вешается ОДИН раз при старте, не в renderPanel: панель
+   не пересоздаётся, меняется только её innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует именно его. Помощник гасит smooth инлайновым стилем на время одного
+   прыжка и возвращает как было. Строка void root.offsetHeight обязательна: без неё браузер читает
+   ПРЕЖНЕЕ значение scroll-behavior. Имя 'instant' не годится — браузер, который его не знает,
+   молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop: через getBoundingClientRect считать
+   нельзя — карточка в этот момент ещё в анимации fade-in с translateY. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Переохлаждение.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию: страница встаёт к верху карточки. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора или ссылка из текста, по которой ушли на карточку id.
+   Только среди ВИДИМЫХ элементов; двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"], .card-link[data-goto="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+/* N-34 · заполнение аккордеон-входов из STEPS — минимальная редакция («Биологическая опасность»):
+   только цикл по голому [data-pane]; кнопок N-28 в статье нет. Содержимое заворачивается в .body
+   (тот же T-14), заголовок карточки идёт строкой .acc-lead. Вызывается ДО привязки кнопок. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p><div class="body">${s.body}</div>`;
+  });
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    step.options.forEach((opt) => {
+      html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  bindInlineOpen(panel);
+
+  /* T-16 · переход вешается только на кнопки с адресом: у кнопок без data-next его нет по определению. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  /* Переход из текста карточки (.card-link[data-goto]) — та же navigate, опора возврата — сама ссылка. */
+  panel.querySelectorAll('.card-link[data-goto]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.goto, a); });
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, плюс переключатель
+   «кратко / подробно» и кнопка службы. Номер один на всю статью — 103. Кнопка появляется по полю
+   tel:true, то есть там, где статья сама решает звонить (unresp и severe). На широком экране панель
+   скрыта CSS-ом; большой кнопки звонка в теле карточек нет (решение владельца 01.10.2026). */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+bindWhy(document.getElementById('panel'));
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

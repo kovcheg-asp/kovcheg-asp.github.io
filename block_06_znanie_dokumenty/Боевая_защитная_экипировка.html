@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Боевая защитная экипировка — Блок 06 — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ. Общий style.css не тронут.
+     Копии из «Пожара» без изменения правил: N-21, .subfold, a.brn-tel, T-3, T-13, раскрывашка
+     в строке .fr-reveal (Д-31, Д-34), Д-31 для ссылок, .opt-sep, .src-fold, слой N-37…N-39.
+     Свои имена статьи: .fr-alt (по описанию «Справочника», 5.66), .varbox / .varpane — декодер
+     класса защиты, figure.fit-fig — схема посадки плиты. */
+
+  /* N-21 — красная сноска без заливки; от .panel, заголовок — прямой ребёнок. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+
+  /* .subfold — подблок внутри открытой красной сноски (Д-10), с наводящими знаками Д-13. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* a.brn-tel (Г-15) — номер в строке: цвет соседнего текста, нажимаемость — подчёркиванием. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* T-3: у .check-call в общем CSS нет нижнего отступа. */
+  .panel .body .check-call{margin-bottom:14px;}
+  .panel .body .check-call:last-child{margin-bottom:0;}
+  .panel .body .check-call > .cc-h{margin:0 0 4px;}
+  .panel .body .inline-callout > ul{margin-top:9px;}
+
+  /* T-13: под последней кнопкой выбора — воздух до плашки источников. */
+  .panel .options{margin-bottom:24px;}
+
+  /* .opt-sep — пунктир между группами кнопок выбора (канон «Аптечки», копия из «Пожара»). */
+  .panel .options .opt-sep{height:0;border-top:1px dashed var(--line-bright);margin:3px 0;}
+
+  /* Раскрывашка в строке (Б-5, Д-20), нейтральная редакция Д-31; Д-34 — подсветка триггера. */
+  .panel .body .fr-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .fr-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .fr-reveal.is-open > .fr-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .fr-reveal > .fr-reveal-body{display:none;}
+  .panel .body .fr-reveal.is-open > .fr-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .fr-alt — та же раскрывашка отдельной строкой со знаком ↳: вопрос читателя под советом. */
+  .panel .body .fr-reveal.fr-alt{display:block;margin-top:7px;}
+  .panel .body .fr-reveal.fr-alt::before{content:"\21B3";margin-right:6px;color:var(--ink-soft);}
+
+  /* Д-31: сплошная линия и ↗ — «уйдёшь на другую карточку или статью». */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* T-38: закрытый цветной аккордеон нажимается целиком, высота прежняя. */
+  .panel details.inline-callout.accordion:not([open]){padding:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+
+  /* Декодер класса защиты: чипы N-17 (общие .chips / .chip / .is-on) и панели ответа.
+     Выбор чипа — раскрытие на месте: страница не двигается. */
+  .panel .body .varbox{border:1px solid var(--line-bright);border-radius:12px;background:var(--bg-2);padding:12px 14px;margin:0 0 14px;}
+  .panel .body .varbox .vb-q{margin:0 0 9px;color:var(--ink);font-weight:600;}
+  .panel .body .varbox .chips{margin:0 0 12px;}
+  .panel .body .varpane{display:none;border-top:1px dashed var(--line);padding-top:11px;}
+  .panel .body .varpane.is-on{display:block;}
+  .panel .body .varpane p{margin:0 0 8px;}
+  .panel .body .varpane p:last-child{margin-bottom:0;}
+
+  /* figure.fit-fig — схема посадки передней плиты: «так» и «не так». Цвета — только токены. */
+  .panel .body figure.fit-fig{margin:4px 0 16px;max-width:430px;}
+  .panel .body figure.fit-fig svg{display:block;width:100%;height:auto;}
+  .fit-fig .sil{fill:none;stroke:var(--ink-soft);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .fit-fig .pl-ok{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;}
+  .fit-fig .pl-bad{fill:var(--danger-bg);stroke:var(--danger);stroke-width:1.6;stroke-dasharray:4 3;stroke-linejoin:round;}
+  .fit-fig .gap{fill:var(--danger-bg);stroke:var(--danger);stroke-width:1;}
+  .fit-fig .gap-t{fill:var(--danger);font-size:8.5px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;}
+  .fit-fig .mk{fill:var(--ink-soft);}
+  .fit-fig .ring-ok{fill:var(--bg-2);stroke:var(--accent);stroke-width:1.5;}
+  .fit-fig .ring-bad{fill:var(--bg-2);stroke:var(--danger);stroke-width:1.5;}
+  .panel .body figure.fit-fig figcaption{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink-soft);}
+
+  /* .src-fold — плашка источников за одной строкой: открыта на ПК, свёрнута на телефоне (fold-m). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37 .why, N-38 fold-m, N-39 .m-bar) — копия из «Пожара». */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 10px 28px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .body .varbox{padding:10px 11px;}
+    .panel .body .varbox .chip{padding:6px 12px;font-size:12.5px;}
+    .panel .body figure.fit-fig figcaption{gap:10px;font-size:12.5px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё — «Назад» стоит на одном месте. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .panel .body figure.fit-fig figcaption{grid-template-columns:1fr;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_06_Знание.html">знание</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если рядом стреляют или слышен дрон — сначала в укрытие, читать будете потом.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+/* Номер службы в статье один — 112 (Г-15); цифра нажимается. */
+const TEL = '<a class="brn-tel" href="tel:112">112</a>';
+
+/* Подписи кнопок стартовой карточки — они же бейджи карточек (Г-1): одна строка на оба места. */
+const L = {
+  hit:'Попали в бронежилет, плита выдержала — всё в порядке?',
+  first:'Денег мало — что купить в первую очередь?',
+  civ:'Я не военный — мне это вообще нужно?',
+  cls:'Что значат Бр1–Бр6 и NIJ — какой класс мне нужен?',
+  vest:'Какой бронежилет выбрать?',
+  plates:'Плиты: сталь, керамика или полиэтилен?',
+  fit:'Как надеть бронежилет, чтобы он правда защищал?',
+  helmet:'Какой шлем и почему не Бр5?',
+  earseye:'Уши и глаза: какие наушники и очки?',
+  ifak:'Какая аптечка должна быть на мне?',
+  boots:'Обувь и одежда — что важно?',
+  fake:'Как не купить подделку?',
+  care:'Как хранить и когда менять?',
+  legal:'Законно ли покупать и возить?'
+};
+
+/* Статьи сайта, на которые ведут ссылки. Заглушек среди них нет — сверено с картой файлов 25.09.2026. */
+const LINK = {
+  bleed:'../block_01_pervaya_pomosh/Кровотечение.html',
+  cpr:'../block_01_pervaya_pomosh/Остановка_сердца.html',
+  faint:'../block_01_pervaya_pomosh/Потеря_сознания.html',
+  heat:'../block_01_pervaya_pomosh/Тепловой_удар.html',
+  cold:'../block_01_pervaya_pomosh/Переохлаждение.html',
+  war:'../block_03_kriticheskie_ugrozy/Боевые_действия.html',
+  kit:'../block_05_avtonomnaya_zhizn/Аптечка.html'
+};
+function art(k, label){ return `<a href="${LINK[k]}">«${label}»</a>`; }
+/* Раскрывашка в строке: триггер — вопрос или слово читателя, тело — ответ (Б-5, Б-14). */
+function rv(t, b, cls){
+  return `<span class="fr-reveal${cls ? ' ' + cls : ''}"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${t}</span><span class="fr-reveal-body">${b}</span></span>`;
+}
+function alt(t, b){ return rv(t, b, 'fr-alt'); }
+/* Переход на другую карточку этой статьи; подпись — дословно подпись кнопки (Г-4). */
+function cardLink(id){ return `<span class="card-link" data-card="${id}" onclick="goStep('${id}', this)">«${L[id]}»</span>`; }
+
+/* Декодер класса: что должен остановить — какой класс по ГОСТ и по NIJ.
+   Таблица ГОСТ — по сводке Teijin (ГОСТ Р 50744-95), уровни NIJ — 0101.07 (2023). */
+const DECODER = `<div class="varbox">
+  <p class="vb-q">Что должен остановить бронежилет? ГОСТ — российский стандарт, NIJ — американский. Нажмите:</p>
+  <div class="chips">
+    <button type="button" class="chip is-on" data-var="frag">Осколки</button>
+    <button type="button" class="chip" data-var="pistol">Пистолет</button>
+    <button type="button" class="chip" data-var="ak">Автомат АК</button>
+    <button type="button" class="chip" data-var="rifle">Винтовка, пулемёт</button>
+    <button type="button" class="chip" data-var="hmg">12,7 мм</button>
+  </div>
+  <div class="varpane" data-var="frag">
+    <p><span class="kv-b">ГОСТ:</span> мягкий пакет Бр1–Бр2 с противоосколочной стойкостью, указанной в паспорте.</p>
+    <p><span class="kv-b">NIJ:</span> осколки не испытывает — стойкость ищите в паспорте.</p>
+    <p>Это минимум для каждого, кто бывает под обстрелом: большинство ранений — осколочные.</p>
+  </div>
+  <div class="varpane" data-var="pistol">
+    <p><span class="kv-b">ГОСТ:</span> Бр1 — патрон 9×18 (как у пистолета Макарова), Бр2 — 9×21 (пистолет СР-1), Бр3 — 9×19 с бронебойной пулей (пистолет Ярыгина). Все три — с 5 м.</p>
+    <p><span class="kv-b">NIJ:</span> HG1 (прежний II) — обычная пуля 9 мм, HG2 (прежний IIIA) — 9 мм на высокой скорости и .44 Magnum.</p>
+    <p class="hl-danger">Пулю автомата эти классы не держат.</p>
+  </div>
+  <div class="varpane" data-var="ak">
+    <p><span class="kv-b">ГОСТ: Бр4</span> — АК-74 (5,45×39, пуля с закалённым сердечником 7Н10) и АКМ (7,62×39, пуля со стальным сердечником), с 10 м.</p>
+    <p><span class="kv-b">NIJ:</span> RF1 испытан на 7,62×39 с мягким стальным сердечником, а прежний Level III — только на 7,62×51. Пули 5,45 в испытаниях NIJ нет — от АК-74 надёжнее Бр4.</p>
+  </div>
+  <div class="varpane" data-var="rifle">
+    <p><span class="kv-b">ГОСТ: Бр5</span> — СВД (7,62×54R), пуля с закалённым сердечником и бронебойно-зажигательная, с 10 м. Тот же патрон у пулемёта ПК.</p>
+    <p><span class="kv-b">NIJ:</span> ближе всего RF3 (прежний IV) — его испытывают бронебойной винтовочной пулей .30-06 M2 AP.</p>
+  </div>
+  <div class="varpane" data-var="hmg">
+    <p><span class="kv-b">ГОСТ: Бр6</span> — крупнокалиберная винтовка 12,7×108 с бронебойно-зажигательной пулей, с 50 м.</p>
+    <p><span class="kv-b">NIJ:</span> такого уровня нет.</p>
+  </div>
+</div>`;
+
+/* Схема посадки передней плиты. Масштаб: от ямки над грудиной (y=52) до пупка (y=156) около 38 см. */
+const FIT_FIG = `<figure class="fit-fig">
+  <svg viewBox="0 0 340 232" role="img" aria-label="Слева: верх плиты в ямке над грудиной — правильно. Справа: плита на 5–7 см ниже, над ней открытая полоса — ошибка.">
+    <g class="sil">
+      <circle cx="85" cy="24" r="14"/>
+      <path d="M77 37V49M93 37V49M77 49Q52 51 33 62L22 170M93 49Q118 51 137 62L148 170M41 84Q43 156 49 226M129 84Q127 156 121 226"/>
+      <circle cx="255" cy="24" r="14"/>
+      <path d="M247 37V49M263 37V49M247 49Q222 51 203 62L192 170M263 49Q288 51 307 62L318 170M211 84Q213 156 219 226M299 84Q297 156 291 226"/>
+    </g>
+    <path class="pl-ok" d="M65 52H105L113 65V140H57V65Z"/>
+    <circle class="ring-ok" cx="85" cy="52" r="3.6"/>
+    <circle class="mk" cx="85" cy="156" r="2.2"/>
+    <rect class="gap" x="235" y="52" width="40" height="16" rx="2"/>
+    <text class="gap-t" x="255" y="63" text-anchor="middle">открыто</text>
+    <path class="pl-bad" d="M235 68H275L283 81V156H227V81Z"/>
+    <circle class="ring-bad" cx="255" cy="52" r="3.6"/>
+    <circle class="mk" cx="255" cy="160" r="2.2"/>
+  </svg>
+  <figcaption><span><span class="kv-b">Так.</span> Верх плиты — в ямке над грудиной, низ — у нижних рёбер, на 1–4 пальца (2–7 см) выше пупка.</span><span><span class="hl-danger">Не так.</span> Плита на 5–7 см ниже: над ней открыты крупные сосуды у сердца.</span></figcaption>
+</figure>`;
+
+const SOURCES = `<details class="src-fold fold-m"><summary>Проверено по источникам (сентябрь 2026)</summary>
+  <div class="src-box">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+    <div class="tx">
+      Классы ГОСТ Бр1–Бр6, противоосколочная стойкость — <a href="https://www.bodyarmornews.com/wp-content/uploads/2017/12/Teijin-Aramid-International-body-armor-standards.pdf" target="_blank" rel="noopener">Teijin Aramid, International body armor standards (ГОСТ Р 50744-95)</a>.<br>
+      Уровни NIJ 0101.07 и прежние названия — <a href="https://cjttec.org/files/65f352f383774" target="_blank" rel="noopener">NIJ CTP, сравнение 0101.06 и 0101.07</a> · <a href="https://www.thefirearmblog.com/blog/2023/12/05/nij-releases-new-classifications-for-body-armor/" target="_blank" rel="noopener">The Firearm Blog, NIJ Releases New Classifications</a>.<br>
+      Посадка и размер плиты — <a href="https://img.trex-arms.com/wp/uploads/2021/06/HescoSizingGuide.pdf" target="_blank" rel="noopener">HESCO Armor, Armor Fit Guide</a> · <a href="https://midwestarmor.com/?p=60462" target="_blank" rel="noopener">Midwest Armor, How to Size a Plate Carrier</a> · <a href="https://www.opticsplanet.com/howto/how-to-select-a-plate-carrier.html" target="_blank" rel="noopener">OpticsPlanet, How to Select a Plate Carrier</a>.<br>
+      Какие ранения на этой войне — <a href="https://bodyarmornews.com/the-body-armor-of-the-war-in-ukraine-ii-patterns-of-wounding-and-tactical-evolution/" target="_blank" rel="noopener">Body Armor News, The Body Armor of the War in Ukraine II</a> (данные Военно-медицинского журнала и украинских источников) · <a href="https://test.thedefensepost.com/?p=114820" target="_blank" rel="noopener">The Defense Post, Ukrainian Surgeons Report Increasing Complexity of Battlefield Injuries</a>.<br>
+      Попадание в бронежилет и заброневая травма — <a href="https://nij.ojp.gov/topics/articles/medical-management-guidelines-impacts-body-armor" target="_blank" rel="noopener">NIJ, Medical Management Guidelines for Impacts to Body Armor</a> · <a href="https://research.chalmers.se/en/publication/?id=107489" target="_blank" rel="noopener">Chalmers, Trauma attenuating backing improves protection against BABT</a>.<br>
+      Ярлык, уход, срок службы — <a href="https://www.ojp.gov/pdffiles1/nij/251599.pdf" target="_blank" rel="noopener">NIJ, Body Armor: Selection and Care</a> · <a href="https://nij.ojp.gov/library/nij-body-armor-poster-24X36.pdf" target="_blank" rel="noopener">NIJ, Body Armor poster</a> · <a href="https://cjttec.org/?p=28774" target="_blank" rel="noopener">NIJ CTP, Take Care of Your Armor</a>.<br>
+      Слух: 140 дБ и двойная защита — <a href="https://www.hearingreview.com/practice-management/patient-care/hearing-loss-awareness/firearms-and-hearing-protection" target="_blank" rel="noopener">NIOSH (Murphy, Byrne, Franks), Firearms and Hearing Protection</a>; 82 дБ — <a href="https://www.berettaaustralia.com.au/wp-content/uploads/2023/11/Sordin-Supreme-Pro-X-Spec-Sheet.pdf" target="_blank" rel="noopener">Sordin Supreme Pro-X, спецификация</a>.<br>
+      Очки: Z87+ и MIL-PRF-32432 — <a href="https://www.wileyx.com/wx-gravity-apel-ch5201" target="_blank" rel="noopener">Wiley X, APEL</a> · <a href="https://safetyglassesusa.com/blogs/news/how-to-identify-ballistic-eyewear" target="_blank" rel="noopener">Safety Glasses USA, What Does Ballistic Rated Eyewear Mean</a>.<br>
+      Вес бронежилетов — <a href="https://rostec.ru/upload/iblock/ea1/1ryzlsywzpn9z9966oyd2vtzj484mhyl.pdf" target="_blank" rel="noopener">Ростех, «Оберег» для скрытого ношения</a> · <a href="https://focus.ua/voennye-novosti/620094-bronezhilet-ot-kalashnikova-25-000-rossiyskih-soldat-poluchat-zashchitu-strelok" target="_blank" rel="noopener">Фокус, бронежилет «Стрелок»</a>.
+    </div>
+  </div>
+</details>`;
+
+/* Разметка слоя «кратко / подробно» (N-37): <span class="why">…</span> — хвост пункта, на телефоне
+   свёрнут. Всегда прямой потомок li, p или .step-call .tx. Статья блока 06 — подготовительный режим:
+   открыт только красный (Д-8, Д-9); кнопки подготовки и входа «врача нет» нет (оговорка 20.09.2026). */
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'caution', badge:'Боевая защитная экипировка',
+    title:'Сначала турникет и укрытие, потом броня',
+    body:`<div class="inline-callout critical"><strong>Бронежилет закрывает только грудь и спину</strong>
+      <p><span class="kv-b">Носите турникет на себе</span> (жгут-закрутка с воротком) и купите его раньше плит и шлема. Руки, ноги, шея и пах броней не закрыты, а при ранении крупной артерии жизнь решают минуты. Как накладывать — ${art('bleed','Кровотечение')}.</p>
+      <p><span class="kv-b">Под обстрелом сначала укройтесь</span> — лягте, уйдите за стену или в подвал. Бронежилет и шлем уменьшают вред там, где укрыться нельзя, но укрытия не заменяют. Что делать при обстреле — ${art('war','Боевые действия')}.</p>
+      <details class="subfold"><summary>Почему турникет важнее класса плиты</summary>
+        <div class="subfold-body">
+          <p>На этой войне большинство ранений — от осколков и взрывов: по разным данным, от 77 до 94 %. Пулевых ранений намного меньше. Осколки летят со всех сторон и попадают в руки и ноги, которые броня не закрывает.</p>
+          <p>Главная причина смерти раненых — кровотечение, и из ранений крупных сосудов около 70 % приходится на ноги. Турникет стоит намного дешевле плиты и спасает там, где плиты нет.</p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Что вам нужно узнать?</p>`,
+    options:[
+      {label:L.hit, next:'hit', sepAfter:true},
+      {label:L.first, next:'first'},
+      {label:L.civ, next:'civ', sepAfter:true},
+      {label:L.cls, next:'cls'},
+      {label:L.vest, next:'vest'},
+      {label:L.plates, next:'plates'},
+      {label:L.fit, next:'fit'},
+      {label:L.helmet, next:'helmet'},
+      {label:L.earseye, next:'earseye'},
+      {label:L.ifak, next:'ifak'},
+      {label:L.boots, next:'boots', sepAfter:true},
+      {label:L.fake, next:'fake'},
+      {label:L.care, next:'care'},
+      {label:L.legal, next:'legal'}
+    ],
+    afterOptions: SOURCES
+  },
+
+  /* ===================== ПОПАЛИ В БРОНЕЖИЛЕТ ===================== */
+  hit: {type:'terminal', sev:'danger', tel:true, badge:L.hit,
+    title:'Плита остановила пулю, но удар мог повредить то, что под ней',
+    body:`<div class="inline-callout critical"><strong>Снимите бронежилет и осмотрите всё тело</strong>
+      <p><span class="kv-b">Уведите пострадавшего из-под огня</span> и снимите с него бронежилет, как только это безопасно. <span class="why">Под плитой может быть перелом или ушиб, которых он сгоряча не чувствует.</span> ${rv('Сам идти не может.','Тащите его за ручку на спине бронежилета — у многих моделей она пришита для этого; ручки нет — за лямки у плеч.')}</p>
+      <p><span class="kv-b">Осмотрите и ощупайте всё тело</span> — грудь, спину, бока, подмышки, шею и пах, особенно места, которые броня не закрывает. Нашли рану, из которой идёт кровь, — ${art('bleed','Кровотечение')}.</p>
+      <p><span class="kv-b">Если есть хотя бы один пункт ниже — звоните ${TEL} или зовите медика сейчас:</span></p>
+      <ul>
+        <li>трудно дышать, одышка нарастает, больно вдохнуть;</li>
+        <li>кашляет кровью;</li>
+        <li>боль в груди, спине или животе усиливается;</li>
+        <li>кружится голова, бледнеет, холодный пот, слабость;</li>
+        <li>попали в шлем, и после этого он путается, его рвёт, сильно болит голова или клонит в сон.</li>
+      </ul>
+      <p><span class="kv-b">Ничего из этого нет — всё равно везите к врачу в тот же день</span> и возьмите бронежилет с собой. <span class="why">Удар через плиту может сломать грудину или рёбра и оставить ушиб лёгкого, даже когда болит несильно; по следу на бронежилете врач поймёт, что проверять.</span></p>
+    </div>
+
+    <div class="inline-callout danger"><strong>Не реагирует — проверьте дыхание</strong>
+      <p><span class="kv-b">Не реагирует И не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте реанимацию: ${art('cpr','Остановка сердца')}.</p>
+      <p><span class="kv-b">Не реагирует, но дышит нормально</span> — поверните его на бок: ${art('faint','Потеря сознания')}.</p>
+    </div>
+
+    <details class="inline-callout caution accordion"><summary>Бронежилет снимают через бока, а не через голову</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Расстегните камербанд</span> (широкий боковой пояс, который стягивает переднюю и заднюю части) с обеих сторон и откиньте переднюю часть. Есть быстрый сброс — дёрните его ручку или шнур: бронежилет распадётся на части сам.</p>
+        <p><span class="kv-b">Вытяните заднюю часть из-под лежащего сбоку.</span> <span class="why">Так не придётся поднимать и сгибать того, у кого могут быть сломаны рёбра или позвоночник.</span></p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Плиту и пакет после попадания меняют</summary>
+      <div class="callout-body">
+        <p>Керамика вокруг места попадания трескается, мягкий пакет теряет стойкость, и снаружи этого не видно. <span class="kv-b">Замените плиту и пакет</span>, но старые не выбрасывайте, пока нет новых: в повреждённой броне безопаснее, чем без брони.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ЧТО КУПИТЬ ПЕРВЫМ ===================== */
+  first: {type:'terminal', sev:'action', badge:L.first,
+    title:'Покупайте по порядку: сначала то, что спасает чаще',
+    body:`<div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Купите турникет и носите его на себе</span> — оригинальный, к примеру CAT или SOF-T, и давящий бинт к нему. <span class="why">Главная причина смерти раненых — кровотечение из рук и ног, которые броня не закрывает.</span></span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Купите шлем от осколков</span> — класса Бр1–Бр2 (Бр — класс защиты по ГОСТ).</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Купите баллистические очки</span> — они недорогие и берегут глаза от осколков, стекла и песка.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Купите бронежилет с мягким пакетом</span> (слои ткани, которые держат осколки и пистолетную пулю) класса Бр1–Бр2.</span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Добавьте плиты</span>, если рядом стреляют из автоматов и пулемётов, — не ниже Бр4, лучше Бр5, и демпфер (противоударную подложку) под них.</span></div>
+    <div class="step-call"><span class="num">6</span><span class="tx"><span class="kv-b">Купите беруши сразу</span>, активные наушники — когда появятся деньги.</span></div>
+    <div class="step-call"><span class="num">7</span><span class="tx"><span class="kv-b">Подберите ботинки по ноге</span> и запас сухих носков.</span></div>
+
+    <details class="inline-callout calm accordion"><summary>Лёгкий комплект, который вы носите, лучше тяжёлого, который снимаете</summary>
+      <div class="callout-body">
+        <p>Защита работает, только когда она на вас. Тяжёлый бронежилет снимают в машине, на посту, в жару — а обстрел удобного времени не выбирает. <span class="kv-b">Выбирайте вес, который выдержите весь день</span>, и собирайте комплект постепенно, в этом порядке.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Экономьте на подсумках и чехлах, а не на плитах и турникете</summary>
+      <div class="callout-body">
+        <p>Подсумки, расцветка и бренд чехла на защиту не влияют. <span class="kv-b">Турникет, плиты, пакет и шлем покупайте с документами</span>: у дешёвого «ноунейма» класс защиты ничем не подтверждён. Как проверить — ${cardLink('fake')}.</p>
+      </div>
+    </details>`},
+
+  /* ===================== МИРНОМУ ЖИТЕЛЮ ===================== */
+  civ: {type:'terminal', sev:'info', badge:L.civ,
+    title:'Броня нужна тем, кто выходит под обстрел',
+    body:`<details class="inline-callout calm accordion"><summary>Водителям, медикам, волонтёрам, журналистам — да</summary>
+      <div class="callout-body">
+        <p>И всем, кто по работе или по нужде бывает на улице, пока стреляют, — ремонтникам, жителям прифронтовых сёл. <span class="kv-b">Кто при тревоге успевает уйти в укрытие, тому укрытие даёт больше любой брони.</span></p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Без плит: турникет, шлем, мягкий бронежилет, очки, беруши</summary>
+      <div class="callout-body">
+        <p>Мягкий бронежилет класса Бр1–Бр2 (Бр — класс защиты по ГОСТ) держит осколки и пистолетную пулю. <span class="kv-b">Выбирайте модель скрытого ношения</span> — она весит около 2 кг и надевается под куртку. Плиты нужны, только если рядом стреляют из автоматов и пулемётов — ${cardLink('cls')}.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>От прямого попадания дрона броня почти не спасает</summary>
+      <div class="callout-body">
+        <p>Бронежилет и шлем уменьшают ранения от осколков, но не от удара дрона в упор. <span class="kv-b">Услышали гул дрона — уходите под крышу или в укрытие.</span> Что делать дальше — ${art('war','Боевые действия')}.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, беременные, пожилые, животные</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Ребёнку главная защита — укрытие и взрослый рядом.</span> Детских бронежилетов мало, а взрослый сидит на ребёнке неправильно: верх плиты не встаёт в ямку над грудиной.</p>
+        <p><span class="kv-b">Беременной жилет с плитами — только после разговора с врачом:</span> 8–12 кг и тугой пояс могут давить на живот.</p>
+        <p><span class="kv-b">Пожилому берите мягкий бронежилет</span> — он в несколько раз легче жилета с плитами.</p>
+        <p><span class="kv-b">Животное держите на поводке или в переноске</span> и берите с собой в укрытие.</p>
+      </div>
+    </details>`},
+
+  /* ===================== КЛАССЫ ===================== */
+  cls: {type:'terminal', sev:'info', badge:L.cls,
+    title:'Класс выбирают по тому, что должен остановить бронежилет',
+    body:`${DECODER}
+    <details class="inline-callout caution accordion"><summary>В разных странах одна и та же цифра класса значит разное</summary>
+      <div class="callout-body">
+        <p>В России — Бр1–Бр6 по ГОСТ, в США — уровни NIJ, в других странах свои шкалы. <span class="kv-b">Сравнивайте патрон и дистанцию</span>, на которых бронежилет испытали, — они указаны в паспорте.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>NIJ сменил названия уровней в 2023 году</summary>
+      <div class="callout-body">
+        <p>HG1 — прежний II, HG2 — прежний IIIA: мягкая броня, только пистолет. RF1 — прежний III, RF2 — новый уровень: держит ещё и пулю 5,56 со стальным сердечником (M855). RF3 — прежний IV, бронебойная винтовочная пуля.</p>
+        <p><span class="kv-b">Надписей «Level III+» и «IV+» в стандарте нет</span> — это слова продавца, а не уровень.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>У мягкого пакета смотрите противоосколочную стойкость</summary>
+      <div class="callout-body">
+        <p>Это скорость, при которой пакет держит стандартный осколок массой 1,05 г. <span class="kv-b">Чем выше число, тем лучше</span>; сравнивайте только цифры для одного и того же осколка.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Класс выше нужного — это лишний вес</summary>
+      <div class="callout-body">
+        <p>Чем выше класс, тем тяжелее плита того же размера и материала. Если угроза — осколки и пистолет, плиты Бр5 дают килограммы без пользы. <span class="kv-b">Если рядом стреляют из автоматов и пулемётов — берите Бр4, а лучше Бр5.</span></p>
+      </div>
+    </details>`},
+
+  /* ===================== БРОНЕЖИЛЕТ ===================== */
+  vest: {type:'terminal', sev:'info', badge:L.vest,
+    title:'Мягкий — от осколков, с плитами — от пуль',
+    body:`<div class="inline-callout danger"><strong>Мягкий бронежилет пулю автомата не держит</strong>
+      <p>Пистолетные классы Бр1–Бр3 (Бр — класс защиты по ГОСТ) и американские HG1–HG2 (прежний IIIA) держат осколки и пистолетную пулю. <span class="kv-b">От автомата и винтовки нужны плиты</span> — не ниже Бр4.</p>
+    </div>
+
+    <details class="inline-callout calm accordion"><summary>Осколки и пистолет — хватит мягкого бронежилета</summary>
+      <div class="callout-body">
+        <p>Мягкий бронежилет скрытого ношения весит около 2 кг и надевается под куртку — к примеру, «Оберег» класса Бр1 весит 1,7 кг. <span class="kv-b">Сверьте в паспорте противоосколочную стойкость</span>: от неё зависит защита от осколков.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Пули автомата и винтовки — нужен жилет с плитами, 8–12 кг</summary>
+      <div class="callout-body">
+        <p>Это чехол с карманами под плиты спереди и сзади (плитоноска) и мягкий пакет — слои баллистической ткани — под плитами. С боковыми, паховыми и плечевыми модулями такой комплект закрывает около 70 % тела и весит около 20 кг. <span class="kv-b">Берите модули под свою задачу</span>: каждый добавляет вес и жар.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Разгрузочный пояс переносит вес с плеч на таз</summary>
+      <div class="callout-body">
+        <p>Пояс работает как поясной ремень туристического рюкзака: таз переносит груз легче, чем плечи и спина. <span class="kv-b">Выбирайте систему, которую можно ослабить, не снимая жилета</span>, — в машине, сидя и лёжа пояс мешает. К примеру, так устроен комплект STICH PROFI Defense mod.4.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>В бронежилете перегреваются быстрее</summary>
+      <div class="callout-body">
+        <p>Под бронежилетом тело почти не остывает. <span class="kv-b">Пейте воду понемногу и часто, не дожидаясь жажды</span>, и снимайте бронежилет в укрытии. Кружится голова, тошнит, путается речь — это перегрев: ${art('heat','Тепловой удар')}.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПЛИТЫ ===================== */
+  plates: {type:'terminal', sev:'info', badge:L.plates,
+    title:'Плита держит пулю, пакет под ней — осколки, демпфер — удар',
+    body:`<div class="inline-callout danger"><strong>Плиту ICW носят только с мягким пакетом</strong>
+      <p>ICW (in conjunction with — «вместе с») значит: свой класс плита держит только вместе с мягким пакетом (слоями баллистической ткани), с которым её испытали. <span class="kv-b">Без пакета она может пропустить пулю</span>, которую должна была остановить. Плита STA (stand alone — «сама по себе») держит класс одна.</p>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Сталь тяжёлая, керамика хрупкая, полиэтилен боится жары</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Сталь</span> — тяжёлая и дешёвая, выдерживает несколько попаданий и не боится падений. ${rv('Без противоосколочного покрытия опасна.','Пуля о сталь разлетается брызгами металла, и они ранят шею, руки и лицо. Покрытие — толстый слой резины или полимера на лицевой стороне плиты — эти брызги задерживает.')}</p>
+        <p><span class="kv-b">Керамика</span> — легче стали; бронебойные винтовочные пули держат в основном керамические плиты. ${rv('Боится ударов и падений.','Керамика трескается от попадания и от сильного удара, а трещину снаружи не видно; следующая пуля в это место может пройти.')}</p>
+        <p><span class="kv-b">Полиэтилен</span> (СВМПЭ — сверхвысокомолекулярный полиэтилен) — самый лёгкий и не тонет. ${rv('От закалённого сердечника — только с керамикой.','Чисто полиэтиленовая плита, как правило, не рассчитана на пулю с закалённым стальным сердечником и на бронебойную — смотрите, на каком патроне её испытали. От жары полиэтилен теряет стойкость: не оставляйте его в раскалённой машине и у печки.')}</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Карбид кремния легче корунда, карбид бора — легче всех</summary>
+      <div class="callout-body">
+        <p>Оксид алюминия (корунд) — самый тяжёлый и дешёвый, карбид кремния — легче и дороже, карбид бора — самый лёгкий и самый дорогой. <span class="kv-b">Сравнивайте плиты одного класса по весу</span> — название керамики решает меньше, чем класс и вес.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Демпфер под плитой смягчает удар по груди</summary>
+      <div class="callout-body">
+        <p>Даже непробитая плита прогибается внутрь и бьёт по телу — это заброневая травма: переломы грудины и рёбер, ушиб лёгкого. <span class="kv-b">Кладите демпфер</span> (противоударную подложку из вспененного материала) между плитой и телом. В опытах на животных с выстрелом из автомата такая подложка заметно уменьшила ушиб лёгкого.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Размер плиты — по торсу, а не «побольше»</summary>
+      <div class="callout-body">
+        <p>Большинству взрослых мужчин подходит средний размер — около 25×30 см. <span class="kv-b">Не берите плиту больше нужного</span>: она упирается в пояс и в горло, мешает сидеть и поднимать руки. Как измерить себя — ${cardLink('fit')}.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПОСАДКА ===================== */
+  fit: {type:'terminal', sev:'caution', badge:L.fit,
+    title:'Верх плиты — в ямке над грудиной',
+    body:`<div class="inline-callout danger"><strong>Плита на 5–7 см ниже открывает сосуды у сердца</strong>
+      <p><span class="kv-b">Поставьте верх передней плиты</span> в яремную впадину (мягкая ямка над грудиной, между ключицами): положите туда палец — край плиты должен коснуться его снизу. <span class="why">Выше ямки — горло, которое плита всё равно не закроет, ниже — крупные сосуды и сердце, которые она закрыть обязана.</span> ${alt('Как найти эту ямку?','Проведите пальцем вниз по горлу: у основания шеи, между концами ключиц, палец провалится в мягкое углубление над грудиной.')}</p>
+    </div>
+    ${FIT_FIG}
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Вставьте плиты</span> <span class="hl-caution">выпуклой стороной наружу</span>, вогнутой — к телу. На ярлыке обычно написано, какая сторона к телу.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Подтяните плечевые ремни</span>, чтобы верх передней плиты встал в ямку над грудиной.</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Поставьте заднюю плиту на ту же высоту</span>, что и переднюю, если смотреть сбоку.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Затяните камербанд</span> (широкий боковой пояс): при прыжке жилет не подпрыгивает, а вдох полной грудью остаётся свободным.</span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Проверьте в движении:</span> сядьте, пригнитесь, лягте, поднимите руки. Плита не должна упираться в горло и сползать вниз.</span></div>
+
+    <details class="inline-callout caution accordion"><summary>Сидя плита упирается в горло — она вам велика</summary>
+      <div class="callout-body">
+        <p>Низ плиты должен быть у нижнего края рёбер — на 1–4 пальца (2–7 см) выше пупка. Если сидя низ упирается в пояс и толкает плиту к горлу, <span class="kv-b">нужен размер меньше</span>, а не ремни ниже.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Высота плиты — от ямки до точки на 2–7 см выше пупка</summary>
+      <div class="callout-body">
+        <p>Ширина — примерно от соска до соска. У большинства взрослых мужчин выходит средний размер, около 25×30 см.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Женщинам и невысоким — плита меньше или женский крой</summary>
+      <div class="callout-body">
+        <p>Стандартные размеры рассчитаны на мужскую фигуру. <span class="kv-b">Верх встал в ямку, а низ упирается в пояс — берите плиту меньше</span> или модель женского кроя.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ШЛЕМ ===================== */
+  helmet: {type:'terminal', sev:'info', badge:L.helmet,
+    title:'Лёгкий шлем от осколков, который не снимают весь день',
+    body:`<div class="inline-callout danger"><strong>Шлем держит осколки, но не пулю автомата</strong>
+      <p>Обычный баллистический шлем — класса Бр1–Бр2 (Бр — класс защиты по ГОСТ), у американских — уровень IIIA: держит осколки и пистолетную пулю. <span class="kv-b">Застёгивайте подбородочный ремень всегда</span> — незастёгнутый шлем слетает и сползает на глаза.</p>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Шлем Бр5 тяжелее, а удар пули травмирует и без пробития</summary>
+      <div class="callout-body">
+        <p>Шлемы от автоматной и винтовочной пули бывают, но они заметно тяжелее, а удар пули по такому шлему, даже непробитому, может тяжело травмировать голову и шею. Лишний вес на голове за день оборачивается болью в шее — тяжёлый шлем начинают снимать, и он перестаёт защищать. <span class="kv-b">Для постоянной носки берите лёгкий шлем от осколков</span>: большинство ранений — осколочные.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Высокий вырез над ушами — под активные наушники</summary>
+      <div class="callout-body">
+        <p>Шлем с высоким вырезом (к примеру, FAST) весит около 1–1,5 кг; наушники надеваются под него или крепятся на него. Вырез пониже (к примеру, MICH) закрывает больше головы по бокам, но наушники под него встают не всегда. Армейский 6Б47 «Ратник» весит около 1 кг, класс Бр1.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Меряйте шлем вместе с наушниками</summary>
+      <div class="callout-body">
+        <p>Встанут ли наушники под шлем, зависит от размера головы — у каждого по-своему. <span class="kv-b">Примеряйте шлем, наушники и зимнюю шапку вместе.</span> Шлем сидит правильно, если вы трясёте головой, а он не сдвигается.</p>
+      </div>
+    </details>`},
+
+  /* ===================== СЛУХ И ГЛАЗА ===================== */
+  earseye: {type:'terminal', sev:'info', badge:L.earseye,
+    title:'Слух можно потерять от одного выстрела рядом, глаз — от одного осколка',
+    body:`<div class="inline-callout danger"><strong>Солнцезащитные и строительные очки от осколков не защищают</strong>
+      <p>Маркировка Z87+ значит: очки выдержали стальной шарик на скорости около 46 м/с. <span class="kv-b">Берите баллистические очки</span> — по военному стандарту MIL-PRF-32432 они держат осколок на скорости около 200 м/с.</p>
+      <p>Своей маркировки у военных очков нет: <span class="kv-b">ищите в описании MIL-PRF-32432</span> (или прежний MIL-PRF-31013) либо модель из списка APEL — очков, утверждённых армией США. ${alt('А очки для стрельбы в тире?','Обычно это промышленные очки (Z87+): они берегут от гильз и брызг, но не от осколков.')}</p>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Очки для зрения — берите вставку с диоптриями</summary>
+      <div class="callout-body">
+        <p>У многих баллистических очков есть вставка под линзы по рецепту. <span class="kv-b">Сами линзы заказывайте ударопрочные</span> — с маркировкой Z87-2+.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Активные наушники делают тихое громче, а громкое тише</summary>
+      <div class="callout-body">
+        <p>Они усиливают тихие звуки — голос, шаги, гул дрона — и мгновенно сжимают громкие, выстрел или взрыв, до безопасных 82 дБ. К примеру, так работают MSA Sordin Supreme Pro-X. <span class="kv-b">Берите модель с защитой от воды</span> и подбирайте её вместе со шлемом. ${rv('82 дБ и NRR — разные цифры.','82 дБ — предел громкости, который пропускает электроника. NRR или SNR — насколько наушники глушат шум сами по себе: чем больше, тем лучше.')}</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Нет наушников — вставьте беруши глубоко</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Скатайте пенный беруш в тонкий жгут</span>, оттяните ухо вверх и назад, вставьте и придержите пальцем 20–30 секунд, пока он расправится. Рядом со стрельбой и взрывами надевайте беруши и наушники вместе — так советует NIOSH (американский институт охраны труда).</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Выстрел громче безопасного предела с первого раза</summary>
+      <div class="callout-body">
+        <p>Безопасный предел для одиночного резкого звука — 140 дБ, а выстрел даёт от 144 до 172 дБ. <span class="kv-b">Звенит в ушах после стрельбы — защиты не хватило</span>: в следующий раз добавьте беруши под наушники.</p>
+      </div>
+    </details>`},
+
+  /* ===================== АПТЕЧКА НА СЕБЕ ===================== */
+  ifak: {type:'terminal', sev:'danger', badge:L.ifak,
+    title:'Турникет — на бронежилете, там, где достанет любая рука',
+    body:`<div class="inline-callout danger"><strong>Турникет из рюкзака достают слишком долго</strong>
+      <p><span class="kv-b">Закрепите турникет снаружи</span> — на бронежилете или на поясе, всегда на одном месте — так, чтобы дотянуться и левой, и правой рукой. <span class="why">Раненный в руку накладывает турникет себе второй рукой — одной.</span> Как накладывать — ${art('bleed','Кровотечение')}.</p>
+    </div>
+
+    <details class="inline-callout caution accordion"><summary>Что носить на себе: турникет, два бинта, наклейку на грудь, ножницы</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Турникет</span> (жгут-закрутка с воротком) — оригинальный, к примеру CAT или SOF-T; второй — если хватает денег.</li>
+          <li><span class="kv-b">Кровоостанавливающий бинт</span> (гемостатический: пропитан веществом, которое ускоряет свёртывание крови) — для ран, куда турникет не наложить: пах, подмышка, шея.</li>
+          <li><span class="kv-b">Давящий бинт</span> — к примеру, «израильский», с прижимной подушечкой.</li>
+          <li><span class="kv-b">Окклюзионная наклейка</span> (герметичная, с клапаном) — на рану грудной клетки.</li>
+          <li><span class="kv-b">Перчатки, ножницы для одежды и маркер</span> — записать время наложения турникета.</li>
+        </ul>
+        <p>Полная аптечка — ${art('kit','Аптечка')}.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Турникет надо уметь наложить не глядя</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Потренируйтесь накладывать турникет себе одной рукой</span> — на руку и на ногу, пока не будете делать это не глядя. Учебный держите отдельно от того, что носите. <span class="why">От десятков затягиваний лента и вороток изнашиваются.</span></p>
+      </div>
+    </details>`},
+
+  /* ===================== ОБУВЬ И ОДЕЖДА ===================== */
+  boots: {type:'terminal', sev:'neutral', badge:L.boots,
+    title:'Сухие ноги и одежда, которая не плавится',
+    body:`<div class="inline-callout danger"><strong>Мокрые ноги в холод — это обморожение и «окопная стопа»</strong>
+      <p><span class="kv-b">Меняйте носки на сухие каждый день</span> и сразу, как промокли; на ночь давайте ногам высохнуть. «Окопная стопа» — поражение стоп от долгой сырости и холода, даже без мороза. <span class="why">У раненых на этой войне ожогов и обморожений бывает больше, чем пулевых ранений.</span> Признаки обморожения и что делать — ${art('cold','Переохлаждение')}.</p>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Ботинки: жёсткая подошва, мембрана, примерно на размер больше</summary>
+      <div class="callout-body">
+        <p>Нужны поддержка голеностопа, жёсткая подошва с гибким носком и мембрана (к примеру, Gore-Tex): она не пускает воду внутрь и выпускает пар наружу. <span class="kv-b">Берите примерно на размер больше</span> — под толстый носок, и разносите ботинки до выезда. К примеру, так устроены LOWA Zephyr MK2 GTX.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Мембранные ботинки не сушат у огня и феном</summary>
+      <div class="callout-body">
+        <p>Жар портит мембрану и клей подошвы. <span class="kv-b">Сушите ботинки при комнатной температуре</span>, вынув стельки, или теплом ног: сухие носки, сверху — утеплённые бахилы (чуни) по размеру ботинок.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Гамаши не пускают внутрь воду и грязь</summary>
+      <div class="callout-body">
+        <p>Гамаши — накладки от ботинка до середины голени. <span class="kv-b">Обновляйте водоотталкивающую пропитку</span>, когда вода перестаёт скатываться с ботинок каплями.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Под бронежилет — не синтетика, которая плавится</summary>
+      <div class="callout-body">
+        <p>Полиэстер, нейлон и флис при ожоге могут расплавиться и прилипнуть к коже, и ожог становится глубже. <span class="kv-b">Выбирайте хлопок, шерсть или огнестойкую ткань</span> — хотя бы для слоя, который прилегает к телу.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПОДДЕЛКИ ===================== */
+  fake: {type:'terminal', sev:'caution', badge:L.fake,
+    title:'Проверяйте документы и маркировку — выстрелом плиту не проверить',
+    body:`<div class="inline-callout danger"><strong>Класс на наклейке ничего не доказывает</strong>
+      <p><span class="kv-b">Требуйте паспорт изделия и сертификат</span> (или протокол испытаний) с номером, который совпадает с номером на плите. Нет документов — считайте, что класса нет.</p>
+    </div>
+
+    <div class="check-call">
+      <p class="kv-b cc-h">Проверьте перед покупкой</p>
+      <label><input type="checkbox"><span>На плите и пакете есть производитель, модель, класс, серийный номер или номер партии, дата выпуска и надпись, какой стороной к телу.</span></label>
+      <label><input type="checkbox"><span>Номер и класс совпадают с паспортом и сертификатом.</span></label>
+      <label><input type="checkbox"><span>Класс назван по стандарту — «Бр5 по ГОСТ», «NIJ RF1» (американский стандарт), а не «держит всё» и не «Level III+».</span></label>
+      <label><input type="checkbox"><span>Вес совпадает с заявленным — взвесьте на обычных весах.</span></label>
+      <label><input type="checkbox"><span>Продавец — производитель или его официальный представитель, с адресом и документами.</span></label>
+      <label><input type="checkbox"><span>Мягкому пакету меньше 5 лет от даты выпуска.</span></label>
+      <label><input type="checkbox"><span>Турникет — от официального продавца: у поддельного может сломаться вороток.</span></label>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Выстрелом плиту не проверить</summary>
+      <div class="callout-body">
+        <p>Плита после попадания уже не гарантирует свой класс, а одна удачная проверка ничего не говорит о всей партии. Видео испытаний у продавца доказывает только то, что попало на видео.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>С рук — только броня с известной историей</summary>
+      <div class="callout-body">
+        <p>Упавшая керамика может треснуть внутри, мягкий пакет стареет, а по виду этого не понять. <span class="kv-b">Спросите дату выпуска и были ли падения и попадания</span> — не знаете истории, не покупайте.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Ботинки: реплика — другая модель, подделка — чужое имя</summary>
+      <div class="callout-body">
+        <p>Обычно у оригинальных армейских ботинок пятка и середина подошвы жёсткие — рукой не согнуть, гнётся только носок; резина матовая и плотно приклеена, без вздутий; у моделей GTX внутри мембрана Gore-Tex. <span class="kv-b">Покупайте у официального продавца</span>: по подошве и мембране подделку узнать проще всего.</p>
+      </div>
+    </details>`},
+
+  /* ===================== УХОД ===================== */
+  care: {type:'terminal', sev:'neutral', badge:L.care,
+    title:'Мягкий пакет стареет, керамика боится ударов, полиэтилен — жары',
+    body:`<div class="inline-callout danger"><strong>После попадания плиту и пакет меняют</strong>
+      <p><span class="kv-b">Меняйте, даже если снаружи ничего не видно</span>: керамика трескается вокруг места попадания, пакет теряет стойкость, и следующая пуля или осколок в это место может пройти.</p>
+      <p><span class="kv-b">Не выбрасывайте старый бронежилет</span>, пока нет нового: в повреждённом безопаснее, чем без него.</p>
+    </div>
+
+    <details class="inline-callout info accordion"><summary>Мягкий пакет служит около 5 лет — срок на ярлыке</summary>
+      <div class="callout-body">
+        <p>Производители обычно дают на мягкий пакет гарантию 5 лет от даты выпуска. <span class="kv-b">Меняйте раньше</span>, если пакет перегревался, долго лежал без чехла, намокал в порванном чехле или вы заметно похудели или поправились.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Пакеты не стирают и сами не чинят</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Выньте пакеты и плиты, прежде чем стирать чехол.</span> Сами пакеты только протирают влажной тканью. Порванный чехол пакета не зашивайте: такой пакет возвращают производителю или меняют.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Храните в тени и сухости, не в горячей машине</summary>
+      <div class="callout-body">
+        <p>Храните бронежилет плашмя или на вешалке, в сухом месте, без солнца. <span class="kv-b">Не оставляйте его в раскалённой машине и у печки</span>: жар разрушает полиэтилен и ткань пакета. Керамику не роняйте и не кладите под тяжёлое.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Сталь служит дольше, пока цело покрытие</summary>
+      <div class="callout-body">
+        <p>Стальная плита может служить больше 10 лет, если противоосколочное покрытие цело и нет ржавчины. Покрытие порвалось или отслоилось — обратитесь к производителю или замените плиту.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ЗАКОН ===================== */
+  /* Правовой статус в России официальным источником не подтверждён (сверка 25.09.2026): в карточке
+     только то, что проверяемо, и осторожные «может». Ссылок на издания, признанные нежелательными, нет (В-17). */
+  legal: {type:'terminal', sev:'neutral', badge:L.legal,
+    title:'Гражданское — с документами, армейское с рук — нет',
+    body:`<details class="inline-callout info accordion"><summary>Гражданские бронежилеты в России продают открыто</summary>
+      <div class="callout-body">
+        <p>К примеру, «Октава» (Ростех) выпускает бронежилет Бр1 для скрытого ношения и называет среди покупателей охранников, бизнесменов и перевозчиков ценных грузов. <span class="kv-b">Храните чек и паспорт изделия</span>: они подтверждают, что вещь гражданская и куплена законно.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Армейское снаряжение с рук не покупайте</summary>
+      <div class="callout-body">
+        <p>Бронежилет или шлем, выданный военнослужащему, — имущество государства. Купленный с рук, он может оказаться казённым, и его могут изъять.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Через границу — только по правилам обеих стран</summary>
+      <div class="callout-body">
+        <p>Во многих странах бронежилет и боевой шлем считаются товаром военного назначения, и для ввоза или вывоза может понадобиться разрешение. <span class="kv-b">Узнайте правила таможни обеих стран заранее</span>, а перед полётом — ещё и правила авиакомпании: иначе вещь могут изъять на границе.</p>
+      </div>
+    </details>`}
+};
+
+/* Подписи левой шкалы — короткие, Г-1 на них не распространяется (Г-8). */
+const RAIL_LABELS = {
+  start:'Экипировка', hit:'Попали', first:'Что купить первым', civ:'Мирному жителю',
+  cls:'Классы', vest:'Бронежилет', plates:'Плиты', fit:'Посадка', helmet:'Шлем',
+  earseye:'Слух и глаза', ifak:'Аптечка', boots:'Обувь, одежда', fake:'Подделки',
+  care:'Уход', legal:'Закон'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) — копия «Пожара» ===================== */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+function setMode(mode){ modeUser = mode; applyMode(); }
+NARROW.addEventListener('change', () => { modeUser = null; applyMode(); });
+
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+}
+/* Касания по хвостам. Ссылки, кнопки, чипы, чек-лист, раскрывашки и переходы на карточку касание не перехватывают. */
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){ setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on')); return; }
+    if(e.target.closest('a, button, summary, label, .fr-reveal, .card-link, .varbox, figure')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){ setWhy(openWhy.parentElement, openWhy.dataset.wg, false); return; }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): smooth из общего style.css гасится на время одного прыжка. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){ return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0; }
+
+/* Маршрут зовётся trail: имя history занято браузером (канон engine.js). */
+let trail = ['start'];
+let backAnchor = [null];
+
+function render(scroll){
+  const id = trail[trail.length-1];
+  renderRail(id);
+  renderPanel(id, STEPS[id]);
+  if(scroll) jumpTo(cardTopPos());
+}
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+/* Опора возврата: кнопка выбора или ссылка в тексте, по которой ушли (только видимые). */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+/* «Назад» — это ВОЗВРАТ: страница встаёт к опоре, примерно на треть экрана сверху. */
+function goBack(){
+  if(trail.length < 2) return;
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+function goStep(id, from){ navigate(id, from); }
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor = 'pointer';
+      div.title = 'Вернуться к этому шагу';
+      div.addEventListener('click', () => { trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+/* Декодер класса: выбор чипа показывает свою панель на месте, страница не двигается. */
+function bindVarbox(panel){
+  panel.querySelectorAll('.varbox').forEach(box => {
+    const chips = [...box.querySelectorAll('.chip[data-var]')];
+    const panes = [...box.querySelectorAll('.varpane[data-var]')];
+    const pick = (v) => {
+      chips.forEach(c => { const on = c.dataset.var === v; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      panes.forEach(p => p.classList.toggle('is-on', p.dataset.var === v));
+    };
+    chips.forEach(c => c.addEventListener('click', () => pick(c.dataset.var)));
+    const first = box.querySelector('.chip.is-on') || chips[0];
+    if(first) pick(first.dataset.var);
+  });
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    step.options.forEach(opt => {
+      html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      if(opt.sepAfter) html += '<div class="opt-sep" aria-hidden="true"></div>';
+    });
+    html += '</div>';
+  }
+  /* afterOptions заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions) html += `<div class="body">${step.afterOptions}</div>`;
+  html += '<div class="panel-actions">';
+  html += trail.length > 1 ? `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>` : '<span></span>';
+  html += '</div>';
+  panel.innerHTML = html;
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => btn.addEventListener('click', () => navigate(btn.dataset.next, btn)));
+  bindVarbox(panel);
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель на телефоне: «Назад», «Кратко / Подробно» и 112 — только у карточки с tel:true. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => { setMode(currentMode() === 'compact' ? 'full' : 'compact'); });
+}
+
+bindWhy(document.getElementById('panel'));
+/* Глубокая ссылка поиска (N-25): #id открывает карточку id, «Назад» ведёт на старт. */
+(function(){
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch(e) { h = ''; }
+  if(h && h !== 'start' && STEPS[h]){ trail = ['start', h]; backAnchor = [null, null]; }
+})();
+render(false);
+</script>
+
+</body>
+</html>

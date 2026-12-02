@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кровотечение — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .bodymap-wrap{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;}
+  .bodymap-figure-col{flex:1 1 300px; max-width:440px; min-width:0;}
+  .bodymap-figure{
+    position:relative;
+    width:100%;
+    aspect-ratio:1036/1518;
+    background:var(--bg);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;
+  }
+  .bz-img{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none;
+    transition:filter .12s ease;filter:var(--t-bz-rest);}
+  /* подсветка частей тела — токенами themes.css (этап Б2, 01.11.2026): каждая тема задаёт свою; запасное значение после
+     запятой — без свечения, на случай если themes.css не загрузился: выбранное всё равно видно */
+  .bz-img.hover{filter:var(--t-bz-hover, brightness(2) saturate(1.4)); z-index:8;}
+  .bz-img.on{filter:var(--t-bz-on, hue-rotate(-72deg) saturate(2.2) brightness(1.6)); z-index:5;}
+  .bz-img.on.hover{filter:var(--t-bz-on-hover, hue-rotate(-72deg) saturate(2.4) brightness(1.85)); z-index:10;}
+  .bz-overlay{position:absolute;inset:0;cursor:pointer;}
+  .bodymap-side{flex:1;min-width:190px;padding-top:6px;}
+  .bodymap-side .lbl{font-size:12px;color:var(--ink-soft);margin-bottom:6px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+  .bodymap-side .val{font-size:19px;font-weight:600;color:var(--ink);margin-bottom:20px;min-height:26px;}
+  .bodymap-side .val.empty{color:var(--ink-dim);font-weight:400;font-size:14.5px;}
+  .bodymap-goBtn{display:none;}
+  .bodymap-hint{font-size:12px;color:var(--ink-dim);margin-top:16px;line-height:1.5;}
+
+  .bodymap-toggle{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .side-btn{
+    background:var(--bg);border:1px solid var(--line);border-radius:100px;
+    padding:8px 18px;font:inherit;font-size:13.5px;color:var(--ink-soft);cursor:pointer;
+    transition:border-color .15s ease,color .15s ease,background .15s ease;
+  }
+  .side-btn:hover{border-color:var(--line-bright);color:var(--ink);}
+  .side-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;}
+  .side-btn.spread-btn{margin-left:auto;border-style:dashed;}
+  .side-btn.spread-btn:hover{border-color:var(--accent-dim);color:var(--accent);}
+
+  .sel-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-height:26px;}
+  .sel-chip{
+    font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:8px;padding:7px 8px 7px 11px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .sel-chip-label{flex:1;min-width:0;}
+  .sel-chip-side{
+    flex:none;width:64px;text-align:right;font-size:11px;font-weight:600;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .sel-chip-side.side-front{color:var(--accent);}
+  .sel-chip-side.side-back{color:var(--info);}
+  .sel-chip-remove{
+    flex:none;width:22px;height:22px;border-radius:6px;border:none;background:none;
+    color:var(--ink-dim);font-size:16px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease,color .15s ease;
+  }
+  .sel-chip-remove:hover{background:var(--danger-bg);color:var(--danger);}
+  .bodymap-btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+
+  /* полноширинный макет для экрана выбора зоны — рельс шагов пока не нужен,
+     ему просто нечего показывать на самом первом экране */
+  .layout.no-rail{grid-template-columns:1fr;max-width:1040px;}
+  .layout.no-rail .rail{display:none;}
+  /* Экран фигуры на ПК: текст и рамки над фигурой — прежней ширины, 58ch, как до 28.09.2026 (решение владельца
+     28.09.2026). Блок style.css «ДОПОЛНЕНИЕ 28.09.2026 · ширина статьи на ПК» снял с .panel .body ограничение 58ch,
+     и на этом экране залитый блок, красная рамка и кнопка подготовки растянулись во всю карточку. Ограничение возвращено
+     только здесь: класс no-rail движок ставит одному экрану фигуры; шире 800 px. Остальные карточки статьи —
+     во всю ширину, как по всему сайту. Специфичность выше, чем у правила style.css, — порядок файлов не важен. */
+  @media (min-width:801px){ .layout.no-rail .panel .body{max-width:58ch;} }
+
+  /* несколько зон выбрано одновременно — карточки одна под другой на одной панели,
+     от более тревожной к менее (см. buildConfirmStep ниже) */
+  .multi-intro{font-size:13.5px;color:var(--ink-dim);margin-bottom:22px !important;}
+  .multi-card-block .badge{margin-bottom:12px;}
+  .multi-card-block h3{font-size:19px;line-height:1.25;margin-bottom:12px;max-width:34ch;}
+  .multi-card-sep{border:none;border-top:1px dashed var(--line);margin:28px 0;}
+  .panel h2:empty, .multi-card-block h3:empty{display:none;margin:0;}
+
+  /* ФИКС УТЕЧКИ СЕЛЕКТОРА (общий style.css не трогаем, чиним только здесь):
+     правило .inline-callout.accordion summary в style.css написано через пробел
+     (потомок на любом уровне) и случайно задевает любой вложенный summary внутри
+     цветного аккордеона. Ниже — точечный возврат обычного вида таким пунктам. */
+  .inline-callout.accordion .callout-body details.expand > summary{
+    position:static;
+    padding:11px 14px;
+    font-family:inherit;
+    font-size:13.5px;
+    letter-spacing:normal;
+    text-transform:none;
+    line-height:normal;
+  }
+  .inline-callout.accordion .callout-body details.expand > summary::before{
+    position:static;
+    top:auto;left:auto;
+    display:inline-block;
+    color:var(--accent);
+    font-size:11px;
+    margin-right:8px;
+  }
+  /* Та же утечка поворачивает стрелку: .inline-callout.accordion[open] summary::before в style.css — через пробел,
+     и в раскрытом цветном аккордеоне все вложенные стрелки стояли «▾», даже у закрытых пунктов. С 04.10.2026
+     вложенных пунктов стало больше (блок «Ребёнок, беременная…»): поворот возвращён своему details. */
+  .inline-callout.accordion .callout-body details.expand > summary::before{transform:none;}
+  .inline-callout.accordion .callout-body details.expand[open] > summary::before{transform:rotate(90deg);}
+
+  /* стрелка у заголовка цветного аккордеона центрируется надёжнее, чем магическим top:.15em */
+  .inline-callout.accordion > summary::before{
+    top:50%;
+    transform:translateY(calc(-50% - 2px));
+  }
+  .inline-callout.accordion[open] > summary::before{
+    transform:translateY(calc(-50% - 2px)) rotate(90deg);
+  }
+
+  /* ==================================================================
+     ЛОКАЛЬНЫЕ ПРАВИЛА ЭТОЙ СТАТЬИ
+     Новые классы — с префиксом .krv-, чтобы гарантированно ничего не задеть
+     в общем style.css и в других темах на этой же фигуре.
+     ================================================================== */
+
+  /* --- N-21 · сноска «опасно»: красная рамка БЕЗ заливки.
+     В общем style.css красный есть только у .critical, а он даёт и рамку, и заливку.
+     Заливка нужна там, где блок обязан быть неприятным («Если врача нет и не будет»);
+     для рядовых стоп-сигналов, которых в этой статье много, она перегружает экран.
+     ПЕРЕНЕСТИ В style.css — задача N-21 из реестра движка.
+     T-1: префикс .panel, а не .panel .body — правило от .body не достаёт до блоков вне тела карточки
+     (вход под кнопками, запись «Электротравма», 10.09.2026). Переведено 26.09.2026, итоговый чат. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* --- фикс размера иконки в контурной кнопке (.btn-line, N-16):
+     без width/height SVG растягивается по высоте флекс-контейнера. */
+  .panel .body .btn-line > svg{width:14px;height:14px;flex:none;}
+  .panel .body .krv-stop-btn{margin-top:12px;line-height:1.25;text-align:left;}
+
+  /* --- N-23 · кнопка-подготовка «Как подготовиться заранее?» (Г-12, Г-13, Д-16). Канон — «Справочник
+     элементов», 5.2, и «Пожар». С 04.10.2026 стоит в самом низу стартового экрана: в правой колонке
+     под фигурой (на телефоне — под фигурой), над плашкой источников — Г-12, дополнение 30.09.2026,
+     по слову владельца для этой статьи 04.10.2026; до того стояла над подписью к фигуре. Вставляется
+     обёрткой renderPanel вместе с плашкой (константа PREP_SLOT). У движка фигуры нет обработчика
+     .opt-btn: переход делает onclick="goToCard('prep', this)", опору возврата — data-goto. Класс
+     .opt-btn нужен ради общего вида кнопки. Решение владельца 23.09.2026, заведено 26.09.2026. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* --- подзаголовок внутри тела аккордеона. Обычный <strong> тут не годится:
+     .inline-callout strong в общем CSS красит его в красный (роль «предупреждение»). */
+  .panel .body .krv-sub{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+    margin:18px 0 7px;
+  }
+  .panel .body .krv-sub.krv-sub-danger{color:var(--danger);}
+  .panel .body .callout-body > .krv-sub:first-child,
+  .panel .body .expand-body > .krv-sub:first-child,
+  .panel .body .acc-panel-inner > .krv-sub:first-child{margin-top:0;}
+
+  /* --- у .hard-alarm в общем CSS нет внешних отступов (задача T-3),
+     а под ним сразу идёт следующий блок и налезает. */
+  .panel .body .hard-alarm{margin-bottom:16px;}
+
+  /* --- текст внутри панели аккордеона-списка N-19.
+     В образце _styleguide.html он задан инлайновыми style="", здесь — правилом. */
+  .panel .body .acc-panel-inner{font-size:13.5px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body .acc-panel-inner p{margin:0 0 10px;}
+  .panel .body .acc-panel-inner p:last-child{margin-bottom:0;}
+  .panel .body .acc-panel-inner ul{margin:2px 0 12px;padding-left:20px;}
+  .panel .body .acc-panel-inner li{margin-bottom:7px;}
+  .panel .body .acc-panel-inner b{color:var(--ink);}
+  .panel .body .acc-list{margin-bottom:16px;}
+
+  /* --- в общем CSS у списка внутри .callout-body обнулён нижний отступ,
+     поэтому идущий следом абзац слипается со списком (правило Е-2 / Е-3). */
+  .panel .body .callout-body ul + p,
+  .panel .body .callout-body ul + .krv-sub,
+  .panel .body .acc-panel-inner ul + p,
+  .panel .body .expand-body ul + p{margin-top:12px;}
+
+  /* --- нажимаемый номер службы прямо в строке текста. Третье появление одного
+     и того же элемента (.brn-tel, .tr-tel) — задача T-11 на перенос в общий CSS.
+     Общий .tel-link здесь не годится: он жёстко красит цифру в красный, а номер
+     стоит и в красной строке, и в белой, и в сером подвале. Цвет наследуется,
+     нажимаемость показывает подчёркивание. */
+  a.krv-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;}
+  a.krv-tel:hover{color:var(--accent);}
+  /* 21.09.2026 — строка выше в теле карточки проигрывала общему .panel .body a{color:var(--accent)}:
+     13 цифр в карточках были зелёными, против собственного замысла («цвет наследуется», Г-15).
+     Форма «Пожара»: повтор от .panel .body. Подчёркивание сплошное: белый пунктир по Д-31
+     означает раскрывашку в строке, а номер никуда не раскрывается — он звонит. */
+  .panel .body a.krv-tel{color:inherit;}
+  .panel .body a.krv-tel:hover{color:var(--accent);}
+
+  /* ---- раскрывашка в строке (Б-14, Д-20, Д-29, Д-31, Д-34) — канон «Укуса», нейтральная редакция ----
+     Заведена 04.10.2026 по замечанию владельца («зашить в фразу»; его «да» на вопрос 04.10.2026): до этого
+     раскрывашек в строке в статье не было. Имя .rst-reveal взято из канона намеренно — новый префикс не
+     заводится (T-7), а сброс касания на телефоне для него уже стоит в style.css (блок 29.09.2026 (3)).
+     Видов триггера в статье несколько — слово, вопрос, команда, — поэтому разделитель между триггером и
+     справкой один, отступ margin-left:3px (Б-13). Между триггером и справкой стоит невидимый символ &#8203;,
+     чтобы слово-триггер при раскрытии не перескакивало на новую строку (журнал раздела 11, 30.09.2026), —
+     ДО справки, а не в её начале: отступ 3 px принадлежит справке и без переноса перед ним держится за
+     последнее слово триггера; у края строки слово уезжало вниз (замер 04.10.2026: 360 и 370 px, 21 px).
+     Внутри справки хвостов .why нет: хвост живёт только прямым потомком li или p.
+     Наведение — только мышью, внутри (hover:hover), по T-52. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Справка в залитом красном «СТОП» (.hard-alarm) первого экрана — «Почему не вынимать?», третья проверка 23.11.2026.
+     Общий серый текст справки на красной заливке не читается: цвет берётся от плашки, подложка — тенью темы
+     (как в «Анафилактическом шоке»). В «Сигнале» действует своё правило themes.css — оно сильнее. */
+  .panel .body .hard-alarm .rst-reveal-t{border-bottom-color:currentColor;}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-t{background:rgba(var(--t-shade-rgb),.14);}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-body{color:inherit;font-weight:600;background:rgba(var(--t-shade-rgb),.12);}
+  /* Поворот и цвет стрелки пункта в style.css заданы через пробел (.acc-item.open .acc-chev) и достают до
+     закрытых пунктов внутреннего списка: у них стрелка стояла «вверх», как у раскрытых. Возвращено по своему пункту. */
+  .acc-item.open .acc-item:not(.open) > .acc-trigger .acc-chev{transform:none;color:var(--ink-soft);}
+  /* Тон рядов аккордеон-списка — правило Справочника «N-19 · вложенность списка и тон рядов», «да» владельца
+     04.10.2026: внешний ряд на тон ниже фона панели, вложенный — на --paper, третий уровень («Что делать, если
+     она есть?» → кнопки по месту раны) — ещё на тон светлее. Селекторы по родству, без :has(). */
+  .panel .body > .acc-list > .acc-item{background:var(--bg);}
+  .panel .body .acc-item .acc-item .acc-item{background:var(--panel-2);}
+  /* Список в блоке «Собака или кошка» (с 04.10.2026): абзацу под списком нужен отступ сверху, а правило
+     .panel .body .expand-body ul + p выше проигрывает общему .panel .body details.expand .expand-body p
+     (margin:0 0 10px) — поэтому повтор с details.expand. */
+  .panel .body details.expand .expand-body ul + p{margin-top:12px;}
+
+  /* Подпись к фигуре «Если кровь не хлещет — отметьте на фигуре…»: 24 px сверху на ПК и 14 на телефоне
+     (в медиаблоке ниже) — как было до 04.10.2026, когда этот отступ держала кнопка подготовки над подписью
+     (Г-12, дополнение 30.09.2026: при переносе кнопки вниз прежний отступ возвращается локально).
+     no-rail движок ставит только экрану фигуры. */
+  .layout.no-rail .panel .body > .inline-callout + p:last-child{margin-top:24px;}
+
+  /* ---- плашка источников на первом экране (правый столбец, снизу) ----
+     Живёт в .bodymap-side, а не в .body, поэтому общее правило
+     .panel .body details.expand до неё не дотягивается — нужен свой вид. */
+  .bodymap-side .krv-sources{
+    margin-top:24px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-2);overflow:hidden;
+  }
+  .bodymap-side .krv-sources > summary{
+    cursor:pointer;list-style:none;padding:11px 14px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px;
+  }
+  .bodymap-side .krv-sources > summary::-webkit-details-marker{display:none;}
+  .bodymap-side .krv-sources > summary::before{
+    content:"\25B8";color:var(--accent);font-size:10px;
+    display:inline-block;transition:transform .15s ease;
+  }
+  .bodymap-side .krv-sources[open] > summary::before{transform:rotate(90deg);}
+  .bodymap-side .krv-sources > summary:hover{color:var(--ink);}
+  .bodymap-side .krv-src-body{
+    padding:12px 14px 14px;border-top:1px solid var(--line);
+    font-size:12.5px;line-height:1.65;color:var(--ink-soft);
+  }
+  .bodymap-side .krv-src-body ul{margin:0;padding-left:17px;}
+  .bodymap-side .krv-src-body li{margin-bottom:5px;}
+  .bodymap-side .krv-src-body li:last-child{margin-bottom:0;}
+  .bodymap-side .krv-src-body a{
+    color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;
+    overflow-wrap:anywhere;
+  }
+  .bodymap-side .krv-src-body a:hover{color:var(--ink);}
+  .bodymap-side .krv-src-h{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);
+    margin:15px 0 6px;
+  }
+  .bodymap-side .krv-src-body > .krv-src-h:first-child{margin-top:0;}
+  .bodymap-side .krv-src-note{margin:12px 0 0;font-size:11.5px;color:var(--ink-dim);line-height:1.6;}
+
+  /* ---- Д-31 · три вида перехода различаются линией и стрелкой ----
+     Сплошная зелёная со стрелкой ↗ — уйдёшь с этого экрана: другая карточка
+     или другая статья. Пунктир зелёный со стрелкой ↓ — карточка уже лежит
+     ниже на этой же странице, экран не сменится.
+     Плашка источников под правило не попадает: она живёт в .bodymap-side,
+     вне .panel .body, и ведёт в интернет, а не по сайту (решение 31.08.2026).
+     T-17: в общем style.css у .card-link стоит text-decoration:underline dotted,
+     и статья, рисующая сплошную линию бордюром, получила бы обе линии сразу. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):hover{color:var(--ink);}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target])::after{
+    content:"\2197";margin-left:3px;font-size:.85em;font-weight:400;}
+
+  /* N-32 · ссылка-прокрутка. Класс .is-scroll ставит markJumpLinks при
+     отрисовке: до неё неизвестно, отмечено ли нужное место на фигуре, —
+     та же ссылка на одиночной карточке уводит на другой экран. */
+  .panel .card-jump.is-scroll{border-bottom-style:dashed;}
+  .panel .card-jump.is-scroll::after{content:"\2193";}
+
+  /* ---- подсветка карточки, к которой прокрутили по ссылке ----
+     Переход внутри одной страницы читатель может не заметить: экран не
+     сменился, а куда именно он попал — не видно. Рамка гаснет сама. */
+  .multi-card-block{border-radius:12px;transition:box-shadow .35s ease;}
+  .multi-card-block.is-flash{box-shadow:0 0 0 2px var(--accent);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-39) — движок фигуры, перенос из «Вывиха» (21.09.2026).
+     Всё ниже — локально: общий style.css и общий bodymap.js не тронуты.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует.
+     НЕ вставлено как правила без адресата: срочный выход N-24, слоты N-28, обёртка
+     плашки источников из «Пожара» (плашка статьи — .krv-sources, она свёрнута и так),
+     N-38 (открытые сноски статьи красные и не сворачиваются, аккордеоны уже свёрнуты),
+     .options / .opt-btn / .prep-slot / .step-call / .subfold / .acc-call.
+     ====================================================================== */
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p). Раскрытая часть получает
+     нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Метку .why-mark вписывает applyMode сразу за своим .why — и ТОЛЬКО в режиме «кратко»;
+     в «подробно» меток в разметке нет вовсе. Каждая метка раскрывает СВОЙ хвост. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) — задача T-32: без него правило гасит левое поле самой метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-39 — панель действий на телефоне (.m-bar). На карточке: переключатель режима,
+     «Назад» и кнопка службы — по полю tel:true карточки. На экране фигуры: что отмечено
+     и «Подтвердить» — родная кнопка движка под фигурой уходит за экран. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;white-space:nowrap;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .acc-list{gap:8px;}
+    .panel .body .acc-list{margin-bottom:10px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .acc-panel-inner p{margin:0 0 8px;}
+    .panel .body .section-label{margin:12px 0 7px;}
+    .panel .body .hard-alarm{padding:11px 13px;font-size:14px;line-height:1.4;margin-bottom:10px;border-radius:10px;}
+    .kv-call{padding:10px 12px;gap:10px;margin-bottom:8px;border-radius:10px;}
+    .kv-call > .big{font-size:28px;}
+    .panel .body .krv-sub{margin:14px 0 6px;}
+    .panel .body .krv-stop-btn{margin-top:10px;padding:10px 14px;font-size:13px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .layout.no-rail .panel .body > .inline-callout + p:last-child{margin-top:14px;}
+
+    /* T-38 — у свёрнутой цветной плашки нажимается вся строка: отступы переезжают с блока
+       на summary только у ЗАКРЫТОГО блока, высота плашки прежняя. Стрелка ▸ в этой статье
+       стоит на top:50% (локальный фикс выше), поэтому поправка top ей не нужна, а отступы
+       взяты 11 / 11 вместо канонических 10 / 12: при равных полях середина summary совпадает
+       с серединой строки, и стрелка стоит относительно текста так же, как на широком экране. */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:11px 0 11px 17px;}
+
+    /* --- сводка по нескольким местам: карточки одна под другой --- */
+    .multi-intro{margin-bottom:14px !important;}
+    .multi-card-block h3{font-size:18px;margin-bottom:9px;}
+    .multi-card-sep{margin:18px 0;}
+
+    /* --- экран фигуры. Фигура занимает всю ширину колонки, но не выше экрана: вместе со
+       строкой переключателя и нижней панелью она обязана помещаться на экран целиком.
+       Вторая строка width — для браузеров, знающих svh (высота без адресной строки). --- */
+    .bodymap-wrap{gap:12px;margin-top:0;}
+    .bodymap-figure-col{flex:1 1 100%;max-width:none;}
+    .bodymap-toggle{gap:6px;margin-bottom:10px;flex-wrap:nowrap;}
+    .side-btn{padding:9px 13px;font-size:13px;white-space:nowrap;}
+    .bodymap-figure{margin:0 auto;border-radius:12px;
+      width:min(100%, calc((100vh - 124px) * 1036 / 1518));
+      width:min(100%, calc((100svh - 124px) * 1036 / 1518));}
+    .bodymap-side{flex:1 1 100%;min-width:0;padding-top:0;}
+    .sel-list{margin-bottom:10px;}
+    .sel-chip-remove{width:34px;height:34px;margin:-6px -4px -6px 0;font-size:18px;}
+    .bodymap-btnrow{display:none;}            /* «Подтвердить» несёт .m-bar */
+    /* пока ничего не отмечено, строку «Выбрано — ничего не выбрано —» показывает панель;
+       под фигурой она была бы дублем вплотную над ней */
+    .bodymap-side.sel-empty > .lbl, .bodymap-side.sel-empty > .sel-list{display:none;}
+    .bodymap-hint{margin-top:8px;}
+    .bodymap-side .krv-sources{margin-top:16px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё, чтобы «Назад» стояла на
+       одном месте на всех карточках. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+
+    /* панель на экране фигуры: что отмечено + «Подтвердить» */
+    .m-bar .mb-sel{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-left:4px;}
+    .m-bar .mb-sel-cap{
+      font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;
+      text-transform:uppercase;line-height:1.2;color:var(--ink-soft);}
+    .m-bar .mb-sel-val{
+      font-size:14px;font-weight:600;line-height:1.25;color:var(--ink);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .m-bar .mb-sel-val.empty{font-weight:400;color:var(--ink-dim);}
+    .m-bar .mb-go{
+      display:inline-flex;align-items:center;gap:7px;flex:none;
+      background:var(--ink);color:var(--paper);border:none;border-radius:100px;
+      padding:11px 17px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+    .m-bar .mb-go svg{width:14px;height:14px;}
+    .m-bar .mb-go[disabled]{opacity:.32;cursor:default;}
+  }
+
+  /* ≤370 px: пара «Назад» + номер службы держится только вместе с полями самих кнопок. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+    .m-bar .mb-go{padding-left:13px;padding-right:13px;}
+    .side-btn{padding-left:10px;padding-right:10px;font-size:12.5px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a class="krv-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="krv-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется слоем при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const TOPIC = { badge: 'Кровотечение', question: 'Отметьте, где кровотечение' };
+</script>
+<script src="../telo_chasti/bodymap.js"></script>
+<script>
+/* ===================================================================
+   НАПОЛНЕНИЕ ТЕМЫ «Кровотечение»
+   Ревизия 08.2026. Фактика сверена с AHA / American Red Cross Guidelines
+   for First Aid (2024), ACS STOP THE BLEED, American Red Cross, AAO-HNS
+   (носовое кровотечение), Mayo Clinic. Список — в плашке источников
+   на первом экране (правый столбец, снизу).
+
+   bodymap.js не трогаем. Используем только то, что он уже даёт:
+   объект STEPS (ключи вида stub_<сторона>_<id>), точку расширения
+   buildConfirmStep(list) и renderPanel, которую здесь оборачиваем
+   локально — чтобы дописать плашку источников и включить мини-движок
+   аккордеона-списка N-19 после каждой перерисовки панели.
+   21.09.2026 — слой для телефона (N-37, N-39): та же обёртка renderPanel расширена,
+   плюс обёртки render и renderSelectedList; весь код слоя — в конце этого скрипта.
+   =================================================================== */
+
+/* Переход к другой карточке ЭТОЙ же статьи из текста. Расширена слоем для телефона на месте, а не
+   объявлена второй раз: проверка узла (нет узла — нет перехода) и опора возврата. from — сам нажатый
+   элемент; его место кладётся в backAnchor на позицию новой карточки (T-31). Список опор объявлен в
+   блоке «Слой для телефона» в конце скрипта — к первому нажатию он уже существует. */
+function goToCard(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  while(backAnchor.length < history.length - 1) backAnchor.push(null);
+  backAnchor.length = history.length - 1;
+  backAnchor.push(from ? docTop(from) : null);
+  render();
+}
+
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV  = '<svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const li = arr => arr.map(t => '<li>' + t + '</li>').join('');
+
+/* Аккордеон-список N-19. items = [{sev, label, html}] */
+function accList(items){
+  return '<div class="acc-list">' + items.map(it => `
+    <div class="acc-item sev-${it.sev}">
+      <button type="button" class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>${it.label}</span>${CHEV}</button>
+      <div class="acc-panel"><div class="acc-panel-inner">${it.html}</div></div>
+    </div>`).join('') + '</div>';
+}
+
+/* ------------------------------------------------------------------
+   ПЕРЕИСПОЛЬЗУЕМЫЕ БЛОКИ
+   Каждый блок самодостаточен: термины расшифровываются заново в каждой
+   карточке, потому что карточка — точка входа, и человек мог попасть
+   сразу сюда, не увидев других (правило Б-2 регламента).
+   ------------------------------------------------------------------ */
+
+/* Универсальное первое действие. Стоит красным и открытым в КАЖДОЙ карточке.
+   pressLis подменяет два первых пункта — те, что говорят, ЧЕМ и КУДА давить.
+   Нужно для шеи: там не прижимают ладонью снаружи, а вдавливают ткань пальцами
+   в саму рану, и «навалитесь корпусом» на шею — прямо опасно. С 25.10.2026 — и для груди и живота
+   (PRESS_TRUNK, PRESS_BELLY). extraLine — строка или массив строк, каждая своим абзацем. */
+function pressBlock(extraLine, pressLis){
+  const how = pressLis || `<li><span class="kv-b">Прижмите рану</span> ладонью через любую ткань — футболку, полотенце, шарф. Стерильность сейчас неважна, важно давление.</li>
+        <li><span class="kv-b">Давите сильно, всем весом руки</span>, а не кончиками пальцев сверху. Если можете — навалитесь корпусом.</li>`;
+  return `
+    <div class="inline-callout danger">
+      <strong>Первое действие — прижать</strong>
+      <ul>
+        ${how}
+        <li>Торчит нож или стекло — <span class="kv-b">не вынимайте и не давите на них: обложите их свёрнутой тканью с двух сторон и давите на эту ткань.</span> ${rst('Почему не вынимать?', KNIFE_WHY)}</li>
+        <li><span class="kv-b">Не отпускайте, чтобы посмотреть.</span> <span class="why">Каждый раз, когда вы заглядываете под повязку, сгусток срывается и всё начинается заново.</span> <span class="kv-b">Засеките время</span> и держите <span class="kv-b">10 минут</span>, а при сильном кровотечении — до приезда помощи.</li>
+        <li>Повязка промокла — <span class="kv-b">не снимайте её</span>. Сверху можно положить ещё один слой ткани, но не больше<span class="why">: толстая стопка только мешает давить.</span> <span class="kv-b">Давите сильнее и точно в то место, откуда течёт.</span></li>
+      </ul>
+      ${extraLine ? [].concat(extraLine).map(t => '<p>' + t + '</p>').join('') : ''}
+    </div>`;
+}
+
+/* Раскрывашка в строке (.rst-reveal, Б-14): триггер — слово, вопрос или команда; справка раскрывается
+   в той же строке. Заведена 04.10.2026 по замечанию владельца («зашить в фразу»). bold — жирный триггер,
+   где строка начинается с жирного. Внутри справки .why не ставится: на телефоне его некому раскрыть. */
+const rst = (trigger, body, bold) => `<span class="rst-reveal"><span class="rst-reveal-t${bold ? ' kv-b' : ''}" onclick="this.parentNode.classList.toggle('is-open')">${trigger}</span>&#8203;<span class="rst-reveal-body">${body}</span></span>`;
+
+/* «Как использовать жгут с воротком?» — сразу после совета наложить жгут (замечание владельца 04.10.2026,
+   п. 15): первым пунктом в инструкции по жгуту, у оторванной части тела, в «Течёт сильно, но не струёй»
+   и у ребёнка. Шаги — American Red Cross, How to Apply a Tourniquet. */
+const tqHow = bold => rst('Как использовать жгут с воротком?',
+  'Оберните ленту вокруг руки или ноги выше раны, не на суставе. Потяните за свободный конец и затяните ленту как можно туже; если на ленте есть липучка, прилепите к ней конец.<br>Крутите вороток — палку-закрутку на жгуте, — пока кровь не перестанет идти.<br>Защёлкните вороток в зажим на жгуте, чтобы он не раскрутился.<br>Запишите время наложения.', bold);
+
+/* Почему нельзя есть и пить до врача — одно объяснение на статью (В-20; American Red Cross, Shock).
+   Замечание владельца 04.10.2026, пп. 2, 24, 42. */
+const NOEAT_WHY = 'Возможно, понадобится операция, а под наркозом еда и питьё могут с рвотой попасть в лёгкие.';
+/* Единый вид запрета на всю статью (решение владельца 04.10.2026: «приведи к единому стандарту»): раскрывашка
+   «Не давайте есть и пить, пока врач не осмотрит.» с объяснением внутри и видимое «Смочить губы водой можно.» —
+   в «Признаках, что крови потеряно много», в «Предмете в ране», в пунктах груди и живота. В красном блоке
+   «Не давайте есть и пить» карточки живота — то же объяснение открытым текстом. Строка «Не давайте пить»
+   при ударе по шее — другая: там опасно глотать, а не ждать наркоза. */
+const NOEAT = `${rst('Не давайте есть и пить, пока врач не осмотрит.', NOEAT_WHY, true)} Смочить губы водой можно.`;
+
+/* «Почему не вынимать?» — решение сайта 3 (15.11.2026, третья проверка): строка про нож и стекло на старте и в pressBlock. */
+const KNIFE_WHY = 'Пока предмет в ране, он затыкает порванные сосуды. Вынете его — откроется кровотечение, которое снаружи уже нечем остановить.';
+
+/* Экран «Кровь бьёт струёй…»: рана может быть и на шее, поэтому «навалитесь корпусом» — с оговоркой
+   (решение владельца 04.10.2026, [Р]). Первые два пункта красного блока — как у pressBlock по умолчанию. */
+const PRESS_MASSIVE = `<li><span class="kv-b">Прижмите рану</span> ладонью через любую ткань — футболку, полотенце, шарф. Стерильность сейчас неважна, важно давление.</li>
+        <li><span class="kv-b">Давите сильно, всем весом руки</span>, а не кончиками пальцев сверху. Если можете и рана не на шее, груди или животе — навалитесь корпусом.</li>
+        <li>Рана на голове, и видна вмятина на черепе или обломки кости — <span class="kv-b">на саму рану не давите</span>, прижимайте ткань по краям раны.</li>`;
+
+/* Звонок, пока руки на ране. Строка экрана «Кровь бьёт струёй…»; с 25.10.2026 (перекрёстная проверка,
+   п. 3) — и в первом блоке карточек «Шея» и «Плечо, подмышка, пах, ягодица». */
+const CALL_LINE = 'Рядом есть люди — <span class="kv-b">выберите одного и скажите ему: «Вы звоните <a class="krv-tel" href="tel:103">103</a>».</span> <span class="why">Когда просят всех сразу, каждый думает, что позвонит другой, — и в итоге может не позвонить никто.</span> Сами не бросайте рану ради звонка: если вы один, включите громкую связь и говорите, не убирая руки.';
+
+/* Грудь и живот: без «навалитесь корпусом» (перекрёстная проверка 25.10.2026, п. 1) — всем весом на грудь
+   человеку с раненым лёгким труднее дышать, на живот — давят на органы. Живот — со строкой про выпавшие органы
+   (American Red Cross, Abdominal Injury: на выпавшие органы не давить). */
+const PRESS_TRUNK = `<li><span class="kv-b">Прижмите рану</span> ладонью через любую ткань — футболку, полотенце, шарф. Стерильность сейчас неважна, важно давление.</li>
+        <li><span class="kv-b">Давите сильно, всем весом руки</span>, а не кончиками пальцев сверху.</li>`;
+const PRESS_BELLY = PRESS_TRUNK + `
+        <li>Из раны выпали органы — <span class="kv-b">на них не давите</span>: прижимайте ткань к краю раны рядом с ними.</li>`;
+
+/* Столбняк: срок «48 часов» снят (перекрёстная проверка 25.10.2026, п. 5) — читался как крайний. Экстренную
+   профилактику делают как можно раньше, вплоть до 20-го дня (инструкция к АС-анатоксину, «Микроген»);
+   CDC — «как можно скорее», при неизвестном анамнезе — вакцина и иммуноглобулин. */
+const TETANUS_LATE = rst('всё равно идите', '(экстренную прививку делают до 20-го дня после травмы)');
+
+/* Жгут без больницы: за чем смотреть после ослабления (перекрёстная проверка 25.10.2026, п. 8;
+   TCCC — не ослаблять при шоке, оторванной конечности, без постоянного наблюдения и после 6 часов). */
+/* Почему после 6 часов жгут не ослабляют и что будет без хирурга (слова владельца 25.10.2026). */
+const TQ_6H = 'Если ослабить жгут после 6 часов, накопившиеся в конечности вещества могут остановить сердце. Но дома такую ногу или руку не вылечить: без хирурга она отомрёт, потом начнётся заражение.';
+const TQ_WATCH = 'Смотрите, не проступает ли кровь на повязке и не течёт ли из-под неё. Пошла кровь — сразу затяните жгут обратно: для этого его и оставляют на месте. Смотрите всё время, а не минуту, и особенно после каждого перемещения: кровь может пойти не сразу';
+
+/* Предмет в ране: как обложить валиками и прибинтовать (п. 37; St John Ambulance Victoria). */
+const IMPALED_HOW = 'Сверните из полотенца, одежды или бинта два плотных валика и положите их вплотную к предмету с двух сторон.<br>Прибинтуйте валики: бинт ведите поверх них и вокруг руки, ноги или туловища, а на сам предмет не давите.<br>Предмет в шее — бинт ведите не по кругу, а наискосок: через грудь под мышку с другой стороны и по спине обратно к шее.';
+
+/* Жгут животному (замечание владельца 04.10.2026, ответ 1): памятки для владельцев (AVMA, Merck для
+   владельцев) жгута не дают — только давление и к ветеринару; ветеринарный справочник Merck допускает
+   жгут на лапу или хвост, когда давящая повязка не помогла, и велит ослаблять его каждые 5–10 минут. */
+const PET_TQ = 'Между раной и туловищем оберните лапу или хвост полосой ткани или бинтом и затягивайте, пока кровь не остановится. Засеките время.<br>Каждые 5–10 минут ослабляйте жгут и через 2 минуты затягивайте снова — так советует ветеринарный справочник. Человеку жгут, наоборот, до врача не ослабляют.<br>Сразу везите к ветеринару.';
+
+/* «Не опасен ли самодельный жгут?» — решение владельца 29.11.2026, слова «Террористического акта». */
+const TQ_SAFE = 'Опасен, если затянут слабо: тогда он пережимает только вены — кровь в руку или ногу притекает, а оттечь не может, и рана кровит сильнее. Затянутый до полной остановки кровотечения не опаснее покупного, и держать его можно столько же.';
+
+/* Жгут. Полный текст, а не ссылка на другую карточку: человек, которому
+   он нужен, не должен делать ни одного лишнего клика. */
+const TQ = `
+      <p><span class="hl-danger">Жгут (турникет) нужен, если</span> есть хоть что-то из этого: кровь бьёт толчками или струёй, лужа растёт на глазах, повязка промокает насквозь за минуту, оторвана кисть, стопа или больше — либо рану прижимать некому или нечем.</p>
+      <details class="expand">
+        <summary>Покупного жгута нет — как сделать из подручного</summary>
+        <div class="expand-body">
+          <p><span class="kv-b">Сначала прижмите рану тканью или ладонью изо всех сил.</span> Кровь всё равно идёт — <span class="kv-b">делайте жгут</span>, а рану пусть держит любой, кто рядом:</p>
+          <p><span class="kv-b">Возьмите широкую полосу ткани</span> — сложенный треугольный платок, разрезанную вдоль штанину, полосу простыни. Ширина в готовом виде — <span class="kv-b">не меньше ширины вашей ладони</span>.</p>
+          <p><span class="kv-b">Оберните</span> её вокруг руки или ноги на 5–8 см выше раны и завяжите обычным узлом.</p>
+          <p><span class="kv-b">Проденьте под узел палку</span> — ветку, ложку, отвёртку, ножницы — и завяжите поверх второй узел, чтобы палка не выскочила.</p>
+          <p><span class="kv-b">Крутите палку</span>, пока кровь не перестанет идти. Не отпуская палку, <span class="kv-b">привяжите её к руке или ноге</span> концами той же полосы ткани или второй полосой — иначе палка раскрутится обратно.</p>
+          <p>Такой жгут держит хуже покупного и чаще требует второго. ${rst('Не опасен ли самодельный жгут?', TQ_SAFE)}</p>
+        </div>
+      </details>
+      <ul>
+        <li>${tqHow(true)}</li>
+        <li><span class="kv-b">Наложите жгут на 5–8 см выше раны</span> — это <span class="kv-b">примерно ШИРИНА ВАШЕЙ ладони</span>. Выше — значит ближе к туловищу, между раной и сердцем.</li>
+        <li><span class="kv-b">Не накладывайте на сустав</span> — на локоть или колено. Если рана на самом суставе или чуть ниже него, накладывайте жгут сразу над суставом: на руку над локтем или на бедро над коленом.</li>
+        <li><span class="kv-b">Накладывайте поверх одежды</span>, если так быстрее. <span class="why">Раздевать человека ради этого не нужно.</span></li>
+        <li><span class="kv-b">Сомневаетесь, где именно рана</span> (крови много, ткань пропиталась, темно) — <span class="kv-b">накладывайте выше</span>. <span class="why">Слишком высоко наложенный жгут кровь остановит; слишком низко наложенный — нет.</span></li>
+        <li><span class="kv-b">Затягивайте, пока кровь не перестанет идти совсем.</span> Это очень больно — так и должно быть, боль не повод ослабить.</li>
+        <li><span class="kv-b">Запишите время наложения</span> — маркером на самом жгуте, на коже, на лбу. Писать нечем — запомните час и минуту и скажите вслух тем, кто рядом.</li>
+        <li><span class="hl-danger">Не ослабляйте и не снимайте жгут.</span> Снимать его должен врач.</li>
+        <li>Кровь всё равно идёт — <span class="kv-b">наложите второй жгут вплотную выше первого</span>, ближе к туловищу.</li>
+      </ul>
+      <p>Рука или нога ниже жгута побледнеет, онемеет и станет холодной. Так и должно быть — это не повод его ослаблять.</p>
+      <div class="kv-call danger"><span class="big">2 часа</span><span class="cap">за это время нужно довезти человека до врача</span></div>
+      <p><span class="kv-b">Если скорая не едет — везите человека сами</span>: <span class="hl-caution">чем дольше стоит жгут, тем выше риск потерять руку или ногу.</span></p>
+      <div class="inline-callout danger">
+        <strong>Что легко перепутать</strong>
+        <p><span class="hl-danger">Ремень, верёвка, провод, шнур и тонкий резиновый жгутик из старой аптечки — это не жгут.</span> <span class="why">Узкая полоса режет кожу и пережимает только вены — кровь перестаёт оттекать, а притекать продолжает, и кровотечение станет <span class="kv-b">сильнее</span>, чем было.</span></p>
+        <p>Нужен турникет с воротком (палкой-закруткой) шириной <span class="kv-b">около 4 см</span>: CAT, SOF-T и аналоги.</p>
+      </div>
+`;
+
+/* Тампонада. Нужна там, где жгут физически некуда наложить.
+   С 04.10.2026 (замечание владельца, пп. 33, 35, 36) — функция pack(extra, neck). В самом низу пункта
+   списка стоят строка «Гемостатическая марля» и под ней блок «Что легко перепутать» — ниже строк,
+   своих для каждого места (extra). neck — шея: давят поверх набитого в сторону позвоночника, а не на
+   горло, а у «прибинтуйте плотно» раскрывашка «Как?» — бинт наискосок через грудь под мышку с другой
+   стороны и по спине обратно к шее, не вокруг шеи (TCCC Combat Lifesaver; бывший абзац «Закрепляйте
+   повязку по диагонали» пункта «Кровь бьёт или течёт сильно», путь бинта в нём — через плечо — исправлен). */
+const NECK_WRAP = rst('Как?', 'Бинт ведите от раны наискосок через грудь, под мышку с другой стороны, по спине обратно к шее и снова через рану — и так несколько раз. <span class="hl-danger">Вокруг шеи по кругу бинт не пускайте:</span> так он перекроет дыхание и приток крови к мозгу.');
+const PACK_TAIL = `
+      <p>Есть ${rst('гемостатическая марля', '(Celox, QuikClot, «Гемофлекс» и аналоги — бинт с веществом, от которого кровь быстрее сворачивается)')} — <span class="kv-b">набивайте рану ею так же, как тканью, и давите те же 3 минуты.</span></p>
+      <div class="inline-callout danger">
+        <strong>Что легко перепутать</strong>
+        <p>«Перевязать» и «затампонировать» — разное. Бинт поверх раны не давит на порванный сосуд внутри. Ткань должна быть <span class="kv-b">ВНУТРИ раны</span><span class="why">, иначе кровь просто уходит внутрь тела и вы этого не видите.</span></p>
+        <p><span class="hl-danger">Не тампонируйте рану груди и живота.</span> <span class="why">Там за раной нет дна — ткань уйдёт в грудную или брюшную полость.</span> В этих местах давят только снаружи.</p>
+      </div>`;
+const pack = (extra, neck) => `
+      <p><span class="hl-caution">Тампонада — нужно набить рану тканью изнутри.</span> Тампонаду применяют там, где жгут наложить некуда: шея, плечо, подмышка, пах, ягодица, самый верх бедра у паха. <span class="why">Выше раны там нет одной кости, к которой можно было бы прижать сосуд.</span></p>
+      <ul>
+        <li><span class="kv-b">Найдите пальцем, откуда именно бьёт кровь</span>, и надавите прямо в эту точку.</li>
+        <li><span class="kv-b">Заталкивайте в рану марлю, бинт или чистую ткань пальцами</span> — глубоко, до самого дна раны, а не «прикладывайте сверху».</li>
+        <li><span class="kv-b">Набивайте плотно</span>, пока рана не заполнится целиком. Конец ткани оставьте снаружи.</li>
+        <li>${neck ? '<span class="kv-b">Давите поверх набитого в сторону позвоночника</span>, а не на горло' : '<span class="kv-b">Прижмите обеими руками поверх набитого</span>'}, засеките время и держите <span class="kv-b">не меньше 3 минут</span>, не отпуская и не подглядывая.</li>
+        <li>Кровь пробивается наружу — <span class="hl-danger">не вытаскивайте набитое</span>: добавьте ткань сверху и давите ещё 3 минуты.</li>
+        <li>Кровь остановилась — <span class="kv-b">прибинтуйте плотно</span>.${neck ? ' ' + NECK_WRAP : ''} Ткань из раны не вынимайте, её достанут в больнице.</li>
+      </ul>${extra || ''}${PACK_TAIL}`;
+
+/* Признаки большой кровопотери. Открытый красный блок, не аккордеон. */
+const SHOCK = `
+    <div class="inline-callout danger">
+      <strong>Признаки, что крови потеряно много</strong>
+      <ul>
+        <li>Кожа бледная или серая, холодная и липкая на ощупь.</li>
+        <li>Пульс частый и слабый, дыхание частое и поверхностное.</li>
+        <li>Человек мёрзнет и дрожит, зевает, просит пить.</li>
+        <li>Тревожится, путается, «плывёт», отвечает невпопад — потом сонливость и потеря сознания.</li>
+      </ul>
+      <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a> сразу</span>, если ещё не позвонили. Вы один — включите громкую связь и не убирайте руки с раны.</p>
+      <p><span class="kv-b">Уложите человека на спину</span> и продолжайте давить на рану.</p>
+      <p>Если лёжа ему труднее дышать — пусть сидит или полусидит, как ему легче.</p>
+      <p>Беременную во второй половине срока — <span class="kv-b">на левый бок</span>.</p>
+      <p><span class="kv-b">Укройте его</span> и подстелите что-нибудь снизу<span class="why">: на холодном полу кровь сворачивается хуже.</span></p>
+      <p>${NOEAT}</p>
+      <p>Ноги приподнимать не обязательно. <span class="kv-b">Не поднимайте их вовсе</span>, если от этого больно или есть травма таза, ног или спины.</p>
+      <p><span class="kv-b">Не реагирует, но дышит нормально</span> — <span class="kv-b">поверните его на бок</span> и продолжайте давить на рану.</p>
+      <p>Мог повредить шею или спину (упал с высоты, авария) — поворачивайте, только если его рвёт, он хрипит или вам придётся отойти; голову поворачивайте вместе с телом.</p>
+      <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию)</span>, как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+    </div>`;
+
+/* Когда к врачу, даже если всё уже остановилось. Выше блока «врача нет» (Д-12). */
+const WHENDOC = `
+    <details class="inline-callout caution accordion">
+      <summary>Когда идти к врачу, даже если кровь уже остановилась</summary>
+      <div class="callout-body">
+        <span class="krv-sub">Сразу, в ближайшие часы</span>
+        <ul>
+          <li>Рана глубже кожи: в ней виден жёлтый жир, мышца, сухожилие или кость.</li>
+          <li>Края раны расходятся и не сводятся пальцами — <span class="kv-b">нужны швы</span>. Их накладывают в первые <span class="kv-b">6–12 часов</span>, на лице — до <span class="kv-b">24 часов</span>. Позже рану обычно зашивают только через несколько дней или оставляют заживать открытой: в ней успевают размножиться микробы, и под швами она может загноиться.</li>
+          <li>Рана от укуса, ржавого металла или стекла, рана с землёй или навозом. Глубокий узкий прокол (гвоздь, шило, арматура)<span class="why"> — снаружи почти ничего, а внутри грязь.</span></li>
+          <li>Онемение, слабость, палец или конечность двигаются не так, как раньше<span class="why">, — задет нерв или сухожилие.</span></li>
+          <li>Кровь останавливается только под сильным давлением и возобновляется, стоит отпустить.</li>
+          <li>Человек принимает препараты, разжижающие кровь (варфарин, ривароксабан, апиксабан, дабигатран, клопидогрел), или у него нарушение свёртывания — к врачу даже с «несерьёзной» раной.</li>
+          <li>Прививку от столбняка делали больше 5 лет назад, а рана глубокая или грязная — к врачу <span class="kv-b">как можно скорее</span>. Прививок не было или не помните, когда делали последнюю, — к врачу <span class="kv-b">с любой раной</span>, даже маленькой и чистой. Прошло уже несколько дней — ${TETANUS_LATE}.</li>
+        </ul>
+        <span class="krv-sub krv-sub-danger">Через день-три — признаки инфекции</span>
+        <ul>
+          <li>Боль не стихает, а нарастает.</li>
+          <li>Краснота расползается за края раны, кожа вокруг горячая, отёк растёт.</li>
+          <li>Появился гной или неприятный запах.</li>
+          <li><span class="hl-danger">Красные полосы, идущие вверх по руке или ноге</span>, температура или озноб — заражение пошло дальше раны, помощь нужна срочно.</li>
+        </ul>
+      </div>
+    </details>`;
+
+/* Уход за раной после остановки. */
+const WOUNDCARE = `
+    <details class="inline-callout calm accordion">
+      <summary>Что делать с раной, когда кровь остановилась</summary>
+      <div class="callout-body">
+        <p>Рану набивали тканью, на руке или ноге стоит жгут, в ране торчит предмет, рана на груди, животе или шее — <span class="kv-b">ничего не снимайте, не вынимайте и не промывайте</span>: это сделают в больнице.</p>
+        <ul>
+          <li><span class="kv-b">Промойте рану</span> струёй чистой питьевой воды или физраствора <span class="kv-b">5–10 минут</span>. <span class="why">Чем сильнее струя, тем лучше вымывается грязь.</span> Мылом мойте кожу ВОКРУГ раны, а саму рану — нет.</li>
+          <li><span class="kv-b">Уберите видимую грязь и мелкие осколки</span> пинцетом или пальцами. Глубоко сидящее не выковыривайте — этим займётся врач.</li>
+          <li><span class="kv-b">Закройте рану</span> стерильной салфеткой или бинтом. Меняйте повязку раз в сутки и каждый раз, когда она промокла или испачкалась.</li>
+          <li><span class="kv-b">Держите рану влажной под повязкой</span>, а не «на воздухе до корочки». <span class="why">Под сухой коркой кожа заживает медленнее, а рубец получается грубее.</span> Тонкий слой вазелина или простой мази под повязку подходит.</li>
+          <li><span class="kv-b">Проверяйте пальцы</span> после каждой перевязки на руке или ноге: побелели, онемели или стали холодными — повязка слишком тугая, ослабьте её.</li>
+        </ul>
+        <p><span class="hl-danger">Не заливайте в саму рану перекись водорода, йод и зелёнку.</span> <span class="why">Они убивают живые клетки на краях раны вместе с микробами и замедляют заживление.</span> Йодом или хлоргексидином обрабатывают <span class="kv-b">кожу вокруг</span> раны, а внутрь идёт только вода или физраствор.</p>
+      </div>
+    </details>`;
+
+/* Особые категории. Цветовая роль --special (N-10). */
+const SPECIAL = `
+    <details class="inline-callout special accordion">
+      <summary>Ребёнок, беременная, пожилой человек, животное — что делать иначе</summary>
+      <div class="callout-body">
+        <details class="expand">
+          <summary>Ребёнок</summary>
+          <div class="expand-body">
+            <p>Крови у ребёнка меньше: у годовалого около <span class="kv-b">0,8 литра</span>, у школьника <span class="kv-b">2–2,5 литра</span>, у взрослого <span class="kv-b">4,5–5 литров</span>. Потеря, которую взрослый почти не заметит, у ребёнка вызывает шок. У взрослого опасной для жизни считается лужа крови <span class="kv-b">около 170 мл — меньше стакана</span>; у ребёнка — ещё меньше. ${rst('Так мало?', 'Ориентир Американского Красного Креста — половина банки газировки. При сильном кровотечении человек может умереть меньше чем за 5 минут: крови не хватает на всё тело, начинается шок, и страдают сердце и другие органы.')}</p>
+            <p>Жгут детям накладывать <span class="kv-b">можно</span> и нужно по тем же правилам. <span class="hl-danger">Исключение — младенцы (до 1 года) и совсем маленькие дети:</span> у них кровотечение почти всегда останавливается простым прижатием, и начинать надо с него. ${tqHow()}</p>
+          </div>
+        </details>
+        <details class="expand">
+          <summary>Беременная</summary>
+          <div class="expand-body">
+            <p>Во второй половине беременности <span class="hl-danger">не оставляйте женщину лежать на спине надолго</span>. <span class="why">Матка пережимает крупную вену вдоль позвоночника, давление падает, и женщине становится хуже.</span> Поверните её на <span class="kv-b">левый бок</span> или подложите свёрнутую куртку под правое бедро, чтобы таз наклонился влево.</p>
+            <p>Любое кровотечение из влагалища при беременности — повод звонить <span class="kv-b"><a class="krv-tel" href="tel:103">103</a></span> сразу, даже если крови немного.</p>
+          </div>
+        </details>
+        <details class="expand">
+          <summary>Пожилой человек и тот, кто пьёт препараты, разжижающие кровь</summary>
+          <div class="expand-body">
+            <p>Кровь останавливается заметно дольше, чем у других. <span class="kv-b">Держите давление вдвое дольше обычного</span> — 20 минут вместо 10 — и не заглядывайте под повязку. Кожа тонкая: не отдирайте присохшую повязку насухо, размочите её водой.</p>
+          </div>
+        </details>
+        <details class="expand">
+          <summary>Собака или кошка</summary>
+          <div class="expand-body">
+            <p><span class="kv-b">Сначала обмотайте морду</span> бинтом или наденьте намордник<span class="why">: от боли животное кусает даже хозяина.</span></p>
+            <p><span class="hl-danger">Морду не обматывайте и намордник не надевайте, если:</span></p>
+            <ul>
+              <li>у животного рвота;</li>
+              <li>ему трудно дышать;</li>
+              <li>у него травма морды;</li>
+              <li>жарко или душно — животное часто дышит с открытой пастью.</li>
+            </ul>
+            <p><span class="kv-b">Потом прижмите рану</span> чистой тканью так же, как человеку.</p>
+            <p><span class="kv-b">Освободите морду</span>, как только закончите с раной и перенесёте животное<span class="why">: с обмотанной мордой оно быстро перегревается.</span></p>
+            <p>Жгут на лапу или хвост накладывают, <span class="kv-b">только</span> если кровь бьёт струёй, а прижатие не помогло. ${rst('Как наложить жгут животному?', PET_TQ)} <span class="hl-danger">Не давайте животным обезболивающие из своей аптечки</span> — ибупрофен и аспирин токсичны для собак и кошек, а парацетамол смертелен для кошки даже в маленькой дозе.</p>
+          </div>
+        </details>
+      </div>
+    </details>`;
+
+/* Блок «врача нет». Всегда свёрнут и всегда последний (Д-11, Д-14). inPrep — вызов с карточки
+   подготовки: там подраздел «Что стоит держать дома заранее» не нужен, про это вся карточка. */
+function noDoc(extra, inPrep){
+  return `
+    <details class="inline-callout critical accordion">
+      <summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Кровь остановлена — главное уже сделано. Дальше решает не кровопотеря, а инфекция.</p>
+        <p><span class="kv-b">Не зашивайте и не заклеивайте наглухо рану, которая глубже кожи</span>, особенно грязную или от укуса. <span class="why">Закрытая грязная рана может загноиться, а гнойник под кожей дома вскрыть нечем.</span></p>
+        <p><span class="kv-b">Грязную рану, рану от укуса и глубокий прокол не стягивайте вовсе</span> — оставьте открытой под влажной чистой повязкой. Полосками пластыря с промежутками сводите только чистую, хорошо промытую рану, края которой сходятся без натяжения.</p>
+        ${extra || ''}
+        <details class="expand">
+          <summary>Подробнее: промывание, жгут без больницы, признаки заражения</summary>
+          <div class="expand-body">
+            <span class="krv-sub">Чем промывать</span>
+            <p>Подойдёт вода из бутылки или из-под крана, если её можно пить. Сомневаетесь — прокипятите и остудите.</p>
+            <p>Важнее не «чем», а <span class="kv-b">сколько и под каким напором</span>: наберите воду в шприц без иглы или в бутылку с проколотой крышкой и промойте рану струёй, не меньше литра на крупную рану. Соль добавлять не обязательно.</p>
+            <span class="krv-sub">Жгут, когда больницы не будет</span>
+            <p>Ослабить жгут можно, только если верно всё сразу:</p>
+            <ul>
+              <li>жгут стоит <span class="kv-b">меньше 6 часов</span> — и чем раньше, тем лучше: пробуйте в первые 2 часа;</li>
+              <li>рука или нога не оторвана;</li>
+              <li>на рану уже наложена плотная давящая повязка, а глубокая рана набита тканью;</li>
+              <li>человек в сознании, кожа не бледная, не холодная и не липкая;</li>
+              <li>${rst('вы будете рядом и сможете всё время смотреть за повязкой', TQ_WATCH)}.</li>
+            </ul>
+            <p><span class="kv-b">Ослабляйте медленно и не снимайте жгут</span> — пусть остаётся на руке или ноге ослабленным.</p>
+            <p><span class="hl-danger">Если жгут стоит дольше 6 часов — не ослабляйте его самостоятельно ни при каких условиях.</span> ${rst('Конечность, скорее всего, уже потеряна, а человека ещё можно спасти.', TQ_6H)} <span class="kv-b">Поэтому жгут не трогайте и ищите помощь, даже далёкую.</span></p>
+            <span class="krv-sub krv-sub-danger">Заражение крови</span>
+            <p>Температура, озноб, частый пульс, человек путается, красные полосы от раны вверх по конечности. Дома это лечить почти нечем: ищите помощи любой ценой и не ждите.</p>
+            ${inPrep ? '' : `<span class="krv-sub">Что стоит держать дома заранее</span>
+            <p>Турникет и гемостатическая марля стоят немного, хранятся годами и не требуют навыка сложнее описанного выше. Что и в каком количестве брать — в статье <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</p>`}
+          </div>
+        </details>
+      </div>
+    </details>`;
+}
+
+/* Оторванная часть тела в «Самое срочное» и в «Отрезало палец…». С 04.10.2026 (замечание владельца,
+   пп. 26–28): что делать с культёй, зависит от размера — палец и часть кисти или стопы прижимают,
+   кисть, стопу и выше сразу перетягивают жгутом (ACS STOP THE BLEED: потеря части руки или ноги —
+   признак кровотечения, опасного для жизни); что делать с найденной частью — раскрывашкой.
+   tqLabel — подпись пункта, где лежат правила жгута: она разная в двух карточках, а называть
+   переход надо по надписи на кнопке (правило Г-4). */
+const PART_CARE = '<span class="kv-b">Уберите с неё крупную грязь</span> и, если она сильно испачкана, аккуратно ополосните чистой водой или физраствором. Не трите и не оттирайте.<br><span class="kv-b">Заверните её в чистую влажную ткань</span>, <span class="kv-b">положите в герметичный пакет</span> и завяжите его.<br><span class="kv-b">Пакет положите в лёд или в холодную воду со льдом.</span> <span class="hl-danger">Сама часть тела не должна касаться льда или воды</span> — от прямого контакта она обмораживается, и пришить её уже нельзя.<br>В охлаждённом виде часть тела остаётся пригодной для пришивания <span class="kv-b">примерно вдвое-втрое дольше</span>, чем в тепле.';
+const amput = tqLabel => `
+      <p><span class="kv-b">Сначала остановите кровь у человека</span>, и только потом занимайтесь оторванной частью. При полном отрыве рана часто кровит меньше, чем можно ожидать: сосуды сжимаются и втягиваются. Но кровотечение может возобновиться в любой момент.</p>
+      <ul>
+        <li><span class="kv-b">Оторвало палец, часть кисти или стопы — прижмите культю</span> (то, что осталось) чистой тканью, как обычную рану. Не помогает — накладывайте жгут на руку или ногу выше раны.</li>
+        <li><span class="kv-b">Оторвало всю кисть, всю стопу или больше — сразу накладывайте жгут</span> выше культи: это кровотечение, опасное для жизни. ${tqHow()} Подробнее о жгуте — в пункте «<span class="kv-b">${tqLabel}</span>» (первая кнопка сверху).</li>
+        <li><span class="kv-b">Найдите оторванную часть и заберите её с собой</span> — даже если она выглядит раздавленной и «уже ни на что не годной». <span class="why">Решать, пришивать или нет, будет хирург, а не вы.</span></li>
+        <li>${rst('Что делать с найденной оторванной частью тела?', PART_CARE, true)}</li>
+      </ul>
+      <p><span class="hl-danger">Если конечность оторвана не полностью и держится на лоскуте — не отрывайте и не отрезайте её</span>: верните в естественное положение, зафиксируйте и охладите, не отделяя от тела.</p>`;
+
+/* Предмет в ране — текст один и тот же для всех зон. */
+const IMPALED = `
+      <p><span class="hl-danger">Не вытаскивайте предмет из раны.</span> Пока он внутри, он частично затыкает порванные сосуды. <span class="why">Вынув его, вы откроете кровотечение, остановить которое снаружи будет уже нечем.</span></p>
+      <ul>
+        <li><span class="kv-b">Не давите на сам предмет: обложите его свёрнутой тканью с двух сторон и давите на эту ткань.</span> <span class="why">Надавите на предмет — он уйдёт глубже и может повредить то, что рядом.</span></li>
+        <li><span class="kv-b">Прибинтуйте эту ткань</span>, чтобы предмет не шатался при переноске. ${rst('Как это сделать?', IMPALED_HOW)}</li>
+        <li><span class="kv-b">Длинный предмет укоротите</span>, только если иначе человека не вынести — и придерживая предмет так, чтобы он не двигался в ране.</li>
+        <li>${NOEAT}</li>
+      </ul>
+      <p>Исключение одно: <span class="kv-b">мелкая заноза, щепка или осколок стекла в поверхностной ранке</span> — их можно вытащить пинцетом самому.</p>`;
+
+/* ------------------------------------------------------------------
+   КАРТОЧКИ
+   Порядок блоков во всех карточках одинаковый:
+     1. Красный блок «первое действие»       — виден
+     2. Аккордеон-список «что именно у вас»  — виден
+     3. Признаки большой кровопотери         — виден, красный
+     4. Когда к врачу                        — свёрнут
+     5. Уход за раной                        — свёрнут
+     6. Ребёнок / беременная / животное      — свёрнут
+     7. Если врача нет и не будет            — свёрнут, последний
+   ------------------------------------------------------------------ */
+
+/* «Что делать, если она есть?» — вторая рана от пули или ножа с другой стороны тела (замечание
+   владельца 04.10.2026, п. 23 и ответ 2: кнопки по частям тела «как в „Укусе“»). Сначала была фразой-
+   раскрывашкой; по второму замечанию 04.10.2026 («не видно, что список относится к этой фразе») — сама
+   кнопка списка N-19: раскрытый пункт держит свои кнопки в своей рамке. Стоит в «Грудь, спина или живот»
+   (экран «Кровь бьёт струёй…») и в «Рана груди, воздух свистит или пузырится» (экран «Грудь и спина»).
+   Список внутри пункта списка: обработчики — bindAccordionLists (каждый список ловит только свои кнопки)
+   и refreshAccChain. */
+const SECOND_WOUND = accList([{ sev:'danger', label:'Что делать, если она есть?', html: `
+            <p>Начинайте с той раны, что кровит сильнее.</p>
+            ${accList([
+              { sev:'danger', label:'Грудь или верх спины', html: `
+                <p><span class="kv-b">Прижмите рану ладонью</span>, если она сильно кровит. Тканью её не набивайте.</p>
+                <p><span class="hl-danger">Наглухо не заклеивайте</span> — оставьте открытой или прикройте сухой тканью, которая пропускает воздух.</p>` },
+              { sev:'danger', label:'Живот, поясница или бок ниже рёбер', html: `
+                <p><span class="kv-b">Прижмите рану ладонью</span> через ткань и держите. Тканью её не набивайте.</p>
+                <p>Выпали органы — <span class="hl-danger">не заталкивайте их обратно</span>: накройте чистой влажной тканью и не давите на них.</p>` },
+              { sev:'danger', label:'Ягодица, пах или подмышка', html: `
+                <p><span class="kv-b">Набейте рану тканью изнутри</span> (тампонада): заталкивайте марлю, бинт или чистую ткань пальцами до самого дна, пока рана не заполнится.</p>
+                <p><span class="kv-b">Прижмите обеими руками поверх набитого</span>, засеките время и держите не меньше 3 минут, не отпуская.</p>` }
+            ])}` }]);
+
+/* Рана шеи на экране «Кровь бьёт струёй…» → «Голова, лицо или шея»: как набить её тканью (п. 25). */
+const NECK_PACK_HOW = 'Найдите пальцем, откуда бьёт кровь.<br>Заталкивайте в рану марлю, бинт или чистую ткань пальцами — глубоко, до самого дна, пока рана не заполнится. Конец ткани оставьте снаружи.<br>Давите поверх набитого в сторону позвоночника, а не на горло, засеките время и держите не меньше 3 минут.<br>Кровь пробивается — не вытаскивайте набитое: добавьте ткань сверху и давите ещё 3 минуты.<br>Кровь остановилась — прибинтуйте: бинт ведите от раны наискосок через грудь под мышку с другой стороны, по спине обратно к шее и снова через рану — и так несколько раз.';
+
+const CARDS = {
+
+  massive: {
+    sev: 'danger', tel: true,   /* кнопка службы в N-39: карточка целиком экстренная */
+    badge: 'Кровь бьёт струёй, лужа растёт',
+    title: 'Остановить кровь в первые минуты',
+    body: `
+      ${pressBlock(CALL_LINE, PRESS_MASSIVE)}
+      <span class="section-label">Где рана — от этого зависит, чем останавливать</span>
+      ${accList([
+        { sev:'danger', label:'🦵 Рука или нога', html: TQ },
+        { sev:'danger', label:'🩸 Шея, плечо, подмышка, пах, ягодица', html: pack(`
+            <p>Рана на шее — <span class="kv-b">давите поверх набитого в сторону позвоночника</span>, а не на горло. <span class="hl-danger">Шею по кругу не бинтуйте</span>: ведите бинт наискосок через грудь под мышку с другой стороны и по спине обратно к шее.</p>`) },
+        { sev:'danger', label:'🫁 Грудь, спина или живот', html: `
+            <p><span class="kv-b">Прижмите рану ладонью</span> и держите. <span class="hl-danger">Тампонировать (набивать рану тканью) здесь нельзя</span><span class="why">: за раной нет дна, ткань уйдёт внутрь грудной или брюшной полости.</span></p>
+            <p><span class="hl-danger">Рану груди не заклеивайте наглухо</span> — ни плёнкой, ни скотчем, ни пакетом. <span class="why">Если воздуху некуда выйти, он копится внутри груди, сдавливает лёгкое и сердце, и человек погибает быстрее, чем от самой раны.</span> Оставьте рану открытой или прикройте сухой тканью, которая пропускает воздух. Дышать стало труднее — <span class="kv-b">уберите с раны всё, чем она прикрыта</span>.</p>
+            <p><span class="hl-danger">Выпавшие из живота органы не заталкивайте обратно.</span> Накройте их чистой влажной тканью и не давите на них.</p>
+            <p><span class="kv-b">Проверьте спину и бок</span> — при ране от пули или ножа вторая рана бывает с другой стороны, и она может кровить сильнее.</p>
+            ${SECOND_WOUND}
+            <p>${NOEAT}</p>` },
+        { sev:'danger', label:'🩹 Голова, лицо или шея', html: `
+            <p><span class="kv-b">Прижмите рану ладонью через ткань</span> прямо к костям черепа и держите 10–15 минут. Раны головы кровят пугающе сильно, но кровь почти всегда останавливается давлением.</p>
+            <p><span class="hl-danger">Видна вмятина на черепе или обломки кости, или под пальцами кость проваливается, «хрустит»</span> — не давите на саму рану. Прижимайте ткань <span class="kv-b">по краям</span>, вокруг повреждённого участка.</p>
+            <p>На шее <span class="hl-danger">никогда не накладывайте жгут и не обматывайте бинт вокруг шеи по кругу</span>. <span class="why">Это перекроет дыхание и приток крови к мозгу.</span> Рану на шее <span class="kv-b">набивают тканью изнутри</span> (тампонада) и давят в сторону позвоночника, а не спереди на горло. ${rst('Как набить рану тканью?', NECK_PACK_HOW)}</p>` },
+        { sev:'caution', label:'✂️ Оторвало или отрезало часть тела', html: amput('Рука или нога') },
+        { sev:'caution', label:'🔪 В ране торчит нож, стекло, арматура', html: IMPALED }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  limb: {
+    sev: 'caution',
+    badge: 'Рука или нога',
+    title: 'Кровотечение из руки или ноги',
+    body: `
+      ${pressBlock('Приподнять руку или ногу выше уровня сердца можно, но это только добавка к давлению, а <span class="kv-b">не замена</span> ему.')}
+      <span class="section-label">Насколько сильно течёт</span>
+      ${accList([
+        { sev:'danger', label:'🩸 Бьёт струёй или толчками, лужа растёт', html: `
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a></span>, не убирая руки с раны, — или <span class="kv-b">выберите одного человека рядом и скажите ему: «Вы звоните <a class="krv-tel" href="tel:103">103</a>».</span></p>` + TQ },
+        { sev:'caution', label:'🩹 Течёт сильно, но не струёй', html: `
+            <p>Кровь течёт не переставая и пропитывает ткань под рукой насквозь, натекла лужа или человек бледнеет и слабеет — <span class="kv-b">не ждите 10 минут: сразу накладывайте жгут и звоните <a class="krv-tel" href="tel:103">103</a></span>. ${tqHow()}</p>
+            <p>Ничего из этого нет — <span class="kv-b">прижмите рану</span>, засеките время и держите <span class="kv-b">10 минут</span>, не заглядывая. Если человек пожилой или пьёт разжижающие кровь препараты — <span class="kv-b">20 минут</span>.</p>
+            <p><span class="kv-b">Приподнимите руку или ногу</span> выше уровня сердца, пока давите.</p>
+            <p><span class="kv-b">Наложите давящую повязку:</span> положите на рану сложенную в несколько слоёв ткань и прибинтуйте её плотно, но так, чтобы под край повязки проходил палец.</p>
+            <p><span class="kv-b">Проверьте пальцы</span> через пару минут: побелели, онемели или стали холодными — ослабьте повязку.</p>
+            <p>Кровь пробилась сквозь повязку — размотайте бинт, <span class="hl-danger">ткань на ране оставьте</span> и снова прижмите рану рукой.</p>
+            <p>Через 10 минут давления кровь всё ещё течёт — это уже кровотечение, опасное для жизни: <span class="kv-b">звоните <a class="krv-tel" href="tel:103">103</a> и накладывайте жгут</span>. ${tqHow()} Подробнее о жгуте — в пункте «<span class="kv-b">Бьёт струёй или толчками</span>» выше в этом же списке. Только сочится по капле — давите дальше и покажите рану врачу.</p>` },
+        { sev:'action', label:'🩹 Порез, ссадина, неглубокая рана', html: `
+            <p><span class="kv-b">Промойте рану</span> струёй чистой воды.</p>
+            <p><span class="kv-b">Прижмите чистой тканью на 5–10 минут</span> — этого почти всегда достаточно.</p>
+            <p><span class="kv-b">Заклейте пластырем или закройте бинтом.</span> Меняйте повязку раз в сутки и когда она промокнет.</p>
+            <p>Кровь остановилась, а при движении потекла снова — значит, края расходятся. Сведите их полосками пластыря поперёк раны и покажите врачу: возможно, нужны швы.</p>` },
+        { sev:'caution', label:'✂️ Отрезало палец или часть кисти, стопы', html: amput('Бьёт струёй или толчками') },
+        { sev:'info', label:'🪡 Глубокий прокол — гвоздь, шило, игла', html: `
+            <p>Крови при проколе почти нет, и именно это обманывает. <span class="why">Снаружи точка, а внутри — узкий грязный канал, который не промывается и в котором хорошо растут бактерии.</span></p>
+            <p><span class="kv-b">Дайте ранке немного покровить</span> — не зажимайте её сразу изо всех сил: кровь вымывает грязь.</p>
+            <p><span class="kv-b">Промойте под струёй воды</span> несколько минут и закройте повязкой.</p>
+            <p><span class="kv-b">Проверьте прививку от столбняка.</span> Делали больше 5 лет назад или не помните, когда делали, — к врачу <span class="kv-b">как можно скорее</span>. Прошло уже несколько дней — ${TETANUS_LATE}. Прокол через подошву обуви и прокол ржавым металлом — отдельный повод показаться врачу.</p>
+            <p>Через 1–3 дня появились нарастающая боль, отёк, краснота или гной — это инфекция, нужен врач.</p>` },
+        { sev:'caution', label:'🔪 В ране торчит предмет', html: IMPALED }
+      ])}
+      <div class="inline-callout danger">
+        <strong>Где жгут не сработает</strong>
+        <p>Если рана на <span class="kv-b">самом верху бедра у паховой складки</span> или на <span class="kv-b">плече у подмышки</span>, жгут наложить некуда — выше просто нет места. Там останавливают тампонадой: см. карточку <span class="card-link card-jump" data-card="junction" data-goto="card_junction" onclick="goToCardOrScroll('card_junction','junction', this)">«Плечо, подмышка, пах, ягодица»</span>.</p>
+      </div>
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  junction: {
+    sev: 'danger', tel: true,   /* кнопка службы в N-39: карточка целиком экстренная */
+    badge: 'Плечо, подмышка, пах, ягодица',
+    title: 'Кровотечение там, где жгут наложить некуда',
+    body: `
+      ${pressBlock([CALL_LINE, 'Здесь <span class="kv-b">жгут не работает</span>. <span class="why">Выше раны нет одной кости, к которой можно прижать сосуд.</span> Основной способ — тампонада, то есть набить рану тканью изнутри.'])}
+      <span class="section-label">Что именно случилось</span>
+      ${accList([
+        { sev:'danger', label:'🩸 Кровь бьёт из паховой складки или самого верха бедра', html: `
+            <p><span class="kv-b">Вдавите кулак в паховую складку</span> (сгиб между бедром и низом живота, сбоку от половых органов) и всем весом прижмите к тазовой кости. <span class="why">Это самое быстрое, что можно сделать до тампонады.</span></p>
+            ${pack(`
+            <p>После тампонады <span class="kv-b">прижмите бедро к животу</span>, согнув ногу, и зафиксируйте её в этом положении ремнём или бинтом: так сосуд дополнительно пережимается.</p>`)}` },
+        { sev:'danger', label:'🩸 Кровь бьёт из подмышки или плеча', html: `
+            <p><span class="kv-b">Вдавите кулак глубоко в подмышку</span> и прижмите к ребру. Держите, пока готовите ткань.</p>
+            ${pack(`
+            <p>После тампонады <span class="kv-b">прижмите руку к туловищу</span> и примотайте её к телу<span class="why"> — так повязка держится и сосуд дополнительно сдавливается.</span></p>`)}` },
+        { sev:'danger', label:'🩸 Рана ягодицы, кровь сильная', html: `
+            <p>Ягодица кровит сильнее, чем кажется по размеру раны, и жгут сюда наложить нельзя.</p>
+            ${pack(`
+            <p><span class="kv-b">Уложите человека на здоровый бок</span> и продолжайте давить. Не сажайте его на рану.</p>`)}` },
+        { sev:'caution', label:'🩹 Травма половых органов', html: `
+            <p><span class="kv-b">Прижмите чистую сложенную ткань</span> к месту кровотечения и держите 10–15 минут. Сюда же можно приложить холод через ткань<span class="why"> — он уменьшит отёк и боль.</span></p>
+            <p><span class="hl-danger">Не вставляйте ничего внутрь</span> — ни тампоны, ни марлю, ни лёд.</p>
+            <p>Кровь не останавливается за 15 минут, рана глубокая или не получается помочиться — нужен врач срочно.</p>` },
+        { sev:'caution', label:'🩸 Сильное кровотечение из влагалища (не месячные)', html: `
+            <p><span class="kv-b">Уложите женщину</span> и подложите прокладку или сложенную ткань снаружи. <span class="hl-danger">Внутрь ничего не вставляйте</span> — ни тампон, ни марлю<span class="why">: так вы не остановите кровь, а перестанете видеть, сколько её вытекает.</span></p>
+            <p><span class="kv-b">Считайте прокладки.</span> Если два часа подряд промокает насквозь <span class="kv-b">больше одной прокладки в час</span> или выходят сгустки размером с грецкий орех и крупнее — это повод звонить <span class="kv-b"><a class="krv-tel" href="tel:103">103</a></span>.</p>
+            <p><span class="hl-danger">При беременности любое кровотечение из влагалища — вызов скорой сразу</span>, независимо от количества крови. До приезда помощи положите женщину на <span class="kv-b">левый бок</span>.</p>
+            <p>После родов, выкидыша или аборта прокладка промокает насквозь за час или быстрее — <span class="kv-b">звоните <a class="krv-tel" href="tel:103">103</a> сразу</span>, второго часа не ждите.</p>
+            <p>Кровь льётся не переставая или появились бледность, холодный липкий пот, головокружение при попытке встать — <span class="kv-b">звоните <a class="krv-tel" href="tel:103">103</a> сразу</span>, не считая прокладок, и смотрите блок «Признаки, что крови потеряно много» ниже.</p>` },
+        { sev:'caution', label:'🔪 В ране торчит предмет', html: IMPALED }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  neck: {
+    sev: 'danger', tel: true,   /* кнопка службы в N-39: карточка целиком экстренная */
+    badge: 'Шея',
+    title: 'Кровотечение из шеи',
+    body: `
+      ${pressBlock(
+        [CALL_LINE, 'Кровь не унимается или бьёт струёй? <span class="kv-b">Нужна тампонада раны</span> (набить её тканью изнутри). Откройте «<span class="kv-b">🩸 Кровь бьёт или течёт сильно</span>» — кнопка ниже.'],
+        `<li><span class="kv-b">Накройте рану чистой тканью</span> — футболкой, полотенцем, шарфом — и <span class="kv-b">вдавите ткань пальцами прямо в рану</span>. Стерильность сейчас неважна, важно давление.</li>
+        <li><span class="kv-b">Давите в сторону позвоночника</span> — назад, а не спереди на горло. Следите, чтобы человек мог дышать и говорить. Захрипел или начал задыхаться — проверьте, не давите ли вы на горло.</li>`)}
+      <div class="inline-callout danger">
+        <strong>Чего на шее делать нельзя</strong>
+        <ul>
+          <li><span class="kv-b">Не накладывайте жгут на шею.</span> Ни при каком кровотечении, никогда.</li>
+          <li><span class="kv-b">Не обматывайте бинт вокруг шеи по кругу.</span> Ведите его наискосок — через грудь под мышку с другой стороны и по спине обратно к шее.</li>
+          <li><span class="kv-b">Не давите спереди на горло</span> — на кадык и трахею.</li>
+        </ul>
+        <p>Любое из этого перекрывает дыхание и приток крови к мозгу и убивает быстрее, чем сама рана.</p>
+      </div>
+      <span class="section-label">Что именно случилось</span>
+      ${accList([
+        { sev:'danger', label:'🩸 Кровь бьёт или течёт сильно', html: `
+            ${pack(`
+            <p><span class="kv-b">Уложите человека</span> и не давайте ему садиться и вставать. <span class="why">При ранении крупной вены шеи в неё может засосать воздух. С током крови пузыри воздуха дойдут до сердца и могут его остановить. Лёжа так бывает реже: шея тогда на одном уровне с сердцем.</span></p>
+            <p><span class="kv-b">Смотрите за дыханием:</span> <span class="hl-danger">нарастающая припухлость шеи, хриплый голос или свист на вдохе</span> означает, что дыхательные пути сдавливаются изнутри. <span class="kv-b">Появилось хоть что-то из этого — звоните <a class="krv-tel" href="tel:103">103</a>, даже если уже звонили, и скажите, что ему трудно дышать.</span></p>`, true)}` },
+        { sev:'caution', label:'🩹 Порез неглубокий, кровь сочится', html: `
+            <p><span class="kv-b">Прижмите чистую ткань</span> к порезу, засеките время и держите 10 минут, не заглядывая.</p>
+            <p><span class="kv-b">Заклейте пластырем</span>, не стягивая шею.</p>
+            <p>Показаться врачу стоит всё равно. <span class="why">На шее под тонкой кожей сразу лежат крупные сосуды, нервы, гортань и пищевод, и «неглубокая» рана бывает глубже, чем выглядит.</span> Особенно если порез шире 1 см или его края расходятся.</p>` },
+        { sev:'danger', label:'🔪 В шее торчит предмет', html: IMPALED },
+        { sev:'caution', label:'🫁 Удар по шее без раны, стало трудно дышать', html: `
+            <p><span class="kv-b">Усадите человека</span> так, как ему легче дышать, и не заставляйте ложиться, если лёжа хуже. Расстегните воротник.</p>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a>.</span> Отёк гортани после удара нарастает не сразу, а в течение десятков минут, и «вроде отпустило» ничего не гарантирует.</p>
+            <p><span class="hl-danger">Не давайте пить</span> и не пытайтесь ощупывать и вправлять хрящи гортани.</p>` }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  head: {
+    sev: 'caution',
+    badge: 'Голова и лицо',
+    title: 'Кровотечение из головы или лица',
+    body: `
+      <div class="inline-callout danger">
+        <strong>Когда на рану головы давить нельзя</strong>
+        <p>Видна вмятина на черепе или обломки кости, или, прижимая ткань, вы почувствовали, что <span class="kv-b">кость проваливается или похрустывает</span>, — <span class="kv-b">на саму рану не давите</span>.</p>
+        <p>В этом случае <span class="kv-b">прижимайте ткань по краям</span>, вокруг повреждённого участка. Ещё лучше — <span class="kv-b">сверните ткань валиком и уложите его кольцом («бубликом») вокруг раны</span>, а поверх прибинтуйте: так повязка держит края и не давит в центр.</p>
+        <p>Ничего из этого нет — прижимайте рану обычным способом, как в блоке ниже.</p>
+      </div>
+      ${pressBlock('Раны головы кровят пугающе обильно даже при небольшом порезе. <span class="why">Под кожей густая сеть сосудов, которые не спадаются.</span> Почти всегда такое кровотечение останавливается простым давлением, поэтому обильная кровь сама по себе ещё не значит, что рана тяжёлая.')}
+      <span class="section-label">Что именно случилось</span>
+      ${accList([
+        { sev:'caution', label:'🩹 Рана на голове, крови много', html: `
+            <p><span class="kv-b">Прижмите ткань к ране — прямо к черепу</span>, засеките время и держите <span class="kv-b">10–15 минут</span>. Волосы не мешают — брить и выстригать ничего не нужно.</p>
+            <p><span class="kv-b">Прибинтуйте ткань</span>, обмотав голову по кругу через лоб и затылок.</p>
+            <p>Кровь пробилась сквозь повязку — размотайте бинт, ткань на ране оставьте и снова прижмите рану рукой.</p>
+            <p><span class="kv-b">Рану на голове почти всегда стоит показать врачу</span>: она обычно глубже, чем кажется, и часто требует швов.</p>` },
+        { sev:'danger', label:'🧠 Был удар по голове — за чем следить', html: `
+            <p>Кровотечение снаружи и повреждение мозга внутри — разные вещи, и второе может проявиться через часы.</p>
+            <p>Человек пьёт препараты, разжижающие кровь (варфарин, ривароксабан, апиксабан, дабигатран, клопидогрел), — <span class="kv-b">после удара по голове покажите его врачу в ближайшие часы</span>, даже если ему хорошо<span class="why">: кровоизлияние в мозг может долго ничем себя не выдавать.</span></p>
+            <p><span class="hl-danger">Звоните <a class="krv-tel" href="tel:103">103</a>, если появилось хоть что-то из этого:</span></p>
+            <ul>
+              <li>Потеря сознания даже на секунды или человека не добудиться.</li>
+              <li>Повторная рвота.</li>
+              <li>Головная боль, которая нарастает, а не стихает.</li>
+              <li>Человек путается, говорит странно, не помнит, что было.</li>
+              <li>Зрачки разного размера, двоится в глазах, судороги, слабость в руке или ноге.</li>
+              <li>Кровь или прозрачная жидкость из уха или носа после удара.</li>
+            </ul>
+            <p>Первые сутки <span class="kv-b">не оставляйте его одного</span>. Спать ему можно, но первые 12 часов <span class="kv-b">будите каждые 2–3 часа</span> и задавайте простой вопрос — например, как его зовут. Не просыпается или отвечает невпопад — <span class="kv-b">звоните <a class="krv-tel" href="tel:103">103</a></span>.</p>
+            <p>Не реагирует, но дышит нормально — см. статью <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p>
+            <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию)</span>, как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>` },
+        { sev:'caution', label:'👃 Кровь из носа', html: `
+            <p><span class="kv-b">Усадите человека и наклоните его голову ВПЕРЁД</span>, а не назад. <span class="hl-danger">Запрокидывать голову нельзя</span><span class="why">: кровь потечёт в горло, может вызвать рвоту и скроет от вас, сколько её на самом деле вытекает.</span></p>
+            <p><span class="kv-b">Зажмите пальцами мягкую часть носа</span> — там, где кончается твёрдая косточка, ближе к ноздрям. Прижимать надо именно мягкую часть, а не переносицу: на неё давить бесполезно, а после удара она может быть сломана.</p>
+            <p><span class="kv-b">Засеките время и держите 10–15 минут.</span> <span class="hl-danger">Не отпускайте, чтобы проверить</span>, — даже на секунду. Пусть он в это время дышит ртом.</p>
+            <p>Не помогло — <span class="kv-b">зажмите ещё раз на 15 минут</span>. Если есть сосудосуживающие капли или спрей в нос (ксилометазолин, оксиметазолин), перед вторым разом закапайте или брызните в каждую ноздрю столько, сколько написано в инструкции для его возраста. <span class="hl-danger">Ребёнку младше 6 лет их без врача не давайте.</span> ${rst('Почему?', 'Капли стекают в горло и всасываются в кровь. Маленькому ребёнку опасны уже 1–2 мл: может замедлиться сердцебиение и дыхание, бывает потеря сознания.')}</p>
+            <p>Когда кровь остановится, человеку <span class="kv-b">сутки нельзя сморкаться</span>, поднимать тяжёлое, низко наклоняться и пить горячее — сгусток ещё держится непрочно.</p>
+            <p><span class="hl-danger">Звоните <a class="krv-tel" href="tel:103">103</a>, если</span> кровь не останавливается после второй попытки, льётся из обеих ноздрей и в горло, кровотечение началось после сильного удара или человек бледнеет и слабеет.</p>` },
+        { sev:'danger', label:'👂 Кровь или прозрачная жидкость из уха', html: `
+            <p><span class="hl-danger">Не затыкайте ухо и не пытайтесь остановить это течение.</span> Прозрачная или розоватая жидкость из уха либо носа после удара по голове — это, вероятно, спинномозговая жидкость, и её отток нельзя перекрывать.</p>
+            <p><span class="kv-b">Прикройте ухо чистой салфеткой неплотно</span>, чтобы впитывалось, и <span class="kv-b">поверните человека повреждённым ухом вниз</span>, если это не мешает ему дышать.</p>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a>.</span> Это признак перелома основания черепа — состояния, при котором нужна больница, а не домашняя помощь.</p>` },
+        { sev:'action', label:'🦷 Выбит зуб или кровь из лунки', html: `
+            <p><span class="kv-b">Сверните марлю или чистую ткань валиком,</span> положите на лунку и попросите человека прикусить. Держать <span class="kv-b">30–60 минут</span>, не разжимая и не сплёвывая.</p>
+            <p><span class="kv-b">Рот не полоскать</span> первые сутки<span class="why">: полоскание вымывает сгусток, и кровь пойдёт снова.</span></p>
+            <p><span class="kv-b">Выбитый зуб возьмите за коронку</span> (за белую жевательную часть), <span class="hl-danger">не трогая корень и не соскабливая с него ткань</span>.</p>
+            <p><span class="kv-b">Храните зуб в молоке или физрастворе.</span> Если ничего нет — за щекой у самого пострадавшего, при условии, что он в сознании и не проглотит зуб. <span class="hl-danger">В обычной воде хранить нельзя</span> — она губит клетки на корне.</p>
+            <p>Постоянный зуб можно приживить, если попасть к стоматологу как можно быстрее — счёт идёт на десятки минут. Молочный зуб обратно не вставляют.</p>` },
+        { sev:'caution', label:'👄 Рассечена губа, бровь, язык', html: `
+            <p><span class="kv-b">Зажмите место между большим и указательным пальцем</span> через чистую ткань — с двух сторон, а не только снаружи. <span class="why">Губу и язык прижимают именно так.</span></p>
+            <p><span class="kv-b">Держите 10 минут</span>, потом приложите холод через ткань.</p>
+            <p>Раны лица можно зашить <span class="kv-b">в первые 24 часа</span>, но чем раньше, тем аккуратнее рубец. Обязательно к врачу, если рассечён край губы на границе с кожей, если рана сквозная или если края расходятся.</p>` }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  chest: {
+    sev: 'danger', tel: true,   /* кнопка службы в N-39: карточка целиком экстренная */
+    badge: 'Грудь и спина',
+    title: 'Рана груди или спины',
+    body: `
+      ${pressBlock('<span class="hl-danger">Тампонировать (набивать рану тканью) здесь нельзя.</span> <span class="why">За раной нет дна — ткань уйдёт в грудную полость.</span> Давите только снаружи.', PRESS_TRUNK)}
+      <div class="inline-callout danger">
+        <strong>Рану груди не заклеивайте наглухо</strong>
+        <p>Скотч, плёнка, пакет, клеёнка поверх раны — <span class="kv-b">так больше не делают</span>. <span class="why">Если воздуху некуда выйти, он копится внутри груди, сдавливает лёгкое и сердце, и человек погибает быстрее, чем от самой раны.</span></p>
+        <p><span class="kv-b">Оставьте рану открытой</span> или прикройте её <span class="kv-b">сухой тканью, пропускающей воздух</span>. Следите, чтобы ткань не промокла насквозь<span class="why">: пропитанная кровью, она сама становится непроницаемой.</span></p>
+        <p>Готовая наклейка с клапаном (вентилируемый окклюзионный пластырь) — единственный правильный способ закрыть такую рану герметично. Если её нет, лучше открытая рана, чем самодельная заклейка.</p>
+        <p>Закрыли рану наклейкой или тканью — <span class="kv-b">следите за дыханием</span>. Дышать стало труднее — <span class="kv-b">сразу снимите всё, чем закрыта рана</span>.</p>
+      </div>
+      <span class="section-label">Что именно случилось</span>
+      ${accList([
+        { sev:'danger', label:'🫁 Рана груди, воздух свистит или пузырится', html: `
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a> сразу.</span> Свист, шипение или пузыри крови в такт дыханию означают, что воздух ходит через рану прямо в грудную полость.</p>
+            <p><span class="kv-b">Прижмите рану ладонью</span> и держите, если она сильно кровит. Руку не убирайте ни на вдохе, ни на выдохе.</p>
+            <p><span class="kv-b">Усадите человека полусидя</span>, с наклоном на повреждённую сторону. <span class="why">Так здоровому лёгкому легче работать.</span> Если он не реагирует, но дышит нормально, положите его на повреждённый бок.</p>
+            <p><span class="kv-b">Проверьте спину и второй бок:</span> при ране от ножа или пули вторая рана бывает с другой стороны, и она может кровить сильнее.</p>
+            ${SECOND_WOUND}
+            <p><span class="hl-danger">Если после закрытия раны груди дышать стало труднее</span> (например, вены на шее набухли, человек мечется или синеет) — немедленно снимите всё, чем прикрыта рана.</p>
+            <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию)</span>, как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>` },
+        { sev:'danger', label:'💥 Удар в грудь без раны, тяжело дышать', html: `
+            <p>Раны нет, но <span class="kv-b">кровь может копиться внутри</span>. Тревожные признаки: нарастающая одышка, боль при вдохе, кашель с алой пенистой кровью, синеющие губы, часть грудной клетки западает при вдохе.</p>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a>.</span> Снаружи здесь помочь нечем.</p>
+            <p><span class="kv-b">Усадите человека полусидя</span> и не заставляйте лежать, если сидя ему легче. ${NOEAT}</p>
+            <p>Рёбра, которые двигаются отдельно от грудной клетки, — см. статью <a href="Травма_Перелом.html">«Травма / Перелом»</a>.</p>` },
+        { sev:'caution', label:'🩹 Поверхностная рана груди или спины', html: `
+            <p><span class="kv-b">Прижмите рану чистой тканью</span>, засеките время и держите 10 минут, не заглядывая.</p>
+            <p><span class="kv-b">Закройте сухой повязкой</span> и следите за дыханием ещё несколько часов: рана может оказаться глубже, чем выглядит.</p>
+            <p>Появилась одышка, боль при вдохе или кашель с кровью — переходите к пункту «<span class="kv-b">Удар в грудь без раны, тяжело дышать</span>» выше в этом же списке.</p>` },
+        { sev:'danger', label:'🔪 В груди или спине торчит предмет', html: IMPALED }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  },
+
+  abdomen: {
+    sev: 'danger', tel: true,   /* кнопка службы в N-39: карточка целиком экстренная */
+    badge: 'Живот и поясница',
+    title: 'Рана или удар в живот',
+    body: `
+      ${pressBlock('<span class="hl-danger">Тампонировать (набивать рану тканью) здесь нельзя.</span> <span class="why">За раной нет дна — ткань уйдёт в брюшную полость.</span> Давите только снаружи, рядом с раной.', PRESS_BELLY)}
+      <div class="inline-callout danger">
+        <strong>Не давайте есть и пить</strong>
+        <p>${NOEAT_WHY} <span class="kv-b">Ни воды, ни еды, ни таблеток.</span> Смочить губы водой можно.</p>
+        <p><span class="kv-b">Уложите человека на спину и согните ему ноги в коленях</span>, подложив под них свёрнутую куртку<span class="why">: так мышцы живота расслабляются и боль меньше.</span></p>
+      </div>
+      <span class="section-label">Что именно случилось</span>
+      ${accList([
+        { sev:'danger', label:'🩸 Из раны видны внутренности', html: `
+            <p><span class="hl-danger">Не заталкивайте органы обратно.</span> Так вы занесёте внутрь грязь и можете перекрутить сосуды кишечника.</p>
+            <p><span class="kv-b">Накройте их чистой влажной тканью</span> — смочите её чистой водой или физраствором. Сверху можно неплотно положить пищевую плёнку или пакет, чтобы ткань не высыхала.</p>
+            <p><span class="hl-danger">Не давите на выпавшие органы.</span> Если рядом сильно кровит — прижимайте ткань по краям раны, рядом с органами, а не поверх них.</p>
+            <p><span class="kv-b">Согните ему ноги в коленях</span> — это уменьшает натяжение брюшной стенки и не даёт органам выпадать дальше.</p>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a></span> и укрывайте человека: он быстро остывает.</p>` },
+        { sev:'danger', label:'💥 Удар в живот, раны нет, но становится хуже', html: `
+            <p>Печень и селезёнка могут разорваться от тупого удара и кровить внутрь, наружу при этом может не выйти ни капли. Тревожные признаки:</p>
+            <ul>
+              <li>Живот <span class="hl-danger">твёрдый, как доска</span>, и напрягается ещё сильнее, когда вы к нему прикасаетесь.</li>
+              <li>Боль не стихает, а нарастает; больно даже лежать неподвижно.</li>
+              <li>Боль отдаёт <span class="kv-b">в левое плечо</span> — характерный признак разрыва селезёнки.</li>
+              <li>Синяки на животе, вокруг пупка или на боках (появляются спустя часы).</li>
+              <li>Нарастающая бледность, холодный липкий пот, частый слабый пульс, жажда.</li>
+            </ul>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a>.</span> Домашнего способа остановить внутреннее кровотечение нет — не теряйте время на попытки.</p>
+            <p><span class="kv-b">Уложите, согните ноги, укройте.</span> ${NOEAT}</p>
+            <p><span class="hl-danger">Не прикладывайте грелку и не давайте обезболивающих</span><span class="why"> — тепло усиливает кровотечение, а обезболивание смажет картину для хирурга.</span></p>` },
+        { sev:'danger', label:'🩸 Удар в поясницу или кровь в моче', html: `
+            <p>Поясница — это зона почек. Розовая, красная или бурая моча после удара в спину означает, что почка повреждена.</p>
+            <p><span class="kv-b">Уложите человека</span> и не давайте ему вставать и ходить «расходиться».</p>
+            <p><span class="kv-b">Звоните <a class="krv-tel" href="tel:103">103</a></span> или везите к врачу. Кровь в моче может пройти сама, но это не значит, что прошло повреждение.</p>
+            <p><span class="hl-danger">Не грейте поясницу</span> и не давайте обезболивающих до осмотра.</p>` },
+        { sev:'caution', label:'🩹 Рана живота без выпавших органов', html: `
+            <p><span class="kv-b">Прижмите чистую ткань</span> к ране, засеките время и держите 10 минут.</p>
+            <p><span class="kv-b">Закройте повязкой</span> и уложите человека с согнутыми ногами.</p>
+            <p><span class="kv-b">К врачу нужно в любом случае</span>, даже если ранка выглядит мелкой<span class="why">: узкий прокол брюшной стенки может проходить в кишку, и проявится это только через часы — болью, температурой и твёрдым животом.</span></p>
+            <p>${NOEAT}</p>` },
+        { sev:'danger', label:'🔪 В животе торчит предмет', html: IMPALED }
+      ])}
+      ${SHOCK}
+      ${WHENDOC}
+      ${WOUNDCARE}
+      ${SPECIAL}
+      ${noDoc()}`
+  }
+};
+
+/* ------------------------------------------------------------------
+   КАРТА: id зоны на фигуре (сторона_id) -> ключ карточки в CARDS
+   ------------------------------------------------------------------ */
+const ZONE_CARD_MAP = {
+  /* --- голова и шея --- */
+  front_golova: 'head',  back_golova: 'head',
+  front_sheya:  'neck',  back_sheya:  'neck',
+
+  /* --- туловище --- */
+  front_grud:   'chest', back_spina_verh: 'chest',
+  front_zhivot: 'abdomen', back_poyasnitsa: 'abdomen',
+
+  /* --- зоны, где жгут наложить некуда --- */
+  front_pah: 'junction', front_pah_skladka_l: 'junction', front_pah_skladka_p: 'junction',
+  back_yagoditsy: 'junction',
+  front_plecho_l: 'junction', front_plecho_p: 'junction',
+  back_plecho_l:  'junction', back_plecho_p:  'junction',
+
+  /* --- руки --- */
+  front_ruka_l: 'limb', front_ruka_p: 'limb', back_ruka_l: 'limb', back_ruka_p: 'limb',
+  front_lokot_l: 'limb', front_lokot_p: 'limb', back_lokot_l: 'limb', back_lokot_p: 'limb',
+  front_predplechye_l: 'limb', front_predplechye_p: 'limb',
+  back_predplechye_l: 'limb',  back_predplechye_p: 'limb',
+  front_zapyastie_l: 'limb', front_zapyastie_p: 'limb',
+  back_zapyastie_l: 'limb',  back_zapyastie_p: 'limb',
+  front_kist_l: 'limb', front_kist_p: 'limb', back_kist_l: 'limb', back_kist_p: 'limb',
+
+  /* --- ноги --- */
+  front_bedro_l: 'limb', front_bedro_p: 'limb', back_bedro_l: 'limb', back_bedro_p: 'limb',
+  front_koleno_l: 'limb', front_koleno_p: 'limb',
+  back_podkolennaya_l: 'limb', back_podkolennaya_p: 'limb',
+  front_golen_l: 'limb', front_golen_p: 'limb', back_golen_l: 'limb', back_golen_p: 'limb',
+  back_akhill_l: 'limb', back_akhill_p: 'limb',
+  front_stopa_l: 'limb', front_stopa_p: 'limb', back_stopa_l: 'limb', back_stopa_p: 'limb'
+};
+
+/* Бейдж карточки = подпись зоны, по которой человек нажал (правило Г-1):
+   он должен увидеть на экране то же слово, что выбирал на фигуре. */
+Object.keys(ZONE_CARD_MAP).forEach(zoneKey => {
+  const card = CARDS[ZONE_CARD_MAP[zoneKey]];
+  const us = zoneKey.indexOf('_');
+  const side = zoneKey.slice(0, us), id = zoneKey.slice(us + 1);
+  STEPS['stub_' + zoneKey] = {
+    type: 'terminal', sev: card.sev, tel: !!card.tel,
+    badge: SIDES[side].labels[id],
+    title: card.title, body: card.body
+  };
+});
+
+/* Отдельные точки входа для перекрёстных ссылок между карточками и
+   для кнопки на стартовом экране. Бейдж здесь — общий, по карточке. */
+['massive','limb','junction','neck','head','chest','abdomen'].forEach(key => {
+  const c = CARDS[key];
+  STEPS['card_' + key] = { type:'terminal', sev:c.sev, tel:!!c.tel, badge:c.badge, title:c.title, body:c.body };
+  RAIL_LABELS['card_' + key] = c.badge;
+});
+
+RAIL_LABELS['start'] = 'Где кровотечение';
+RAIL_LABELS['confirm_multi'] = 'Отмеченные места';
+
+/* ------------------------------------------------------------------
+   КАРТОЧКА ПОДГОТОВКИ (Г-12 … Г-14, раздел 5а регламента)
+   Решение владельца 23.09.2026: исключение раздела 5а для статей на фигуре снято для
+   «Кровотечения»; заведена 26.09.2026. Вход — кнопка N-23 в самом низу стартового экрана, над
+   плашкой источников (с 04.10.2026; до того — над подписью к фигуре). Порядок по Д-14 и Д-8: красный
+   блок открыт и стоит первым (без заливки — залитым на этой карточке, как и на всех остальных,
+   остаётся «Если врача нет и не будет»), остальное свёрнуто, «Если врача нет и не будет» — последним,
+   тем же генератором noDoc. Фактика новых
+   строк — группа «Подготовка заранее» в плашке источников.
+   ------------------------------------------------------------------ */
+const PREP = `
+      <div class="inline-callout danger">
+        <strong>Настоящий турникет — там, где вы бываете</strong>
+        <p><span class="kv-b">Купите турникет с воротком</span> (палкой-закруткой) шириной около 4 см: CAT, SOF-T или аналог.</p>
+        <p><span class="kv-b">Держите его там, где проводите время:</span> в машине, в рюкзаке, дома на видном месте.</p>
+        <p>При сильном кровотечении человек может потерять сознание за 3–5 минут. <span class="why">За эти минуты за жгутом не успеют сбегать, а самодельный держит хуже покупного и чаще требует второго.</span></p>
+      </div>
+      <details class="inline-callout caution accordion">
+        <summary>Что положить рядом с турникетом и где его покупать</summary>
+        <div class="callout-body">
+          <ul>
+            <li><span class="kv-b">Положите рядом</span> гемостатическую марлю, бинт для давящей повязки, перчатки и маркер, чтобы записать время наложения жгута. Гемостатическая марля — бинт, пропитанный веществом, ускоряющим свёртывание крови: Celox, QuikClot, «Гемофлекс» и аналоги. ${rst('Как ею пользоваться?', 'Марлю плотно заталкивают пальцами в рану, до самого дна, пока рана не заполнится. Потом прижимают сверху и держат не меньше 3 минут — без этого марля не работает. В раны груди, спины и живота её не заталкивают: там давят только снаружи.')}</li>
+            <li><span class="kv-b">Кладите всё сверху,</span> в наружный карман или отдельный подсумок: доставать придётся одной рукой, второй вы будете прижимать рану.</li>
+            <li><span class="kv-b">Покупайте турникет в аптеке или у официального продавца.</span> <span class="why">У подделок под известные модели вороток может сломаться прямо во время наложения.</span></li>
+            <li><span class="kv-b">Проверьте жгут в автомобильной аптечке.</span> Если там тонкая резиновая лента, положите рядом турникет с воротком.</li>
+            <li><span class="kv-b">Следите за сроком годности</span> гемостатической марли и меняйте просроченную.</li>
+          </ul>
+          <p>Что ещё положить в аптечку и сколько — в статье <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</p>
+        </div>
+      </details>
+      <details class="inline-callout calm accordion">
+        <summary>Чему научиться руками, пока ничего не случилось</summary>
+        <div class="callout-body">
+          <ul>
+            <li><span class="kv-b">Наложите турникет на себя:</span> на руку — одной рукой, на бедро — двумя. Затяните ленту, закрутите вороток, закрепите его и сразу снимите турникет.</li>
+            <li><span class="kv-b">Пройдите очный курс первой помощи,</span> где жгут и тампонаду (набивание раны тканью) отрабатывают руками на манекене.</li>
+            <li><span class="kv-b">Покажите домашним,</span> где лежит турникет, и дайте каждому один раз его наложить.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="inline-callout info accordion">
+        <summary>Прививка от столбняка и список лекарств при себе</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Узнайте, когда вам последний раз делали прививку от столбняка.</span> Взрослым её повторяют раз в 10 лет, а после глубокой или грязной раны делают, если с последней прошло больше 5 лет. Не знаете срока — её сделают после любой раны, даже маленькой.</p>
+          <p><span class="kv-b">Принимаете препараты, разжижающие кровь</span> (варфарин, ривароксабан, апиксабан, дабигатран, клопидогрел), — <span class="kv-b">носите с собой их список,</span> в кошельке и в телефоне. <span class="why">Если вас тяжело ранят и вы не сможете говорить, врачи сразу узнают, что вы их принимаете.</span></p>
+        </div>
+      </details>
+      <details class="inline-callout special accordion">
+        <summary>Чему научить детей и что положить для собаки</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Научите детей постарше</span> прижимать рану ладонью через ткань и звонить <a class="krv-tel" href="tel:103">103</a>.</p>
+          <p><span class="kv-b">Для собаки положите в аптечку намордник</span> по размеру: от боли кусает даже спокойная собака. <span class="hl-danger">Не надевайте его, если собаку рвёт, ей трудно дышать, у неё травма морды или ей жарко.</span></p>
+        </div>
+      </details>
+      ${noDoc('', true)}`;
+
+STEPS.prep = {
+  type: 'terminal', sev: 'info', badge: 'Как подготовиться заранее?',
+  title: 'Исход решает то, что лежит под рукой и опробовано заранее', body: PREP
+};
+RAIL_LABELS['prep'] = 'Заранее';
+
+/* ------------------------------------------------------------------
+   СТАРТОВЫЙ ЭКРАН
+   Первое действие стоит выше фигуры и не требует ни одного клика:
+   человек с артериальным кровотечением не должен сначала выбирать
+   зону на картинке.
+   ------------------------------------------------------------------ */
+STEPS.start.body = `
+  <div class="hard-alarm">Прижмите рану ладонью прямо сейчас — сильно, через любую ткань — и не отпускайте, чтобы посмотреть.<br>Торчит нож или стекло — не вынимайте и не давите на них: обложите их свёрнутой тканью с двух сторон и давите на эту ткань. ${rst('Почему не вынимать?', KNIFE_WHY)}<br>Выпали органы — не давите и не заталкивайте обратно: накройте чистой влажной тканью.<br>На голове видна вмятина на черепе или обломки кости — на саму рану не давите, прижимайте ткань по краям раны.<br>Всё остальное читайте, не убирая руки.</div>
+  <div class="inline-callout danger">
+    <strong>Когда счёт идёт на минуты</strong>
+    <p><span class="kv-b">Есть хоть что-то из этого: кровь бьёт струёй или толчками, лужа растёт на глазах, повязка промокает насквозь за минуту, оторвана часть тела.</span></p>
+    <p>Человек может потерять сознание <span class="kv-b">за 3–5 минут</span>.</p>
+    <p>Звоните <span class="kv-b"><a class="krv-tel" href="tel:103">103</a></span>, не убирая руки с раны, — или <span class="kv-b">выберите одного человека рядом и скажите ему: «Вы звоните <a class="krv-tel" href="tel:103">103</a>».</span></p>
+    <button type="button" class="btn-line krv-stop-btn" data-goto="card_massive" onclick="goToCard('card_massive', this)">Кровь бьёт струёй, лужа растёт${ARROW}</button>
+  </div>
+  <p>Если кровь не хлещет — отметьте на фигуре, где рана. Можно отметить несколько мест.</p>`;
+
+/* Кнопка подготовки N-23 — в самом низу стартового экрана: в правой колонке под фигурой (на телефоне —
+   под фигурой), над плашкой источников (Г-12, дополнение 30.09.2026; по слову владельца для этой статьи
+   04.10.2026, п. 14). Вставляется обёрткой renderPanel вместе с плашкой источников. */
+const PREP_SLOT = `
+  <div class="prep-slot">
+    <button type="button" class="opt-btn prep-btn" data-goto="prep" onclick="goToCard('prep', this)">
+      <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+    </button>
+  </div>
+`;
+
+/* ------------------------------------------------------------------
+   МУЛЬТИВЫБОР
+   ------------------------------------------------------------------ */
+const SEV_ORDER = { danger: 0, caution: 1, action: 2, info: 3, neutral: 4 };
+
+/* ПОРЯДОК КАРТОЧЕК В МУЛЬТИВЫБОРЕ (задача T-18, тот же обход, что в «Травме»).
+   Сортировка по одному sev не работала: danger стоит сразу у четырёх карточек
+   из шести — шея, стык, грудь, живот, — а Array.sort стабилен, поэтому среди
+   равных сохранялся порядок отметки зон на фигуре. Читатель видел в подписи
+   «от более тревожного к менее» и первой карточкой то место, по которому
+   ткнул раньше остальных.
+   Порядок задан списком, а не комбинациями: он один на все случаи и от числа
+   отмеченных мест не зависит. Считается по двум вещам сразу — за сколько
+   убивает и что читатель может сделать руками прямо сейчас:
+     1. Шея — сонная артерия и дыхательные пути, счёт на секунды.
+     2. Стык (плечо, подмышка, пах, ягодица) — крупная артерия сразу под
+        кожей, и жгут наложить некуда: спасает только тампонада, о которой
+        надо узнать немедленно.
+     3-4. Грудь и живот — своими руками кровотечение не остановить вообще,
+        поэтому решение звонить должно быть принято раньше, чем читатель
+        займётся раной на руке.
+     5. Конечность — артерии тоже крупные, но жгут работает и ситуация
+        управляема.
+     6. Голова — кровит обильно и пугает, но прижатие справляется. */
+const CARD_RANK = { neck: 1, junction: 2, chest: 3, abdomen: 4, limb: 5, head: 6 };
+
+/* Переход между карточками: если нужная карточка уже лежит на этом же экране
+   мультивыбора, уходить с него незачем — отметки на фигуре при уходе теряются
+   из виду, а возвращаться приходится кнопкой «Назад». Если её здесь нет
+   (открыта одна зона), работает обычный переход. from — нажатая ссылка: при обычном переходе
+   она становится опорой возврата; у ссылки в разметке data-goto с id узла, по нему опору ищет
+   anchorFor (data-card занят ключом карточки для прокрутки). */
+function goToCardOrScroll(nodeId, cardKey, from){
+  const el = document.querySelector('.multi-card-block[data-card="' + cardKey + '"]');
+  if(el){
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('is-flash');
+    setTimeout(() => el.classList.remove('is-flash'), 1500);
+    return;
+  }
+  goToCard(nodeId, from);
+}
+
+/* Д-31, третий вид перехода. Одна и та же ссылка ведёт себя по-разному:
+   если карточка на экране — прокручивает к ней, если нет — уводит. Читатель
+   должен видеть, что именно произойдёт, поэтому вид ссылки ставится не при
+   написании текста, а при отрисовке. */
+function markJumpLinks(panel){
+  panel.querySelectorAll('.card-jump[data-card]').forEach(el => {
+    const target = panel.querySelector('.multi-card-block[data-card="' + el.dataset.card + '"]');
+    el.classList.toggle('is-scroll', !!target);
+  });
+}
+
+function joinLabels(arr){
+  // «Левая кисть» и «Левая кисть (тыл)» — для читателя одно и то же место,
+  // поэтому уточнение в скобках отбрасывается и дубли схлопываются.
+  const seen = [];
+  arr.forEach(l => {
+    const base = l.replace(/\s*\(.*?\)\s*/g, '').trim();
+    if(seen.indexOf(base) === -1) seen.push(base);
+  });
+  if(seen.length <= 2) return seen.join(' · ');
+  return seen.slice(0, 2).join(' · ') + ' + ещё ' + (seen.length - 2);
+}
+
+/* Переопределяем ТОЛЬКО в рамках этой страницы — bodymap.js и остальные темы
+   на этом же движке не затрагиваются. */
+function buildConfirmStep(list){
+  const seen = new Map(); // ключ карточки -> {step, labels[]}
+  list.forEach(s => {
+    const zoneKey = s.side + '_' + s.id;
+    const cardKey = ZONE_CARD_MAP[zoneKey] || zoneKey;
+    const label = SIDES[s.side].labels[s.id];
+    if(seen.has(cardKey)){ seen.get(cardKey).labels.push(label); return; }
+    const step = STEPS['stub_' + zoneKey];
+    if(step) seen.set(cardKey, { step: step, labels: [label] });
+  });
+
+  const entries = Array.from(seen.keys()).map(k => Object.assign({ key: k }, seen.get(k)));
+
+  // Одна карточка после дедупликации (например, отмечены обе руки) —
+  // сразу настоящая инструкция, без промежуточной сводки.
+  if(entries.length === 1){
+    const e = entries[0];
+    return Object.assign({}, e.step, { badge: joinLabels(e.labels) });
+  }
+
+  const sorted = entries.slice().sort((a, b) => {
+    const ra = CARD_RANK[a.key] ?? 90, rb = CARD_RANK[b.key] ?? 90;
+    if(ra !== rb) return ra - rb;
+    return (SEV_ORDER[a.step.sev] ?? 9) - (SEV_ORDER[b.step.sev] ?? 9);
+  });
+
+  /* «Если врача нет и не будет» на экране сводки — один раз и последним (Д-3, Д-14): у всех карточек он
+     одинаковый (noDoc() без добавки), поэтому со всех, кроме последней, он снимается целиком.
+     Итоговый чат, 26.09.2026: до правки в сводке из трёх мест стояло три залитых красных блока. */
+  const NODOC_ONE = noDoc();
+  const blocks = sorted.map((e, i) => `
+    <div class="multi-card-block" data-card="${e.key}">
+      <div class="badge ${badgeClass(e.step.sev)}"><span class="d"></span>${joinLabels(e.labels)}</div>
+      <h3>${e.step.title}</h3>
+      <div class="body">${i < sorted.length - 1 ? e.step.body.split(NODOC_ONE).join('') : e.step.body}</div>
+    </div>${i < sorted.length - 1 ? '<hr class="multi-card-sep">' : ''}`).join('');
+
+  return {
+    type: 'terminal', sev: 'danger', badge: 'Отмечено мест: ' + list.length,
+    tel: sorted.some(e => e.step.tel),   /* кнопка службы в N-39 — если её просит хотя бы одна из карточек */
+    title: 'Несколько мест — по каждому своя инструкция',
+    body: `<p class="multi-intro">Если кровь сильнее всего идёт из одного места — начинайте с него. Ниже карточки <span class="hl-caution">от более тревожного места к менее</span>.</p>${blocks}`
+  };
+}
+
+/* ------------------------------------------------------------------
+   ПЛАШКА ИСТОЧНИКОВ — первый экран, правый столбец, снизу
+   ------------------------------------------------------------------ */
+const SOURCES_HTML = `
+<details class="krv-sources">
+  <summary>Источники: по чему проверена эта статья</summary>
+  <div class="krv-src-body">
+    <span class="krv-src-h">Базовый протокол остановки кровотечения</span>
+    <ul>
+      <li>AHA / American Red Cross, 2024 — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001281" target="_blank" rel="noopener">Guidelines for First Aid</a> (Circulation) и <a href="https://professional.heart.org/en/science-news/2024-aha-and-american-red-cross-guidelines-for-first-aid/top-things-to-know" target="_blank" rel="noopener">краткое изложение</a></li>
+      <li>American Red Cross — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external" target="_blank" rel="noopener">Life-Threatening External Bleeding</a></li>
+      <li>ACS STOP THE BLEED — <a href="https://stopthebleed.org/media/12yhd4ze/acs-stop-the-bleed-course-version-3.pdf" target="_blank" rel="noopener">материалы курса Американской коллегии хирургов, версия 3</a> (признаки кровотечения, опасного для жизни, — среди них оторванная часть руки или ноги)</li>
+      <li>American Red Cross — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/shock" target="_blank" rel="noopener">Shock</a> и <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/chest-injury" target="_blank" rel="noopener">Chest Injury</a> (при признаках шока — сразу звонить; на спину, если человеку так не труднее дышать; при травме шеи или спины не двигать без нужды)</li>
+    </ul>
+
+    <span class="krv-src-h">Жгут и тампонада раны</span>
+    <ul>
+      <li>American Red Cross — <a href="https://www.redcross.org/take-a-class/resources/articles/how-to-apply-a-tourniquet" target="_blank" rel="noopener">How to Apply a Tourniquet</a> (отсюда — 5–8 см выше раны, не на сустав; затянуть ленту, крутить вороток, пока кровь не остановится, и защёлкнуть его; второй жгут выше первого, не снимать)</li>
+      <li>Brookside Press, курс «Tactical Combat Casualty Care and Wound Treatment» — <a href="https://brooksidepress.org/TCCC/?page_id=152" target="_blank" rel="noopener">Gather Materials for Making an Improvised Tourniquet</a> (палку самодельного жгута привязывают концами той же полосы ткани или второй полосой)</li>
+      <li>Brookside Press, тот же курс — <a href="https://brooksidepress.org/TCCC/?page_id=128" target="_blank" rel="noopener">Apply a Tourniquet</a> (рана сразу под локтем или коленом — жгут над суставом, как можно ближе к нему)</li>
+      <li>TCCC Combat Lifesaver, 2020 — <a href="https://indico.un.org/event/1002393/attachments/4395/12438/04%20Neck%20JHC.pdf" target="_blank" rel="noopener">карточка навыка: кровотечение из шеи</a> (набить рану и держать не меньше 3 минут; бинт — наискосок через грудь под мышку с другой стороны и по спине обратно к шее)</li>
+      <li>PubMed Central (NIH) — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10662576/" target="_blank" rel="noopener">обзор о применении жгута и его замене давящей повязкой</a> (отсюда — ориентир «успеть к врачу за 2 часа», предел 6 часов)</li>
+      <li>TCCC — <a href="https://books.allogy.com/web/tenant/8/books/4be6ff66-d3d4-43e3-a408-50d39d4e35b9/chapter4/index.html" target="_blank" rel="noopener">Tactical Field Care: Key Points</a> (жгут не ослабляют при шоке, при оторванной руке или ноге, если нельзя постоянно следить за раной, и после 6 часов)</li>
+    </ul>
+
+    <span class="krv-src-h">Отдельные ситуации</span>
+    <ul>
+      <li>AAO-HNS — <a href="https://www.entnet.org/quality-practice/quality-products/clinical-practice-guidelines/nosebleed-epistaxis/" target="_blank" rel="noopener">Clinical Practice Guideline: Nosebleed</a> и <a href="https://www.mayoclinic.org/first-aid/first-aid-nosebleeds/basics/art-20056683" target="_blank" rel="noopener">Mayo Clinic: Nosebleeds</a> (наклон вперёд, мягкая часть носа, 10–15 минут)</li>
+      <li>American Red Cross — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/abdominal-injury" target="_blank" rel="noopener">Abdominal Injury</a> (влажная повязка, органы не заталкивать обратно)</li>
+      <li>UF Health — <a href="https://ufhealth.org/conditions-and-treatments/traumatic-amputation" target="_blank" rel="noopener">Traumatic Amputation</a> (часть тела — в пакет, пакет — в лёд, но не на лёд напрямую)</li>
+      <li>Mayo Clinic — <a href="https://www.mayoclinic.org/first-aid/first-aid-cuts/basics/art-20056711" target="_blank" rel="noopener">Cuts and scrapes</a> и <a href="https://www.mayoclinic.org/first-aid/first-aid-puncture-wounds/basics/art-20056665" target="_blank" rel="noopener">Puncture wounds</a> (столбняк, признаки инфекции)</li>
+      <li>CDC — <a href="https://www.cdc.gov/disasters/hurricanes/pdf/woundcare.pdf" target="_blank" rel="noopener">Emergency Wound Care After a Natural Disaster</a> (промывать рану водой из бутылки или чистой проточной водой)</li>
+      <li>Merck Manual Professional — <a href="https://www.merckmanuals.com/professional/injuries-poisoning/lacerations-and-abrasions/skin-lacerations" target="_blank" rel="noopener">Skin Lacerations</a> (до какого срока рану зашивают сразу; рану старше этого срока зашивают через несколько дней или оставляют заживать открытой)</li>
+      <li>St John Ambulance Victoria — <a href="https://www.stjohnvic.com.au/news/provide-first-aid-major-wound/" target="_blank" rel="noopener">How To Provide First Aid To A Major Wound</a> (предмет в ране: валики вокруг, бинт поверх и вокруг них, на сам предмет не давить)</li>
+      <li>Mayo Clinic — <a href="https://www.mayoclinic.org/first-aid/first-aid-head-trauma/basics/art-20056626" target="_blank" rel="noopener">Head trauma: First aid</a> (на рану не давят, только если похоже на перелом черепа)</li>
+      <li>RCEM — <a href="https://rcem.ac.uk/wp-content/uploads/2024/03/Nice_Head_Injury_Position_Statement_October_2023.pdf" target="_blank" rel="noopener">позиция по NICE NG232, 2023</a> (после удара по голове у того, кто пьёт препараты, разжижающие кровь, снимок головы — в ближайшие часы, даже без жалоб)</li>
+      <li>CDC — <a href="https://www.cdc.gov/hearher/maternal-warning-signs/index.html" target="_blank" rel="noopener">Urgent Maternal Warning Signs</a> (после родов прокладка промокает за час — срочно к врачу)</li>
+      <li>Wilderness Medical Society — <a href="https://apps.dtic.mil/sti/tr/pdf/ADA614573.pdf" target="_blank" rel="noopener">Basic Wound Management in the Austere Environment</a> (сильно загрязнённую рану и укус не закрывают, оставляют открытыми)</li>
+      <li>«Микроген» — <a href="https://medi.ru/instrukciya/anatoksin-stolbnyachny-as_17763/" target="_blank" rel="noopener">инструкция к АС-анатоксину</a> (экстренная профилактика столбняка — как можно раньше, вплоть до 20-го дня после травмы)</li>
+      <li>Merck Veterinary Manual — <a href="https://www.merckvetmanual.com/emergency-medicine-and-critical-care/emergency-medicine-introduction/first-aid-and-transport-of-small-animals" target="_blank" rel="noopener">First Aid and Transport of Small Animals</a> (морду не обматывать при травме морды и трудном дыхании; жгут животному — только на лапу или хвост, когда давящая повязка не помогла; каждые 5–10 минут ослаблять и через 2 минуты затягивать снова)</li>
+      <li>FDA — <a href="https://www.fda.gov/drugs/drugsafety/ucm325257.htm" target="_blank" rel="noopener">Drug Safety Communication, 2012</a> (сосудосуживающие капли и спрей в нос у детей до 5 лет: от 1–2 мл — редкий пульс, редкое дыхание, кома)</li>
+      <li>StatPearls — <a href="https://www.statpearls.com/articlelibrary/viewarticle/31056/" target="_blank" rel="noopener">Venous Gas Embolism</a> и ICS — <a href="https://ics.ac.uk/static/64c45210-50bd-464a-ad28ee4b19d90023/9063462a-0d48-4abb-b07f92fde38201c7/2019-08-GasembolismFinal.pdf" target="_blank" rel="noopener">руководство по газовой эмболии</a> (рана выше сердца — риск засасывания воздуха выше; воздух в сердце может его остановить)</li>
+      <li>American Red Cross — <a href="https://www.redcross.org/fast" target="_blank" rel="noopener">First Aid for Severe Trauma</a> (от сильной кровопотери человек может умереть меньше чем за 5 минут)</li>
+      <li>AKC (American Kennel Club) — <a href="https://www.akc.org/expert-advice/health/first-aid-dogs/" target="_blank" rel="noopener">First Aid for Dogs</a> (собака остывает, часто дыша открытой пастью, а в наморднике не может и перегревается; намордник — только на время помощи и переноски)</li>
+    </ul>
+
+    <span class="krv-src-h">Подготовка заранее</span>
+    <ul>
+      <li>CDC — <a href="https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-21-tetanus.html" target="_blank" rel="noopener">Pink Book: Tetanus</a> (прививка раз в 10 лет, после глубокой или грязной раны — если прошло больше 5 лет)</li>
+      <li>AHRQ — <a href="https://www.ahrq.gov/patients-consumers/diagnosis-treatment/treatments/btpills/btpills.html" target="_blank" rel="noopener">Blood Thinner Pills: Your Guide to Using Them Safely</a> (список лекарств при себе)</li>
+      <li>EMS1 — <a href="https://www.ems1.com/ems-products/medical/equipment/services/articles/tourniquet-breaks-during-use-nh-responders-warned-of-counterfeit-devices-ocHpmV1PfUbn2XJN/" target="_blank" rel="noopener">предупреждение о поддельных турникетах CAT</a> (у подделки сломался вороток; покупать у производителя или официального продавца)</li>
+      <li>AVMA — <a href="https://www.avma.org/resources-tools/pet-owners/emergencycare/first-aid-tips-pet-owners" target="_blank" rel="noopener">First aid tips for pet owners</a> (намордник в аптечке для животного; при рвоте не надевать)</li>
+    </ul>
+
+    <p class="krv-src-note">Рекомендация по ране груди изменилась: по рекомендациям AHA и Красного Креста 2024 года рану груди <b>не</b> заклеивают наглухо — её оставляют открытой, прикрывают сухой повязкой, пропускающей воздух, или закрывают специальной наклейкой с клапаном. Старые инструкции «заклеить плёнкой» устарели.</p>
+    <p class="krv-src-note">Ссылки открываются только при наличии интернета. Они здесь не как часть офлайн-справочника, а как указание, где перепроверить, если связь появится. Сверка выполнена в сентябре и дополнена в октябре и ноябре 2026 года.</p>
+  </div>
+</details>`;
+
+/* ------------------------------------------------------------------
+   ОБВЯЗКА РЕНДЕРА
+   renderPanel из bodymap.js не переписываем, а оборачиваем: вызываем
+   оригинал, затем вешаем обработчики аккордеона-списка (панель
+   перерисовывается целиком при каждом переходе, поэтому обработчики,
+   навешенные один раз на готовый DOM, умрут) и дописываем кнопку
+   подготовки и плашку источников в правую колонку стартового экрана.
+   ------------------------------------------------------------------ */
+function bindAccordionLists(root){
+  (root || document).querySelectorAll('.acc-list').forEach(function(list){
+    if(list.dataset.bound) return;
+    list.dataset.bound = '1';
+    list.addEventListener('click', function(e){
+      /* С 04.10.2026 в пункте списка бывает свой список («Что делать, если она есть?», п. 23 замечания
+         владельца): каждый список ловит только свои кнопки — иначе внешний перехватит нажатие
+         внутренней кнопки и свернёт её обратно. */
+      const btn = e.target.closest('.acc-trigger'); if(!btn || btn.closest('.acc-list') !== list) return;
+      const item = btn.closest('.acc-item');
+      const panel = item.querySelector(':scope > .acc-panel');
+      const opening = !item.classList.contains('open');
+      /* панель, которой внутренний список снял предел высоты (none), сворачивается от своей высоты */
+      if(!opening && panel.style.maxHeight === 'none'){ panel.style.maxHeight = panel.scrollHeight + 'px'; void panel.offsetHeight; }
+      item.classList.toggle('open', opening);
+      panel.style.maxHeight = opening ? panel.scrollHeight + 'px' : '0px';
+      /* внутренний пункт открывается и закрывается с анимацией: внешние раскрытые панели на это время
+         без предела высоты, иначе низ внутреннего пункта обрежется */
+      for(let o = list.closest('.acc-item.open'); o; o = o.parentElement.closest('.acc-item.open')){
+        const op = o.querySelector(':scope > .acc-panel'); if(op) op.style.maxHeight = 'none';
+      }
+      /* На телефоне раскрытый пункт подводится к верху экрана; высота анимируется 0,3 с,
+         поэтому прыжок повторяется по transitionend (механика «раскрытие на месте»). */
+      if(opening && isNarrow()){
+        const toTop = () => jumpTo(Math.max(0, docTop(item) - 8));
+        toTop();
+        panel.addEventListener('transitionend', toTop, {once:true});
+      }
+    });
+    // вложенный <details> меняет высоту уже после того, как max-height зафиксирован —
+    // без пересчёта содержимое обрезается (обязательство из «контракта статей и движка»)
+    list.addEventListener('toggle', function(e){
+      if(e.target.tagName !== 'DETAILS') return;
+      refreshAccChain(e.target);            /* свой пункт и все внешние раскрытые — от внутреннего к внешнему */
+    }, true);
+  });
+}
+
+const basePanelRender = renderPanel;
+renderPanel = function(id, step){
+  basePanelRender(id, step);
+  /* Движок заменяет panel.innerHTML при каждом переходе, поэтому вид ссылок
+     проставляется заново на каждой отрисовке, а не один раз при загрузке. */
+  const panel = document.getElementById('panel');
+  bindAccordionLists(panel);
+  markJumpLinks(panel);
+  if(step.type === 'bodymap'){
+    const side = document.querySelector('.bodymap-side');
+    if(side && !side.querySelector('.krv-sources')){
+      side.insertAdjacentHTML('beforeend', PREP_SLOT + SOURCES_HTML);
+    }
+  }
+  /* Слой для телефона. «Назад» движка — безымянный обработчик history.pop(); render(); без возврата
+     к опоре. Кнопка пересаживается клоном, чтобы снять его, и получает общий goBack. */
+  const bb = document.getElementById('backBtn');
+  if(bb){ const nb = bb.cloneNode(true); bb.replaceWith(nb); nb.addEventListener('click', goBack); }
+  renderBar(step);        /* сначала панель, потом режим: applyMode подсвечивает выбранный режим на готовой панели */
+  applyMode();
+};
+
+/* ===================== СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-39) — поверх общего bodymap.js =====================
+   Перенос из «Вывиха» (21.09.2026), второе применение слоя на движке фигуры. bodymap.js не тронут
+   ни одной строкой: слой оборачивает функции движка, не переписывая их. Обёрток три: renderPanel
+   (она у статьи уже была — ради плашки источников, аккордеон-списков и N-32 — и здесь РАСШИРЕНА,
+   а не объявлена второй раз: панель N-39 и режим после каждой отрисовки), render (прокрутка: у
+   движка её нет вовсе) и renderSelectedList (счётчик отмеченного).
+   ВАЖНО: скрипт статьи делит область видимости с движком. Имена, которые bodymap.js занял через
+   const / let (STEPS, RAIL_LABELS, history, selected, separated, currentSide, SIDES…), здесь НЕ
+   объявляются — повторное объявление роняет весь скрипт статьи, и все зоны откатываются к
+   заглушкам движка. То же с именами самой статьи: ARROW, SEV_ORDER, basePanelRender, goToCard.
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны.
+   Широкий экран всегда «подробно». Выбор читателя живёт до перезагрузки страницы. */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Пересчёт высоты раскрытого пункта аккордеон-списка. В этой статье основной текст карточки
+   лежит В ПУНКТАХ списка, и хвосты .why стоят там же: раскрытый хвост и смена режима меняют
+   высоту содержимого уже после того, как она зафиксирована в max-height, — без пересчёта
+   текст обрезается по нижнему краю. */
+function refreshAccHeight(item){
+  const p = item.querySelector(':scope > .acc-panel');
+  if(!p) return;
+  p.style.maxHeight = 'none';
+  p.style.maxHeight = p.scrollHeight + 'px';
+}
+/* То же от элемента вверх: свой раскрытый пункт, потом каждый внешний. С 04.10.2026 внутри пункта
+   бывает свой список и раскрывашка в строке — высота внешнего пункта зависит от внутреннего. */
+function refreshAccChain(el){
+  for(let it = el && el.closest('.acc-item.open'); it; it = it.parentElement.closest('.acc-item.open')) refreshAccHeight(it);
+}
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при
+   переключении. Пункты со спрятанным хвостом получают метку «…» НА МЕСТЕ хвоста; хвосты,
+   стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух — одна
+   метка в конце пункта (data-wg="*"). В режиме «подробно» меток в разметке нет вовсе. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  [...panel.querySelectorAll('.acc-item.open')].reverse().forEach(refreshAccHeight);   /* смена режима меняет высоту раскрытого пункта; внутренние — первыми */
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  applyMode();      /* метки собираются заново, раскрытые хвосты закрываются: «кратко» начинается с чистого листа */
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   addListener — для браузеров, где у MediaQueryList ещё нет addEventListener. */
+(function(onChange){
+  if(NARROW.addEventListener) NARROW.addEventListener('change', onChange); else if(NARROW.addListener) NARROW.addListener(onChange);
+})(function(){ modeUser = null; applyMode(); });
+/* поворот экрана меняет ширину колонки — высота раскрытых пунктов считается заново */
+window.addEventListener('resize', () => {
+  [...document.querySelectorAll('#panel .acc-item.open')].reverse().forEach(refreshAccHeight);
+});
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details, пункты аккордеон-списка,
+   .card-link (это span, а не ссылка) и раскрывашка в строке касание не перехватывают. В фильтре —
+   КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер: иначе касание раскрытой справки считалось
+   бы касанием пункта (канон «Укуса»).
+   Вешается ОДИН раз при старте: движок не пересоздаёт #panel, он меняет только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  refreshAccChain(unit);                    /* хвост внутри раскрытого пункта аккордеон-списка */
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .card-link, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует именно его. Помощник гасит smooth инлайновым стилем на время
+   одного прыжка. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ
+   значение scroll-behavior, и прыжок остаётся полётом. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+/* Позиция от верха документа по цепочке offsetTop: карточка в этот момент ещё в анимации
+   fadeIn с translateY, и getBoundingClientRect дал бы промах. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+/* Экран фигуры: верх карточки, но так, чтобы фигура целиком стояла на экране (на телефоне — над
+   нижней панелью). В этой статье над фигурой лежит красный блок старта, и от верха карточки она
+   не помещается: страница сдвигается ровно настолько, чтобы фигура встала целиком, но не дальше
+   строки «Спереди / Сзади». Отличие от «Вывиха»: поправка действует и на широком экране — там
+   фигура тоже начинается ниже первого экрана (на 1280×900 — с 718 px), а у «Вывиха» она первая. */
+function figureTopPos(){
+  const top = cardTopPos();
+  const fig = document.getElementById('bodymapFigure'), tg = document.getElementById('sideToggle');
+  if(!fig || !tg) return top;
+  const bar = document.getElementById('mbar');
+  const need = docTop(fig) + fig.offsetHeight + 8 - (window.innerHeight - (bar ? bar.offsetHeight : 0));
+  return need > top ? Math.min(need, Math.max(0, docTop(tg) - 8)) : top;
+}
+
+/* Параллельно маршруту движка: где стояла опора, по которой ушли на эту карточку (T-31).
+   Маршрут режут обработчики шкалы и «Начать заново» ВНУТРИ движка, поэтому список опор
+   не режется на месте, а выравнивается по длине history при каждой отрисовке.
+   Сюда же пишет goToCard — она объявлена в начале скрипта и расширена на месте. */
+let backAnchor = [null];
+let layerFirst = true;      /* первая отрисовка при загрузке страницы не прокручивает */
+let layerBack = null;       /* {from, near} — выставляет goBack на время одной отрисовки */
+
+/* Опора возврата — только среди ВИДИМЫХ: закрытый details и свёрнутый пункт списка сохраняют
+   геометрию содержимого. Ищется по data-goto (id узла), а не по data-card: в этой статье
+   data-card занят N-32 и несёт ключ карточки на экране сводки, а не id узла. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('[data-goto="' + id + '"]')]
+    .filter(el => el.offsetParent !== null && !el.closest('details:not([open])') && !el.closest('.acc-item:not(.open)'));
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ. На карточку — к той ссылке, по которой читатель ушёл, примерно на
+   треть экрана сверху. На экран фигуры — к фигуре с подсвеченными местами (решение владельца
+   21.09.2026): выбором читателя там была она. Исключение этой статьи: на экране фигуры есть и
+   кнопка срочного выхода НАД фигурой; кто ушёл по ней, возвращается к ней же, а не к фигуре.
+   Обе кнопки «Назад» — в .panel-actions и в .m-bar — ведут сюда. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  layerBack = { from: from, near: backAnchor[history.length] };
+  render();
+}
+
+const baseRender = render;
+render = function(){
+  baseRender();
+  while(backAnchor.length < history.length) backAnchor.push(null);
+  backAnchor.length = history.length;
+  if(layerFirst){ layerFirst = false; return; }
+  const onFigure = STEPS[history[history.length-1]].type === 'bodymap';
+  if(layerBack){
+    const lb = layerBack; layerBack = null;
+    /* near == null на экране фигуры значит «ушли по „Подтвердить“»: опоры нет, цель — фигура */
+    const el = (onFigure && lb.near == null) ? null : anchorFor(lb.from, lb.near);
+    const top = (onFigure && !el) ? figureTopPos() : cardTopPos();
+    jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+  } else {
+    /* переход вперёд, шаг шкалы, «Начать заново» — к верху новой карточки. На экран фигуры тоже:
+       первым на нём стоит красный блок «Прижмите рану», а не фигура. */
+    jumpTo(cardTopPos());
+  }
+};
+
+/* N-39 — панель действий на телефоне. На широком экране скрыта CSS-ом.
+   Экран фигуры: что отмечено и «Подтвердить» (нажимает родную кнопку движка #bzGo —
+   логика сборки сводки остаётся в одном месте). Карточка: переключатель, «Назад» и кнопка
+   службы — по полю tel:true, то есть там, где карточка сама решает звонить. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  if(step.type === 'bodymap'){
+    bar.innerHTML =
+      '<div class="mb-sel"><span class="mb-sel-cap">Выбрано</span><span class="mb-sel-val empty">— ничего не выбрано —</span></div>' +
+      `<button class="mb-go" type="button" disabled>Подтвердить${ARROW}</button>`;
+    bar.querySelector('.mb-go').addEventListener('click', () => {
+      const go = document.getElementById('bzGo');
+      if(go && selected.length) go.click();
+    });
+    updateBarSel();
+    return;
+  }
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${history.length > 1 ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    '<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>' +
+    `<a class="mb-call" href="tel:103"${step.tel ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+/* Счётчик и имя последнего отмеченного места — видно сразу после касания, не прокручивая
+   к списку «Выбрано» под фигурой. */
+function updateBarSel(){
+  const bar = document.getElementById('mbar');
+  const cap = bar && bar.querySelector('.mb-sel-cap');
+  if(!cap) return;                                   /* панель сейчас не на экране фигуры */
+  const val = bar.querySelector('.mb-sel-val'), go = bar.querySelector('.mb-go');
+  const n = selected.length;
+  cap.textContent = n ? 'Выбрано: ' + n : 'Выбрано';
+  val.textContent = n ? SIDES[selected[n-1].side].labels[selected[n-1].id] : '— ничего не выбрано —';
+  val.classList.toggle('empty', !n);
+  go.disabled = !n;
+  const side = document.querySelector('.bodymap-side');
+  if(side) side.classList.toggle('sel-empty', !n);
+}
+const baseSelectedList = renderSelectedList;
+renderSelectedList = function(){ baseSelectedList(); updateBarSel(); };
+
+/* На телефоне фигура открывается разделённой: касание определяется по ближайшей точке детали,
+   и у собранной фигуры мелкие места перекрыты соседями. Замер «Вывиха» 21.09.2026 (промах пальца
+   до 12 px): локоть 0,30 → 0,80, запястье 0,26 → 0,80, колено 0,46 → 0,81. Кнопка «Собрать
+   обратно» на месте. Отменяется удалением этой строки. */
+if(NARROW.matches) separated = true;
+
+bindWhy(document.getElementById('panel'));
+
+/* Раскрывашка в строке внутри раскрытого пункта списка меняет его высоту после того, как она
+   зафиксирована: пересчёт по нажатию, в обоих режимах. Справку раскрывает onclick самого триггера —
+   он срабатывает раньше этого слушателя. Вешается один раз: #panel не пересоздаётся. */
+document.getElementById('panel').addEventListener('click', (e) => {
+  const tr = e.target.closest('.rst-reveal-t');
+  if(tr) refreshAccChain(tr);
+});
+</script>
+<script>initBodyMap();</script>
+
+</body>
+</html>

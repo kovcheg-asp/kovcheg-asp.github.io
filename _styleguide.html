@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОВЧЕГ — styleguide: рамки, кнопки, акценты</title>
+<!-- ЖИВОЙ КАТАЛОГ ЭЛЕМЕНТОВ. Лежит в корне сайта рядом со style.css и index.html.
+     Никаких копий стилей: всё, что ниже, рендерится НАСТОЯЩИМ style.css —
+     если после правки style.css здесь что-то поехало, значит поехало и на сайте.
+     Под каждой карточкой — свёрнутая строка «как сказать»: готовые фразы для правок.
+     В SEARCH_INDEX главной страницы и в меню НЕ включать — страница служебная. -->
+<style>/* запасной минимум на случай открытия файла вне корня сайта */
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;}</style>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== каркас самой страницы (уникальный префикс sg-, к сайту отношения не имеет) ===== */
+.sg-wrap{max-width:1120px;margin:0 auto;padding:36px 22px 90px;position:relative;z-index:1;}
+.sg-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.sg-intro{color:var(--ink-soft);font-size:14px;line-height:1.65;max-width:76ch;margin:14px 0 0;}
+.sg-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.sg-sec{margin-top:52px;}
+.sg-sec > h2{font-size:20px;display:flex;align-items:baseline;gap:12px;}
+.sg-sec > h2 .sg-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-dim);letter-spacing:.1em;}
+.sg-sec > .sg-sub{color:var(--ink-soft);font-size:13px;margin:8px 0 18px;max-width:78ch;line-height:1.6;}
+.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;}
+.sg-sw{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;}
+.sg-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:13px;}
+.sg-head b{font-size:13.5px;font-weight:600;}
+.sg-head code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-dim);}
+.sg-id{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:var(--accent);
+  border:1px solid var(--accent-dim);background:var(--accent-bg);border-radius:6px;padding:2px 7px;}
+.sg-tag{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:2px 7px;}
+.sg-t-css{color:var(--ink-dim);border:1px dashed var(--line);}
+.sg-t-add{color:var(--accent);background:var(--accent-bg);}
+.sg-demo > :first-child{margin-top:0;}
+.sg-hint{font-size:11.5px;color:var(--ink-dim);margin-top:10px;font-family:'IBM Plex Mono',monospace;}
+.sg-lab{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-dim);margin:12px 0 3px;}
+.sg-lab:first-child{margin-top:0;}
+.sg-tok-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.sg-tok{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg-2);}
+.sg-tok .sg-swatch{height:40px;}
+.sg-tok .sg-cap{padding:7px 9px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);line-height:1.5;}
+.sg-foot{margin-top:60px;padding-top:16px;border-top:1px dashed var(--line);color:var(--ink-dim);font-size:12px;line-height:1.6;}
+/* свёрнутая строка «как сказать» под карточкой */
+.sg-say{margin-top:10px;}
+.sg-say > summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);}
+.sg-say > summary::-webkit-details-marker{display:none;}
+.sg-say > summary::before{content:"▸";font-size:9px;color:var(--accent);transition:transform .15s ease;}
+.sg-say[open] > summary::before{transform:rotate(90deg);}
+.sg-say > p{margin:6px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.65;}
+.sg-say code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);}
+/* нейтрализуем «тяжесть» .panel внутри карточек каталога: обёртка нужна только затем,
+   чтобы правила вида «.panel .body …» из style.css применялись как в настоящих статьях */
+.sg-sw .panel{min-height:0;padding:0;border:0;box-shadow:none;background:transparent;border-radius:0;display:block;}
+/* ===== добавлено 06.09.2026 ===== */
+/* .sg-stage — площадка во всю ширину для элементов уровня СТРАНИЦЫ (шапка, хабы, рельс, заглушка).
+   Нейтрализация .sg-sw .panel сюда не достаёт — поэтому каркас показан на сцене, а не в карточке.
+   Своих копий правил style.css сцена по-прежнему не содержит: только рамка и отступ вокруг демо. */
+.sg-stage{border:1px dashed var(--line);border-radius:14px;padding:18px;background:var(--bg);overflow-x:auto;}
+.sg-stage + .sg-stage{margin-top:14px;}
+.sg-stage > :first-child{margin-top:0;}
+.sg-cap{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);margin:0 0 10px;}
+.sg-t-new{color:var(--special);background:var(--special-bg);}
+.sg-full{grid-column:1/-1;}
+/* блок самопроверки покрытия */
+.sg-cov{margin-top:52px;border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:18px 20px;}
+.sg-cov h3{font-size:14px;margin:0 0 8px;}
+.sg-cov p{color:var(--ink-soft);font-size:13px;line-height:1.6;margin:0 0 10px;max-width:78ch;}
+.sg-cov code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink);}
+.sg-cov .sg-miss{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--caution);line-height:1.9;word-break:break-word;}
+.sg-cov .sg-ok{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+</style>
+<link rel="stylesheet" href="themes.css">
+<script src="themes.js"></script>
+</head>
+<body>
+<div class="sg-wrap">
+
+  <div class="sg-eyebrow">КОВЧЕГ // STYLEGUIDE · живой каталог</div>
+  <h1 style="font-size:30px;">Рамки, кнопки, акценты</h1>
+  <p class="sg-intro">Страница подключает настоящий <code>style.css</code> и не содержит копий его правил — что видно здесь, то и на сайте. Открой её после любой правки style.css: если что-то поехало тут, поехало везде. Номера <span class="sg-id">N-xx</span> — постоянные имена элементов для правок. Под каждой карточкой — свёрнутая строка «как сказать» с готовыми фразами-командами. Держать файл в корне сайта; в поиск и меню не включать.</p>
+  <p class="sg-intro">Разделы 08–14 добавлены 06.09.2026: до этого страница показывала 87 классов из 155, объявленных в style.css, — остальные 68 правились вслепую. Внизу страницы — самопроверка покрытия: она сама называет глобальные классы, которых на этой странице ещё нет. <b class="ink">Локальных элементов статей (N‑21…N‑36) здесь нет и не будет:</b> их CSS живёт в &lt;style&gt; самих статей, и копия здесь разошлась бы с оригиналом. Их список — в «Справочнике элементов», код — в разделе 3а реестра.</p>
+  <div class="sg-legend">
+    <span class="sg-tag sg-t-css">в style.css изначально</span>
+    <span class="sg-tag sg-t-add">добавлено 03.08.2026</span>
+    <span class="sg-tag sg-t-new">добавлено 06.09.2026</span>
+  </div>
+
+  <!-- ================= 01 ПАЛИТРА ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">01</span> Палитра — токены</h2>
+    <p class="sg-sub">Цвет в статьях никогда не пишется числом — только var(--токен). Нужен новый оттенок — значит, нужен новый токен.</p>
+    <div class="sg-tok-grid">
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--bg);"></div><div class="sg-cap">--bg · фон</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--paper);"></div><div class="sg-cap">--paper · карточка</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--panel-2);"></div><div class="sg-cap">--panel-2 · панель</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--line);"></div><div class="sg-cap">--line · рамки</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--ink);"></div><div class="sg-cap">--ink · текст</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--ink-soft);"></div><div class="sg-cap">--ink-soft · текст-2</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--accent);"></div><div class="sg-cap">--accent · фосфор</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--danger);"></div><div class="sg-cap">--danger · опасность</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--caution);"></div><div class="sg-cap">--caution · осторожно</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--info);"></div><div class="sg-cap">--info · справка</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--action);"></div><div class="sg-cap">--action · действие</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--special);"></div><div class="sg-cap">N-01 · --special<br>особый случай:<br>дети · беременные · животные</div></div>
+      <div class="sg-tok"><div class="sg-swatch" style="background:var(--special-bg);"></div><div class="sg-cap">N-02 · --special-bg<br>его подложка</div></div>
+    </div>
+    <details class="sg-say"><summary>как сказать</summary>
+      <p>Цвета называются по смыслу: «красным-опасным», «жёлтым-осторожно», «синим-справочным», «зелёным-действием», «цветом особого случая» (фиолетовый). Или прямо токеном: «покрась в --info».</p>
+    </details>
+  </section>
+
+  <!-- ================= 02 РАМКИ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">02</span> Рамки и сноски</h2>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Сноска нейтральная</b><code>.inline-callout</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="inline-callout"><strong>Заметка</strong>Дополнительная мысль, которая не входит в основной поток инструкции.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноска» / «сноска нейтральная» + заголовок и текст.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Сноски цветные</b><code>.critical / .caution / .info / .calm</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="inline-callout critical"><strong>Опасно</strong>Не тратьте время на поиски пульса — его ищут только медики.</div>
+          <div class="inline-callout caution"><strong>Осторожно</strong>Не запрокидывайте голову при подозрении на травму шеи.</div>
+          <div class="inline-callout info"><strong>Справка</strong>103 — скорая, 112 — единый номер, работает без SIM-карты.</div>
+          <div class="inline-callout calm"><strong>Хороший знак</strong>Появился кашель или движение — переверните на бок.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноска красная / жёлтая / синяя / зелёная» + заголовок и текст. Пример: «оберни это в сноску красную с заголовком Опасно».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Сноска со светлым текстом</b><code>.callout-light-plain</code><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="inline-callout caution callout-light-plain"><strong>Осторожно</strong>Жёлтый вариант со светлым текстом — для фраз, которые нельзя приглушать.</div>
+          <div class="sg-hint">раньше жил локально в «Утоплении», теперь общий</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноска жёлтая со светлым текстом».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Особый случай</b><code>.inline-callout.special</code><span class="sg-id">N-10</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="inline-callout special"><strong>Беременность</strong>Толчки в живот заменяются толчками в грудную клетку.</div>
+          <div class="inline-callout special"><strong>Животные</strong>Переноска и намордник — до того, как животному станет больно.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноска особый случай» + заголовок (Беременность / Дети / Животные) и текст.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Цветная с заливкой</b><code>.inline-callout.fill</code><span class="sg-id">N-03</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="inline-callout fill caution"><strong>Осторожно</strong>Как обычная жёлтая, но с подложкой — заметнее в длинной карточке.</div>
+          <div class="inline-callout fill info"><strong>Справка</strong>Так же работает .fill.info и .fill.calm; красная — с заливкой по умолчанию.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноска жёлтая с заливкой» (жёлтая / синяя / зелёная).</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Сноска сбоку</b><code>.side-note / .warn</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="side-note" style="margin-bottom:10px;"><strong>Пока едет скорая</strong>Не оставляйте человека одного, говорите с ним.</div>
+          <div class="side-note warn"><strong>Внимание</strong>Жёлтый вариант — предупреждение на полях.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сноской сбоку» / «сбоку жёлтой» + заголовок и текст.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Приписки</b><code>.note / .note-box</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <p style="margin:0;font-size:14px;color:var(--ink-soft);">Основной текст карточки заканчивается здесь.</p>
+          <p class="note">Пунктир сверху — мелкая приписка после основного текста.</p>
+          <div class="note-box">То же самое, но в тонкой рамке — чуть обособленнее.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«припиской» (пунктир) / «припиской в рамке».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Жёлтая фраза-вопрос</b><code>.callout-caution</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <div class="callout-caution">Сознание есть? Дыхание есть?</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«жёлтой фразой-вопросом».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Полоса слева</b><code>.edge</code><span class="sg-id">N-04</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="edge caution">Лёгкое примечание с цветовым намёком — без полной рамки. Хорошо для цитат из документов.</div>
+          <div class="edge info">Цвет полосы: .danger / .caution / .info / .calm.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«полосой слева, синей» (красной / жёлтой / зелёной).</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Шаг с номером</b><code>.step-call</code><span class="sg-id">N-05</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="step-call"><div class="num">01</div><div class="tx"><b>Вызовите 103 / 112.</b> Включите громкую связь и не кладите трубку.</div></div>
+          <div class="step-call"><div class="num">02</div><div class="tx"><b>30 нажатий</b> на центр грудной клетки, глубина 5–6 см.</div></div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«шагами с номерами: 1) … 2) … 3) …».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Чек-лист</b><code>.check-call</code><span class="sg-id">N-06</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="check-call">
+            <label><input type="checkbox"><span>Опасности вокруг нет</span></label>
+            <label><input type="checkbox"><span>Скорая вызвана, адрес назван</span></label>
+            <label><input type="checkbox"><span>Аптечка рядом</span></label>
+          </div>
+          <div class="sg-hint">кликается по-настоящему; отметки не сохраняются</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«чек-листом: пункт, пункт, пункт».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Плашка-цифра</b><code>.kv-call</code><span class="sg-id">N-07</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="kv-call"><span class="big">30 : 2</span><span class="cap">нажатий / вдоха</span></div>
+          <div class="kv-call caution"><span class="big">5–6 см</span><span class="cap">глубина нажатий</span></div>
+          <div class="sg-hint">цвет цифры: .danger / .caution / .info / .calm</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«плашкой-цифрой: 30 : 2 — нажатий / вдоха» (+ цвет, если нужен).</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Можно / нельзя</b><code>.duo</code><span class="sg-id">N-08</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="duo">
+            <div class="yes"><span class="h">Можно</span>Тёплое сладкое питьё, сухая одежда, медленное согревание.</div>
+            <div class="no"><span class="h">Нельзя</span>Растирать снегом, алкоголь, горячая ванна сразу.</div>
+          </div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«можно-нельзя: слева …, справа …».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Сплошная тревога</b><code>.hard-alarm</code><span class="sg-id">N-09</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="hard-alarm">НЕ подходите к лежащему проводу ближе 8 метров.</div>
+          <div class="sg-hint">максимальный уровень; использовать редко, иначе перестанет работать</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сплошной тревогой».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Этапы во времени</b><code>.timeline</code><span class="sg-id">N-11</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="timeline">
+            <span class="tl-chip"><b>0–3 ч</b> герметизация</span><span class="tl-arr">→</span>
+            <span class="tl-chip"><b>до 24 ч</b> укрытие</span><span class="tl-arr">→</span>
+            <span class="tl-chip"><b>выход</b> по подтверждению</span>
+          </div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«этапами времени: 0–3 ч … → до 24 ч … → выход …».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 03 АККОРДЕОНЫ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">03</span> Аккордеоны</h2>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Аккордеон-бокс</b><code>details.expand</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <details class="expand"><summary>Если человек в очках или с зубными протезами</summary>
+            <div class="expand-body">Очки снять. Съёмные протезы — только если они смещены и мешают дыханию.</div>
+          </details>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«аккордеоном-боксом» / «сверни это в бокс» + заголовок.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Аккордеон цветной</b><code>.inline-callout.accordion</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <details class="inline-callout caution accordion"><summary>Если 5 ударов по спине не помогли</summary>
+            <div class="callout-body"><p>Переходите к толчкам в живот: кулак между пупком и грудиной, резко вглубь и вверх.</p></div>
+          </details>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«аккордеоном жёлтым / красным / синим / зелёным» + заголовок.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Аккордеон без рамки</b><code>details.plain</code><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <details class="plain"><summary>Телефон / планшет</summary>
+            <p>Разворачивается на месте, выглядит как лёгкая подпись.</p>
+          </details>
+          <div class="sg-hint">в «Нет интернета» живёт старая бесклассовая версия — её не трогаем; новые статьи ставят class="plain"</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«аккордеоном без рамки».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Аккордеон-список</b><code>.acc-list / .acc-item / sev-*</code><span class="sg-id">N-19</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="acc-list">
+            <div class="acc-item sev-danger open">
+              <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>🦇 Летучая мышь</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="acc-panel" style="max-height:400px;">
+                <div class="acc-panel-inner">
+                  <p class="acc-lead">Обращайтесь к врачу немедленно</p>
+                  <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Укус легко не заметить — любой такой контакт уже повод для срочной консультации.</p>
+                  <a class="btn-call acc-call" href="#" style="font-size:13.5px;padding:10px 18px;">Позвонить 103</a>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item sev-caution">
+              <button class="acc-trigger"><span class="acc-label"><span class="acc-dot"></span>🐕 Вакцинированный питомец</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;">Промойте рану водой с мылом, наблюдайте за животным 10 дней.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sg-hint">в «Укусе…» живёт локальная версия на старых именах (.accordion-item) — её не трогаем; раскрытие — мини-JS внизу этой страницы, копируется в статью целиком</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«аккордеоном-списком» / «как в „Укусе“» + пункты и их точки: «летучая мышь — красная точка, питомец — жёлтая».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 04 ПЛАШКА ИСТОЧНИКОВ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">04</span> Плашка источников</h2>
+    <p class="sg-sub">Обязательный элемент конца каждой медицинской статьи — правило в word-документе «источники в мед. статьях». Четыре равноправных варианта под разные случаи.</p>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Подвал</b><code>.src-foot</code><span class="sg-id">N-12</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <p style="margin:0 0 4px;font-size:14px;color:var(--ink-soft);">…последняя строка статьи.</p>
+          <div class="src-foot"><span class="lbl">Источники</span>
+            СЛР — Приказ Минздрава № 220н (2024), прил. 2, п. 5 · <a href="#">открыть PDF</a><br>
+            Техника с фото — РКК, стр. 20–27 · <a href="#">открыть PDF</a>
+          </div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«источники подвалом».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Бокс с документом</b><code>.src-box</code><span class="sg-id">N-13</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="src-box">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+            <div class="tx"><b>Проверено по официальным источникам.</b><br>Приказ Минздрава № 220н (2024), прил. 2, п. 5 · РКК, стр. 20–27.<br><a class="btn-doc" href="#" style="margin-top:8px;"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Открыть приказ<span class="pg">PDF</span></a></div>
+          </div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«источники боксом».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Бокс со ссылками (без PDF)</b><code>.src-box .tx a</code><span class="sg-id">N-20</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <p style="margin:0;font-size:14px;color:var(--ink-soft);">…кнопки-переходы шага.</p>
+          <div style="border-top:1px dashed var(--line);margin-top:24px;"></div>
+          <div class="src-box" style="margin-top:24px;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+            <div class="tx"><b>Проверено по официальным источникам.</b><br>
+              ERC Guidelines 2025 — <a href="#" target="_blank" rel="noopener">Basic Life Support</a>.<br>
+              AHA Guidelines 2025 — <a href="#" target="_blank" rel="noopener">Adult Basic Life Support</a>.
+            </div>
+          </div>
+          <div class="sg-hint">тот же .src-box, но без кнопки PDF — точечные ссылки прямо в тексте (стиль как у N-12); для зарубежных источников без локального файла. В decision-tree вставляется через afterOptions после кнопок шага; перед плашкой — пунктирный div-разделитель (не hr), как в образце выше. Строка движка — в док-е «образцы и паттерны: дополнение». Кнопку .btn-doc правило не задевает (:not)</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«источники боксом со ссылками» / «боксом без PDF» + названия и адреса; в decision-tree — «через afterOptions на шаге таком-то».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Аккордеон</b><code>details.expand</code><span class="sg-id">N-14</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <details class="expand"><summary>Проверено по официальным источникам</summary>
+            <div class="expand-body">Приказ Минздрава № 220н (2024), прил. 2, п. 5 · <a href="#" style="color:var(--accent);">PDF</a><br>РКК «Первая помощь», стр. 20–27 · <a href="#" style="color:var(--accent);">PDF</a></div>
+          </details>
+          <div class="sg-hint">собран из существующего .expand — своего css у N-14 нет</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«источники аккордеоном».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 05 КНОПКИ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">05</span> Кнопки</h2>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Кнопки-переходы</b><code>.opt-btn / + .btn-primary</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="options" style="margin-top:0;">
+            <button class="opt-btn">Человек в сознании<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="opt-btn btn-primary">Без сознания, не дышит<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="sg-hint">hover-фикс «таблетки» теперь общий (добавлено 03.08.2026)</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«кнопкой-переходом» (светлая строка) / «сделай таблеткой» (тёмная).</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Панель действий</b><code>.btn-primary / .btn-ghost</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-ghost"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Назад</button>
+          <button class="btn-primary">Начать сначала</button>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«кнопкой Назад» (призрачная) / «тёмной таблеткой-действием».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Кнопка звонка</b><code>.btn-call</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <a class="btn-call" href="#"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h4l2 5-2.5 2a12 12 0 0 0 4.5 4.5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>103 — вызвать скорую</a>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«кнопкой звонка 103» (или 112).</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Строка документа</b><code>.doc-row</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <a class="doc-row" href="#">
+            <span class="doc-left"><span class="doc-name">Первая помощь кратко с картинками</span><span class="doc-desc">РКК · 88 стр. · фото и чек-листы</span></span>
+            <span class="doc-right"><span class="doc-ext">PDF</span></span>
+          </a>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«строкой документа» + название и описание.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Кнопка-документ</b><code>.btn-doc</code><span class="sg-id">N-15</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <a class="btn-doc" href="#"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>Приказ № 220н<span class="pg">стр. 5</span></a>
+          <div class="sg-hint">компактнее .doc-row — для текста статьи и плашки источников</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«кнопкой-документом: Приказ № 220н, стр. 5».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Контурная цветная</b><code>.btn-line</code><span class="sg-id">N-16</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo" style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-line">Не помогло — что дальше</button>
+          <button class="btn-line caution">Сомневаюсь в симптомах</button>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«контурной красной» / «контурной жёлтой» + текст.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Чипы-переключатели</b><code>.chip / .is-on</code><span class="sg-id">N-17</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo">
+          <div class="chips">
+            <button class="chip is-on">Взрослый</button>
+            <button class="chip">Ребёнок</button>
+            <button class="chip">Младенец</button>
+          </div>
+          <div class="sg-hint">.is-on активному ставит JS конкретной статьи</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«чипами: Взрослый / Ребёнок / Младенец» (любой набор).</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 06 ТЕКСТОВЫЕ АКЦЕНТЫ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">06</span> Текстовые акценты</h2>
+    <p class="sg-sub">Выделения внутри обычного текста — не блоки, а способы подсветить слово или строку.</p>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Слова и фразы</b><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo" style="font-size:14px;color:var(--ink-soft);line-height:1.7;">
+          <span class="sg-lab">.flag — красное слово внутри фразы</span>
+          не давите на <span class="flag">живот</span>, только на грудину
+          <span class="sg-lab">.hl-danger / .hl-caution / .hl-calm — жирная цветная фраза</span>
+          <span class="hl-danger">это может быть вывих</span> · <span class="hl-caution">наблюдайте 15 минут</span> · <span class="hl-calm">дыхание восстановилось</span>
+          <span class="sg-lab">.kv-b — белое жирное слово в цветной сноске (добавлено 03.08.2026)</span>
+          глубина <span class="kv-b">5–6 см</span>, темп <span class="kv-b">100–120 в минуту</span>
+          <span class="sg-lab">.tel-link — кликабельный номер прямо в тексте</span>
+          немедленно звоните <span class="tel-link">103</span>
+          <span class="sg-lab">.lead-warn — ключевая строка-мини-заголовок</span>
+          <span class="lead-warn">При утоплении реанимация начинается со вдохов.</span>
+          <span class="sg-lab">.section-label — подпись раздела внутри карточки</span>
+          <span class="section-label" style="margin-bottom:0;">порядок действий</span>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«выдели красным (слово)» / «выдели жирным красным / жёлтым / зелёным (фразу)» / «выдели белым» / «кликабельный 103» / «ключевой строкой» / «подписью раздела».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Новые акценты</b><code>.hl-info / .hl-special / .term</code><span class="sg-id">N-18</span><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="sg-demo" style="font-size:14px;color:var(--ink-soft);line-height:1.7;">
+          <span class="sg-lab">.hl-info — синее выделение фразы</span>
+          <span class="hl-info">это справочная деталь</span>
+          <span class="sg-lab">.hl-special — выделение «особого случая»</span>
+          <span class="hl-special">у детей — одной рукой</span>
+          <span class="sg-lab">.term — термин с подсказкой при наведении (title)</span>
+          проведите <span class="term" title="Сердечно-лёгочная реанимация">СЛР</span> до приезда медиков
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«выдели синим» / «выдели цветом особого случая» / «термином с подсказкой: СЛР = сердечно-лёгочная реанимация».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 07 БЕЙДЖИ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">07</span> Бейджи статусов</h2>
+    <div class="sg-grid">
+      <div class="sg-sw"><div class="sg-head"><b>Статусы карточек</b><code>.badge-*</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <span class="badge badge-danger" style="margin-bottom:0;"><span class="d"></span>Не дышит</span>
+          <span class="badge badge-caution" style="margin-bottom:0;"><span class="d"></span>Осторожно</span>
+          <span class="badge badge-action" style="margin-bottom:0;"><span class="d"></span>Действуйте</span>
+          <span class="badge badge-info" style="margin-bottom:0;"><span class="d"></span>Справка</span>
+          <span class="badge badge-neutral" style="margin-bottom:0;"><span class="d"></span>Нейтрально</span>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«бейдж красный „Не дышит“» (жёлтый / зелёный / синий / нейтральный + текст).</p></details>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= 08 КАРКАС СТРАНИЦЫ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">08</span> Каркас страницы</h2>
+    <p class="sg-sub">То, что стоит вокруг содержания на каждой странице сайта: шапка, полоса экстренного номера, подвал, возврат. Показано на сцене во всю ширину — в узкой карточке эти элементы врут.</p>
+
+    <div class="sg-stage">
+      <p class="sg-cap">header.site-header · .mark · nav a.home-link</p>
+      <header class="site-header">
+        <div class="mark"><svg viewBox="0 0 40 40" fill="none" width="26" height="26"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ // СПРАВОЧНИК ДЕЙСТВИЙ</span></div>
+        <nav>
+          <a class="home-link" href="#">блок 01</a>
+          <a class="home-link" href="#">на главную</a>
+        </nav>
+      </header>
+      <div class="emergency-strip">
+        <div class="bar">
+          <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+          <strong>103</strong>
+        </div>
+      </div>
+      <footer class="site-footer">Это не замена вызову скорой помощи. Если сомневаетесь — звоните 103.</footer>
+      <div class="sg-hint">.wrap — невидимый контейнер содержания (max-width 1000px, боковые поля 24px); на сцене его не видно, но именно он держит ширину всех страниц, кроме статей на движке. В полосе номер — одна цифра и ссылка tel:, «103 / 112» через дробь запрещено базовым контекстом.</div>
+    </div>
+
+    <div class="sg-stage">
+      <p class="sg-cap">a.back · возврат внизу страницы</p>
+      <a class="back" href="#"><svg viewBox="0 0 24 24" fill="none" width="13" height="13"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>к списку тем</a>
+    </div>
+
+    <details class="sg-say"><summary>как сказать</summary><p>«шапкой сайта» / «полосой экстренного номера» / «подвалом» / «кнопкой возврата». Пример: «в полосе экстренного номера замени 103 на 112».</p></details>
+  </section>
+
+  <!-- ================= 09 ХАБЫ И СПИСКИ ТЕМ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">09</span> Хабы: карточки разделов и списки тем</h2>
+    <p class="sg-sub">Страницы-хабы блоков. Два способа показать список: крупными карточками (мало пунктов, надо объяснить) и строками (много пунктов, объяснять нечего).</p>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.hub-hero · .eyebrow · h1 · p.lede · .status-pill</p>
+      <div class="hub-hero">
+        <div class="eyebrow">блок 01</div>
+        <h1>Первая помощь</h1>
+        <p class="lede">Что делать в первые минуты, пока помощь не приехала. Выберите, что видите перед собой.</p>
+      </div>
+      <div style="max-width:1000px;margin:16px auto 0;padding:0 24px;">
+        <span class="status-pill"><span class="d"></span>в работе</span>
+        <span class="status-pill done"><span class="d"></span>готово</span>
+      </div>
+    </div>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.cards · .card (.tag · .icon · h2 · p.desc · .go) · .card--rad · .card--chem</p>
+      <div class="cards">
+        <a class="card card--rad" href="#">
+          <div class="tag">блок 03 · угрозы</div>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" width="28" height="28"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 3v6M4.5 17l5-3M19.5 17l-5-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <h2>Радиационное заражение</h2>
+          <p class="desc">Укрыться, загерметизироваться, дождаться подтверждения. Сроки — в часах.</p>
+          <div class="go">открыть<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </a>
+        <a class="card card--chem" href="#">
+          <div class="tag">блок 03 · угрозы</div>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" width="28" height="28"><path d="M9 3h6M10 3v6l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 18l-5-9V3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <h2>Химическая угроза</h2>
+          <p class="desc">Уйти из низины, закрыть дыхание, снять одежду. Первые минуты решают всё.</p>
+          <div class="go">открыть<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </a>
+      </div>
+      <div class="sg-hint">.card--rad и .card--chem меняют только цвет строки «открыть» — больше ничем от .card не отличаются. Ниже 720px сетка сама становится в одну колонку.</div>
+    </div>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.topic-list · .topic-row (.t-left · .t-num · .t-title · .t-right · svg.arrow)</p>
+      <div class="topic-list">
+        <a class="topic-row" href="#">
+          <span class="t-left"><span class="t-num">01</span><span class="t-title">Остановка сердца</span></span>
+          <span class="t-right"><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="topic-row" href="#">
+          <span class="t-left"><span class="t-num">02</span><span class="t-title">Подавился</span></span>
+          <span class="t-right"><span class="status-pill" style="margin-bottom:0;"><span class="d"></span>в работе</span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <details class="sg-say"><summary>как сказать</summary><p>«карточками раздела» / «строками тем» / «hero-текстом хаба» / «пилюлей статуса, серой или зелёной».</p></details>
+  </section>
+
+  <!-- ================= 10 ДВИЖОК СТАТЬИ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">10</span> Движок статьи: рельс и панель</h2>
+    <p class="sg-sub">Экран статьи-дерева целиком. Рельс слева хранит пройденные шаги: они серые, а цвет — красный, жёлтый, зелёный или синий по тревожности — получает только текущий шаг, вместе с подсветкой вокруг точки. На узком экране рельс сам ложится горизонтальной лентой.</p>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.layout · .rail (.rail-line · .rail-step · .rd · .done · .current · sev-*) · .rail-reset · .panel</p>
+      <div class="layout" style="padding-bottom:24px;">
+        <nav class="rail">
+          <div class="rail-line"></div>
+          <div class="rail-step done sev-neutral"><span class="rd"></span>Начало</div>
+          <div class="rail-step done sev-caution"><span class="rd"></span>Человек не отвечает</div>
+          <div class="rail-step done sev-action"><span class="rd"></span>Дышит нормально</div>
+          <div class="rail-step done sev-info"><span class="rd"></span>Положение на боку</div>
+          <div class="rail-step current sev-danger"><span class="rd"></span>Перестал дышать</div>
+          <div class="rail-reset"><button type="button">Начать заново</button></div>
+        </nav>
+        <main class="panel">
+          <span class="badge badge-danger"><span class="d"></span>Не дышит</span>
+          <h2>Начинайте нажатия</h2>
+          <div class="body">
+            <p>Человек не реагирует и не дышит нормально. Положите ладони на середину груди и давите на глубину 5–6 см, темпом 100–120 в минуту.</p>
+            <p class="footnote">Не останавливайтесь, пока человек не задышит сам или пока вас не сменят.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-ghost"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>назад</button>
+            <a class="btn-call" href="tel:103"><svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Позвонить 103</a>
+          </div>
+        </main>
+      </div>
+      <div class="sg-hint">рельс рисует движок (renderRail в bodymap.js), руками его в статью не пишут — здесь он собран из готовой разметки, чтобы правку style.css было на чём проверить. .panel-actions прижимается к низу панели через margin-top:auto, поэтому у панели есть min-height:340px.</div>
+    </div>
+
+    <details class="sg-say"><summary>как сказать</summary><p>«рельсом» / «панелью» / «нижней панелью действий» / «кнопкой-призраком „назад“».</p></details>
+  </section>
+
+  <!-- ================= 11 КНОПКИ: ОСТАЛЬНОЕ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">11</span> Кнопки: остальное <span class="sg-num" style="font-size:11px;">дополняет 05</span></h2>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Звонок под заголовком</b><code>.btn-call.standalone</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <a class="btn-call standalone" href="tel:103"><svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Позвонить 103</a>
+          <p>Модификатор .standalone — это только отступ снизу: кнопка стоит не в нижней панели, а сразу под заголовком, в блоке, где принято решение звонить.</p>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«кнопку звонка под заголовок» — и я поставлю .standalone.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Вариант «на проверке»</b><code>.opt-btn-review</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="options" style="margin-top:0;">
+            <button class="opt-btn opt-btn-review">
+              <span class="opt-btn-text">
+                <span class="opt-label-strike">Дать активированный уголь</span>
+                <span class="opt-review-note">на проверке · источник не сходится</span>
+              </span>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="sg-hint">жёлтый пунктир вместо сплошной рамки; .opt-label-strike зачёркивает подпись, .opt-review-note объясняет чем. Служебный вид для черновиков — на готовой статье его быть не должно.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«пометь вариант как на проверке» + причина.</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Баннер черновика</b><code>.draft-banner</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <div class="draft-banner"><strong>Черновик.</strong> Фактика ещё не сверена с источниками — не печатать и не раздавать.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«баннером черновика».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Пасхалка и поле-обманка</b><code>.opt-btn.easter · .fake-input</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="options" style="margin-top:0;">
+            <button class="opt-btn easter">Ввести код<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="fake-input">• • • • • •</div>
+          <div class="sg-hint">служебная пара из «Укуса»: приглушённая кнопка и нерабочее поле. В обычных темах не применяется.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«пасхалочной кнопкой» / «полем-обманкой».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 12 ТЕКСТ: ОСТАЛЬНОЕ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">12</span> Текст: остальное <span class="sg-num" style="font-size:11px;">дополняет 06</span></h2>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Крупная строка и сноска-подвал</b><code>.lead-big · .footnote</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <p class="lead-big">Нажимайте на середину груди без остановки.</p>
+          <p>Глубина 5–6 см, темп 100–120 в минуту.</p>
+          <div class="footnote"><p>Если рядом есть второй человек — меняйтесь каждые две минуты: усталость снижает глубину нажатий, а заметить это самому нельзя.</p></div>
+          <div class="sg-hint">.lead-big — 19px жирным, крупнее .lead-warn и без цвета; .footnote отбит сверху пунктиром и служит хвостовым уточнением карточки.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«крупной строкой» / «сноской-подвалом внизу карточки».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Боковая заметка</b><code>.side-note (.warn) · .hl</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="side-notes">
+            <div class="side-note"><strong>Пока едет скорая</strong><span class="hl">откройте дверь заранее</span>Иначе бригада потеряет минуты на подъезде.</div>
+            <div class="side-note warn" style="margin-top:10px;"><strong>Не давайте пить</strong><span class="hl">даже если очень просит</span>При травме живота вода мешает операции.</div>
+          </div>
+          <div class="sg-hint">.side-notes — колонка таких заметок сбоку от панели; .hl внутри — моноширинная ключевая строка.</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«боковой заметкой», «жёлтой боковой заметкой».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Ссылка на карточку и утилиты</b><code>.card-link · .flag · .ink · .mono · .display</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <p>Не дышит — переходите к <span class="card-link">нажатиям на грудь</span>.</p>
+          <p><span class="flag">красным-опасным словом</span> · <span class="ink">белым словом</span> · <span class="mono">моно капсом</span></p>
+          <div class="sg-hint">под .card-link сейчас зелёный пунктир из общего файла — это задача T-17: пунктир зарезервирован за фразой, раскрывающейся на месте, а ссылка на другую карточку обязана быть сплошной. Пока не перенесено — в статьях лечится локально.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«ссылкой на карточку» / «красным словом» / «белым словом» / «моно капсом».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 13 БЛОК 06: ДОКУМЕНТЫ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">13</span> Блок 06: документы, памятки, контакты</h2>
+    <p class="sg-sub">Страницы блока 06 устроены иначе, чем статьи: это списки файлов, а не дерево решений. Здесь весь их набор — до сих пор он не был показан нигде.</p>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.doc-group (h3 · .doc-note) · .doc-list · .doc-row · .doc-empty</p>
+      <div class="doc-group">
+        <h3>Официальные инструкции</h3>
+        <p class="doc-note">Документы, у которых есть номер и дата — их можно показать врачу или спасателю.</p>
+        <div class="doc-list">
+          <a class="doc-row" href="#">
+            <span class="doc-left"><span class="doc-name">Приказ Минздрава № 220н</span><span class="doc-desc">порядок оказания первой помощи, 2024</span></span>
+            <span class="doc-right"><span class="doc-ext">pdf</span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+          <a class="doc-row" href="#">
+            <span class="doc-left"><span class="doc-name">Первая помощь кратко, с картинками</span><span class="doc-desc">пособие Красного Креста</span></span>
+            <span class="doc-right"><span class="doc-ext">pdf</span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+        </div>
+      </div>
+      <div class="doc-empty"><strong>Здесь пока пусто.</strong> Положите сюда свои файлы — сканы паспорта, полиса, рецептов — и они будут открываться без интернета.</div>
+    </div>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.img-gallery · .cap</p>
+      <div class="img-gallery">
+        <a href="#"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Crect width='300' height='220' fill='%23131c18'/%3E%3Cpath d='M60 150h180M110 60v90' stroke='%237fd1a8' stroke-width='3'/%3E%3C/svg%3E"><span class="cap">Приёмы Геймлиха · плакат A4</span></a>
+        <a href="#"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Crect width='300' height='220' fill='%23131c18'/%3E%3Ccircle cx='150' cy='110' r='55' stroke='%23e0b341' stroke-width='4' fill='none'/%3E%3C/svg%3E"><span class="cap">Положение на боку · схема</span></a>
+        <a href="#"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Crect width='300' height='220' fill='%23131c18'/%3E%3Crect x='70' y='60' width='160' height='100' stroke='%23d96a5e' stroke-width='4' fill='none'/%3E%3C/svg%3E"><span class="cap">Состав аптечки · памятка</span></a>
+      </div>
+      <div class="sg-hint">картинки на сцене — заглушки; на сайте это jpg-памятки, открывающиеся по клику в полный размер.</div>
+    </div>
+
+    <div class="sg-stage">
+      <p class="sg-cap">.contact-table · .contact-row (.head)</p>
+      <div class="contact-table">
+        <div class="contact-row head"><span>кто</span><span>кем приходится</span><span>телефон</span><span>город</span><span>заметка</span></div>
+        <div class="contact-row"><span>Марина</span><span>сестра</span><span>+7 900 000-00-00</span><span>Казань</span><span>ключи от дачи у неё</span></div>
+        <div class="contact-row"><span>Дядя Витя</span><span>родственник</span><span>+7 900 000-00-01</span><span>Тверь</span><span>точка сбора, если связи нет</span></div>
+      </div>
+      <div class="sg-hint">пять колонок на десктопе, две на телефоне — перенос делает сам style.css.</div>
+    </div>
+
+    <details class="sg-say"><summary>как сказать</summary><p>«группой документов» / «строкой документа» / «пустой группой» / «галереей памяток» / «таблицей контактов».</p></details>
+  </section>
+
+  <!-- ================= 14 ЗАГЛУШКА ТЕМЫ ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">14</span> Заглушка темы</h2>
+    <p class="sg-sub">Тема стоит в списке блока, ссылка работает, содержания ещё нет. Это не блок внутри карточки, а весь экран целиком — поэтому и показан целиком.</p>
+    <div class="sg-stage">
+      <p class="sg-cap">.stub (.icon · .tag · h1 · p) · .back</p>
+      <div class="stub" style="padding-top:40px;padding-bottom:20px;">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" width="52" height="52"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div class="tag">тема готовится</div>
+        <h1>Тепловой удар</h1>
+        <p>Статьи ещё нет. Пока смотрите соседнюю тему — «Обезвоживание»: первые шаги там те же.</p>
+        <a class="back" href="#"><svg viewBox="0 0 24 24" fill="none" width="13" height="13"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>к списку тем</a>
+      </div>
+      <div class="sg-hint">на настоящей странице у .stub сверху 110px воздуха — здесь он уменьшен, чтобы не гнать сцену вниз. Всё остальное — как на сайте.</div>
+    </div>
+    <details class="sg-say"><summary>как сказать</summary><p>«поставь заглушку на тему» + название и на что увести читателя.</p></details>
+  </section>
+
+  <!-- ================= 15 ОСТАТОК ОБЩЕГО ФАЙЛА ================= -->
+  <section class="sg-sec">
+    <h2><span class="sg-num">15</span> Остаток общего файла</h2>
+    <p class="sg-sub">Правила, которые ни в одну группу выше не попали, но в style.css объявлены. Раздел существует ради самопроверки внизу страницы: пока класс здесь, его видно после правки общего файла.</p>
+    <div class="sg-grid">
+
+      <div class="sg-sw"><div class="sg-head"><b>Красные варианты полосы и цифры</b><code>.edge.danger · .kv-call.danger</code><span class="sg-tag sg-t-add">добавлено 03.08.2026</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <div class="edge danger">Реанимацию начинают по двум условиям сразу: не реагирует <b class="kv-b">и</b> не дышит нормально.</div>
+          <div class="kv-call danger"><span class="big">30 : 2</span><span class="cap">нажатий и вдохов, любой возраст</span></div>
+          <div class="sg-hint">красные варианты N-04 и N-07 — остальные цвета обоих элементов показаны в разделах 02 и 06.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«полосой слева, красной» / «плашкой-цифрой, красной».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Светлый текст в цветной сноске</b><code>.inline-callout.callout-light</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="panel"><div class="body sg-demo">
+          <details class="inline-callout caution accordion callout-light" open>
+            <summary>Если рядом ребёнок</summary>
+            <div class="callout-body">
+              <p>Текст внутри остаётся белым, а не приглушённым — модификатор снимает затемнение со всего содержимого, кроме заголовка.</p>
+              <p>Нужен там, где в сноске лежит не примечание, а инструкция.</p>
+            </div>
+          </details>
+          <div class="sg-hint">не путать с .callout-light-plain: тот делает светлой обычную сноску без аккордеона.</div>
+        </div></div>
+        <details class="sg-say"><summary>как сказать</summary><p>«сделай текст в сноске светлым».</p></details>
+      </div>
+
+      <div class="sg-sw"><div class="sg-head"><b>Заголовочный шрифт и появление шага</b><code>.display · .fade-in · .wrap</code><span class="sg-tag sg-t-css">в style.css изначально</span></div>
+        <div class="sg-demo">
+          <div class="wrap" style="padding:0;">
+            <div class="display" style="font-size:22px;">Заголовочным шрифтом</div>
+            <p class="fade-in" style="margin:10px 0 0;color:var(--ink-soft);font-size:13px;">Этот абзац появился с затуханием — так движок показывает каждый новый шаг.</p>
+          </div>
+          <div class="sg-hint">.display — Oswald капсом там, где это не h1–h3; .fade-in движок вешает на панель при переходе; .wrap — контейнер содержания страниц вне движка (боковые поля здесь обнулены, иначе демо уехало бы).</div>
+        </div>
+        <details class="sg-say"><summary>как сказать</summary><p>«заголовочным шрифтом» / «с затуханием».</p></details>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= САМОПРОВЕРКА ПОКРЫТИЯ ================= -->
+  <div class="sg-cov">
+    <h3>Самопроверка покрытия</h3>
+    <p>Страница читает подключённый <code>style.css</code> и сравнивает объявленные в нём классы с теми, что реально нарисованы выше. Всё, что окажется в списке ниже, — это правило общего файла, которое после правки некому проверить. Служебные имена самой страницы (<code>sg-</code>) не считаются.</p>
+    <div id="sgCov" class="sg-miss">считаю…</div>
+  </div>
+
+  <div class="sg-foot">
+    Живой styleguide · подключён настоящий style.css (дополнения от 03.08.2026: элементы N-01…N-20, легализация локальных классов, глобальный фикс скроллбара).
+    Проверка после любой правки style.css: открыть эту страницу — если поехало здесь, поехало и на сайте.
+    Песочница _styleguide_v1.html своё отслужила, её можно удалить.
+    <br><br>
+    06.09.2026 · разделы 08–14 и самопроверка покрытия. Показано всё, что объявлено в общем style.css, включая каркас страниц, хабы, рельс движка, списки документов и заглушку темы — раньше эти 68 классов не были нарисованы нигде, и правка общего файла их не задевала только по удаче.
+    Локальные элементы статей (N‑21…N‑36) сюда не переносятся: их место — &lt;style&gt; статьи-донора, список — «Справочник элементов», код — раздел 3а реестра. Элемент попадает на эту страницу в тот день, когда переезжает в общий style.css, и не раньше.
+  </div>
+
+</div>
+
+<script>
+/* Мини-движок аккордеона-списка N-19 (.acc-list). В статью копируется этот блок целиком.
+   single = true — открыт максимум один пункт (остальные закрываются сами). */
+document.querySelectorAll('.acc-list').forEach(function(list){
+  var single = false;
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('.acc-trigger'); if(!btn) return;
+    var item = btn.closest('.acc-item');
+    var panel = item.querySelector('.acc-panel');
+    var opening = !item.classList.contains('open');
+    if(single && opening){
+      list.querySelectorAll('.acc-item.open').forEach(function(o){
+        o.classList.remove('open');
+        o.querySelector('.acc-panel').style.maxHeight = '0px';
+      });
+    }
+    item.classList.toggle('open', opening);
+    panel.style.maxHeight = opening ? panel.scrollHeight + 'px' : '0px';
+  });
+});
+</script>
+
+<script>
+/* Самопроверка покрытия. Сравнивает классы, объявленные в подключённом style.css,
+   с классами, реально нарисованными на этой странице. Ничего не чинит — только называет.
+   Chrome, открытый с диска (file://), доступ к правилам чужого файла запрещает — тогда
+   выводится строка-подсказка, а не пустой список. В Firefox и с локального сервера работает. */
+(function(){
+  var box = document.getElementById('sgCov'); if(!box) return;
+  var declared = {}, readable = false;
+
+  function walk(rules){
+    for (var i=0; i<rules.length; i++){
+      var r = rules[i];
+      /* сначала селектор, потом вложенное: у обычного правила в новых браузерах
+         тоже есть свойство cssRules (пустое) — проверка на него первой съедала всё. */
+      if (r.selectorText){
+        var m = r.selectorText.match(/\.[A-Za-z_][A-Za-z0-9_-]*/g) || [];
+        for (var j=0; j<m.length; j++) declared[m[j].slice(1)] = 1;
+      }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    }
+  }
+  var sheets = document.styleSheets;
+  for (var s=0; s<sheets.length; s++){
+    var href = sheets[s].href || '';
+    if (href.indexOf('style.css') === -1) continue;   /* только общий файл, не каркас страницы */
+    try { var rules = sheets[s].cssRules; if(!rules) continue; readable = true; walk(rules); }
+    catch(e){ /* file:// в Chrome */ }
+  }
+  if (!readable){
+    box.className = 'sg-miss';
+    box.textContent = 'Проверка недоступна: браузер не даёт читать правила style.css при открытии с диска. Открой страницу в Firefox или с локального сервера — список появится.';
+    return;
+  }
+  var used = {};
+  var nodes = document.querySelectorAll('[class]');
+  for (var n=0; n<nodes.length; n++){
+    var cl = nodes[n].getAttribute('class').split(/\s+/);
+    for (var k=0; k<cl.length; k++) if (cl[k]) used[cl[k]] = 1;
+  }
+  var miss = [];
+  for (var name in declared){
+    if (name.indexOf('sg-') === 0) continue;
+    if (!used[name]) miss.push(name);
+  }
+  miss.sort();
+  var total = 0; for (var q in declared) if (q.indexOf('sg-') !== 0) total++;
+  if (!miss.length){
+    box.className = 'sg-ok';
+    box.textContent = 'Показаны все ' + total + ' классов общего style.css. Каждое правило файла есть на этой странице.';
+  } else {
+    box.className = 'sg-miss';
+    box.textContent = 'Не нарисовано ' + miss.length + ' из ' + total + ': ' + miss.join(' \u00b7 ');
+  }
+})();
+</script>
+</body>
+</html>

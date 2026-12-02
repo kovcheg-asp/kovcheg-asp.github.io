@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Укус потенциально опасного животного — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Аккордеон-список: используется ГЛОБАЛЬНЫЙ элемент N-19 (.acc-list / .acc-item / .acc-trigger …)
+     из style.css. Локальная копия на именах .accordion / .accordion-item удалена 17.08.2026:
+     bare-имя .accordion уже занято цветной сноской-аккордеоном (.inline-callout.accordion),
+     и правило .accordion{display:flex;gap:10px} делало из каждой такой сноски флекс-контейнер —
+     закрытый <details> получал лишние 10px пустоты снизу. В этой статье цветных
+     аккордеонов нет, поэтому дефект здесь не проявлялся, но файл служит образцом,
+     и локальные имена расползались по новым статьям вместе с копиями <style>. */
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент этой статьи:
+     общего класса под это в style.css пока нет, поэтому правило живёт здесь.
+     Селектор узкий и на собственном имени .art-link — ничего в проекте не задевает. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый блок (Д-11), N-21 в редакции
+     «Растяжения»: рамка без заливки, цвет заголовка прямым потомком, префикс .panel — правило
+     от .panel .body не достаёт до afterOptions (T-1). Прежний жёлтый вид снят 24.09.2026. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  /* T-38 на ПК: свёрнутый вход нажимается целиком — поля с коробки переезжают на summary.
+     Сужено до красного входа: прочие плашки статьи на ПК раскрыты (fold-m). */
+  .panel .body details.inline-callout.danger.accordion{margin-top:12px;}
+  /* Кнопка-переход внутри входа держится за свой абзац: сверху почти вплотную, снизу отступ,
+     чтобы следующий абзац к ней не прилипал (правка владельца 24.09.2026, «Скорпион»). */
+  .panel .body details.inline-callout.danger .callout-body > a.art-link{margin-top:0;margin-bottom:16px;}
+  .panel .body details.inline-callout.danger .callout-body > a.art-link:last-child{margin-bottom:0;}
+  .panel .body details.inline-callout.danger.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+  .panel .body details.inline-callout.danger.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* N-23 — кнопка-подготовка. Постоянный вход в блок подготовки на стартовой карточке
+     (Г-12, Г-13, Д-16). В общем style.css элемента пока нет — задача T-8. Класс ставится
+     парой, class="opt-btn prep-btn": бордюр, шрифт и флекс наследуются от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     номер наследует цвет того места, где стоит, — красного блока, полосы срочности, подвала. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* Абзацы внутри сносок. Текст сноски лежит в <p>, иначе .why некуда ставить (N-37),
+     а несколько мыслей подряд без отступа читаются одной простынёй. */
+  .panel .body .inline-callout > p{margin:0 0 9px;}
+  .panel .body .inline-callout > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .callout-body > p{margin:0 0 9px;}
+  .panel .body .inline-callout .callout-body > p:last-child{margin-bottom:0;}
+
+  /* Воздух после списка галочек и после ленты этапов: у обоих в общем файле нет нижнего
+     отступа, и следующий блок наезжает на них вплотную (проход 6 «Воздух»). */
+  .panel .body .check-call{margin-bottom:14px;}
+  .panel .body .timeline{margin-bottom:14px;}
+
+  /* Раскрывашка в строке, нейтральная редакция Д-31: определение термина живёт внутри
+     самого слова (Б-14), а не открытым текстом. Имя .rst-reveal взято из «Растяжения»
+     намеренно — девятый префикс той же идеи не заводится (T-7). Д-34: после раскрытия
+     подсвечивается сам триггер, ярче тела справки — .34 против .09. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Задача T-13. У .options в общем style.css есть margin-top и нет margin-bottom,
+     поэтому первый блок из afterOptions (перенос по Ж-1) встал бы вплотную к последней
+     кнопке выбора. С 26.09.2026 afterOptions есть и у «Млекопитающего» — под списком-
+     аккордеоном стоит вход «Если врача нет и не будет» (Д-14), поэтому тот же отступ и у .acc-list. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* «К врачу, если» в «Сколопендре» — красная рамка без заливки (замечание владельца 04.10.2026).
+     Заголовок у такой рамки — strong прямым ребёнком; без этой строки он белый (.panel .body strong).
+     Через прямого ребёнка — чтобы не красить заголовки чужих сносок внутри (N-21). */
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+
+  /* Старт: кнопка подготовки ушла в самый низ — под список, над плашкой источников (Г-12,
+     дополнение 30.09.2026). Подпись «Кто укусил?» держит отступ от красного блока и прижата
+     к своим кнопкам (T-19): 24 px сверху, 10 до кнопок, на всех ширинах. Флаг optionsTight. */
+  .panel .body > .inline-callout.critical + p.lead-warn:last-child{margin-top:24px;margin-bottom:0;}
+  .panel .options.options-tight{margin-top:10px;}
+
+  /* Пасхалка «Ситуация 30-B1» — вход по коду (решение владельца 04.10.2026). Поле — общий
+     .fake-input, но текст в нём светлый; кнопка «Войти» контурная, в тон полю. На телефоне
+     шрифт поля 16 px: с меньшим iPhone увеличивает страницу при вводе. */
+  .panel .body .egg-lbl{display:block;margin:0 0 8px;color:var(--ink);}
+  .panel .body .egg-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;max-width:420px;}
+  .panel .body .egg-row .fake-input{flex:1 1 180px;margin-top:0;padding:12px;color:var(--ink);}
+  .panel .body .egg-row .fake-input::placeholder{color:var(--ink-dim);}
+  .panel .body .egg-btn{
+    flex:none;background:var(--bg);border:1px solid var(--line-bright);border-radius:8px;
+    padding:12px 18px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .egg-btn:hover{border-color:var(--accent);color:var(--accent);} }
+  .panel .body .egg-msg{min-height:1.5em;margin:10px 0 0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;color:var(--danger);}
+  .panel .body .egg-msg.is-ok{color:var(--accent);}
+  .panel .body .egg-note{margin-top:14px;}
+  @media (max-width:600px){ .panel .body .egg-row .fake-input{font-size:16px;} }
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     N-24 (.urgent-exit) и N-28 (.io-slot) в этой статье не используются —
+     копии их правил не вставлены: правило без адресата не переносится.
+     ====================================================================== */
+
+  /* Бесцветная сноска, ставшая аккордеоном N-38. У цветных модификаторов свой цвет
+     summary есть в общем файле (.critical / .caution / .info / .calm / .special),
+     у бесцветной нет — а её <strong> красился в --ink правилом .panel .body strong.
+     Строка возвращает заголовку прежний цвет, иначе перевод в details его гасит. */
+  .panel .body details.inline-callout.accordion:not(.critical):not(.danger):not(.caution):not(.info):not(.calm):not(.special) > summary{color:var(--ink);}
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка службы появляется по полю tel карточки; дубля на одной цифре не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26: шкала с 800 px становится лентой с прокруткой, и «Начать заново»
+       уезжает за край экрана уже на двух шагах. */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;margin-left:auto;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body a.art-link{padding:9px 14px;font-size:13px;}
+    .panel .body .kv-call{padding:11px 13px;}
+    .panel .body .kv-call > .big{font-size:27px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* Аккордеон-список из семи пунктов сжимается самим пунктом, а не отступами карточки. */
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    /* T-38 — отступы свёрнутой плашки переезжают с блока на summary: иначе нажимается
+       только строка заголовка, а сверху и снизу остаются мёртвые полосы по 10–13 px.
+       Высота плашки не меняется, открытому состоянию нижний отступ возвращается.
+       Стрелка ▸ стоит position:absolute от верха summary — её верх сдвигается на
+       ту же величину, иначе она уезжает выше своей строки (ловушка «Мигрени»). */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.inline-callout.danger.accordion{margin-top:10px;}
+    .panel .body details.inline-callout.danger.accordion:not([open]) > summary{padding-top:10px;padding-bottom:10px;}
+    .panel .body details.inline-callout.danger.accordion:not([open]) > summary::before{top:calc(10px + .15em);}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    .check-call{padding:10px 12px;}
+    .check-call label{font-size:13px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Справки в строке (.rst-reveal, Б-14): определение живёт в самом слове. Один текст на статью —
+   в словаре, чтобы одно и то же слово звучало одинаково во всех карточках (правило владельца
+   04.10.2026, «Мигрень»: одно пояснение на блок, у первого или ближайшего к действию упоминания).
+   Текст справки без точки в конце: слово стоит в конце фразы, и точку ставит фраза.
+   Справки-вопросы («Почему?», «Почему так?») — с заглавной и с точкой. &#8203; — между словом
+   и справкой: без него слово у края строки переезжает на строку вниз (наблюдение к Б-13). */
+const REVEAL = {
+  tbe: 'вирусная болезнь головного и спинного мозга. Обычно через 1–2 недели после укуса (бывает до 4) — жар и головная боль, затем у части заболевших — воспаление мозга и параличи. Лекарства от вируса нет. Из ста заболевших погибают 1–20 — меньше всего в Европе, больше всего на Дальнем Востоке; у многих выживших остаются стойкие последствия',
+  lyme: 'болезнь Лайма, её вызывает бактерия-боррелия. У большинства через 3–30 дней вокруг укуса появляется расширяющееся красное пятно или кольцо, бывают жар и ломота. Без лечения она через недели и месяцы может поразить нервы, сердце и суставы',
+  rick: 'болезни от бактерий-риккетсий, их тоже переносят клещи. Жар, головная боль, сыпь, часто тёмная корочка на месте укуса. Самая тяжёлая форма — пятнистая лихорадка Скалистых гор — без лечения убивает каждого пятого; российские, например сибирский клещевой тиф, обычно легче',
+  anapl: 'болезнь от бактерии, которая поражает белые клетки крови; переносят её те же клещи. Через 1–2 недели после укуса — жар, озноб, сильная головная боль, ломота, бывают тошнота и рвота',
+  doxy: 'антибиотик от боррелиоза, риккетсиозов и анаплазмоза — от энцефалита он не помогает. Капсулы или таблетки по 100 мг, в России — по рецепту. Глотают с <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle(\'is-open\')">полным стаканом воды</span>&#8203;<span class="rst-reveal-body">(не меньше 200 мл)</span></span>, сидя или стоя, и полчаса после этого не ложатся, иначе может обжечь пищевод. Пока принимаете, берегитесь солнца: кожа обгорает быстрее',
+  doxy_pack: 'в России его продают по рецепту — выпишите заранее у врача. До укуса, «на всякий случай», его не пьют — только по схеме выше. Взрослому на курс нужно 20–28 капсул по 100 мг',
+  doxy_why: 'Раньше доксициклин не давали детям до 8 лет — боялись, что потемнеют зубы. Проверили: короткие курсы зубы не окрашивают, и теперь CDC и Американская академия педиатрии разрешают его детям любого возраста. Беременным и кормящим при боррелиозе дают другой антибиотик — амоксициллин: 500 мг 3 раза в сутки, 14 дней. При риккетсиозе нужен доксициклин: эта болезнь опаснее. В российской инструкции старые запреты остались, и врач или аптека могут на них сослаться.',
+  pep_no: 'беременной и кормящей при боррелиозе нужен другой антибиотик — амоксициллин, и только когда болезнь уже началась: вокруг укуса появилось красное пятно или кольцо',
+  antihist: '— лекарства от аллергии, например цетиризин («Зиртек»), лоратадин («Кларитин»), хлоропирамин («Супрастин») и другие. При аллергической реакции лучше первые два: от «Супрастина» клонит в сон, а сонливость легко спутать с падением давления при анафилаксии. Дозу смотрите на упаковке',
+  autoinj: '(шприц-ручка размером с толстый маркер, внутри готовая доза адреналина и игла)',
+  epi_site: '(сбоку, посередине между коленом и тазом)',
+  nasal: '(белая коробочка размером с автомобильный ключ, с носиком сверху)',
+  sting_fingers: 'Да. Сжатое пальцами жало яда не добавляет: важно не чем его убрать, а как быстро.',
+  bee_ten: 'Яд копится с каждым укусом, и после десятка укусов может начаться отравление. Ребёнку, пожилому и больному сердцем опасны и несколько укусов.',
+  amox: 'Амоксициллин с клавулановой кислотой («Амоксиклав», «Аугментин»): взрослому — 875/125 мг 2 раза в сутки; ребёнку — суспензия, 22,5 мг амоксициллина на кг веса 2 раза в сутки, не больше 875 мг на приём. Свежий укус — 3–5 дней, рана уже гноится — 5–10 дней. Аллергия на пенициллин — не давайте: может начаться анафилаксия.',
+  endem: '(там клещевой энцефалит встречается часто; список таких районов каждый год публикует Роспотребнадзор, в поликлинике его знают)',
+  herpesb: 'вирус обезьян-макак: человеку передаётся через укус, царапину или слюну. Заражение редкое, но без лечения часто смертельное — вирус поражает мозг. После контакта врач назначает противовирусные таблетки',
+  ambu: 'ручной дыхательный мешок с маской: маску прижимают к лицу, мешок сжимают — воздух идёт в лёгкие. Самому его не сделать: нужен клапан, который не пускает выдох обратно в мешок. В аптечку можно заранее положить карманную маску для искусственного дыхания — через неё дышать рот в рот проще и чище',
+  mouth: 'этот кусочек уже не заразит, а ковыряние — лишняя ранка, куда легко занести грязь',
+  dont_tq: 'рука или нога без крови отмирает, а когда жгут снимут, яд разом уйдёт в кровь',
+  dont_cut: 'яд так не выпустить, зато добавятся кровотечение и инфекция: после укуса кровь плохо сворачивается',
+  dont_suck: 'много яда так не достать — ни ртом, ни экстрактором из аптечки, а изо рта в ранку попадают микробы',
+  dont_ice: 'холод яд не останавливает, а повреждённые ядом ткани от холода отмирают сильнее',
+  dont_burn: 'огонь яд не разрушает, а к укусу добавляется ожог',
+  dont_shock: 'ток яд не разрушает — это проверяли, а от самого тока бывали ожоги и смерти',
+  dont_alc: 'пользы нет: кофе только учащает сердцебиение, а у пьяного не разобрать, что от яда, а что от алкоголя',
+  dont_tight: 'у гадюки яд разрушает ткани на месте, и тугая повязка держит его там — подробнее в блоке ниже',
+  spider_why: 'Яд так не достать: он уже разошёлся по тканям. Разрез и прижигание только добавят рану, а изо рта в неё могут попасть микробы.',
+  pain: 'взрослым и детям с 12 лет — парацетамол: по 500 мг не чаще раза в 4 часа или по 1000 мг не чаще раза в 6 часов, не больше 3000 мг в сутки; или ибупрофен: по 200–400 мг каждые 4–6 часов, не больше 1200 мг в сутки. Детям младше 12 лет — детский парацетамол или ибупрофен (ибупрофен — с 6 месяцев), доза по весу из инструкции. Аспирин младше 19 лет нельзя: он может вызвать синдром Рея — редкое поражение печени и мозга, которое часто заканчивается смертью',
+  eye: 'это химический ожог: не промыть — глаз воспалится, может пострадать роговица, а с ней и зрение',
+  cubo: 'медуза с куполом-кубиком и щупальцами по углам, часто почти прозрачная. Водится в тропических морях — у севера Австралии, в Таиланде, на Филиппинах. Ожог крупной кубомедузы может остановить сердце за минуты',
+  physalia: '«португальский кораблик» — не медуза, а колония: над водой синий или фиолетовый пузырь-парус, под водой длинные щупальца. Встречается в Атлантике — у Канарских островов, Португалии, на Карибах, бывает в Средиземном море; в Австралии её зовут «синей бутылкой»',
+  epi_window: 'раствор в нём должен быть прозрачным и бесцветным. Порозовел, побурел, помутнел или в нём хлопья — замените, не дожидаясь срока: адреналин разрушился. У спрея для носа жидкость не видна — у него следите только за сроком',
+  tig: 'готовые антитела против столбняка: действуют сразу, а прививка у непривитого защитит только через недели',
+  rig: 'готовые антитела против бешенства. Прививка начинает защищать через 1–2 недели, а антитела вводят в рану и вокруг неё — они действуют сразу',
+  prevacc: 'По американским правилам — 2 (в 0-й и 3-й день). По российской инструкции к вакцине — 3 (в 0, 3 и 7-й день), если с прививки прошло меньше года; если больше — врач может назначить полный курс.',
+  vacc: 'Тяжёлая аллергия на прививку бывает примерно один раз на миллион уколов и чаще всего начинается в первые полчаса. Поэтому после укола 30 минут посидите у кабинета — в России так положено: если реакция начнётся, помощь рядом. Прививайтесь в поликлинике, травмпункте или клинике с лицензией. Не покупайте вакцину с рук или в интернете и не везите её сами: перегретую или поддельную на глаз не отличить. Если тяжёлое осложнение из утверждённого списка — например, анафилактический шок — всё же случилось, в России государство выплачивает пособие (закон «Об иммунопрофилактике инфекционных болезней», статьи 18–20), в США — государственная программа VICP.'
+};
+function rv(text, key, cls){
+  return `<span class="rst-reveal"><span class="rst-reveal-t${cls ? ' ' + cls : ''}" onclick="this.parentNode.classList.toggle('is-open')">${text}</span>&#8203;<span class="rst-reveal-body">${REVEAL[key]}</span></span>`;
+}
+/* Почки после большой дозы яда — одна строка на «Змею», «Пчелу» и «Муравьёв» (ответ владельца
+   04.10.2026: пить, пока моча идёт; когда её почти нет — не пить через силу). */
+/* Рвота и сонливость — не поить: одна строка на «Змею», «Пчелу» и «Муравьёв», сразу перед NO_URINE
+   (перекрёстная проверка 29.10.2026). */
+const NO_DRINK = '<span class="kv-b">Рвёт, клонит в сон или трудно глотать — не поите:</span> человек может захлебнуться. Снова давайте пить глотками, когда рвота прошла, он не сонный и глотает свободно.';
+const NO_URINE = 'Мочи почти не стало — не пить через силу, только по жажде, глотками: вода уже не выходит и копится в теле и в лёгких. Спасти почки тут может только больница — при первой возможности туда.';
+
+/* ===================== ПАСХАЛКА «СИТУАЦИЯ 30-B1» — ВХОД ПО КОДУ =====================
+   Решение владельца 04.10.2026. Сам код в файле не хранится: сверяется его отпечаток
+   (FNV-1a, 32 бита) — без пробелов по краям, без разницы в регистре, «ё» = «е». Верный код
+   открывает страницу-заготовку рядом со статьёй; её имя тоже выводится из кода, поэтому
+   в этом файле его нет. Сменить код: открыть статью, в консоли браузера выполнить
+   eggKeys('новый код') — получите check и page; check вписать в EGG_CHECK, файл страницы
+   переименовать в page. */
+const EGG_CHECK = '89d30fac';
+function eggNorm(s){ return String(s).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' '); }
+function eggHash(s){ let h = 0x811c9dc5; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function eggKeys(code){
+  const n = eggNorm(code);
+  const hx = (v) => v.toString(16).padStart(8, '0');
+  return { check: hx(eggHash('30-B1|check|' + n)), page: '30-B1_' + hx(eggHash('30-B1|page|' + n)) + '.html' };
+}
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Укус или ужаление', tel:true, optionsTight:true,
+    title:'Кто укусил или ужалил?',
+    body:`<div class="inline-callout critical"><strong>Сначала проверьте, не анафилаксия ли это</strong>
+      <p>Отёк лица, губ, языка или горла · трудно дышать или глотать · сыпь по всему телу · резкая слабость, головокружение, потеря сознания.</p>
+      <p>Ситуация развивается за минуты и не зависит от того, кто укусил.</p>
+      <p><span class="kv-b">Есть адреналин — введите сразу: ${rv('автоинжектор','autoinj')} — ${rv('в наружную поверхность бедра','epi_site')}, можно через одежду; ${rv('спрей для носа','nasal')} — в одну ноздрю.</span> Затем звоните <a class="brn-tel" href="tel:103">103</a>.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div>
+      <p class="lead-warn">Кто укусил?</p>`,
+    options:[
+      {label:'Собака, кошка, дикое животное или другое млекопитающее', next:'mammal'},
+      {label:'Змея', next:'snake'},
+      {label:'Клещ', next:'tick'},
+      {label:'Пчела, оса, шершень, шмель', next:'bee'},
+      {label:'Паук', next:'spider'},
+      {label:'Скорпион', next:'scorpion'},
+      {label:'Сколопендра или другая многоножка', next:'centipede'},
+      {label:'Медуза или другое морское животное', next:'sea'},
+      {label:'Муравьи', next:'ants'},
+      {label:'Человек', next:'human'},
+      {label:'Не видел, кто это был', next:'unknown'}
+    ],
+    /* Г-12, дополнение 30.09.2026: кнопка подготовки — в самом низу, над плашкой источников
+       (входа «Если врача нет и не будет» на старте нет). */
+    afterOptions:`<div class="prep-slot">
+        <button class="opt-btn prep-btn" data-next="prep">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+        </button>
+      </div>
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (август — ноябрь 2026).</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Бешенство, обработка укуса — <a href="https://www.cdc.gov/rabies/hcp/clinical-care/post-exposure-prophylaxis.html" target="_blank" rel="noopener">CDC, Rabies Post-exposure Prophylaxis</a> · <a href="https://www.cdc.gov/rabies/hcp/veterinarians/index.html" target="_blank" rel="noopener">CDC, Information for Veterinarians</a> (наблюдение 10 дней) · <a href="https://www.lsgeotar.ru/drugs/cocav-purified-culture-rabies-vaccine-concentrated-and-inactivated-AGpc" target="_blank" rel="noopener">инструкция к вакцине КОКАВ</a> (ранее привитым).<br>
+          Клещи — <a href="https://www.cdc.gov/ticks/after-a-tick-bite/index.html" target="_blank" rel="noopener">CDC, What to Do After a Tick Bite</a>.<br>
+          Клещевые инфекции — CDC: <a href="https://www.cdc.gov/lyme/signs-symptoms/index.html" target="_blank" rel="noopener">Lyme Disease Signs and Symptoms</a> · <a href="https://www.cdc.gov/lyme/hcp/clinical-care/erythema-migrans-rash.html" target="_blank" rel="noopener">Erythema Migrans Rash</a> (амоксициллин) · <a href="https://www.cdc.gov/anaplasmosis/about/index.html" target="_blank" rel="noopener">Anaplasmosis</a> · <a href="https://www.cdc.gov/rocky-mountain-spotted-fever/hcp/clinical-care/index.html" target="_blank" rel="noopener">Rocky Mountain Spotted Fever, Clinical Care</a> · <a href="https://www.cdc.gov/rocky-mountain-spotted-fever/hcp/signs-symptoms/index.html" target="_blank" rel="noopener">RMSF, Signs and Symptoms</a> · <a href="https://stacks.cdc.gov/view/cdc/119586/cdc_119586_DS1.pdf" target="_blank" rel="noopener">Lyme Disease Prophylaxis After Tick Bite</a>; доксициклин — <a href="https://medlineplus.gov/druginfo/meds/a682063.html" target="_blank" rel="noopener">MedlinePlus, Doxycycline</a>.<br>
+          Клещевой энцефалит — <a href="https://www.ecdc.europa.eu/en/tick-borne-encephalitis" target="_blank" rel="noopener">ECDC, Tick-borne encephalitis</a> · <a href="https://travelhealthpro.org.uk/factsheets/tick-borne-encephalitis" target="_blank" rel="noopener">NaTHNaC (UK), TBE</a> · <a href="https://base.garant.ru/400342149/" target="_blank" rel="noopener">СанПиН 3.3686-21</a> (иммуноглобулин — в первые 72 часа).<br>
+          Змеи — <a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html" target="_blank" rel="noopener">CDC NIOSH, Venomous Snakes at Work</a> · <a href="https://www.who.int/health-topics/snakebite" target="_blank" rel="noopener">WHO, Snakebite envenoming</a> · <a href="https://medlineplus.gov/ency/article/000031.htm" target="_blank" rel="noopener">MedlinePlus, Snake bites</a>.<br>
+          Пауки — <a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-spiders.html" target="_blank" rel="noopener">CDC NIOSH, Venomous Spiders at Work</a> · <a href="https://medlineplus.gov/ency/article/002858.htm" target="_blank" rel="noopener">MedlinePlus, Black widow spider</a>.<br>
+          Скорпионы — <a href="https://www.mayoclinic.org/diseases-conditions/scorpion-stings/diagnosis-treatment/drc-20353865" target="_blank" rel="noopener">Mayo Clinic, Scorpion stings</a> · <a href="https://www.bannerhealth.com/services/poison-drug-information/desert-critters/bark-scorpions" target="_blank" rel="noopener">Banner Poison and Drug Information Center, Bark scorpions</a>.<br>
+          Сколопендры и кивсяки — <a href="https://medlineplus.gov/ency/article/002842.htm" target="_blank" rel="noopener">MedlinePlus, Centipede</a> · <a href="https://www.statpearls.com/point-of-care/25166" target="_blank" rel="noopener">StatPearls, Millipede</a>.<br>
+          Медузы — <a href="https://costr.ilcor.org/document/treatment-of-jellyfish-stings-fa-7211-tf-sr" target="_blank" rel="noopener">ILCOR CoSTR, Treatment of Jellyfish Stings</a> · <a href="https://www.anzcor.org/home/first-aid/guideline-9-4-5-first-aid-management-of-marine-envenomation" target="_blank" rel="noopener">ANZCOR, Guideline 9.4.5</a> (уксус и виды медуз) · <a href="https://www.redcross.org/content/dam/redcross/Health-Safety-Services/scientific-advisory-council/Scientific%20Advisory%20Council%20SCIENTIFIC%20REVIEW%20-%20Jellyfish%20Stings.pdf" target="_blank" rel="noopener">American Red Cross SAC, Jellyfish Stings</a>.<br>
+          Почки при множественных укусах — <a href="https://www.cdc.gov/niosh/rhabdo/treatment/index.html" target="_blank" rel="noopener">CDC NIOSH, Rhabdomyolysis: Treatment</a>.<br>
+          Обезьяны — <a href="https://www.cdc.gov/herpes-b-virus/about/index.html" target="_blank" rel="noopener">CDC, Herpes B Virus</a> · <a href="https://www.cdc.gov/herpes-b-virus/hcp/clinical-care/index.html" target="_blank" rel="noopener">CDC, Patient Care for B Virus</a> (промывание глаз и слизистых).<br>
+          Аллергия на ужаления и адреналин — <a href="https://www.aaaai.org/Aaaai/media/MediaLibrary/PDF%20Documents/Practice%20and%20Parameters/Insect-hypersensitivity-2011.pdf" target="_blank" rel="noopener">AAAAI, Stinging Insect Hypersensitivity (2011)</a> · <a href="https://www.foodallergy.org/fare-blog/expired-epinephrine-can-still-save-lives" target="_blank" rel="noopener">FARE, Expired Epinephrine</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7560c201-9246-487c-a13b-6295db04274a" target="_blank" rel="noopener">FDA, инструкция к EpiPen (DailyMed)</a>.<br>
+          Обезболивающие — MedlinePlus: <a href="https://medlineplus.gov/druginfo/meds/a681004.html" target="_blank" rel="noopener">Acetaminophen</a> · <a href="https://medlineplus.gov/druginfo/meds/a682159.html" target="_blank" rel="noopener">Ibuprofen</a>.<br>
+          Прививки — <a href="https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-21-tetanus.html" target="_blank" rel="noopener">CDC, Pink Book: Tetanus</a> · <a href="https://www.cdc.gov/vaccines/hcp/imz-best-practices/preventing-managing-adverse-reactions.html" target="_blank" rel="noopener">CDC, Preventing and Managing Adverse Reactions</a> · <a href="https://www.consultant.ru/document/cons_doc_LAW_377388/1637cd0247d6ca178d675076f33d77fb1df574c4/" target="_blank" rel="noopener">СанПиН 3.3686-21, п. 4238</a> (30 минут наблюдения) · <a href="https://base.garant.ru/12113020/95ef042b11da42ac166eeedeb998f688/" target="_blank" rel="noopener">закон «Об иммунопрофилактике инфекционных болезней» (157-ФЗ), ст. 18–20</a> · <a href="https://www.hrsa.gov/vaccine-compensation/covered-vaccines" target="_blank" rel="noopener">HRSA, VICP</a>.<br>
+          Первая помощь в целом — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a> · <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support" target="_blank" rel="noopener">AHA, Adult Basic Life Support 2025</a> · <a href="https://www.poison.org/first-aid-for-poisonings" target="_blank" rel="noopener">Poison Control, First Aid</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== МЛЕКОПИТАЮЩЕЕ ===================== */
+  mammal: {
+    type:'choice', sev:'action', badge:'Млекопитающее', tel:true,
+    title:'Промойте рану — 15 минут, вода с мылом',
+    body:`<div class="inline-callout critical"><strong>Если кровь не останавливается</strong>
+      <p>Бьёт струёй, насквозь пропитывает повязку, не останавливается от прямого давления — <span class="kv-b">это приоритет №1, промывание подождёт.</span></p>
+      <p><span class="why">Остановите кровь и вернитесь сюда: обработка от бешенства тоже не терпит отлагательства, но она вторая.</span></p>
+      <a class="art-link danger" href="Кровотечение.html">Открыть «Кровотечение»${ARROW}</a></div>
+
+    <div class="kv-call"><span class="big">15 минут</span><span class="cap">промывание проточной водой с мылом</span></div>
+
+    <details class="inline-callout calm accordion" open><summary>Как обработать рану</summary>
+      <div class="callout-body"><ul>
+      <li>Промывайте <span class="kv-b">полные 15 минут</span>, даже если ранка выглядит пустяковой.<span class="why"> Ничто другое не снижает риск бешенства так сильно — ни один антисептик.</span></li>
+      <li><span class="kv-b">Слюна попала в глаз или в рот — промывайте глаз или полощите рот чистой водой</span> 15 минут, без мыла и антисептика.</li>
+      <li><span class="kv-b">После промывания раны — антисептик:</span> повидон-йод, хлоргексидин, спирт.<span class="why"> Он дополняет промывание, а не заменяет его.</span></li>
+      <li><span class="kv-b">Накройте чистой сухой повязкой.</span> <span class="hl-danger">Не зашивайте и не заклеивайте рану наглухо</span><span class="why"> — в закрытой укушенной ране инфекция развивается быстрее.</span> Решение о швах принимает только врач.</li>
+      <li><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Есть вероятность столбняка:</span><span class="rst-reveal-body">инфекция из земли и грязи: попадает в рану и вызывает тяжёлые мышечные судороги, дома не лечится, защищает только прививка.</span></span> любой укус — «грязная» рана. Если с последней прививки прошло 5 лет и больше или вы не помните, когда она была, — нужна новая доза, а если прививок не было вовсе — ещё и ${rv('иммуноглобулин','tig')}: скажите об этом врачу.</li>
+    </ul></div></details>
+
+    <div class="inline-callout caution"><strong>Лицо, шея, кисть, глубокая рана — в травмпункт сразу</strong>
+      <p>Так же — если укусов несколько или слюна попала в глаз, в рот или на свежую ранку.</p>
+      <p><span class="kv-b">Если вы не привиты от бешенства заранее, кроме прививки нужен</span> ${rv('иммуноглобулин','rig','kv-b')} — его вводят в первые дни, и чем раньше, тем лучше.</p></div>
+
+    <details class="inline-callout special accordion fold-m"><summary>Укусили питомца, а не человека</summary>
+      <div class="callout-body"><p>Покажите ветеринару в первые дни, не откладывайте.<span class="why"> В зоне риска по бешенству укушенное животное по местным правилам может нуждаться в карантине и повторной прививке.</span></p></div></details>
+
+    <p class="lead-warn">Кто именно укусил?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🦇 Летучая мышь', next:'m_bat'},
+      {label:'🦊 Дикое животное', next:'m_wild'},
+      {label:'🐕 Бездомная или незнакомая собака, кошка', next:'m_stray'},
+      {label:'🏠 Известное животное — можно наблюдать 10 дней', next:'m_pet'},
+      {label:'🐄 Скот и лошади', next:'m_farm'},
+      {label:'🐁 Грызун, кролик, заяц', next:'m_rodent'},
+      {label:'🐒 Обезьяна', next:'m_monkey'}
+    ],
+    /* Д-14: «врача нет» — последним в карточке, под списком «Кто именно укусил?» (26.09.2026). */
+    afterOptions:`<details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Здесь важно разделить три разные угрозы: бешенство, столбняк и нагноение раны.</span> Дома они решаются совершенно по-разному.</p>
+
+        <p><span class="kv-b">Бешенство.</span> Дома против него нельзя сделать ничего, кроме промывания — а промывание работает, и это не пустяк. Прививку вводят, сколько бы времени ни прошло с укуса, пока признаков болезни нет, — <span class="kv-b">поэтому идите к врачу, даже если до него две недели пути.</span><span class="why"> Признаки появляются обычно через 1–3 месяца, но бывает, что и через несколько дней. Когда признаки появились, прививка уже не спасает.</span></p>
+
+        <p><span class="kv-b">Исключение — знакомая собака, кошка или хорёк, за которыми можно следить.</span> Посадите животное на привязь или в клетку и наблюдайте 10 дней: осталось здоровым — прививка не нужна; стало вести себя странно, заболело, пропало или умерло — в тот же день отправляйтесь к врачу. С любым другим зверем так ждать нельзя.</p>
+
+        <p><span class="kv-b">Если вакцины нет и не будет, а животное было бешеным</span> — честный ответ: сделать нельзя ничего. С появлением симптомов (беспокойство, страх воды и сквозняка, слюнотечение, спутанность) исход предрешён, смерть наступает за несколько дней. Остаётся уход: тёмная тихая комната без сквозняков, обезболивание и снотворное тем, что есть, не оставлять человека одного. И защитить остальных — <span class="kv-b">слюна заразна:</span> перчатки, не допускать её попадания в глаза, рот и на любые ранки.</p>
+
+        <p><span class="kv-b">Столбняк.</span> Лечить его без больницы нельзя, и умирают от него часто. Защитить могут только прививка, сделанная заранее, и обработка раны: <span class="kv-b">не зашивать, не заклеивать наглухо и не стягивать края,</span> накрыть чистой неплотной повязкой и менять её, когда намокнет или испачкается; рану промывать. Столбнячная палочка размножается там, где нет воздуха, — именно поэтому глубокий закрытый прокол опаснее широкой ссадины.</p>
+
+        <p><span class="kv-b">Нагноение без антибиотика.</span> Края раны не стягивать, накрыть чистой неплотной повязкой и менять её, когда намокнет или испачкается. Промывать дважды в день, конечность приподнять и не нагружать. Тревожно, когда идут красные полосы вверх по конечности, поднимается температура с ознобом, пульс в покое выше 100 ударов в минуту, появляется спутанность — это уже сепсис (заражение крови): даже в больнице он убивает примерно каждого пятого, а без лечения — гораздо чаще.</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Действующая прививка от столбняка. А тем, кто живёт далеко от медицины, работает с животными или ходит в поля — предварительная прививка от бешенства: она не отменяет вакцинацию после укуса, но упрощает её — уколов меньше, а иммуноглобулин, который достать труднее всего, не нужен. ${rv('Сколько уколов?','prevacc')}</p>
+      </div>
+    </details>`
+  },
+
+  m_bat: {type:'terminal', sev:'danger', badge:'Летучая мышь',
+    title:'К врачу немедленно — даже если следа нет',
+    body:`<ul>
+      <li><span class="kv-b">Зубы летучей мыши крошечные:</span> укус или царапину можно просто не почувствовать<span class="why">, а видимого следа может не остаться вовсе.</span></li>
+      <li><span class="kv-b">Поэтому поводом считается сам контакт.</span> Мышь оказалась в комнате, где спал человек, был маленький ребёнок или человек в тяжёлом опьянении — этого достаточно, чтобы начинать вакцинацию<span class="why">, не разыскивая ранку.</span></li>
+      <li><span class="kv-b">Вакцинация от бешенства работает почти в 100% случаев,</span> если начата до появления симптомов.<span class="why"> После появления симптомов не работает уже ничего.</span> Отсчёт идёт от момента контакта, а не от самочувствия.</li>
+    </ul>
+    <div class="inline-callout critical"><strong>Не ловите мышь руками</strong><p><span class="kv-b">Если мышь мёртвая, накройте её банкой или возьмите совком и отдайте на анализ.</span><span class="why"> Если бешенства у неё не найдут, уколы, скорее всего, отменят.</span></p></div>`},
+
+  m_wild: {type:'terminal', sev:'danger', badge:'Дикое животное',
+    title:'В травмпункт в ближайшие часы',
+    body:`<ul>
+      <li><span class="kv-b">Лиса, волк, енотовидная собака, барсук, куница, ёж, любой дикий хищник.</span> Отдельный тревожный признак — дикое животное само вышло к людям и не боится<span class="why">: для здорового зверя это ненормально.</span></li>
+      <li><span class="kv-b">Если животное убежало — исходите из худшего и начинайте вакцинацию.</span><span class="why"> Правило 10 дней здесь не работает: оно только для собаки, кошки и хорька.</span></li>
+      <li><span class="kv-b">Прививка эффективна почти всегда,</span> если начата вовремя. <span class="hl-danger">Не ждите признаков бешенства</span><span class="why"> — когда они появятся, будет поздно.</span></li>
+      <li><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Столбняк — как при любом укусе:</span><span class="rst-reveal-body">инфекция из земли и грязи: попадает в рану и вызывает тяжёлые мышечные судороги, дома не лечится, защищает только прививка.</span></span> если с последней прививки прошло 5 лет и больше или вы не помните, когда она была, — нужна новая доза, а если прививок не было вовсе — ещё и ${rv('иммуноглобулин','tig')}.</li>
+      <li><span class="kv-b">В следующие дни следите за раной:</span> нарастающее покраснение, отёк, гной, красные полосы, температура — повторный визит к врачу.</li>
+    </ul>`},
+
+  m_stray: {type:'terminal', sev:'danger', badge:'Бездомная собака или кошка',
+    title:'В травмпункт в ближайшие часы',
+    body:`<ul>
+      <li><span class="kv-b">Прививочный статус неизвестен,</span> а понаблюдать за животным 10 дней обычно невозможно<span class="why"> — значит, риск считают реальным и вакцинацию начинают.</span></li>
+      <li><span class="kv-b">Если животное всё-таки удалось отследить</span> и за ним есть кому присмотреть — скажите об этом врачу<span class="why">, это может изменить схему.</span></li>
+      <li><span class="kv-b">Если известен хозяин</span> — спросите про прививку от бешенства и попросите документ.<span class="why"> Слова «она домашняя» без прививки ничего не значат.</span></li>
+    </ul>
+    <details class="inline-callout caution accordion fold-m"><summary>Кошачий укус — отдельная опасность</summary>
+      <div class="callout-body"><p>Тонкие зубы делают глубокий прокол, который снаружи выглядит как точка. Нагноение развивается быстро — иногда за 12–24 часа, особенно на кисти. Врач нужен, даже если «ранки почти не видно».</p></div></details>`},
+
+  m_pet: {type:'terminal', sev:'caution', badge:'Известное животное',
+    title:'Наблюдение 10 дней, но врач — сразу',
+    body:`<ul>
+      <li><span class="kv-b">Животное известно, привито, за ним можно наблюдать</span><span class="why"> — риск бешенства низкий.</span> Но решение о вакцинации всё равно за врачом, и спросить нужно сразу<span class="why">, не дожидаясь конца наблюдения.</span></li>
+      <li><span class="kv-b">Спровоцированный укус</span> (наступили на лапу, разнимали драку, потревожили во сне) означает более низкий риск бешенства — но <span class="hl-caution">никак не снижает риск нагноения раны.</span></li>
+    </ul>
+    <details class="expand"><summary>Правило 10 дней — что именно наблюдать</summary>
+      <div class="expand-body">
+        <p>Собака, кошка или хорёк, оставшиеся здоровыми через 10 дней после укуса, в момент укуса заразными не были. Это и есть смысл наблюдения.</p>
+        <p>Тревожно: изменилось поведение (агрессия или, наоборот, вялость и прятание), отказ от воды и еды, слюнотечение, шаткая походка, паралич задних лап. Животное умерло или пропало в эти 10 дней — считается так же, как заболело.</p>
+        <p class="hl-danger">В любом из этих случаев — к врачу немедленно, не дожидаясь десятого дня.</p>
+      </div>
+    </details>`},
+
+  m_farm: {type:'terminal', sev:'caution', badge:'Скот и лошади',
+    title:'Риск бешенства ниже, риск столбняка выше',
+    body:`<ul>
+      <li><span class="kv-b">Корова, коза, овца, лошадь, свинья бешенством тоже болеют,</span><span class="why"> хотя и реже.</span> Покажитесь в травмпункте в ближайшие часы, даже если животное выглядит здоровым: нужна ли прививка от бешенства, решит врач. Укусило без причины или вело себя странно — скажите об этом врачу.</li>
+      <li><span class="kv-b">Рана обычно грязная и глубокая</span><span class="why"> — навоз, земля, подстилка.</span> Риск <span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">столбняка</span><span class="rst-reveal-body">инфекция из земли и грязи: попадает в рану и вызывает тяжёлые мышечные судороги, дома не лечится, защищает только прививка.</span></span> здесь один из самых высоких: вопрос о прививке обязателен.</li>
+      <li><span class="kv-b">Лошадиный укус часто раздавливающий:</span><span class="why"> снаружи ссадина, а под кожей размозжённые ткани.</span> Насколько всё серьёзно, снаружи не видно — оценивает врач.</li>
+      <li><span class="kv-b">Промывание те же 15 минут,</span> повязка сухая и не герметичная.</li>
+    </ul>`},
+
+  m_rodent: {type:'terminal', sev:'info', badge:'Грызун, кролик, заяц',
+    title:'Риск бешенства практически нулевой',
+    body:`<ul>
+      <li><span class="kv-b">Мыши, крысы, белки, хомяки, морские свинки, кролики и зайцы</span> бешенство человеку практически никогда не передают. По американским данным, экстренная вакцинация обычно не требуется. Однако по российским правилам после такого укуса её назначают, поэтому покажитесь в травмпункте — решение примет врач.</li>
+      <li><span class="kv-b">Всё остальное остаётся:</span> промывание 15 минут, антисептик, повязка и вопрос о столбняке.</li>
+      <li><span class="kv-b">После укуса крысы:</span> если через несколько дней появятся температура, сыпь, боль в суставах — к врачу.<span class="why"> Это редкая «крысиная лихорадка», она лечится антибиотиками.</span></li>
+    </ul>
+    <details class="inline-callout info accordion fold-m"><summary>Бобр, сурок, ондатра — считаются дикими</summary>
+      <div class="callout-body"><p>Бобр, сурок, ондатра — это уже не «мелкий грызун», а крупное дикое животное, и поступают с ними как с дикими. Так же — если любой грызун вёл себя явно ненормально или укус произошёл в зоне вспышки бешенства.</p></div></details>`},
+
+  m_monkey: {type:'terminal', sev:'danger', badge:'Обезьяна',
+    title:'Промывать 15 минут и к врачу в тот же день',
+    body:`<ul>
+      <li><span class="kv-b">Поездка, зоопарк, курорт, «фотография с обезьянкой»</span> — риск двойной: бешенство и ${rv('вирус герпеса B','herpesb')}.</li>
+      <li><span class="kv-b">Царапина и попадание слюны</span> в глаз, рот или на любую слизистую считаются наравне с укусом. Глаз или рот сразу промывайте чистой водой 15 минут, без мыла.</li>
+      <li><span class="kv-b">Врачу обязательно скажите, что это была обезьяна</span> и по возможности какая<span class="why">: профилактика против вируса B отдельная от антирабической, и назначают её, только если знают о контакте.</span></li>
+      <li><span class="kv-b">Не откладывайте до возвращения домой</span><span class="why"> — обращаться нужно там, где произошёл контакт.</span></li>
+    </ul>`},
+
+  /* ===================== ЗМЕЯ ===================== */
+  snake: {type:'terminal', sev:'danger', badge:'Змея', tel:true,
+    title:'Полный покой и быстро в больницу',
+    body:`<div class="inline-callout"><p class="lead-warn">Считайте любой укус змеи потенциально опасным<span class="why"> — даже если больно немного и змея показалась безобидной.</span></p></div>
+
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Отойдите от змеи</span> на несколько шагов.<span class="why"> Она может укусить ещё раз.</span> Не пытайтесь её поймать или убить.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a></span> и скажите диспетчеру, где вы.<span class="why"> Сыворотка есть только в больнице, и это единственное, что действительно лечит.</span> Если довезти самим быстрее, чем дождаться скорой, — везите, но вдвоём: один за рулём, второй сидит рядом с пострадавшим<span class="why"> — по дороге у него может закружиться голова, он может потерять сознание.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Усадите или уложите пострадавшего.</span><span class="why"> Чем меньше он двигается, тем медленнее расходится яд.</span> Пусть идёт сам, только если иначе до помощи не добраться.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Снимите кольца, часы, браслеты, тесную обувь</span> с укушенной конечности сразу, пока не начался отёк.<span class="why"> Потом их придётся резать.</span></span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Оставьте конечность в покое</span> примерно на уровне сердца, в удобном положении. Не свешивайте вниз и не задирайте высоко. Можно прибинтовать к шине или к телу — <span class="hl-danger">свободно, не туго.</span></span></div>
+    <div class="step-call"><span class="num">6</span><span class="tx"><span class="kv-b">Обведите ручкой край отёка и подпишите время.</span> Нет ручки — подойдёт помада или уголёк, только по целой коже и подальше от ранки. Повторяйте каждые 15–30 минут.<span class="why"> По этим отметкам врач увидит скорость нарастания — это влияет на решение о сыворотке.</span></span></div>
+
+    <div class="inline-callout critical"><strong>Что делать нельзя</strong><p>${rv('Накладывать жгут','dont_tq')} · ${rv('разрезать ранку','dont_cut')} · ${rv('отсасывать яд','dont_suck')} · ${rv('прикладывать лёд','dont_ice')} · ${rv('прижигать','dont_burn')} · ${rv('бить током','dont_shock')} · ${rv('давать алкоголь и кофе','dont_alc')} · ${rv('туго бинтовать','dont_tight')} · давать аспирин и ибупрофен (усиливают кровоточивость — при боли только парацетамол).<span class="why"> Ни один из этих способов не помогает, а многие вредят — хотя все они «общеизвестны».</span></p></div>
+
+    <div class="inline-callout critical"><strong>Срочно нужна больница, если</strong><p>Отёк быстро ползёт вверх по конечности · кожа темнеет · кровоточат дёсны, нос или места старых уколов · опускаются веки, двоится в глазах, трудно глотать или дышать · рвота, спутанность, обморок.</p></div>
+
+    <details class="expand"><summary>Стало легче через час — это ещё не значит, что обошлось</summary>
+      <div class="expand-body">
+        <p>При укусе гадюки картина в начале бывает обманчиво мягкой, а тяжёлое отравление разворачивается с задержкой — чаще в первые часы, но иногда в течение первых суток и позже. Именно поэтому наблюдение в больнице нужно даже тем, у кого сначала «почти ничего».</p>
+        <p>Обратное тоже бывает: змея иногда кусает «вхолостую», не впрыснув яд. Но узнать это можно только наблюдением, а не на месте и не по внешнему виду ранки.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Почему нельзя туго бинтовать</summary>
+      <div class="expand-body">
+        <p>Тугую давящую повязку на всю конечность применяют в отдельных регионах мира и только при укусах змей с нейротоксическим ядом — кобры и родственные виды: она задерживает яд в конечности, пока человека везут.</p>
+        <p>У гадюк и щитомордников — тех, с кем обычно и происходит встреча в наших широтах, — яд разрушает ткани на месте. Задержать его там же значит усилить омертвение и повысить риск потерять конечность.</p>
+        <p class="hl-danger">Если вы не знаете точно, кто укусил, — не бинтуйте туго.</p>
+        <p>Свободная шина и неподвижность безопасны в любом случае и дают почти то же самое: яд разносится движением мышц.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout accordion fold-m"><summary>Если можно — запомните змею</summary>
+      <div class="callout-body"><p>Цвет, узор, форма головы, размер.<span class="why"> Фотография с безопасного расстояния лучше описания.</span> Но не тратьте на это ни одной рискованной секунды: знать вид змеи полезно, но время дороже.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Резкая реакция бывает и аллергической</summary>
+      <div class="callout-body"><p>Отёк лица и горла, сыпь по всему телу, свистящее дыхание вскоре после укуса — это уже не действие яда, а анафилаксия, и действовать нужно иначе.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Сыворотка — единственное настоящее лечение, и дома её нет. Дальше — то, что остаётся на самом деле.</p>
+
+        <p><span class="kv-b">Гадюка и щитомордник.</span> Большинство здоровых взрослых выживают и без сыворотки. Цена — отёк на всю конечность, недели боли, иногда омертвение тканей и потеря пальцев или части конечности. Дети, пожилые, беременные и укусы в лицо или шею — совсем другой уровень риска.</p>
+
+        <p><span class="kv-b">Что делать все эти дни:</span> покой и неподвижность конечности; пить много чистой воды, чтобы моча оставалась светлой; парацетамол от боли — <span class="kv-b">не ибупрофен и не аспирин,</span> они усиливают кровоточивость. Продолжайте отмечать край отёка и время: если он перестал расти, дело идёт на поправку.</p>
+
+        <p><span class="kv-b">Пузыри и чёрные участки не трогать.</span> Не вскрывать, не срезать, не прижигать, не мазать едким. Сухая чистая повязка, менять раз в сутки. Граница между живой и мёртвой тканью проступает сама примерно за неделю, и то, что сегодня выглядит потерянным, часто восстанавливается.</p>
+
+        <p><span class="kv-b">Тёмная моча или её стало мало</span> — яд бьёт по почкам. Единственное домашнее средство — пить чистую воду, много и постоянно. ${NO_DRINK} ${NO_URINE} <span class="kv-b">Кровоточат дёсны и нос, появляются синяки на ровном месте</span> — нарушено свёртывание, дома это не лечится: полный покой, беречь от любых травм, никаких обезболивающих, кроме парацетамола.</p>
+
+        <p><span class="kv-b">Нейротоксический укус — кобра и родственные виды.</span> Опустились веки, двоится в глазах, трудно глотать и говорить — дыхание может остановиться в ближайшие часы.</p>
+        <p>Человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию).<span class="why"> Отличить паралич от остановки сердца без врача нельзя, а нажатия работающему сердцу почти не вредят.</span></p>
+        <a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a>
+        <p>Рядом фельдшер, медсестра или другой медработник, который умеет найти пульс на шее, и пульс есть — нажатия не нужны: <span class="kv-b">дышите за человека вручную.</span> Лучше всего — ${rv('мешком Амбу','ambu')}. Нет мешка — рот в рот: взрослому один вдох примерно каждые 6 секунд, ребёнку — каждые 2–3 секунды, круглосуточно, сменяясь, пока паралич не отпустит. Это часы, иногда больше суток. Звучит дико, но так действительно спасают. Организуйте смены заранее и не оставайтесь на этом в одиночку.</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Знать, в какой больнице региона есть сыворотка. В змеиных местах — высокие ботинки и фонарь после заката: большинство укусов — в ногу и в темноте.</p>
+      </div>
+    </details>`},
+
+  /* ===================== КЛЕЩ ===================== */
+  tick: {type:'terminal', sev:'action', badge:'Клещ',
+    title:'Снимите клеща прямо сейчас',
+    body:`<div class="inline-callout"><p><span class="why">Чем меньше времени клещ провёл в коже, тем ниже риск заражения. </span>Способ важен, но скорость важнее: если пинцета нет, снимайте тем, что есть.</p></div>
+
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Захватите клеща как можно ближе к коже</span> — тонким пинцетом, ниткой-петлёй или специальной «лапкой». За тело не хватайте.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Тяните вверх плавно и равномерно.</span> Без рывков, без выкручивания и раскачивания.</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="hl-danger">Не</span><span class="kv-b"> давите на брюшко клеща</span><span class="why"> — при сдавливании он впрыскивает содержимое обратно в ранку.</span></span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Промойте ранку и руки</span> водой с мылом или обработайте спиртом либо другим антисептиком.</span></div>
+
+    <div class="inline-callout critical"><strong>Что делать нельзя</strong><p>Мазать клеща маслом, вазелином, лаком для ногтей, кремом; прижигать спичкой или сигаретой; ждать, пока «сам отцепится».<span class="why"> Всё это только увеличивает время контакта и риск заражения.</span> Единственный рабочий способ — вытащить механически, и чем раньше, тем лучше.</p></div>
+
+    <details class="inline-callout accordion fold-m"><summary>Осталась чёрная точка в коже</summary>
+      <div class="callout-body"><p>Это ротовой аппарат. ${rv('Не ковыряйте и не режьте кожу','mouth','kv-b')}. Обработайте антисептиком и оставьте<span class="why"> — организм вытолкнет остаток сам за несколько дней, как занозу.</span> К врачу — если вокруг нарастает покраснение, боль или появился гной.</p></div></details>
+
+    <div class="inline-callout caution"><strong>Энцефалит и боррелиоз — в первые 3 суток</strong>
+      <p>Если регион ${rv('эндемичен','endem')} по ${rv('клещевому энцефалиту','tbe')}, а вы не привиты, — <span class="kv-b">идите в травмпункт как можно быстрее, лучше в первые 3 суток после укуса.</span><span class="why"> Что именно предложат, зависит от местных правил, но откладывать «до понедельника» нельзя.</span></p>
+      <p>Клещ успел набухнуть от крови или провисел дольше полутора суток — <span class="kv-b">идите в первые 3 суток, даже если вы привиты или энцефалита в районе нет:</span> врач может дать антибиотик от ${rv('боррелиоза','lyme')}.</p>
+      <p>Остальные клещевые болезни лечат, когда появятся признаки, а ждать их — до 30 дней: список ниже.</p></div>
+
+    <div class="check-call">
+      <label><input type="checkbox"><span>Клещ снят полностью, ранка обработана</span></label>
+      <label><input type="checkbox"><span>Клещ убран в закрытую банку или пакет</span></label>
+      <label><input type="checkbox"><span>Записана дата укуса — от неё считать 30 дней наблюдения</span></label>
+    </div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Наблюдайте 30 дней</summary>
+      <div class="callout-body"><p>Появились температура, головная боль, ломота, слабость, сыпь, <span class="hl-caution">расширяющееся красное пятно или кольцо вокруг места укуса</span> — к врачу, обязательно сказав про клеща и дату.<span class="why"> Раннее лечение почти всегда успешно, позднее — намного сложнее. А срок такой, потому что некоторые клещевые болезни проявляются только через 3–4 недели.</span></p></div></details>
+
+    <details class="expand"><summary>Сдавать ли клеща на анализ</summary>
+      <div class="expand-body">
+        <p>Клеща стоит сохранить — в закрытой банке, пакете или в спирте. Даже без анализа врачу полезно знать вид клеща и насколько он успел напиться крови: от этого зависит оценка риска.</p>
+        <p>Насчёт самого анализа мнения расходятся. В России и Казахстане исследование клеща — обычная практика и в ${rv('эндемичных','endem')} районах может ускорить решение.</p>
+        <p>Западные рекомендации (CDC) относятся к нему сдержанно и прямо предупреждают: <span class="hl-danger">по анализу клеща о лечении не решают.</span> Положительный результат не означает, что заражение произошло; отрицательный не исключает, что вас укусил ещё один, незамеченный клещ. И если заражение случилось, симптомы обычно появляются раньше, чем придёт ответ лаборатории.</p>
+        <p class="hl-caution">Практический вывод один и тот же: анализ — дополнение, а не замена. Плохо стало — идти к врачу, не дожидаясь результата.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Про экстренный иммуноглобулин — честно</summary>
+      <div class="expand-body">
+        <p>В России и Казахстане непривитым после укуса в ${rv('эндемичном','endem')} районе традиционно вводят противоклещевой иммуноглобулин, и делать это нужно в первые 3 суток после укуса, а по инструкции препарата — не позже четвёртого дня.</p>
+        <p>В Западной Европе и Великобритании от этой практики отказались: были опасения, что при уже начавшемся заражении препарат способен ухудшить течение болезни. ВОЗ пассивную профилактику иммуноглобулином в своих рекомендациях не поддерживает.</p>
+        <p>Что из этого следует практически: <span class="hl-caution">идти в травмпункт всё равно нужно и быстро</span> — там оценят ситуацию по местным правилам. Но не считайте укол гарантией и не расслабляйтесь после него: 30 дней наблюдения остаются в силе в любом случае.</p>
+        <p>Единственная защита с доказанной эффективностью — <span class="kv-b">заранее</span> сделанная прививка от ${rv('клещевого энцефалита','tbe')}. Если живёте или регулярно бываете в эндемичном районе, это тот случай, когда стоит привиться до сезона.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>${rv('Клещевой энцефалит','tbe','kv-b')}<span class="kv-b">.</span> Лечения от него не существует и в больнице — там только поддерживают организм, пока он справляется сам. Так что отсутствие врача меняет здесь меньше, чем кажется: разница появляется лишь в тяжёлых случаях, где нужна больничная реанимация. <span class="kv-b">Единственная защита — прививка, сделанная заранее.</span> Если живёте в ${rv('эндемичном','endem')} районе, это не «когда-нибудь», а до сезона.</p>
+
+        <p><span class="kv-b">А вот что лечится антибиотиком:</span> ${rv('боррелиоз','lyme')} и ${rv('клещевые риккетсиозы','rick')}. Здесь всё решает запас в аптечке. Против обоих работает ${rv('доксициклин','doxy','hl-info')}. Взрослым 100 мг дважды в сутки, детям до 45 кг — 2,2 мг на кг веса дважды в сутки, но не больше 100 мг на приём.</p>
+
+        <p><span class="kv-b">Сколько дней пить:</span> при боррелиозе — 10–14; при риккетсиозе — ещё 3 дня после того, как спала температура, но всего не меньше 7.</p>
+
+        <p>Детям его дают в любом возрасте, беременным — при подозрении на риккетсиоз. ${rv('Почему так?','doxy_why')}</p>
+
+        <p><span class="kv-b">Сразу после укуса.</span> Если клещ успел набухнуть от крови или провисел дольше полутора суток, а сняли его не больше 3 суток назад, одна доза доксициклина снижает риск боррелиоза. <span class="kv-b">Беременной, кормящей грудью и тому, у кого аллергия на доксициклин,</span> ${rv('эту дозу не давайте','pep_no','kv-b')}. Им остаётся 30 дней следить за местом укуса и за самочувствием. Остальным дайте одну дозу: взрослому 200 мг, ребёнку — 4,4 мг на кг веса, но не больше 200 мг. От энцефалита и других клещевых болезней она не защищает.</p>
+
+        <p><span class="kv-b">Когда начинать без врача.</span> Расширяющееся красное пятно или кольцо вокруг места укуса — этого признака достаточно, анализы для решения не нужны. Температура и головная боль через несколько дней после укуса в клещевом районе — возможен ${rv('риккетсиоз','rick')}, даже если сыпи нет: в первые дни её часто нет вовсе. <span class="kv-b">Ждать нельзя:</span> тяжёлые его формы убивают за несколько дней, а доксициклин лучше всего работает в первые 5 дней болезни. От тяжёлых форм дети умирают чаще взрослых.</p>
+
+        <p><span class="kv-b">Чем кончается без лечения.</span> Боррелиоз через недели и месяцы может поразить нервы, сердце и суставы — и лечить его тогда куда труднее. Риккетсиоз в тяжёлой форме убивает за несколько дней, а без лечения опасен и ${rv('анаплазмоз','anapl')}. Тяжело анаплазмоз протекает редко — в основном у пожилых, детей до 5 лет и людей со слабым иммунитетом. Клещевой энцефалит — от бессимптомного течения до паралича и смерти, и повлиять на это уже нельзя.</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Прививка от клещевого энцефалита, а в аптечке — ${rv('доксициклин на полный курс','doxy_pack')}. В лес, в поле или на дачу в сезон клещей — штанины в носки, светлая одежда, а каждый вечер — осмотр себя целиком.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПЧЕЛА, ОСА, ШЕРШЕНЬ ===================== */
+  /* Д-27, исключение по слову владельца 04.10.2026: в блоке «Если врача нет и не будет» красное
+     «Антигистаминные её не лечат» и жёлтое «при анафилаксии внезапный подъём может остановить сердце». */
+  bee: {type:'terminal', sev:'caution', badge:'Пчела, оса, шершень, шмель', tel:true,
+    title:'Уберите жало как можно быстрее',
+    body:`<div class="inline-callout critical"><strong>Анафилаксия — угроза жизни</strong>
+      <p>Отёк лица или горла, затруднённое дыхание, головокружение, сыпь по всему телу.</p>
+      <p><span class="kv-b">Есть адреналин — введите сразу: ${rv('автоинжектор','autoinj')} — ${rv('в наружную поверхность бедра','epi_site')}, можно через одежду; ${rv('спрей для носа','nasal')} — в одну ноздрю.</span> Затем звоните <a class="brn-tel" href="tel:103">103</a> в любом случае.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div>
+
+    <details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="hl-caution">Рядом гнездо или рой — сначала уйдите, потом занимайтесь укусом.</span><span class="why"> Осы и шершни жалят много раз подряд, а потревоженные пчёлы нападают роем.</span></li>
+      <li><span class="kv-b">При укусе пчелы уберите жало ногтем или пальцами — как быстрее.</span><span class="why"> Пока жало в коже, мешочек на нём качает яд — почти весь за первые полминуты. У ос и шершней жало в коже обычно не остаётся.</span> ${rv('Пальцами можно?','sting_fingers')}</li>
+      <li><span class="kv-b">Промойте место водой с мылом,</span> приложите холод на 10–20 минут.</li>
+      <li><span class="kv-b">Снимите кольца и браслеты рядом с укусом,</span> пока не начался отёк.</li>
+      <li><span class="kv-b">От зуда и отёка помогают охлаждающие гели и ${rv('антигистаминные','antihist')}.</span> Отёк вокруг укуса может нарастать 1–2 суток и держаться до недели<span class="why"> — сам по себе он не означает аллергии.</span></li>
+      <li><span class="kv-b">Не отмахивайтесь и не бейте насекомое рядом с собой</span><span class="why">: раздавленная оса и резкие движения провоцируют новые укусы.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout caution"><strong>Множественные укусы опасны и без аллергии</strong><p><span class="why">Рой или потревоженное гнездо даёт такую дозу яда, что может начаться отравление.</span> Признаки отравления: головокружение, тошнота, рвота, тёмная моча.</p>
+      <p>Помощь нужна срочно, если укусов больше десятка, если укус пришёлся в шею, рот или язык, а также при любом укусе у маленького ребёнка. ${rv('Почему десяток?','bee_ten')}</p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Если тяжёлая реакция уже была раньше</summary>
+      <div class="callout-body"><p>У человека, который однажды перенёс анафилаксию от укуса, при следующем укусе она повторяется часто — у 30–60 человек из 100. Адреналин — автоинжектор или спрей для носа — ему нужно всегда носить с собой.<span class="why"> Выписывает его врач — договоритесь с ним заранее.</span></p></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Тяжёлая анафилаксия без адреналина часто заканчивается смертью за 5–30 минут.</span> Это главная причина смерти от укуса насекомого, и она же — самая предотвратимая.</p>
+
+        <p><span class="hl-danger">Антигистаминные её не лечат.</span> Они снимают сыпь и зуд, но не действуют ни на отёк дыхательных путей, ни на падение давления. Рассчитывать на таблетку «Супрастина» в этой ситуации — значит терять минуты.</p>
+
+        <p><span class="kv-b">Если адреналина нет,</span> остаётся немногое, но делать это нужно: уложить человека на спину и приподнять ноги; если дышать легче сидя — пусть сидит, но <span class="kv-b">не давать ему резко вставать и не поднимать его на ноги</span> — <span class="hl-caution">при анафилаксии внезапный подъём может остановить сердце.</span> Снять всё тесное.</p>
+        <p>Человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию) и продолжайте долго.</p>
+        <a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a>
+
+        <p><span class="kv-b">Просроченный автоинжектор лучше, чем никакой.</span> Исследования показывают: даже через несколько лет после срока в нём остаётся большая часть адреналина, а вредных продуктов распада не нашли — лекарство просто слабеет. На дату не смотрите, но, если у автоинжектора есть окошко, гляньте в него: раствор должен быть прозрачным и бесцветным. <span class="kv-b">Порозовел, побурел, помутнел или в нём хлопья — такой не применяйте:</span> адреналин в нём разрушился.</p>
+        <p>Про спрей для носа таких исследований нет. Если другого адреналина нет, применяйте и просроченный: вреда от этого не описано, а без адреналина тяжёлая анафилаксия убивает.</p>
+
+        <p><span class="kv-b">Много укусов сразу, без аллергии.</span> Здесь опасен сам объём яда: разрушаются мышцы и эритроциты, и по почкам бьют их обломки. Признак — тёмная, «чайного» цвета моча. Единственное домашнее средство — пить чистую воду, много и постоянно, столько, чтобы моча оставалась светлой. Следить за этим сутки-двое. ${NO_DRINK} ${NO_URINE}</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Если у человека хоть раз была общая реакция на укус — автоинжектор, лучше два, и следить, чтобы не кончился срок. По значимости для аптечки это стоит рядом со жгутом.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПАУК ===================== */
+  spider: {type:'terminal', sev:'caution', badge:'Паук',
+    title:'Промыть, приложить холод, наблюдать',
+    body:`<div class="inline-callout info"><p>Подавляющее большинство пауков для человека не опасны<span class="why">, а большая часть «укусов паука» на деле оказывается чем-то другим — фурункулом, укусом насекомого или инфекцией кожи.</span> Опасны единицы видов.</p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Промойте место укуса водой с мылом.</span></li>
+      <li><span class="kv-b">Приложите холод</span> (лёд через ткань, не на голую кожу) на 10–15 минут, при необходимости повторяйте.</li>
+      <li><span class="kv-b">По возможности приподнимите укушенную конечность</span><span class="why"> — это уменьшает отёк.</span></li>
+      <li><span class="kv-b">Не режьте, не прижигайте и не пытайтесь «высосать яд».</span> ${rv('Почему?','spider_why')}</li>
+      <li><span class="kv-b">Если паука видно и это безопасно — сфотографируйте его.</span><span class="why"> Вид паука сильно меняет тактику врача.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Каракурт и другие пауки-вдовы</strong><p>В степной зоне Казахстана, юга России и Средней Азии это главный опасный паук: чёрный, с красными пятнами, живёт в траве, норах, под камнями<span class="why">, часто кусает в поле и на покосе.</span></p>
+      <p>Признаки: боль нарастает и расходится от укуса, сильные мышечные спазмы, <span class="hl-danger">твёрдый, «доскообразный» живот</span>, обильный пот, тошнота, скачки давления.</p>
+      <p>Смертельные случаи редки, но состояние тяжёлое и требует больницы<span class="why"> — там есть и обезболивание, и сыворотка.</span></p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Пауки-отшельники</summary>
+      <div class="callout-body"><p>Встречаются в Средиземноморье, на юге Европы и местами в Средней Азии. Их укус может дать тёмное пятно с омертвением кожи в центре.<span class="why"> Развивается оно за дни, а не за часы.</span> Ранка растёт или чернеет — к врачу<span class="why">, самолечение только ухудшает результат.</span></p></div></details>
+
+    <details class="inline-callout accordion fold-m"><summary>Тарантул и крестовик не опасны</summary>
+      <div class="callout-body"><p>Крупные волкообразные пауки (тарантул, «мизгирь») кусают болезненно, но для здорового взрослого не опасны: холод и наблюдение. Крестовики и домашние пауки не опасны вовсе.</p></div></details>
+
+    <div class="inline-callout critical"><strong>Срочно к врачу, если</strong><p>Сильная боль или спазмы в животе · твёрдый живот · ранка увеличивается или темнеет · краснота и полосы расходятся от места укуса · трудно дышать или глотать · укушен ребёнок до 5 лет или пожилой человек<span class="why"> — у них тяжёлая реакция развивается быстрее.</span></p></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Может быть и аллергия</summary>
+      <div class="callout-body"><p>Отёк лица или горла, сыпь по всему телу, затруднённое дыхание — это анафилаксия, а не действие яда паука.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Каракурт без сыворотки.</span> Здоровые взрослые почти всегда выживают. Но это от одних до трёх тяжёлых суток: боль и мышечные спазмы нарастают несколько часов, держатся день-два и уходят сами. Помогают темнота, покой, кто-то рядом и ${rv('обезболивающее в максимально разрешённой дозе','pain')}. Кальций, водка, прижигание спичкой и прочие народные средства не работают — проверялись и не работают.</p>
+
+        <p><span class="kv-b">По-настоящему опасно для маленьких детей, пожилых, людей с больным сердцем и высоким давлением:</span> у них боль и скачок давления сами по себе могут стать смертельными. Без больницы здесь почти нечего противопоставить, кроме обезболивания и покоя.</p>
+
+        <p><span class="kv-b">Некроз от паука-отшельника.</span> Специального лечения нет и в больнице, так что без врача вы теряете немного. Но заживает это неделями. <span class="kv-b">Не вырезать, не прижигать, не мазать едким:</span> от этого рана становится больше, а не меньше. Промывать, сухая повязка, менять ежедневно, ждать.</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Вытряхивать обувь и одежду, не совать руки в щели, под камни и в поленницу, не спать на земле без полога. В степной зоне это единственная профилактика, которая действительно работает.</p>
+      </div>
+    </details>`},
+
+  /* ===================== СКОРПИОН ===================== */
+  scorpion: {type:'terminal', sev:'caution', badge:'Скорпион', tel:true,
+    title:'Больно почти всегда, опасно — редко',
+    body:`<div class="inline-callout info"><p>У большинства видов ужаление скорпиона для здорового взрослого человека — это сильная боль и местный отёк, которые проходят за часы.<span class="why"> Тяжёлые отравления дают отдельные виды, и тяжелее всего их переносят дети и пожилые.</span></p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Промойте место водой с мылом.</span></li>
+      <li><span class="kv-b">Приложите холод через ткань</span> — 10 минут, 10 минут перерыв, повторяйте.<span class="why"> Это основной способ уменьшить боль.</span></li>
+      <li><span class="kv-b">Держите поражённую часть тела в покое,</span> снимите кольца и всё тесное рядом с укусом.</li>
+      <li><span class="kv-b">Из обезболивающих подойдёт парацетамол или ибупрофен</span> ${rv('в обычной дозе','pain')}.</li>
+      <li><span class="kv-b">Если скорпион мёртв и его легко забрать — возьмите с собой в закрытой банке.</span> Но не тратьте на это время, если состояние тяжёлое.</li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Скорая нужна немедленно, если</strong><p>Ужален ребёнок, особенно младше 5 лет, или пожилой человек · онемение или подёргивания по всему телу · нечёткое зрение, «бегающие» глаза · обильное слюнотечение, непослушный язык, трудно глотать · судороги · затруднённое дыхание · неровное или очень частое сердцебиение.</p>
+      <p>Это признаки тяжёлого отравления, и счёт идёт на минуты: звоните <a class="brn-tel" href="tel:103">103</a>.</p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Пока едет скорая</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Уложите и успокойте.</span> Маленького ребёнка возьмите на руки.</li>
+      <li><span class="kv-b">Холод на место ужаления</span> — полотенце, смоченное ледяной водой; лёд прямо на кожу не кладите.</li>
+      <li><span class="kv-b">Трудно глотать или течёт слюна — ничего в рот,</span> даже воды.</li>
+      <li><span class="kv-b">Не давайте успокоительных и снотворных.</span></li>
+      <li><span class="kv-b">Рвёт, а дышит нормально, — поверните на бок,</span> чтобы не захлебнулся. Следите за дыханием всё время.</li>
+      <li><span class="kv-b">Если довезти самим быстрее, чем дождаться скорой, — везите,</span> но вдвоём: один за рулём, второй следит за дыханием.</li>
+    </ul></div></details>
+
+    <details class="inline-callout accordion fold-m"><summary>Если вы в тропиках или на Ближнем Востоке</summary>
+      <div class="callout-body"><p>Там водятся виды, у которых тяжёлое течение — не редкость, а норма для детей. В этих регионах разумно обращаться за помощью при любом ужалении, не выжидая.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Может быть и аллергия</summary>
+      <div class="callout-body"><p>Отёк лица и горла, сыпь по всему телу, свистящее дыхание — это анафилаксия, и действовать нужно иначе.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Для здорового взрослого это обычно тот случай, когда врач и не понадобился бы: боль держится от нескольких часов до суток и уходит сама. Холод и обезболивающее — вот и всё лечение, оба доступны дома.</p>
+
+        <p><span class="kv-b">Тяжёлое отравление у ребёнка — единственный по-настоящему страшный сценарий.</span> Без сыворотки и больничной реанимации помочь почти нечем. Что остаётся: положить на бок, следить за дыханием, ничего не давать в рот при судорогах и обильном слюнотечении, быть рядом непрерывно. Если есть хоть какая-то дорога до больницы — это тот случай, ради которого стоит ехать ночью и по бездорожью.</p>
+        <p>Ребёнок не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию).</p>
+        <a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a>
+
+        <p><span class="kv-b">Что решается заранее.</span> В скорпионьих местах — вытряхивать обувь и постель, не ходить босиком в темноте, поднимать полог. Скорпион почти всегда жалит того, кто на него наступил или лёг.</p>
+      </div>
+    </details>`},
+
+  /* ===================== СКОЛОПЕНДРА ===================== */
+  centipede: {type:'terminal', sev:'action', badge:'Сколопендра, многоножка',
+    title:'Очень больно, но почти никогда не опасно',
+    body:`<div class="inline-callout info"><p>Укус крупной сколопендры даёт резкую боль, отёк и покраснение. Боль обычно уходит за несколько часов, но может держаться до 2–3 суток; отёк спадает за день-два, изредка держится до трёх недель.<span class="why"> Смертельные случаи крайне редки.</span></p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Промойте рану водой с мылом</span><span class="why"> — главное здесь профилактика нагноения.</span></li>
+      <li><span class="kv-b">Приложите холод через ткань</span> — 10 минут, 10 минут перерыв, повторяйте.<span class="why"> Это основной способ уменьшить боль.</span></li>
+      <li>Если боль мешает — ${rv('обезболивающее в обычной дозе','pain','kv-b')}.</li>
+      <li><span class="kv-b">Снимите кольца и тесное рядом с укусом.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout danger"><strong>К врачу, если</strong><p>Боль держится дольше 3 суток · отёк продолжает расти или появились красные полосы от места укуса · поднялась температура.</p></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Может быть и аллергия</summary>
+      <div class="callout-body"><p>Сыпь по всему телу, отёк лица и горла, затруднённое дыхание, головокружение — это анафилаксия, и действовать нужно иначе. Особенно если у человека уже была аллергия на укусы пчёл и ос.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Мокрицы, кивсяки и прочая мелочь</summary>
+      <div class="callout-body"><p>Мокрицы и кивсяки не кусают. Кивсяк — круглая медленная многоножка, которая сворачивается спиралью. Некоторые кивсяки выделяют едкую жидкость: кожа краснеет, её щиплет — достаточно смыть водой с мылом. В глаза попало — ${rv('промывать чистой водой 15–20 минут','eye')}, потом к врачу.</p>
+      <p>Мелкие сороконожки — мухоловка, костянка — кусают редко и слабее сколопендры: помогают те же холод и промывание.</p></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Редкий случай, когда отсутствие врача почти ничего не меняет: специального лечения нет и в больнице, а холод и время работают одинаково хорошо где угодно.</p>
+        <p>Следить стоит за двумя вещами. <span class="kv-b">Аллергия</span> — отёк лица и горла, трудно дышать: что делать без врача, сказано в карточке «Пчела, оса, шершень, шмель», в таком же блоке. <span class="kv-b">Нагноение ранки</span> — нарастающая краснота, гной, красные полосы, температура через день-два: это уже требует антибиотика, и без него может стать серьёзным. Всё остальное пройдёт само.</p>
+      </div>
+    </details>`},
+
+  /* ===================== МОРСКИЕ ===================== */
+  sea: {type:'terminal', sev:'caution', badge:'Медуза и другие морские',
+    title:'Не промывать пресной водой и не тереть',
+    body:`<div class="inline-callout critical"><strong>Срочно нужна помощь, если</strong><p>След покрывает больше половины руки или ноги, ожог на лице или в области глаз · сильная боль, тошнота, рвота, судороги, спазмы мышц · трудно дышать или глотать.</p>
+      <p><span class="kv-b">Ужалило в тропическом море</span> — у севера Австралии, в Таиланде, на Филиппинах: сразу выводите из воды, зовите спасателей пляжа и местную скорую. По возможности полейте ожог уксусом 30 секунд, потом снимайте щупальца.</p>
+      <p>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — сразу начинайте нажатия на грудную клетку (реанимацию).</p>
+      <a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a></div>
+
+    <div class="duo">
+      <div class="yes"><span class="h">Можно</span>Выйти из воды и сесть · промыть морской водой · снять щупальца пинцетом · потом опустить в горячую воду</div>
+      <div class="no"><span class="h">Нельзя</span>Промывать пресной водой · тереть песком или полотенцем · растирать руками · моча · спирт</div>
+    </div>
+
+    <details class="inline-callout calm accordion" open style="margin-top:14px;"><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Пресная вода и трение запускают новые ожоги</span><span class="why"> — оставшиеся стрекательные клетки срабатывают от смены солёности и от давления.</span> Промывать только морской водой.</li>
+      <li><span class="kv-b">Удалите видимые щупальца</span> пинцетом, <span class="hl-danger">не голыми руками</span>. Подцепляйте и снимайте, а не соскребайте.<span class="why"> Если соскребать, в кожу попадает больше яда.</span> Пинцета нет — смывайте щупальца морской водой.</li>
+      <li><span class="kv-b">Щупальца сняты — горячая вода 40–45 °C на 20–45 минут</span> — самое действенное от боли: горячая, но не обжигающая, из-под крана, в тазу или под душем.<span class="why"> Пресной водой нельзя смывать щупальца — от неё срабатывают их клетки. Когда щупальца сняты, горячая вода уже не вредит.</span> Проверьте воду здоровой рукой, а не пострадавшей частью тела<span class="why"> — ужаленная кожа хуже чувствует температуру, и её легко обварить.</span></li>
+      <li><span class="kv-b">Если горячей воды нет</span> — холодный компресс лучше, чем ничего.</li>
+    </ul></div></details>
+
+    <details class="inline-callout accordion fold-m"><summary>Про уксус</summary>
+      <div class="callout-body"><p>Он не обезболивает, а «глушит» стрекательные клетки, которые ещё не сработали.</p>
+      <p><span class="kv-b">Уксус помогает при ожоге</span> ${rv('кубомедузой','cubo')}. Лейте его сразу на 30 секунд, потом снимайте щупальца.</p>
+      <p><span class="kv-b">Уксус вредит при ожоге</span> ${rv('физалией','physalia')}. От него её клетки срабатывают — тут только морская вода.</p>
+      <p>Не знаете, кто ужалил: в тропиках — уксус, в остальных морях — морская вода.</p></div></details>
+
+    <details class="inline-callout accordion fold-m"><summary>Не медуза, а кто-то другой</summary>
+      <div class="callout-body"><p>
+      <span class="kv-b">Морской ёж:</span> неглубокие иглы вынимают пинцетом, глубокие и те, что у сустава, — только врач, не выковыривайте.<br>
+      <span class="kv-b">Скат:</span> в ране может остаться обломок шипа, риск заражения высокий — нужен осмотр врача; до него та же горячая вода.<br>
+      <span class="kv-b">Морской дракончик, скорпена, крылатка:</span> резкая боль от укола шипом — горячая вода на 30–90 минут и к врачу.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Может быть и аллергия</summary>
+      <div class="callout-body"><p>Сыпь по всему телу, отёк лица и горла, затруднённое дыхание — это анафилаксия.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>По медузам ситуация неожиданно неплохая: <span class="hl-calm">горячая вода и есть лечение,</span> и она доступна без всякого врача. Ожог сходит за дни, след может держаться недели.</p>
+
+        <p><span class="kv-b">Исключение — кубомедуза в тропиках.</span> Там остановка сердца может наступить за минуты, и без сыворотки остаётся только реанимация: человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — сразу начинайте нажатия на грудную клетку (реанимацию) и продолжайте долго: бывает, что сердце у ужаленного снова начинает биться. Пока человек в сознании, полейте ожог уксусом.</p>
+        <a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a>
+
+        <p><span class="kv-b">Уколы шипами</span> — скат, морской дракончик, скорпена. Главная угроза не яд, а обломок шипа в ране и последующее нагноение. Без врача: горячая вода 30–90 минут от боли, промыть, <span class="kv-b">не зашивать и не закрывать наглухо,</span> дальше следить. Рана, которая начала краснеть и гноиться, — повод потратить антибиотик, если он есть.</p>
+      </div>
+    </details>`},
+
+  /* ===================== МУРАВЬИ ===================== */
+  ants: {type:'terminal', sev:'caution', badge:'Муравьи',
+    title:'Стряхнуть и уйти с их территории',
+    body:`<details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Стряхивайте резким движением руки, а не хлопками</span><span class="why"> — прихлопнутый муравей успевает ужалить ещё раз.</span></li>
+      <li><span class="kv-b">Быстро уйдите</span><span class="why">: потревоженное гнездо атакует десятками особей сразу, и укусов легко набрать много.</span></li>
+      <li><span class="kv-b">Промойте ужаленные места водой с мылом,</span> приложите холод.</li>
+      <li><span class="kv-b">От зуда и отёка помогают охлаждающие гели и ${rv('антигистаминные','antihist')}.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout accordion fold-m"><summary>Обычные лесные и садовые муравьи</summary>
+      <div class="callout-body"><p>Брызгают муравьиной кислотой<span class="why"> — жжёт, краснеет, проходит само.</span> Достаточно смыть водой. Попало в глаза — ${rv('промывать чистой водой 15–20 минут','eye')}.</p></div></details>
+
+    <div class="inline-callout caution"><strong>Огненные муравьи: не прокалывайте пузырьки</strong><p><span class="why">Через несколько часов на месте укусов появляются зудящие пузырьки-пустулы — это нормальная реакция, а не нагноение. Расчёсывание и прокалывание — главная причина последующего заражения.</span></p>
+      <p>Оставьте их в покое, они подсохнут сами за несколько дней.</p></div>
+
+    <div class="inline-callout critical"><strong>Множественные укусы опасны и без аллергии</strong><p>Срочная помощь нужна, если есть хоть что-то из этого: отёк лица или горла, головокружение, тошнота, затруднённое дыхание, частое сердцебиение. Это может быть анафилаксия или отравление ядом.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Укусы проходят сами, и врач для них не нужен. Опасных сценариев два, и оба те же, что у пчёл.</p>
+        <p><span class="kv-b">Анафилаксия без адреналина</span> — главная угроза; всё, что можно сделать, описано в карточке «Пчела, оса, шершень, шмель» в таком же блоке. Коротко: антигистаминные её не лечат, уложить с приподнятыми ногами, не давать резко вставать, просроченный автоинжектор лучше, чем никакой.</p>
+        <p><span class="kv-b">Много укусов — пить много чистой воды,</span> чтобы моча оставалась светлой: так защищают почки от продуктов распада. ${NO_DRINK} ${NO_URINE}</p>
+        <p><span class="kv-b">Пустулы не вскрывать</span> — без антибиотиков нагноение десятка расчёсанных ранок превращается в настоящую проблему, а не в косметическую.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ЧЕЛОВЕК ===================== */
+  human: {type:'terminal', sev:'danger', badge:'Человек', tel:true,
+    title:'Укус человека — это не мелочь',
+    body:`<div class="inline-callout critical"><strong>Нагнаивается чаще, чем укус собаки</strong><p><span class="why">Слюна человека содержит агрессивную флору, и нагноение после укуса человека — обычное дело, а не редкость. </span>Поэтому здесь врач нужен почти всегда, даже когда ранка выглядит несерьёзно.</p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Как обработать рану</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Остановите кровотечение</span> прямым давлением через чистую ткань.</li>
+      <li><span class="kv-b">Промойте рану водой с мылом</span> — как и при любом укусе, долго и тщательно.</li>
+      <li><span class="kv-b">Не заклеивайте наглухо, не зашивайте.</span></li>
+      <li><span class="kv-b">Кожа прокушена — обратитесь к врачу.</span><span class="why"> Пластыря здесь недостаточно.</span></li>
+      <li><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Столбняк:</span><span class="rst-reveal-body">инфекция из земли и грязи: попадает в рану и вызывает тяжёлые мышечные судороги, дома не лечится, защищает только прививка.</span></span> это «грязная» рана. Если с последней прививки прошло 5 лет и больше или вы не помните, когда она была, — нужна новая доза, а если прививок не было вовсе — ещё и ${rv('иммуноглобулин','tig')}.</li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>«Рана от кулака» — самый опасный вариант</strong><p>Разбитые о чужие зубы костяшки.<span class="why"> Снаружи маленькая ранка, а под кожей может быть вскрыт сустав, и инфекция там развивается быстро и тяжело, вплоть до потери функции кисти.</span></p>
+      <p>Такую рану нельзя недооценивать <span class="hl-danger">никогда</span>, даже если «просто содрал кожу».</p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Про инфекции, передающиеся с кровью</summary>
+      <div class="callout-body"><p>Риск передачи ВИЧ и гепатитов B и C через укус очень низкий, но не нулевой<span class="why"> — особенно если во рту укусившего была кровь.</span> Расскажите врачу, как это произошло, и не откладывайте: некоторые меры имеют смысл только в первые часы.<span class="why"> Нужны ли они, решает врач.</span></p></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Из всех укусов именно этот чаще всего заканчивается плохо без антибиотика.</span> Если запас ограничен — это тот случай, куда его стоит потратить. ${rv('Как принимать?','amox')}</p>
+
+        <p><span class="kv-b">Что делать без лекарств.</span> Промывать долго и обильно. <span class="kv-b">Рану не зашивать, не заклеивать и края не стягивать</span> — гной и сукровица должны свободно выходить. Накрыть чистой неплотной повязкой и менять её, когда намокнет или испачкается. Промывать дважды в день. Кисть — приподнять выше уровня сердца и обездвижить в удобном положении, ею нельзя работать, даже если «почти не болит».</p>
+
+        <p><span class="kv-b">Чем это кончается, если не лечить.</span> Инфекция от разбитых о зубы костяшек уходит по сухожильным влагалищам внутрь кисти: гнойное воспаление сустава, потом кости. Итог — неподвижные пальцы, иногда ампутация. Разворачивается это за дни, а не за недели, и «подождать, вдруг само» здесь не работает.</p>
+
+        <p><span class="kv-b">Признаки, что процесс пошёл:</span> боль при попытке разогнуть палец, отёк тыла кисти, краснота, ползущая к запястью, температура. С этого момента лечение дома уже не поможет — нужен разрез и дренирование, а это врач.</p>
+
+        <p><span class="kv-b">Что решается заранее.</span> Упаковка амоксициллина с клавулановой кислотой в аптечке и действующая прививка от столбняка.</p>
+      </div>
+    </details>`},
+
+  /* ===================== НЕ ЗНАЮ, КТО ===================== */
+  unknown: {type:'terminal', sev:'caution', badge:'Не видел, кто это был',
+    title:'Обработать и знать, за чем следить',
+    body:`<div class="inline-callout"><p><span class="why">Так бывает часто: проснулся с ранкой, обнаружил след после леса или работы в поле. </span>Опознать «кто это был» по виду ранки нельзя почти никогда — <span class="hl-caution">поэтому смотрят не на след, а на то, что происходит дальше.</span></p></div>
+
+    <details class="inline-callout calm accordion" open><summary>Что делать сразу</summary>
+      <div class="callout-body"><ul>
+      <li><span class="kv-b">Промойте водой с мылом,</span> обработайте антисептиком, накройте чистой сухой повязкой.</li>
+      <li><span class="kv-b">Приложите холод,</span> если больно или отекает.</li>
+      <li><span class="kv-b">Осмотрите себя целиком,</span> особенно складки, волосистую часть головы, за ушами, подмышки, пах<span class="why"> — клещ может быть ещё на теле, и его надо снять.</span></li>
+      <li><span class="kv-b">Отметьте дату.</span> Дальше — просто следить.</li>
+    </ul></div></details>
+
+    <span class="section-label">За чем следить и в какие сроки</span>
+    <div class="timeline">
+      <span class="tl-chip"><b>Минуты</b> · анафилаксия</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>Часы</b> · яд</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>1–3 дня</b> · нагноение</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>До 30 дней</b> · клещевые инфекции</span>
+    </div>
+
+    <div class="inline-callout critical"><strong>Минуты — анафилаксия</strong><p>Отёк лица и горла, трудно дышать, сыпь по всему телу, резкая слабость — анафилаксия.</p>
+      <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Часы — яд</summary>
+      <div class="callout-body"><p>Быстро растущий отёк, нарастающая боль, расползающаяся вверх краснота, спазмы мышц и твёрдый живот, онемение, рвота<span class="why"> — это уже похоже на действие яда (змея, паук-вдова, скорпион).</span> Нужна больница.</p></div></details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>1–3 дня — нагноение</summary>
+      <div class="callout-body"><p>Нарастающая краснота и отёк, гной, красные полосы от ранки, температура — рана инфицирована, нужен врач и, возможно, антибиотик.</p></div></details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>До 30 дней — клещевые инфекции</summary>
+      <div class="callout-body"><p>Расширяющееся красное пятно или кольцо вокруг места укуса, температура, головная боль, ломота, необъяснимая слабость — это может быть клещевая инфекция<span class="why">, даже если клеща вы не видели.</span> Скажите врачу, что были на природе, и назовите дату.</p></div></details>
+
+    <div class="inline-callout critical"><strong>Когда ждать нельзя</strong><p>Проснулись с непонятной ранкой, а в комнате была или могла быть <span class="hl-danger">летучая мышь</span> — считается контактом с риском бешенства<span class="why">, даже если укуса не видно.</span> Это повод обратиться в травмпункт немедленно, а не наблюдать.</p>
+      <p>То же — если ранка появилась после контакта с диким или бездомным животным, которого вы толком не разглядели.</p></div>
+
+    <details class="inline-callout accordion fold-m"><summary>Скорее всего, это не паук</summary>
+      <div class="callout-body"><p>Одиночная воспалённая ранка без свидетелей укуса чаще оказывается не укусом паука, а фурункулом или другой кожной инфекцией.<span class="why"> Лечится это по-другому, поэтому диагноз «меня укусил паук» самому себе лучше не ставить.</span></p></div></details>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Когда неизвестно, кто укусил, главное умение — вовремя распознать сепсис (заражение крови) и правильно распорядиться тем, что есть в аптечке.</p>
+
+        <p><span class="kv-b">Признаки сепсиса:</span> температура с ознобом или, наоборот, падение температуры · пульс в покое выше 100 ударов в минуту · дыхание чаще 22 в минуту · спутанность или необычная сонливость · пятнистая, мраморная кожа · резко уменьшилось количество мочи. <span class="kv-b">Сепсис даже в больнице убивает примерно каждого пятого, а без лечения — гораздо чаще.</span> Если есть хоть какая-то дорога до помощи — ехать нужно при первых признаках, а не когда станет совсем плохо.</p>
+
+        <p><span class="kv-b">Куда тратить ограниченный антибиотик:</span> рана на кисти или лице · укус кошки или человека · глубокий прокол · краснота, которая расползается или дала полосы · любая температура на фоне раны · диабет и сниженный иммунитет.</p>
+        <p><span class="kv-b">Куда не тратить антибиотик:</span> чистая ссадина без прокола · краснота на 1–2 см вокруг ранки, которая не растёт · нет температуры и общее самочувствие нормальное. Антибиотик, потраченный впустую, — это доза, которой не хватит, когда она понадобится по-настоящему.</p>
+
+        <p><span class="kv-b">Расширяющееся красное пятно или кольцо вокруг места укуса</span> — вероятно, ${rv('боррелиоз','lyme')}. Основное лекарство от него — ${rv('доксициклин','doxy')}. Взрослым 100 мг дважды в сутки, при ранней стадии обычно 10–14 дней; детям до 45 кг — 2,2 мг на кг веса дважды в сутки, но не больше 100 мг на приём.</p>
+
+        <p><span class="kv-b">Что можно вообще без лекарств:</span> промывать; края раны не стягивать; накрыть чистой неплотной повязкой и менять её, когда намокнет или испачкается; приподнять конечность; обеспечить покой; много пить; держать в тепле. Это не мелочи — на них выживали задолго до антибиотиков.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Что решается до укуса, а не после',
+    body:`<div class="inline-callout critical"><strong>Адреналин — если общая реакция уже была хоть раз</strong>
+      <p>Отёк лица, сыпь по всему телу, затруднённое дыхание после укуса — такому человеку нужно всегда носить с собой адреналин: автоинжектор или спрей для носа.<span class="why"> При следующем укусе реакция повторяется часто — у 30–60 человек из 100.</span></p>
+      <p><span class="kv-b">Лучше два — и проверяйте срок и ${rv('окошко автоинжектора','epi_window')}.</span> Просроченный автоинжектор лучше, чем никакой.<span class="why"> Адреналина в нём остаётся большая часть, а вредных продуктов распада в исследованиях не нашли.</span> Выписывает адреналин врач — договоритесь с ним заранее, а не в момент укуса.</p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Прививки: столбняк всем, две остальные — по месту</summary>
+      <div class="callout-body">
+        <p><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Столбняк.</span><span class="rst-reveal-body">инфекция из земли и грязи: попадает в рану и вызывает тяжёлые мышечные судороги, дома не лечится, защищает только прививка.</span></span> Прививку делают всем и повторяют раз в 10 лет. Но любой укус — «грязная» рана: если с последней прививки прошло 5 лет и больше или вы не помните, когда она была, после укуса нужна новая доза, а если прививок не было вовсе — ещё и ${rv('иммуноглобулин','tig')}.</p>
+        <p>${rv('Клещевой энцефалит','tbe','kv-b')}<span class="kv-b">.</span> Прививка — единственная защита с доказанной эффективностью, и делают её до сезона.<span class="why"> Лечения от этой болезни не существует и в больнице.</span> Живёте или регулярно бываете в ${rv('эндемичном','endem')} районе — это тот случай, когда стоит привиться.</p>
+        <p><span class="kv-b">Бешенство заранее.</span> Прививка нужна тем, кто живёт далеко от медицины, работает с животными или ходит в поля. Она не отменяет вакцинацию после укуса, но упрощает её<span class="why"> — уколов меньше, а иммуноглобулин, который достать труднее всего, не нужен.</span> ${rv('Сколько уколов?','prevacc')}</p>
+        <p>${rv('Боюсь последствий прививок','vacc')}</p>
+      </div></details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Аптечка: три лекарства, которые нечем заменить, и пинцет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Доксициклин</span> — от клещевых инфекций: ${rv('боррелиоза','lyme')}, ${rv('риккетсиозов','rick')}, ${rv('анаплазмоза','anapl')}.<span class="why"> Риккетсиоз в тяжёлой форме убивает за несколько дней, и без антибиотика с ним дома сделать нельзя ничего.</span></p>
+        <p><span class="kv-b">Амоксициллин с клавулановой кислотой</span> — от нагноения после укуса человека и кошки.<span class="why"> Именно эти два укуса чаще всего заканчиваются плохо без антибиотика.</span></p>
+        <p><span class="kv-b">Парацетамол.</span> При укусе змеи это единственное безопасное обезболивающее: <span class="hl-danger">аспирин и ибупрофен усиливают кровоточивость.</span></p>
+        <p><span class="kv-b">Тонкий пинцет</span> — им снимают клеща. Годится и специальная «лапка».</p>
+      </div></details>
+
+    <details class="inline-callout special accordion fold-m"><summary>Привычки, которые предотвращают большую часть укусов</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">В походе (или в Австралии) вытряхивайте обувь, одежду и постель.</span><span class="why"> Скорпион и паук почти всегда жалят того, кто на них наступил или лёг.</span></p>
+        <p><span class="kv-b">Не суйте руки в щели, под камни и в поленницу</span> и не спите на земле без полога.</p>
+        <p><span class="kv-b">В змеиных местах — высокие ботинки и фонарь после заката.</span><span class="why"> Большинство укусов — в ногу и в темноте.</span></p>
+        <p><span class="kv-b">В клещевых местах — заправленные штанины, светлая одежда и осмотр себя каждый вечер.</span><span class="why"> Чем меньше времени клещ провёл в коже, тем ниже риск заражения.</span></p>
+      </div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Два вопроса про свой регион, на которые лучше знать ответ</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">В какой больнице региона есть сыворотка от змеиного яда.</span><span class="why"> Сыворотка — единственное, что действительно лечит укус змеи, и дома её нет.</span></p>
+        <p><span class="kv-b">${rv('Эндемичен','endem')} ли район по ${rv('клещевому энцефалиту','tbe')}.</span> От этого зависит и решение о прививке, и то, насколько срочно идти в травмпункт после укуса клеща.</p>
+      </div></details>`
+  },
+
+  /* ===================== ПАСХАЛКА ===================== */
+  easter_egg: {type:'terminal', sev:'neutral', badge:'???', title:'ЗАСЕКРЕЧЕНО', body:''}
+};
+
+/* Подписи для шкалы слева. Пункты аккордеона (m_bat, m_wild и т.д.) сюда не входят
+   намеренно: аккордеон разворачивается внутри карточки и в историю шагов не попадает. */
+const RAIL_LABELS = {
+  start:'Кто укусил',
+  mammal:'Млекопитающее',
+  snake:'Змея', tick:'Клещ', bee:'Пчела / оса', spider:'Паук', scorpion:'Скорпион',
+  centipede:'Сколопендра', sea:'Медуза / море', ants:'Муравьи', human:'Человек',
+  unknown:'Неизвестно кто',
+  prep:'Подготовка'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14 — в старых браузерах
+   подписка через addListener, иначе скрипт падает до первой отрисовки и карточка пуста. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details, галочки .check-call касание
+   не перехватывают. В фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер:
+   иначе клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, label, .acc-trigger, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Укус_потенциально_опасного_животного.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history.
+   Узел easter_egg в якорь не берётся: это пасхалка, она открывается только своим путём. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && id !== 'easter_egg' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Слотов N-28 и переходов
+   из текста .card-link в этой статье нет, поэтому селектор состоит из одной части.
+   Только среди ВИДИМЫХ элементов; двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options' + (step.optionsTight ? ' options-tight' : '') + '">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      if(id === 'start'){
+        html += `<button class="opt-btn easter" data-next="easter_egg">Ситуация 30-B1${ARROW}</button>`;
+      }
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  /* Большой кнопки «Позвонить 103» в карточках нет — решение владельца 04.10.2026: звонят
+     по цифре 103 в тексте, на телефоне — кнопкой нижней панели (поле tel). */
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.next === 'easter_egg'){ showEasterEgg(btn); return; }
+      navigate(btn.dataset.next, btn);
+    });
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  /* Раскрывашка в строке внутри пункта аккордеон-списка меняет высоту содержимого уже
+     после того, как max-height пункта зафиксирован, — без пересчёта текст обрезается. */
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const item = tr.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка службы, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом.
+   tel:true — карточка, где статья сама говорит «звоните» или где помощь нужна срочно: старт (красный
+   блок велит звонить 103), «Змея», «Человек», «Пчела, оса, шершень» («звоните 103 в любом случае»),
+   «Скорпион» («скорая нужна немедленно») и «Млекопитающее» (летучая мышь, дикий и бездомный зверь,
+   обезьяна — к врачу немедленно). Больших кнопок «Позвонить 103» в карточках нет (04.10.2026):
+   на телефоне номер несёт эта панель. Номер один на статью — 103. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+function showEasterEgg(from){
+  trail.push('easter_egg');
+  backAnchor.push(from ? docTop(from) : null);
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'rail-step current sev-neutral';
+  div.innerHTML = '<span class="rd"></span>???';
+  rail.appendChild(div);
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+  panel.innerHTML = `
+    <div class="badge badge-neutral"><span class="d"></span>???</div>
+    <h2>ЗАСЕКРЕЧЕНО</h2>
+    <div class="body">
+      <form class="egg-form" id="eggForm" autocomplete="off" novalidate>
+        <label class="egg-lbl" for="eggCode">Введите код доступа:</label>
+        <div class="egg-row">
+          <input class="fake-input" id="eggCode" type="text" placeholder="████████" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button class="egg-btn" type="submit">Войти</button>
+        </div>
+        <p class="egg-msg" id="eggMsg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="egg-note">Следите за частотой 4625 кГц. В экстренной ситуации код будет передан по этой частоте в первую очередь.</p>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-ghost" id="backBtn">${ARROW}Назад</button>
+      <span></span>
+    </div>`;
+  document.getElementById('backBtn').addEventListener('click', goBack);
+  /* Вход по коду: верный — переход на страницу-заготовку рядом со статьёй (имя — из кода). */
+  document.getElementById('eggForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('eggCode');
+    const msg = document.getElementById('eggMsg');
+    if(!eggNorm(input.value)){ msg.classList.remove('is-ok'); msg.textContent = 'Введите код.'; input.focus(); return; }
+    const k = eggKeys(input.value);
+    if(k.check === EGG_CHECK){
+      msg.classList.add('is-ok'); msg.textContent = 'Код принят.';
+      window.location.href = k.page;
+      return;
+    }
+    msg.classList.remove('is-ok');
+    msg.textContent = 'Код неверный. Доступ запрещён.';
+    input.select();
+  });
+  /* карточка нарисована в обход renderPanel — панель N-39 и режим ставим руками */
+  renderBar(STEPS.easter_egg);
+  applyMode();
+  jumpTo(cardTopPos());
+}
+
+bindWhy(document.getElementById('panel'));
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

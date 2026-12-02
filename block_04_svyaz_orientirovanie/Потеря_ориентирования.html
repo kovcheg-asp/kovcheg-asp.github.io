@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Потеря ориентирования — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<!-- Порядок слоёв каскада: style.css → оформление движка → собственные стили статьи. Менять порядок нельзя.
+     Движок дерева решений живёт внутри статьи, как во всех статьях сайта (с 26.09.2026): его оформление —
+     первый раздел блока стилей ниже, его код — первый раздел скрипта в конце страницы.
+     Почти все имена статьи берутся из общего style.css и оформления движка; локально живут T-17, T-13,
+     нажимаемый номер службы, страховочные копии N-23 и N-34 и слой для телефона N-37…N-39 (с 14.09.2026). -->
+<style>
+/* ══════════════ ДВИЖОК: ОФОРМЛЕНИЕ ══════════════
+   Копия канона ARK-ENGINE-CSS v1 (собран 05.09.2026 из раздела 3а реестра). До 26.09.2026 лежала
+   общим файлом в корне сайта; перенесена внутрь статьи решением владельца — на сайте один тип движка,
+   копия внутри статьи. Правила не менялись ни знаком. Раздел стоит ПЕРВЫМ в блоке стилей:
+   каскад style.css → оформление движка → собственные стили статьи; менять порядок нельзя.
+   Правила заводят только НОВЫЕ имена; единственное правило поверх старого имени — .opt-btn
+   (transition с box-shadow и color, решение 5.3 плана апгрейда). Цвета — только токенами. */
+
+/* ---------- 0. Токены движка (при появлении тем оформления переезжают в файл темы) ---------- */
+:root{
+  --reveal-hover-bg:rgba(var(--t-ink-rgb),.06);     /* --ink, 6 %:  наведение на триггер раскрывашки */
+  --reveal-t-bg:rgba(var(--t-ink-rgb),.34);         /* --ink, 34 %: подсветка раскрытого триггера (Д-34) */
+  --reveal-body-bg:rgba(var(--t-ink-rgb),.09);      /* --ink, 9 %:  подложка раскрытого текста (Д-29) */
+  --reveal-t-bg-dark:rgba(var(--t-shade-rgb),.34);          /* то же на залитом красным .hard-alarm */
+  --reveal-body-bg-dark:rgba(var(--t-shade-rgb),.13);
+}
+
+/* ---------- 1. .opt-btn: плавность полосы и цвета (план, 5.3) ---------- */
+.opt-btn{transition:border-color .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;}
+
+/* ---------- 2. Пробел токена --special: бейдж, шкала, точка пункта N-19 ---------- */
+.badge-special{color:var(--special);background:var(--special-bg);}
+.rail-step.sev-special{--sev:var(--special);--sev-bg:var(--special-bg);}
+.acc-item.sev-special .acc-dot{background:var(--special);}
+
+/* ---------- 3. N-21 · .inline-callout.danger — красная рамка без заливки (T-1) ---------- */
+.inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+.inline-callout.danger > strong{color:var(--danger);}
+.inline-callout.danger.accordion > summary{color:var(--danger);}
+details.inline-callout.danger > summary{color:var(--danger);}
+
+/* ---------- 4. N-22 · .subfold — подблок внутри цветной сноски, с наводящими знаками Д-13 ---------- */
+.panel .body details.subfold{margin:12px 0 0;}
+.panel .body details.subfold > summary{
+  cursor:pointer;list-style:none;position:relative;
+  padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;line-height:1.5;color:var(--ink-soft);
+}
+.panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+.panel .body details.subfold > summary::before{
+  content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+  display:inline-block;transition:transform .15s ease;
+}
+.panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+.panel .body details.subfold > .subfold-body{margin-top:10px;}
+.panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+.panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+.panel .body .inline-callout.danger details.subfold > summary{color:var(--danger);}
+.panel .body .inline-callout.caution details.subfold > summary{color:var(--caution);}
+.panel .body .inline-callout.info details.subfold > summary{color:var(--info);}
+.panel .body .inline-callout.calm details.subfold > summary{color:var(--action);}
+.panel .body .inline-callout.special details.subfold > summary{color:var(--special);}
+.panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+.panel .body .inline-callout.critical details.subfold > summary::after{content:"Подробнее";margin-left:9px;color:var(--caution);}
+.panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+/* ---------- 5. Раскрывашка в строке · .reveal / .reveal-t / .reveal-body (Д-31, Д-34) ----------
+   Каноническое имя семьи .rst-/.chm-/.brn-/.tr-/.rt-/.pw-/.fr-/.tl-reveal, без префикса. Разделитель —
+   отступ у тела (margin-left), а не ::after: отступ работает и когда триггер заканчивает строку. */
+.panel .body .reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+.panel .body .reveal-t:hover{background:var(--reveal-hover-bg);}
+.panel .body .reveal.is-open > .reveal-t{
+  border-bottom:none;background:var(--reveal-t-bg);
+  border-radius:3px;padding:1px 0;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.panel .body .reveal > .reveal-body{display:none;}
+.panel .body .reveal.is-open > .reveal-body{
+  display:inline;color:var(--ink-soft);font-weight:400;
+  background:var(--reveal-body-bg);border-radius:3px;
+  padding:1px 0;margin-left:3px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+/* контекстные пары: цвет пунктира внутри выделений и сносок, обе половины на .hard-alarm */
+.panel .body .hl-danger .reveal-t{border-bottom-color:var(--danger);}
+.panel .body .hl-caution .reveal-t{border-bottom-color:var(--caution);}
+.panel .body .inline-callout .reveal-t{border-bottom-color:var(--ink-soft);}
+.panel .body .inline-callout .reveal-t:hover{background:var(--reveal-hover-bg);}
+.panel .body .hard-alarm .reveal-t{border-bottom-color:var(--bg-2);}
+.panel .body .hard-alarm .reveal.is-open > .reveal-t{background:var(--reveal-t-bg-dark);}
+.panel .body .hard-alarm .reveal.is-open > .reveal-body{color:var(--bg-2);font-weight:600;background:var(--reveal-body-bg-dark);}
+
+/* ---------- 6. N-23 · кнопка-подготовка .prep-slot / .prep-btn (T-8) ----------
+   Без префикса .panel — работает и на страницах без движка. Класс ставится парой: opt-btn prep-btn. */
+.prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+.prep-slot .prep-btn{
+  width:100%;padding:15px 18px 15px 19px;
+  border-color:var(--line-bright);background:var(--accent-bg);
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+.prep-slot .prep-btn > svg{color:var(--accent);}
+.prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+.prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+/* ---------- 7. N-28 · карточка, раскрытая на месте .io-slot / .io-btn / .io-pane ----------
+   Без префикса .panel — работает и на страницах без движка. Красный вариант — .io-slot.io-red. */
+.io-pane{display:none;}
+.io-btn > svg{transition:transform .15s ease;}
+.io-btn.is-open > svg{transform:rotate(90deg);}
+.io-slot > .io-btn{width:100%;}
+.io-btn{background:var(--panel-2);}
+.io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+.io-btn.is-open{
+  border-color:var(--accent);border-bottom:1px solid var(--line);
+  border-bottom-left-radius:0;border-bottom-right-radius:0;
+}
+.io-pane.is-open{
+  display:block;margin-top:0;padding:15px 16px 16px;
+  border:1px solid var(--accent);border-top:none;
+  border-bottom-left-radius:12px;border-bottom-right-radius:12px;
+}
+.io-btn.is-open:hover{border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+.io-btn > .io-tx{flex:1 1 auto;text-align:left;line-height:1.25;}
+.io-slot.io-red > .io-btn{border-color:var(--danger);color:var(--danger);}
+.io-slot.io-red > .io-btn > svg{color:var(--danger);}
+.io-slot.io-red > .io-btn:hover{background:var(--danger-bg);border-color:var(--danger);}
+.io-slot.io-red > .io-btn.is-open{border-color:var(--danger);border-bottom:1px solid var(--line);}
+.io-slot.io-red > .io-btn.is-open:hover{
+  border-color:var(--danger);border-bottom-color:var(--line);
+  background:var(--panel-2);color:var(--danger);
+}
+.io-slot.io-red > .io-pane.is-open{border:1.5px solid var(--danger);border-top:none;}
+
+/* ---------- 8. N-24 · срочный выход .urgent-exit ----------
+   Подпись .ue-cap с точкой; признак обычного кегля .ue-lead НАД кнопкой (Ж-5); мелкая подпись .ue-sub
+   под кнопкой; форма выхода (кнопка во всю ширину / контурная .btn-line / раскрытие N-28) — выбор статьи.
+   Наведение с инверсией — осознанное исключение (план, 5.2). Сцепка с N-28 объявлена ПОСЛЕ блока 7. */
+.panel .body .urgent-exit{margin:18px 0 6px;}
+.panel .body .urgent-exit .ue-cap{
+  display:flex;align-items:center;gap:8px;margin-bottom:9px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;line-height:1;color:var(--danger);
+}
+.panel .body .urgent-exit .ue-cap::before{
+  content:"";width:7px;height:7px;border-radius:50%;flex:none;
+  background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);
+}
+.panel .body .urgent-exit .ue-lead{margin:0 0 11px;font-size:15px;line-height:1.55;color:var(--ink-soft);}
+.panel .body .urgent-exit .opt-btn{
+  width:100%;border:1.5px solid var(--danger);border-radius:12px;
+  padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;
+  color:var(--ink);text-decoration:none;
+}
+.panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+.panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+.panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+.panel .body .urgent-exit .ue-sub{margin:8px 0 0;font-size:12.5px;color:var(--ink-soft);}
+.panel .body .urgent-exit .io-btn.is-open{border-color:var(--danger);border-bottom:1px solid var(--line);}
+.panel .body .urgent-exit .io-pane.is-open{border:1.5px solid var(--danger);border-top:none;padding:15px 18px 16px;}
+.panel .body .urgent-exit .io-btn.is-open:hover{
+  border-color:var(--danger);border-bottom-color:var(--line);
+  background:var(--panel-2);color:var(--ink);
+}
+.panel .body .urgent-exit .io-btn.is-open:hover svg{color:var(--danger);}
+.panel .body .io-slot.is-open + .ue-sub{display:none;}
+
+/* ---------- 9. N-34 · аккордеон-вход в карточку details.acc-host > .acc-card ---------- */
+.panel details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+.panel details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+.panel details.acc-host > .acc-card > :last-child{margin-bottom:0;}
+.panel > details.acc-host{margin-bottom:24px;}
+
+/* ---------- 10. N-26 · .proto-box, N-31 · .li-p, N-27 · .co-split / .co-head ---------- */
+.panel .body .proto-box{
+  margin:0 0 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg-2);padding:15px 18px 16px;
+}
+.panel .body .proto-box > ul{margin:0;padding-left:20px;}
+.panel .body .proto-box > ul > li + li{margin-top:9px;}
+.panel .body .proto-box li .li-p{display:block;margin-top:8px;}
+.panel .body .inline-callout .co-split{height:1px;background:currentColor;opacity:.25;margin:20px 0 14px;}
+.panel .body .inline-callout.critical .co-split{background:var(--danger);opacity:.35;}
+.panel .body .inline-callout .co-head{
+  display:block;font-size:11px;margin-bottom:5px;color:var(--caution);
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* ---------- 11. N-29 · группы в аккордеон-списке .acc-groups / .acc-group / .acc-cap ---------- */
+.panel .acc-groups{margin-top:6px;margin-bottom:24px;}
+.panel .acc-groups .acc-group + .acc-group{margin-top:26px;}
+.panel .acc-groups .acc-cap{
+  max-width:58ch;margin:0 0 9px;font-size:15px;line-height:1.5;
+  font-weight:600;color:var(--ink);
+}
+.panel .acc-groups .acc-list{margin-top:0;margin-bottom:0;}
+
+/* ---------- 12. N-30 · кнопка-каталог .opt-btn.multi-btn (класс приходит из opt.cls) ---------- */
+.panel .options .opt-btn.multi-btn{
+  padding-left:19px;border-color:var(--line-bright);background:var(--info-bg);
+  box-shadow:inset 3px 0 0 var(--info);
+}
+.panel .options .opt-btn.multi-btn:hover{border-color:var(--info);background:var(--info-bg);}
+.panel .options .opt-btn.multi-btn > .multi-ico{width:17px;height:17px;flex:none;color:var(--info);}
+.panel .options .opt-btn.multi-btn > .multi-tx{flex:1 1 auto;text-align:left;}
+
+/* ---------- 13. Список кнопок: подпись группы .opt-cap (opt.group), .options-tight, N-35 · .opt-hint ---------- */
+.panel .options .opt-cap{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);margin:18px 0 2px;
+}
+.panel .options .opt-cap:first-child{margin-top:4px;}
+.panel .options.options-tight{margin-top:10px;}
+.panel .opt-hint{max-width:58ch;margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink-soft);}
+.panel .body button.opt-btn.jump{margin-top:12px;}
+
+/* ---------- 14. N-17 · панели под чипами .varbox / .varpane (переключатель взрослый / ребёнок / младенец) ---------- */
+.panel .body .varbox{margin-bottom:14px;}
+.panel .body .varbox > .chips{margin-bottom:14px;}
+.panel .body .varpane{display:none;}
+.panel .body .varpane.is-on{display:block;}
+
+/* ---------- 15. N-32 · ссылка-прокрутка .card-jump.is-scroll, .card-back, подсветка цели .is-flash ----------
+   Сплошная линия и стрелка ↗ у самой .card-link — задача T-17 (старое имя), здесь не трогается. */
+.panel .card-jump.is-scroll{border-bottom-style:dashed;}
+.panel .card-jump.is-scroll::after{content:"\2193";}
+.panel .card-back::after{content:none;}
+.panel [data-card]:not(.card-jump){border-radius:12px;transition:box-shadow .35s ease;}
+.panel [data-card]:not(.card-jump).is-flash{box-shadow:0 0 0 2px var(--accent);}
+
+/* ---------- 16. .art-link · кнопка-ссылка на другую статью (с фиксом размера иконки) и ряд .art-row ----------
+   Префикс .panel, а не .panel .body: кнопки стоят и в afterOptions. */
+.panel a.art-link{
+  display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+  border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+  font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+  transition:border-color .15s ease, color .15s ease, background .15s ease;
+}
+.panel a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+.panel a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+.panel a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+.panel a.art-link.danger > svg{color:var(--danger);}
+.panel a.art-link.danger:hover{background:var(--danger-bg);}
+.panel a.art-link + a.art-link{margin-left:8px;}
+.panel .art-row{display:flex;flex-wrap:wrap;gap:0 2px;}
+
+/* ---------- 17. .sym-group · группа симптомов (голые .sym-h / .sym-dot получили префикс) ---------- */
+.panel .body .sym-group{border-left:3px solid var(--line-bright);border-radius:0 10px 10px 0;background:var(--bg-2);padding:12px 14px 4px;margin-bottom:10px;}
+.panel .body .sym-group:last-of-type{margin-bottom:14px;}
+.panel .body .sym-group.sym-danger{border-left-color:var(--danger);}
+.panel .body .sym-group.sym-caution{border-left-color:var(--caution);}
+.panel .body .sym-group .sym-h{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:var(--ink);}
+.panel .body .sym-group .sym-dot{width:7px;height:7px;min-width:7px;border-radius:50%;background:var(--ink-dim);}
+.panel .body .sym-group.sym-danger .sym-dot{background:var(--danger);}
+.panel .body .sym-group.sym-danger .sym-h{color:var(--danger);}
+.panel .body .sym-group.sym-caution .sym-dot{background:var(--caution);}
+.panel .body .sym-group.sym-caution .sym-h{color:var(--caution);}
+.panel .body .sym-group ul{margin:0 0 10px;padding-left:18px;}
+.panel .body .sym-group li{font-size:13.5px;}
+
+/* ══════════════ СОБСТВЕННЫЕ СТИЛИ СТАТЬИ ══════════════ */
+
+/* T-17 · ссылка, уводящая читателя с карточки: по Д-31 сплошная линия и стрелка ↗, а не пунктир
+   из общего style.css. Дополнение Д-31 от 09.09.2026 распространило правило и на ссылки к другим
+   СТАТЬЯМ сайта — поэтому вторым селектором идёт a[href$=".html"]. Номер службы под правило
+   не попадает: tel: никуда не уводит, он действие, и метится подчёркиванием по Г-15.
+   text-decoration:none обязателен, иначе под ссылкой рисуются обе линии сразу. */
+.panel .body .card-link,
+.panel .body a[href$=".html"]:not([target]):not(.art-link){
+  color:var(--accent);cursor:pointer;text-decoration:none;
+  border-bottom:1px solid var(--accent);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.panel .body .card-link::after,
+.panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+  content:"\2197";font-size:.85em;margin-left:3px;
+  display:inline-block;line-height:1;
+}
+.panel .body .card-link:hover,
+.panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);border-bottom-color:var(--ink);}
+
+/* Г-15 · номер службы прямо в строке текста, нажимаемый. Цвет НЕ задаётся: номер стоит
+   и в красном блоке, и в полосе срочности, и в сером подвале — он берёт цвет соседнего
+   текста, а нажимаемость показывает подчёркивание. */
+a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.panel .body a.brn-tel{color:inherit;}
+
+/* T-13 · у .options есть верхний отступ и нет нижнего. Пока под кнопками ничего не лежало,
+   это было незаметно; после переноса текста по Ж-1 первый перенесённый блок встаёт
+   вплотную к последней кнопке. Обязательное второе условие Ж-1, проверяется на ШИРОКОМ экране. */
+.panel .options{margin-bottom:24px;}
+
+/* N-23 · кнопка-подготовка. Канонический текст из «Справочника элементов», раздел 5.2.
+   В оформлении движка (раздел выше) тот же элемент лежит без префикса .panel; копия оставлена
+   с 13.09.2026, когда сверить его было нечем. Значения дословно те же — конфликта нет. */
+.panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+.panel .prep-slot .prep-btn{
+  width:100%;padding:15px 18px 15px 19px;
+  border-color:var(--line-bright);background:var(--accent-bg);
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+.panel .prep-slot .prep-btn > svg{color:var(--accent);}
+.panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+.panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+/* N-34 · аккордеон-вход в карточку: обязательный сброс типографики из «Справочника», 5.13.
+   У .inline-callout она своя — 13.5px и --ink-soft; без сброса подставленная карточка
+   мельчает целиком и перестаёт быть похожей на себя же. */
+.panel .body details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+.panel .body details.acc-host > .acc-card > .body{margin:0;}
+.panel .body details.acc-host > .acc-card > *:first-child,
+.panel .body details.acc-host > .acc-card > .body > *:first-child{margin-top:0;}
+.panel .body details.acc-host > .acc-card > *:last-child,
+.panel .body details.acc-host > .acc-card > .body > *:last-child{margin-bottom:0;}
+
+/* T-40, дополнение 11.09.2026 · сброса типографики мало, нужен ещё сброс transform.
+   Поворот стрелки в общем файле объявлен как .inline-callout.accordion[open] summary::before —
+   по состоянию АККОРДЕОНА, а не прямого родителя. Аккордеон-вход читатель видит только
+   раскрытым, поэтому стрелки двух вложенных сносок внутри карточки nohelp стояли бы
+   повёрнутыми всегда, в том числе закрытыми. Ставится парой: специфичность одинаковая,
+   решает порядок. Проверяется только на ЗАКРЫТОМ вложенном блоке. */
+.panel .body .acc-card details.inline-callout.accordion > summary::before{transform:none;}
+.panel .body .acc-card details.inline-callout.accordion[open] > summary::before{transform:rotate(90deg);}
+
+/* Раскрывашка в строке — десятый адрес элемента, префикс .po-. Нейтральная каноническая
+   редакция Д-29 / Д-31 / Д-34: белый пунктир, триггер после раскрытия подсвечивается сам
+   (.34), тело справки — тем же тоном слабее (.09), наведение текст не перекрашивает.
+   Собрана на трёх span и классе .is-open, как во всех остальных статьях проекта.
+   Нативный тег details здесь не годится по двум причинам, обе проверены на экране:
+   summary ловит правило .inline-callout.accordion summary из общего style.css и приезжает
+   капсом со стрелкой, а сам details даже при display:inline оставляет после себя перенос
+   строки — точка за раскрывашкой уезжала на следующую строку. */
+.panel .po-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+.panel .po-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+.panel .po-reveal.is-open > .po-reveal-t{
+  border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+  border-radius:3px;padding:1px 0;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.panel .po-reveal > .po-reveal-body{display:none;}
+.panel .po-reveal.is-open > .po-reveal-body{
+  display:inline;color:var(--ink-soft);font-weight:400;
+  background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+  padding:1px 0;margin-left:3px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+
+/* Правка 23.10.2026 (замечание владельца, п. 1): большой красной кнопки «Позвонить 112» под заголовком
+   нет нигде — ни на ПК, ни на телефоне (там её и раньше не было). Поле callTop у карточки «Телефон»
+   оставлено: из него номер берёт нижняя панель телефона. Цифра 112 в тексте нажимается, как прежде. */
+.panel .btn-call{display:none;}
+
+/* Правка 23.10.2026 (п. 4 и 42): подпись-вопрос над кнопками (T-19) — 24 px сверху, 10 до кнопок.
+   «Какова ситуация прямо сейчас?» — на старте, кнопки .options-tight (10 px); «Кто перед вами?» —
+   у хищника, под ней список-аккордеон. Без :has() браузер оставит 14 px — тоже вплотную. */
+.panel .body > p.lead-warn:last-child{margin-top:24px;margin-bottom:0;}
+.panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:10px;}
+
+/* Правка 23.10.2026 (п. 2, новое правило владельца — Г-12, дополнение 30.09.2026): кнопка подготовки
+   стоит последней кнопкой старта — под входом «Если врача и спасателей не будет», над плашкой
+   источников. Поля как в «Электротравме»: промежутки хвоста те же, что без кнопки. */
+.panel .acc-host + .prep-slot{margin:10px 0 14px;}
+
+/* Д-27, исключение по прямому слову владельца (23.10.2026, п. 7, 13, 37, 41): жёлтое внутри цветной
+   сноски — «Экстренный вызов всё равно может пройти. Пробуйте.» (красный блок «Звоните 112 сразу»),
+   «Два раза проверьте координаты перед отправкой:» («Звонок не проходит»), «сигнальте немедленно,»
+   («Сигналы, которые реально работают»), «Он прячется от чужих голосов» («Потерялся ребёнок»). */
+
+/* Пунктирный разделитель двух случаев внутри одной сноски. */
+.panel .po-split{border-top:1px dashed var(--line-bright);margin:14px 0;height:0;}
+
+/* Аккордеон-список вариантов отбивается от тела карточки так же, как блоки отбиваются
+   друг от друга: у .inline-callout:last-child нижний отступ обнулён общим файлом,
+   и от .acc-list оставалось 6 px против 14 px между соседними блоками. */
+.panel .acc-list{margin-top:14px;}
+
+/* ======================================================================
+   СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально: общий style.css
+   не тронут, оформление движка выше — тоже.
+   Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+   жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+   На широком экране ни одно правило ниже не действует, кроме .src-fold.
+
+   Правил без адресата здесь нет, и список НЕвставленного важен не меньше
+   вставленного: копии .urgent-exit (N-24 в статье не заводился), всех правил
+   .io-slot / .io-pane (кнопок N-28 нет), .acc-call (поля call ни у одной
+   карточки нет) и details.expand (в статье их ноль) не вставлены.
+   ====================================================================== */
+
+/* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок
+   слоя: на широком экране открыта, на телефоне свёрнута (класс .fold-m).
+   Селекторы написаны от .panel, а не от .panel .body: плашка лежит в
+   afterOptions, и правило, написанное от .body, до неё может не дотянуться
+   (урок «Электротравмы» от 10.09.2026). */
+.panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+.panel details.src-fold > summary{
+  cursor:pointer;list-style:none;position:relative;padding-left:17px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+.panel details.src-fold > summary::-webkit-details-marker{display:none;}
+.panel details.src-fold > summary::before{
+  content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+  display:inline-block;transition:transform .15s ease;}
+.panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+.panel details.src-fold > .src-box{margin-top:12px;}
+
+/* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+   просто текст, класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+   и раскрывается касанием по метке на СВОЁМ месте либо по самому пункту.
+   Раскрытая часть получает нейтральную подложку Д-29 — ту же, что .po-reveal. */
+body.m-compact .why{display:none;}
+body.m-compact .has-why{cursor:pointer;}
+.why-mark{display:none;}
+body.m-compact .why-mark:not(.why-on){
+  display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+  padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+body.m-compact .why.why-on{
+  display:inline;color:var(--ink-soft);font-weight:400;
+  background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+/* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+   Своего CSS у него нет: атрибут open ставит и снимает движок слоя по режиму.
+   Адресат в этой статье один — плашка источников: все цветные сноски здесь уже
+   свёрнуты сами по себе, а плоский div в details не переводится, иначе поедет
+   вид на широком экране (урок «Переохлаждения» от 13.09.2026). */
+
+/* T-38 · свёрнутая плашка нажимается целиком (Вёрстка, T-38; форма «Инсульта», «Мигрени»,
+   «Пожара»). Красный вход «Если врача и спасателей не будет» — на всех ширинах: поля коробки
+   переезжают на summary, вид прежний, нажимается вся плашка. Прочие свёрнутые плашки —
+   только в медиаблоке ниже: на ПК их площадь оставлена, как во всех статьях со слоем. */
+.panel .body details.inline-callout.acc-host:not([open]){padding:0;}
+.panel .body details.inline-callout.acc-host:not([open]) > summary{padding:12px 14px 12px 31px;}
+.panel .body details.inline-callout.acc-host:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+
+/* N-39 — панель действий на телефоне (.m-bar). На широком экране скрыта. */
+.m-bar{display:none;}
+
+@media (max-width:600px){
+  /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+  .site-header{padding:12px 14px 0;gap:10px;}
+  .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+  .site-header .mark .mark-sub{display:none;}
+  .site-header nav{gap:12px;}
+  .site-header a.home-link{white-space:nowrap;font-size:11px;}
+  .emergency-strip{margin-top:10px;padding:0 12px;}
+  .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+  .layout{padding:10px 8px 96px;gap:8px;}
+  .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+  .rail-step{font-size:12.5px;}
+  .rail-reset{margin-top:0;font-size:12px;margin-left:auto;}
+  footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+  /* --- сама карточка --- */
+  .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+  .badge{margin-bottom:9px;}
+  .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+  .panel .body{font-size:14.5px;line-height:1.5;}
+  .panel .body p{margin:0 0 8px;}
+  .panel .body ul{padding-left:17px;margin-bottom:10px;}
+  .panel .body li{margin-bottom:7px;}
+  .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+  .inline-callout strong{margin-bottom:4px;}
+  .panel .body .inline-callout > ul{margin-top:7px;}
+  .panel .body details.subfold{margin-top:9px;}
+  .panel .body details.subfold > summary{padding-top:8px;}
+  .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+  .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+  .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+  .check-call{padding:10px 11px;}
+  .check-call label{font-size:13px;}
+  .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+  .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+  .panel .acc-host + .prep-slot{margin:8px 0 10px;}
+  .panel .body > p.lead-warn:last-child{margin-top:16px;}
+  .options{gap:8px;margin-top:14px;}
+  .panel .options{margin-bottom:18px;}
+  .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+  .panel .acc-list{margin-bottom:18px;gap:8px;}
+  .acc-item > .acc-trigger{padding:12px 13px;}
+  .acc-panel-inner{padding:12px 12px 14px;}
+  .panel details.src-fold{margin-top:16px;padding-top:12px;}
+  .src-box{padding:10px 11px;}
+  .src-box > .tx{font-size:12px;}
+
+  /* T-38 на телефоне: отступы закрытой плашки стоят на summary, а не на коробке, — палец,
+     попавший в плашку, её открывает. Высота прежняя; стрелка сдвинута на ту же величину,
+     чтобы стоять на своей строке. Отступы — только длинной записью (Вёрстка, раздел 39). */
+  .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:10px;padding-bottom:12px;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 10px);}
+  .panel .body details.inline-callout.acc-host:not([open]) > summary{padding:10px 11px 12px 28px;}
+  .panel .body details.inline-callout.acc-host:not([open]) > summary::before{left:11px;}
+  .panel details.src-fold:not([open]){padding-top:0;}
+  .panel details.src-fold:not([open]) > summary{padding-top:12px;padding-bottom:2px;}
+  .panel details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* нижняя панель карточки заменена фиксированной .m-bar; кнопка звонка под
+     заголовком (callTop) на телефоне гасится — ту же цифру несёт .m-bar (Г-16) */
+  .panel-actions{display:none;}
+  .panel .btn-call{display:none;}
+
+  /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа. */
+  .m-bar{
+    display:flex;align-items:center;gap:8px;
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+    background:var(--paper);border-top:1px solid var(--line-bright);}
+  .m-bar .mb-back{
+    display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+    background:var(--bg);border:1px solid var(--line);border-radius:100px;
+    padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+  .m-bar .mb-back[hidden]{display:none;}
+  .m-bar .mb-mode{
+    flex:1 1 auto;display:flex;align-items:center;order:1;
+    background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+    font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+  .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+  .m-bar .mb-call{
+    display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+    background:var(--danger);color:var(--bg-2);border-radius:100px;
+    padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+  .m-bar .mb-call svg{width:14px;height:14px;}
+  /* Место под кнопку службы держится и там, где её нет, чтобы «Назад» не прыгала
+     с карточки на карточку; на старте, где спрятаны обе, место не держится. */
+  .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+  .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+}
+
+@media (max-width:370px){
+  .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  .m-bar .mb-back{padding:10px 13px;}
+  .m-bar .mb-call{padding:10px 11px;}
+}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_04_Связь_и_ориентирование.html">блок 04</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Поняли, что не знаете, где вы, — остановитесь и звоните. Раньше значит ближе.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это справочный материал проекта «Ковчег», а не официальный источник объявлений. Актуальную обстановку уточняйте на месте. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется слоем при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<!-- Скрипт страницы: движок дерева решений (копия внутри статьи) → данные статьи STEPS и RAIL_LABELS →
+     раскрывашка в строке → слой для телефона. -->
+<script>
+/* ══════════════ ДВИЖОК ДЕРЕВА РЕШЕНИЙ ══════════════
+   Копия канона ARK-ENGINE v1 (собран 05.09.2026 из раздела 3а реестра). До 26.09.2026 лежала
+   общим файлом в корне сайта; перенесена внутрь статьи решением владельца — на сайте один тип
+   движка, копия внутри статьи. Код не менялся ни знаком до 23.10.2026; правка 23.10.2026 (замечание
+   владельца): заголовок h2 и подпись .acc-lead рисуются, только если у шага есть title — так у start
+   других статей; у move и orient_north заголовка нет.
+
+   КАК УСТРОЕНО. Код движка идёт первым в скрипте; ниже статья объявляет свои данные STEPS
+   и RAIL_LABELS и ничего не вызывает — движок стартует сам после DOMContentLoaded.
+   Вызывать render() в конце статьи НЕЛЬЗЯ: до старта движка он переписывает адрес на #start,
+   и глубокая ссылка N-25 теряется.
+
+   ДАННЫЕ ШАГА (STEPS[id]): type 'choice' | 'terminal' | 'auto'; sev; badge; title; body; call (номер
+   строкой: '103'); callTop (номер: кнопка звонка между заголовком и телом); cta; next (для 'auto');
+   options [{label, next, cls, group}] — cls добавляет класс кнопке (N-30 multi-btn, btn-primary),
+   group ставит подпись .opt-cap над пачкой кнопок; optionsMode 'accordion' — варианты раскрываются
+   на месте аккордеон-списком N-19; optionGroups [{cap, items:[{label,next}]}] — N-29, группы с подписью;
+   optionsTight — кнопки вплотную к списку над ними; optionsHint — строка N-35 под кнопками;
+   beforeOptions — HTML между телом и кнопками (без обёртки .body, во всю ширину);
+   afterOptions — HTML после кнопок, ЗАВОРАЧИВАЕТСЯ в .body (T-14).
+
+   РАЗМЕТКА, КОТОРУЮ ДВИЖОК ПОНИМАЕТ В ТЕЛЕ КАРТОЧКИ:
+   .opt-btn[data-next] — переход (кнопки N-23, N-24, .jump; без data-next кнопка движком не трогается, T-16);
+   [data-goto="id"] — переход из текста; с data-card="key" — прокрутка к [data-card="key"] на этом
+   же экране, если он есть, иначе переход (N-32, .card-jump получает .is-scroll при отрисовке);
+   .io-slot > .io-btn[data-open="id"] + .io-pane[data-pane="id"] — карточка, раскрытая на месте (N-28);
+   details.acc-host > .acc-card[data-pane="id"] — аккордеон-вход (N-34);
+   .acc-list (атрибут data-multi — открытых пунктов может быть несколько);
+   .varbox > .chips > .chip[data-var] + .varpane[data-var] — переключатель (N-17);
+   .reveal > .reveal-t + .reveal-body — раскрывашка в строке (клик по .reveal-t).
+
+   ГЛУБОКАЯ ССЫЛКА (N-25): #id открывает карточку id, адрес удерживается при каждом переходе.
+   Переменная пути называется trail: имя history перекрывает window.history. */
+
+var ARK_ENGINE = { version: 'ARK-ENGINE v1', started: false, callNumber: '112' };
+
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV_SVG  = '<svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let trail = ['start'];
+
+/* ---------- глубокая ссылка N-25 (редакция с location.replace) ---------- */
+
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+function syncHash(id){
+  if(typeof location === 'undefined') return;
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+}
+
+/* ---------- переходы ---------- */
+
+function pushStep(id, scrollTop){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  render();
+  if(scrollTop){ try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){} }
+}
+
+/* переход из текста карточки: проверка шага и прокрутка наверх (редакция «Мигрени») */
+function goToCard(id){ pushStep(id, true); }
+
+/* N-32: если цель уже на этом экране — прокрутка с подсветкой, иначе обычный переход (план, 5.6) */
+function goToCardOrScroll(nodeId, cardKey){
+  const el = cardKey ? document.querySelector('[data-card="' + cardKey + '"]:not(.card-jump)') : null;
+  if(el){
+    if(el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('is-flash');
+    setTimeout(() => el.classList.remove('is-flash'), 1500);
+    return;
+  }
+  goToCard(nodeId);
+}
+
+function markJumpLinks(root){
+  root.querySelectorAll('.card-jump[data-card]').forEach(el => {
+    const target = root.querySelector('[data-card="' + el.dataset.card + '"]:not(.card-jump)');
+    el.classList.toggle('is-scroll', !!target);
+  });
+}
+
+/* ---------- отрисовка ---------- */
+
+function render(){
+  let id = trail[trail.length-1];
+  let step = STEPS[id];
+  if(!step){ trail = ['start']; id = 'start'; step = STEPS.start; }
+  syncHash(id);
+  renderRail(id);
+  renderPanel(id, step);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  if(!rail) return;
+  const labels = (typeof RAIL_LABELS !== 'undefined') ? RAIL_LABELS : {};
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + (STEPS[id] || {}).sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (labels[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { trail = trail.slice(0, i+1); render(); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; render(); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral', special:'badge-special'}[sev] || 'badge-neutral';
+}
+
+/* номер службы приходит из данных шага строкой; call:true — запасной номер движка */
+function callNumberOf(step){
+  return (step.call === true) ? ARK_ENGINE.callNumber : step.call;
+}
+
+/* Пункт аккордеон-списка N-19. Разметка обычного пункта совпадает с прежними копиями движка побайтово;
+   кнопка звонка (.acc-call) и вложенный список появляются только когда они есть у шага. */
+function accItemHTML(opt){
+  const s = STEPS[opt.next];
+  let extra = '';
+  if(s.type === 'choice' && s.optionsMode === 'accordion'){
+    extra += '\n          ' + (s.optionGroups ? buildAccordionGroupsHTML(s.optionGroups) : buildAccordionHTML(s.options || []));
+  }
+  if(s.call){
+    const n = callNumberOf(s);
+    extra += `\n          <div class="acc-call"><a class="btn-call" href="tel:${n}">Позвонить ${n}${PHONE_SVG}</a></div>`;
+  }
+  return `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        ${CHEV_SVG}
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          ${s.title ? `<p class="acc-lead">${s.title}</p>` : ''}
+          <div class="body">${s.body}</div>${extra}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* N-19 из данных шага: варианты не уводят на отдельные экраны, а раскрываются здесь */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => { html += accItemHTML(opt); });
+  html += '</div>';
+  return html;
+}
+
+/* N-29: тот же список, разбитый на группы с подписью */
+function buildAccordionGroupsHTML(groups){
+  let html = '<div class="acc-groups">';
+  groups.forEach(g => {
+    html += '<div class="acc-group">';
+    if(g.cap) html += `<p class="acc-cap">${g.cap}</p>`;
+    html += '<div class="acc-list">';
+    (g.items || []).forEach(opt => { html += accItemHTML(opt); });
+    html += '</div></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  if(step.callTop){
+    html += `<a class="btn-call standalone" href="tel:${step.callTop}">${PHONE_SVG}Позвонить ${step.callTop}</a>`;
+  }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.beforeOptions){
+    html += step.beforeOptions;
+  }
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += step.optionGroups ? buildAccordionGroupsHTML(step.optionGroups) : buildAccordionHTML(step.options || []);
+    } else {
+      html += `<div class="options${step.optionsTight ? ' options-tight' : ''}">`;
+      let lastGroup = null;
+      (step.options || []).forEach((opt) => {
+        if(opt.group && opt.group !== lastGroup){
+          html += `<div class="opt-cap">${opt.group}</div>`;
+          lastGroup = opt.group;
+        }
+        html += `<button class="opt-btn${opt.cls ? ' ' + opt.cls : ''}" data-next="${opt.next}">${opt.label}${ARROW_SVG}</button>`;
+      });
+      html += '</div>';
+      if(step.optionsHint){
+        html += `<p class="opt-hint">${step.optionsHint}</p>`;
+      }
+    }
+  }
+
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW_SVG}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW_SVG}</button>`;
+  } else if(step.call){
+    const n = callNumberOf(step);
+    html += `<a class="btn-call" href="tel:${n}">Позвонить ${n}${PHONE_SVG}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+  bindPanel(panel, step);
+}
+
+/* Обработчики вешаются ПОСЛЕ присвоения panel.innerHTML — движок переписывает панель на каждом
+   переходе. Порядок обязателен: bindInlineOpen раньше аккордеонов, иначе пункты, достроенные
+   внутри раскрытых панелей, остаются мёртвыми. */
+function bindPanel(panel, step){
+  bindInlineOpen(panel);
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => { pushStep(btn.dataset.next, false); });
+  });
+
+  panel.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => {
+      if(el.dataset.card) goToCardOrScroll(el.dataset.goto, el.dataset.card);
+      else goToCard(el.dataset.goto);
+    });
+  });
+
+  bindAccordionLists(panel);
+  bindChips(panel);
+  bindRootListeners(panel);
+  markJumpLinks(panel);
+
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => { pushStep(step.next, false); });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', () => { trail.pop(); render(); });
+}
+
+/* ---------- N-28 / N-34: карточка, раскрытая на месте (редакция «Отравления») ---------- */
+
+function bindInlineOpen(root){
+  if(typeof STEPS !== 'undefined'){
+    root.querySelectorAll('[data-pane]').forEach(pane => {
+      const s = STEPS[pane.dataset.pane];
+      if(!s) return;
+      pane.innerHTML = (s.title ? `<p class="acc-lead">${s.title}</p>` : '') + `${s.body}`
+        + (s.type === 'choice' && s.optionsMode === 'accordion'
+            ? (s.optionGroups ? buildAccordionGroupsHTML(s.optionGroups) : buildAccordionHTML(s.options || []))
+            : '');
+    });
+  }
+  root.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    if(btn._arkBound) return;
+    btn._arkBound = true;
+    btn.addEventListener('click', () => {
+      const slot = btn.closest('.io-slot');
+      /* панель ищется внутри своего слота: одинаковых слотов на экране может быть несколько */
+      const pane = slot ? slot.querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]') : null;
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      syncOpenHeights(root);
+    });
+  });
+}
+
+/* ---------- N-19: механика аккордеон-списка (тело T-21) ---------- */
+
+function refreshAccHeight(item){
+  const p = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  if(p && inner) p.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+/* Пиксельная высота остаётся только у самого глубокого открытого пункта, ради его анимации;
+   пунктам над ним ставится естественная высота — иначе внешняя панель обрезает вложенную. */
+function syncOpenHeights(root){
+  (root || document).querySelectorAll('.acc-item.open').forEach(item => {
+    const panelEl = item.querySelector('.acc-panel');
+    const inner = item.querySelector('.acc-panel-inner');
+    if(!panelEl || !inner) return;
+    const hasOpenChild = item.querySelector('.acc-item.open, .io-pane.is-open');
+    panelEl.style.maxHeight = hasOpenChild ? 'none' : inner.scrollHeight + 'px';
+  });
+}
+
+function collapsePanel(panelEl){
+  if(!panelEl) return;
+  if(panelEl.style.maxHeight === 'none'){
+    panelEl.style.maxHeight = panelEl.scrollHeight + 'px';
+    void panelEl.offsetHeight;
+  }
+  panelEl.style.maxHeight = '';
+}
+
+function closeAccItem(item){
+  item.classList.remove('open');
+  const t = item.querySelector('.acc-trigger');
+  if(t) t.setAttribute('aria-expanded', 'false');
+  collapsePanel(item.querySelector('.acc-panel'));
+}
+
+function isMultiList(list){
+  return !!(list && list.hasAttribute && list.hasAttribute('data-multi'));
+}
+
+function toggleAccordionItem(item, root){
+  if(!item) return;
+  const scope = root || document;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+  if(!isMultiList(item.parentElement)){
+    /* открыт один пункт на всю панель (Г-16); предки нажатого пункта остаются открытыми */
+    scope.querySelectorAll('.acc-item.open').forEach(o => {
+      if(o === item || o.contains(item) || isMultiList(o.parentElement)) return;
+      closeAccItem(o);
+    });
+  }
+  if(isOpen){
+    closeAccItem(item);
+  } else {
+    item.classList.add('open');
+    if(trigger) trigger.setAttribute('aria-expanded', 'true');
+    refreshAccHeight(item);
+  }
+  syncOpenHeights(scope);
+  if(!isOpen && trigger){
+    arkRaf(() => {
+      if(trigger.getBoundingClientRect().top < 0 && trigger.scrollIntoView) trigger.scrollIntoView({block:'start'});
+    });
+  }
+}
+
+function bindAccordionLists(root){
+  root.querySelectorAll('.acc-list').forEach(list => {
+    if(list._arkBound) return;
+    list._arkBound = true;
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('.acc-trigger');
+      if(!btn || btn.closest('.acc-list') !== list) return;
+      toggleAccordionItem(btn.closest('.acc-item'), root);
+    });
+  });
+}
+
+/* ---------- N-17: чипы и панели .varbox / .varpane ---------- */
+
+function bindChips(root){
+  root.querySelectorAll('.varbox > .chips').forEach(group => {
+    if(group._arkBound) return;
+    group._arkBound = true;
+    const box = group.parentElement;
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if(!btn) return;
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-on', c === btn));
+      box.querySelectorAll('.varpane').forEach(p => p.classList.toggle('is-on', p.dataset.var === btn.dataset.var));
+    });
+  });
+}
+
+/* ---------- слушатели на корне панели: раскрывашка в строке и пересчёт высоты ---------- */
+
+function arkRaf(fn){
+  if(typeof requestAnimationFrame === 'function') requestAnimationFrame(fn); else setTimeout(fn, 0);
+}
+
+/* Корень (#panel) движок не заменяет — заменяется только его innerHTML, поэтому эти слушатели
+   вешаются один раз. Источники пересчёта высоты: toggle вложенного <details> (не всплывает —
+   перехват), любой клик внутри .acc-panel через requestAnimationFrame (ловит раскрывашку и чипы,
+   у которых события toggle нет), resize окна — ниже. */
+function bindRootListeners(root){
+  if(root._arkRootBound) return;
+  root._arkRootBound = true;
+  root.addEventListener('click', e => {
+    const t = e.target.closest('.reveal-t');
+    if(t && root.contains(t) && !t.hasAttribute('onclick')){
+      const box = t.parentNode;
+      if(box && box.classList && box.classList.contains('reveal')) box.classList.toggle('is-open');
+    }
+    if(e.target.closest('.acc-panel')) arkRaf(() => syncOpenHeights(root));
+  });
+  root.addEventListener('toggle', e => {
+    if(e.target && e.target.tagName === 'DETAILS' && e.target.closest('.acc-panel')) syncOpenHeights(root);
+  }, true);
+}
+
+/* ---------- старт ---------- */
+
+/* страница без дерева (STEPS нет): оживляются только элементы разметки */
+function bindWidgets(root){
+  bindInlineOpen(root);
+  bindAccordionLists(root);
+  bindChips(root);
+  bindRootListeners(root);
+}
+
+function startEngine(){
+  if(ARK_ENGINE.started) return;
+  ARK_ENGINE.started = true;
+  const panel = document.getElementById('panel');
+  if(typeof STEPS === 'undefined' || !panel){
+    bindWidgets(document.body);
+    return;
+  }
+  const deepId = nodeFromHash();
+  trail = deepId ? ['start', deepId] : ['start'];
+  render();
+  window.addEventListener('hashchange', () => {
+    const id = nodeFromHash() || 'start';
+    if(trail[trail.length-1] === id) return;
+    trail = (id === 'start') ? ['start'] : ['start', id];
+    render();
+  });
+}
+
+window.addEventListener('resize', () => { syncOpenHeights(document); });
+
+if(document.readyState === 'complete'){
+  startEngine();
+} else {
+  document.addEventListener('DOMContentLoaded', startEngine);
+  window.addEventListener('load', startEngine);
+}
+
+/* ══════════════ ДАННЫЕ СТАТЬИ ══════════════
+   Собственных const-констант, кроме STEPS и RAIL_LABELS, статья не заводит намеренно: её имена
+   делят одну область видимости с движком выше, и повторное объявление занятого имени убивает
+   весь скрипт страницы. */
+
+const STEPS = {
+  start: {
+    type:'choice', sev:'caution', badge:'Заблудился',
+    title:'Остановитесь. Прямо сейчас',
+    body:`<div class="inline-callout critical">
+      <strong>Успокойтесь</strong>
+      <p>Попейте, съешьте что-нибудь, подышите.<span class="why"> Десять минут передышки ничего не стоят и возвращают способность думать.</span></p>
+      <details class="subfold"><summary>Почему нельзя пройти «ещё чуть-чуть, вон за тот бугор»</summary>
+        <div class="subfold-body">
+          <p>Почти все, кто теряется всерьёз, теряются не в момент ошибки, а в следующие два часа: когда идут быстрее, наугад, «вон за тот бугор», и уходят от знакомых мест на километры.</p>
+          <p>Каждый такой километр — это часы работы спасателей и лишняя ночь в лесу. Оставшись на месте, вы не теряете ничего; уйдя — теряете сразу всё, что у вас было: знакомое направление, район поиска и светлое время.</p>
+        </div>
+      </details>
+    </div>
+
+    <p class="lead-warn">Какова ситуация прямо сейчас?</p>`,
+    options:[
+      {label:'У меня есть телефон — что делать по порядку?', next:'phone'},
+      {label:'Скоро ночь или уже темно', next:'night'},
+      {label:'Решаю выходить сам/сама — где я и куда идти?', next:'move'},
+      {label:'Остаюсь и жду помощь', next:'stay'},
+      {label:'Я не один/одна: дети, группа, пожилой человек', next:'group'},
+      {label:'Встретили опасного хищника', next:'predator'}
+    ],
+    optionsTight:true,
+    afterOptions:`<div class="inline-callout caution">
+      <strong>Пока сидите — четыре вопроса</strong>
+      <ul>
+        <li>Откуда я пришёл и сколько примерно прошёл?</li>
+        <li>Что я видел последним из знакомого?</li>
+        <li>Что у меня есть: вода, еда, тепло, свет, заряд, аптечка?</li>
+        <li>Сколько осталось светлого времени?</li>
+      </ul>
+      <p><span class="kv-b">Об этом же спросит и диспетчер <a class="brn-tel" href="tel:112">112</a>.</span> Проговорите ответы вслух<span class="why"> — в стрессе память отдаёт то, что сказано словами, и не отдаёт то, что осталось в голове.</span></p>
+    </div>
+
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Если врача и спасателей не будет — что это меняет?</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <details class="src-fold fold-m">
+      <summary>Проверено по официальным источникам (сентябрь — октябрь 2026)</summary>
+      <div class="src-box">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="tx">
+        Экстренный вызов без своей сети, без денег на счёте и без SIM-карты — <a href="https://fcc.gov/sites/default/files/911_wireless_services.pdf" target="_blank" rel="noopener">FCC, Wireless 911 Services</a> · <a href="https://mchs.gov.ru/deyatelnost/press-centr/novosti/1431843" target="_blank" rel="noopener">МЧС России, о номере 112</a>.<br>
+        «Остановись и жди на месте», поведение потерявшихся детей, сигналы для спасателей — <a href="https://westvalleysar.org/wilderness-safety/hug-a-tree/" target="_blank" rel="noopener">Hug-a-Tree and Survive (программа NASAR), West Valley Search and Rescue</a> · <a href="https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf" target="_blank" rel="noopener">National Park Service, Outdoor Emergency Plan</a>.<br>
+        План похода, контрольное время возврата, десять обязательных предметов — <a href="https://www.nps.gov/subjects/healthandsafety/upload/Trip-Planning-Guide-Package-508c.pdf" target="_blank" rel="noopener">National Park Service, Trip Planning Guide</a> · <a href="https://www.nps.gov/articles/10essentials.htm" target="_blank" rel="noopener">National Park Service, Ten Essentials</a>.<br>
+        Признаки переохлаждения и порядок отогревания — <a href="https://www.cdc.gov/winter-weather/prevention/index.html" target="_blank" rel="noopener">CDC, Preventing Hypothermia</a>; подробно в статье <a href="../block_01_pervaya_pomosh/Переохлаждение.html">«Переохлаждение»</a>.<br>
+        Перцовый спрей против медведя — <a href="https://www.nps.gov/noat/planyourvisit/bear-spray.htm" target="_blank" rel="noopener">National Park Service, Bear Spray</a> · прививки от бешенства после укуса — <a href="https://swdh.id.gov/wp-content/uploads/2025/03/Rabies-PEP.pdf" target="_blank" rel="noopener">Southwest District Health (Айдахо), Rabies PEP</a>.<br>
+        Насколько точно 112 и полиция видят место звонящего по телефону — <a href="https://www.pnp.ru/social/zabludivshikhsya-v-lesu-poka-ishhut-po-starinke.html" target="_blank" rel="noopener">«Парламентская газета», 2023</a> · <a href="https://profile.ru/society/putevodnyj-gadzhet-poisk-propavshix-lyudej-cherez-geolokaciyu-ix-telefonov-stanet-proshhe-404488/amp/" target="_blank" rel="noopener">«Профиль», 2026</a>.<br>
+        Квартальные столбы и север по номерам кварталов — <a href="https://barysh-r73.gosweb.gosuslugi.ru/netcat_files/680/3882/Esli_vy_zabludilis_.pdf" target="_blank" rel="noopener">администрация Барышского района, «Если вы заблудились»</a>.<br>
+        Костёр и ветки над ним — <a href="https://smokeybear.com/campfire-safety" target="_blank" rel="noopener">Smokey Bear (Лесная служба США), Campfire Safety</a>.<br>
+        Поисково-спасательный отряд «ЛизаАлерт», федеральная горячая линия — <a href="https://lizaalert.org/" target="_blank" rel="noopener">lizaalert.org</a>.
+      </div>
+      </div>
+    </details>`
+  },
+
+  phone: {
+    type:'terminal', sev:'action', badge:'У меня есть телефон',
+    title:'Телефон: что делать по порядку',
+    callTop:'112',
+    body:`<div class="inline-callout critical">
+      <strong>Звоните <a class="brn-tel" href="tel:112">112</a> сразу — даже если на экране «нет сети»</strong>
+      <p><a class="brn-tel" href="tel:112">112</a> — не обычный номер. Он идёт <span class="kv-b">в любую доступную сеть любого оператора</span>, работает при нуле на счету, с заблокированным экраном, с чужой или сломанной сим-картой и вообще без сим-карты.<span class="why"> Единственное условие — телефон заряжен и ловит хоть чью-нибудь вышку.</span></p>
+      <p><span class="kv-b">«Нет сети» на экране значит «нет сети моего оператора».</span> <span class="hl-caution">Экстренный вызов всё равно может пройти. Пробуйте.</span></p>
+      <details class="subfold"><summary>Не откладывайте звонок «до вечера» — вот чем это кончается</summary>
+        <div class="subfold-body">
+          <p>Самая дорогая ошибка — сначала несколько часов «выйду сам, чего людей дёргать», а потом звонок в темноте с севшей батареей.</p>
+          <p>Ранний звонок ничего вам не стоит и ни к чему не обязывает: если вы выйдете сами, вы просто перезвоните и отмените поиск. Поздний звонок стоит ночи в лесу и вдесятеро большего района поиска.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="step-call"><div class="num">1</div><div class="tx"><span class="kv-b">Наберите <a class="brn-tel" href="tel:112">112</a>.</span> Не бросайте трубку, если тишина или долго не отвечают<span class="why"> — экстренные вызовы ставятся в очередь.</span> Стойте или сидите на месте, пока говорите.</div></div>
+    <div class="step-call"><div class="num">2</div><div class="tx"><span class="kv-b">Скажите диспетчеру:</span> «Я заблудился в лесу. Район такой-то, зашёл оттуда-то. Нас столько-то человек. Дети и пострадавшие есть или нет».<span class="why"> Остальное диспетчер спросит сам.</span></div></div>
+    <div class="step-call"><div class="num">3</div><div class="tx"><span class="kv-b">Продиктуйте координаты.</span> Как их взять без интернета — в блоке ниже.</div></div>
+    <details class="inline-callout info accordion">
+      <summary>Где взять координаты без интернета</summary>
+      <div class="callout-body">
+        <p><span class="po-reveal"><span class="po-reveal-t">Может ли диспетчер сам найти, где я, во время звонка?</span><span class="po-reveal-body">только примерно. Место телефона определяют по вышкам сотовой связи, и в лесу ошибка — от одного до десяти километров. Рассчитывать, что телефон сам передаст в 112 точные координаты, нельзя: продиктуйте их.</span></span></p>
+        <p><span class="kv-b">GPS в телефоне работает без сети и без интернета.</span></p>
+        <ul>
+          <li><span class="kv-b">iPhone:</span> встроенное приложение «Компас» — координаты и высота показаны внизу экрана. Ищите его через <span class="po-reveal"><span class="po-reveal-t">поиск по телефону</span><span class="po-reveal-body">(проведите пальцем вниз от середины главного экрана — откроется строка поиска)</span></span>. Поиск его не находит — значит, приложение удалено: тогда поищите на телефоне офлайн-карты.</li>
+          <li><span class="kv-b">Android:</span> любое приложение офлайн-карт (Organic Maps, OsmAnd, Maps.me) показывает ваши координаты; в Google Maps нажмите и подержите палец на карте вплотную к синей точке: появится красная метка, а её координаты — в строке поиска вверху.</li>
+          <li>Выйдите на открытое место, подержите телефон 1–3 минуты неподвижно, не прижимая к телу: первый захват спутников после долгого перерыва занимает время.</li>
+          <li><span class="kv-b">Сразу сделайте скриншот экрана с координатами.</span> Если связь оборвётся, вы сможете отправить его или продиктовать заново, не ловя спутники второй раз.</li>
+        </ul>
+        <div class="po-split"></div>
+        <p><span class="kv-b">Ничего из перечисленного нет</span> — не тратьте на это время и заряд. Диктуйте вместо координат номер квартального столба, километрового столбика на железной дороге или опоры ЛЭП.</p>
+        <p><span class="kv-b">Как диктовать.</span> Читайте ровно то, что на экране, знак за знаком. Числа с точкой, например 52.28541 и 76.94012, читайте по цифрам: «пять-два, точка, два-восемь-пять-четыре-один». Продиктуйте все знаки после точки: каждый отброшенный знак увеличивает ошибку в десять раз, и при двух знаках после точки она уже около километра. Видите значки ° ′ ″ (так показывает «Компас» на iPhone) — говорите «градусов», «минут», «секунд», а букву рядом называйте словом: N — «север», E — «восток». Точкой эти значки не заменяйте. Попросите диспетчера повторить за вами.</p>
+      </div>
+    </details>
+
+    <div class="step-call"><div class="num">4</div><div class="tx"><span class="kv-b">Опишите, что видите и слышите.</span> Вырубка, ЛЭП, река, болото, номер на квартальном столбе, звук поезда или трассы, откуда и во сколько вы вошли, где стоит машина.</div></div>
+    <div class="step-call"><div class="num">5</div><div class="tx"><span class="kv-b">Договоритесь о следующей связи.</span> Когда вам перезвонят и когда вы выключите <span class="po-reveal"><span class="po-reveal-t">авиарежим</span><span class="po-reveal-body">(режим, в котором телефон не ищет сеть и не тратит на это заряд, но звонки и СМС не проходят. <span class="po-reveal"><span class="po-reveal-t">Как включить?</span><span class="po-reveal-body">на iPhone: «Настройки» → «Авиарежим» — переключатель в самом верху. На Android: «Настройки» → «Сеть и интернет» (на Samsung — «Подключения») → «Режим полёта» или «Авиарежим». Не нашли — наберите «полёт» в поиске вверху настроек. Выключают там же</span></span>)</span></span>.<span class="why"> Без этого вы будете жечь батарею вслепую.</span></div></div>
+    <div class="step-call"><div class="num">6</div><div class="tx"><span class="kv-b">После звонка оставайтесь на месте,</span> если не договорились об обратном.<span class="why"> Вас ищут в том месте, которое вы назвали.</span></div></div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Звонок не проходит — что ещё попробовать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">СМС проходит там, где не проходит разговор.</span> Сообщению хватает секундного проблеска сети, и оно уходит с первой же попытки соединения. Напишите близким: «Заблудился, живой, координаты такие-то, позвони 112». <span class="hl-caution">Перед отправкой сверьте каждую цифру с экраном:</span> ошибка в одном знаке уводит поиск на километры. Сообщение не ушло — отправляйте снова каждый раз, когда выключаете авиарежим. <span class="po-reveal"><span class="po-reveal-t">Почему?</span><span class="po-reveal-body">в авиарежиме СМС не уходит. А неотправленное сообщение телефон часто не повторяет сам: нажмите на значок ошибки рядом с ним и выберите «Повторить».</span></span></li>
+        <li><span class="kv-b">Поднимитесь повыше и поднимите телефон.</span> Сеть ловится сверху: гребень, вершина холма, берег, вырубка. Телефон над головой на вытянутой руке — это не суеверие, а лишние метры высоты антенны.</li>
+        <li><span class="kv-b">Стойте неподвижно во время попытки.</span> На ходу телефон не успевает зацепиться за слабую вышку.</li>
+        <li><span class="kv-b">Переключитесь на 2G или 3G,</span> если в настройках сети есть выбор. Старые стандарты добивают заметно дальше, и батарея живёт дольше.</li>
+        <li><span class="kv-b">Пробуйте по расписанию,</span> в начале каждого часа, а не беспрерывно. Непрерывный поиск сети — самый быстрый способ убить батарею.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Беречь заряд: телефон — это ещё фонарь, компас, часы и карта</summary>
+      <div class="callout-body">
+        <p>Даже без единой палочки сети телефон остаётся фонарём, компасом, часами и офлайн-картой. Заряд теперь — такой же расходник, как вода.</p>
+        <ul>
+          <li>Закройте все лишние приложения, включите энергосбережение, яркость на минимум, фонарь — только по делу. <span class="po-reveal"><span class="po-reveal-t">Как это сделать?</span><span class="po-reveal-body">на iPhone энергосбережение включается в «Настройках» → «Аккумулятор» → «Режим энергосбережения», на Android — в шторке, которая открывается движением пальца от верхнего края экрана вниз, или в «Настройках» в разделе «Батарея». Яркость на iPhone — в «Настройках» → «Экран и яркость», на Android — в «Настройках» → «Экран». Из приложений первыми закройте навигатор и видео: они держат включёнными GPS и экран.</span></span></li>
+          <li><span class="kv-b">Не выключайте телефон совсем</span> — тем более долгим нажатием кнопки. Выключенный телефон не примет звонок спасателей, и включение тоже тратит заряд.</li>
+          <li><span class="kv-b">Связи нет — включите авиарежим, а сеть ловите по графику:</span> в начале каждого часа выключайте авиарежим на 10 минут, стоя на открытом месте или на возвышенности, потом включайте обратно. Авиарежим бережёт заряд: без связи телефон всё время ищет сеть, и батарея от этого садится быстрее всего. <span class="kv-b">Связь есть и вы ждёте звонка спасателей — авиарежим не включайте,</span> если диспетчер не сказал иначе.</li>
+          <li><span class="kv-b">Держите телефон в тепле, под одеждой у тела.</span> На морозе батарея садится вдвое быстрее.</li>
+          <li>Если телефон «умер» на холоде — не выбрасывайте: отогрейте за пазухой полчаса, часто он включается снова.</li>
+          <li>Ночью экран на полной яркости и мигающий фонарик видно с воздуха очень далеко — приберегите заряд именно на этот случай.</li>
+          <li>Договорились с диспетчером о времени звонка — к этому времени выключите авиарежим и положите телефон экраном вверх на открытом месте.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Кому ещё звонить, кроме 112</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">«ЛизаАлерт»</span> — добровольческий поисково-спасательный отряд, ищет и в лесу, и в городе, бесплатно и круглосуточно: <a class="brn-tel" href="tel:88007005452">8-800-700-54-52</a>. Заявку может подать и сам потерявшийся, и его родные.</li>
+          <li><span class="kv-b">Родным.</span> Просите не искать вас в одиночку и не ночью, а позвонить <a class="brn-tel" href="tel:112">112</a> и назвать: где вы вошли в лес, где стоит машина, во что вы одеты, что у вас с собой, есть ли хронические болезни и лекарства.</li>
+          <li>Заранее договоритесь с ними, во сколько вы выйдете на связь в следующий раз, и попросите держать телефон включённым.</li>
+        </ul>
+      </div>
+    </details>`
+  },
+
+  orientation: {
+    type:'choice', optionsMode:'accordion', sev:'action', badge:'Где я и куда идти',
+    title:'Ориентирование — это три разных вопроса',
+    body:`<div class="inline-callout critical">
+      <strong>Север — это не выход</strong>
+      <p>Знать, где север, и знать, куда идти, — <span class="hl-danger">не одно и то же.</span> Компас показывает стороны света.<span class="why"> Он не показывает, в какой стороне люди.</span></p>
+      <p><span class="kv-b">Компас помогает только вместе с воспоминанием,</span> например: «шоссе было к югу», «я шёл от реки на восток».<span class="why"> Или «деревня осталась за спиной».</span></p>
+      <p>Если вспомнить нечего — стороны света вашу задачу не решают, и искать надо не север, а <span class="kv-b">линейный ориентир</span>: дорогу, ЛЭП, реку, просеку, железную дорогу.</p>
+    </div>
+    <div class="inline-callout info">
+      <strong>Разложите задачу на части</strong>
+      <ul>
+        <li><span class="kv-b">Куда идти</span> — что в этой местности выведет к людям.<span class="why"> Главный вопрос.</span></li>
+        <li><span class="kv-b">Где север</span> — стороны света.<span class="why"> Нужны, только если есть что с ними сопоставить.</span></li>
+        <li><span class="kv-b">Как удержать направление</span> — чтобы не намотать круг и не вернуться на своё же место.</li>
+      </ul>
+      <p><span class="kv-b">Разворачивайте нужный пункт ниже</span><span class="why"> — всё открывается прямо здесь, страница не меняется.</span></p>
+    </div>`,
+    options:[
+      {label:'Куда идти: что выведет к людям', next:'orient_where'},
+      {label:'Где север: стороны света', next:'orient_north'},
+      {label:'Компаса нет — можно ли сделать?', next:'orient_compass'},
+      {label:'Как не ходить кругами', next:'orient_hold'}
+    ]
+  },
+
+  orient_where: {
+    type:'terminal', sev:'action', badge:'Куда идти',
+    title:'Ищите не сторону света, а линию',
+    body:`<div class="inline-callout caution">
+      <strong>Правило одно</strong>
+      <p>Ищите <span class="kv-b">длинный непрерывный объект</span> и идите вдоль него. Дорога, просека, ЛЭП, железная дорога, река, канава, трубопровод, забор.<span class="why"> Любой такой объект куда-то ведёт и кем-то обслуживается — в отличие от «направления вон туда».</span></p>
+      <p>Наткнулись на такой объект — <span class="hl-danger">не пересекайте его и не уходите обратно в лес.</span><span class="why"> Это выход.</span></p>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Слушать и смотреть — до того, как идти</summary>
+      <div class="callout-body">
+        <p>Прежде чем выбрать направление, потратьте пять минут на разведку из одной точки. Лучше всего работает <span class="kv-b">на рассвете и на закате</span>: воздух спокойный, звук идёт дальше, и вокруг тише.</p>
+        <ul>
+          <li>Поднимитесь на возвышенность и осмотритесь: просвет, вырубка, линия столбов, дым, крыши, вышка связи. <span class="kv-b">Ради обзора на деревья не залезайте.</span> <span class="po-reveal"><span class="po-reveal-t">Почему?</span><span class="po-reveal-body">упав с дерева, вы останетесь в лесу со сломанной ногой и уже никуда не дойдёте сами.</span></span></li>
+          <li>Постойте молча две минуты и послушайте: поезда, шум трассы, лай собак, петухи, стройка, техника, колокол, громкая музыка. Всё это бывает слышно за несколько километров.</li>
+          <li>Ночью посмотрите на горизонт: зарево над городом или посёлком видно очень далеко, даже за десятки километров.</li>
+          <li>Самолёты, заходящие на посадку, идут к аэропорту — а аэропорт всегда рядом с городом.</li>
+        </ul>
+        <p></p>
+        <p><span class="hl-danger">Не идите на просвет между стволами, если не видели с возвышенности, что за ним.</span> Просвет в лесу — это чаще болото или вырубка, чем поле у деревни.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Железная дорога — самый надёжный ориентир</summary>
+      <div class="callout-body"><p>Идите по обочине, не по путям и не по шпалам: поезд подходит тише, чем кажется, а на мостах и в выемках уйти в сторону некуда. Рано или поздно будет переезд, будка, платформа или станция.</p>
+      <p>К тому же вдоль пути через каждый километр стоят столбы с номером километра — назовите диспетчеру номер ближайшего и, если знаете, какая это линия или куда она идёт.</p></div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>ЛЭП — линия электропередачи</summary>
+      <div class="callout-body"><p>Под крупной линией всегда прорублена просека — по ней и идите. Линия приводит к подстанции, посёлку или дороге, а линию обслуживают, то есть по просеке ездят люди. На опоры не залезайте, оборванные провода на земле обходите по широкой дуге и никогда не трогайте — см. <a href="../block_01_pervaya_pomosh/Электротравма.html">«Электротравма»</a>.</p></div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Просека и квартальные столбы</summary>
+      <div class="callout-body">
+        <p>Хозяйственный лес нарезан на кварталы просеками, и просеки, как правило, идут ровно по сторонам света: одни север-юг, другие запад-восток. Уже это само по себе даёт вам направление.</p>
+        <p>На пересечении просек стоит <span class="kv-b">квартальный столб</span> — примерно метровый, с четырьмя затёсами наверху, на каждом номер квартала. Нумерация в лесничестве растёт с северо-запада на юго-восток, поэтому <span class="kv-b">ребро между двумя наименьшими номерами смотрит на север.</span></p>
+        <p>Ещё важнее другое: <span class="hl-danger">продиктуйте эти номера по телефону.</span> Для лесника и спасателя номер квартала — это точный адрес, точнее любого описания «я у большой ёлки».</p>
+        <p><span class="kv-b">Оговорка.</span> Если столб стоит на границе двух лесничеств, номера могут быть из разных серий, и правило двух наименьших номеров не сработает. Признак — числа на затёсах сильно различаются. В этом случае берите пару соседних по значению номеров и перепроверьте направление солнцем.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Река или ручей</summary>
+      <div class="callout-body"><p>Обычно идут вниз по течению: люди селятся у воды, ручьи впадают в реки, реки — в места, где есть мосты и деревни. Но это не гарантия: в тайге и на севере река может вести в глушь на сотни километров, а берега бывают заболоченными, обрывистыми или непроходимыми. Оценивайте, сколько сил уходит на километр; если берег непроходим — вода всё равно остаётся источником питья и ориентиром, вдоль которого не заблудитесь. См. <a href="../block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html">«Вода — поиск в дикой природе»</a>.</p></div>
+    </details>`
+  },
+
+  orient_north: {
+    type:'terminal', sev:'info', badge:'Где север',
+    title:'',
+    body:`<div class="inline-callout info">
+      <strong>Как читать этот список</strong>
+      <p><span class="why">Способы идут от точных к грубым. </span><span class="kv-b">Если доступны два — используйте оба и сравните.</span></p>
+    </div>
+
+    <details class="inline-callout calm accordion">
+      <summary>Компас — точность высокая</summary>
+      <div class="callout-body"><ul>
+        <li>Держите строго горизонтально, дождитесь полной остановки стрелки.</li>
+        <li>Красный (обычно) конец — север. Проверьте подпись на самой стрелке.</li>
+        <li><span class="kv-b">Уберите на вытянутую руку всё железное:</span> нож, топор, ружьё, каску, наушники, телефон (кроме случая, когда компасом служит сам телефон). Не пользуйтесь компасом под ЛЭП, у машины, у рельсов, у скал с рудой. <span class="po-reveal"><span class="po-reveal-t">Почему?</span><span class="po-reveal-body">стрелка компаса — маленький магнит. Железо (нож, рельсы, кузов машины, опоры ЛЭП) и магниты в наушниках тянут её к себе, и стрелка уходит от севера на десятки градусов. При этом стрелка стоит ровно, и по ней не видно, что она ошибается.</span></span></li>
+        <li>Выбрали направление — сразу возьмите ориентир впереди и идите к нему, а не смотрите в компас на ходу.</li>
+        <li><span class="kv-b">Чтобы вернуться</span> по своему следу, идите в обратную сторону от того же деления: шли на север — возвращайтесь на юг.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Компас в телефоне — точность высокая</summary>
+      <div class="callout-body">
+        <p>В большинстве смартфонов есть магнитный датчик, и приложение «Компас» <span class="kv-b">работает полностью без сети и без интернета</span> — это не то же самое, что навигация по картам.</p>
+        <ul>
+          <li>Если стрелка мечется — откалибруйте: повращайте телефон «восьмёркой» в воздухе несколько секунд, приложение обычно само об этом просит.</li>
+          <li>Снимите чехол с магнитной застёжкой или магнитным держателем — он сбивает стрелку сильнее всего.</li>
+          <li>Держите телефон горизонтально. Помехи у него те же, что у обычного компаса: держите его подальше от железа, ЛЭП, машины и других телефонов.</li>
+          <li>Дешёвые и старые аппараты могут датчика не иметь вовсе — тогда приложение либо не установится, либо покажет заведомую чушь. Проверьте это дома, а не в лесу.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Тень от палки — лучший способ без приборов</summary>
+      <div class="callout-body">
+        <p>Работает в любое время солнечного дня и не требует ни часов, ни знания времени.</p>
+        <ul>
+          <li>Воткните ровную палку в землю на открытом месте. Отметьте камешком <span class="kv-b">конец тени</span>.</li>
+          <li>Подождите 15–20 минут (в идеале — час) и отметьте конец тени ещё раз.</li>
+          <li>Линия от первой метки ко второй — это направление <span class="kv-b">примерно с запада на восток</span>.</li>
+          <li>Встаньте так, чтобы первая метка была слева, вторая справа. Вы смотрите примерно на север.</li>
+        </ul>
+        <p></p>
+        <p>Погрешность растёт зимой и на дальнем севере, но для «в какую сторону вообще идти» этого хватает с запасом.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Солнце — точность средняя</summary>
+      <div class="callout-body">
+        <p>Опора для всего — <span class="kv-b">солнечный полдень</span>: момент, когда солнце выше всего, а тени короче всего. В этот момент тень указывает на север, а солнце стоит на юге.</p>
+        <ul>
+          <li><span class="kv-b">Сколько времени прошло от полудня или осталось до него, можно измерить кулаком.</span> Вытяните руку, сожмите кулак и приставьте его к небу вдоль пути солнца: кулак закрывает около 10 градусов. Солнце проходит по своей дуге 15 градусов в час, то есть один кулак — примерно за 40 минут. Чем дальше солнце от верхней точки дуги, тем дальше оно от юга: до полудня юг правее солнца, после полудня — левее.</li>
+          <li>Восход — примерно на востоке, закат — на западе, но «примерно» здесь серьёзное: летом восход смещается к северо-востоку, зимой — к юго-востоку, и чем севернее вы находитесь, тем сильнее.</li>
+          <li>Полдень по солнцу не обязательно приходится на 12:00 по часам. В разных местах России солнце выше всего в разное время — от половины одиннадцатого до двух часов дня по местным часам.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>По часам со стрелками — точность низкая</summary>
+      <div class="callout-body">
+        <p>Способ известный, но врёт сильнее, чем принято думать, и его постоянно пересказывают неправильно.</p>
+        <ul>
+          <li>Положите часы горизонтально, поверните так, чтобы <span class="kv-b">часовая стрелка смотрела на солнце</span>.</li>
+          <li>Разделите пополам угол между часовой стрелкой и <span class="kv-b">цифрой вашего местного полудня</span>. Линия посередине этого угла укажет на юг.</li>
+          <li>Где на циферблате ваш полдень, зависит от места: в России — от половины одиннадцатого до двух часов дня. <span class="kv-b">Не знаете, во сколько у вас полдень, — этим способом не пользуйтесь:</span> стороны света получатся неверными.</li>
+        </ul>
+        <p></p>
+        <p><span class="hl-danger">Погрешность летом и в средних широтах доходит до 20–30 градусов,</span> а около полудня способ не работает вовсе. Если рядом есть палка и солнце — способ с тенью лучше во всём.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Полярная звезда — точность высокая (ночью)</summary>
+      <div class="callout-body">
+        <p>Найдите ковш Большой Медведицы. <span class="po-reveal"><span class="po-reveal-t">Как его найти?</span><span class="po-reveal-body">ищите на северной половине неба семь ярких звёзд: четыре составляют ковш, три — изогнутую ручку. В России ковш не заходит за горизонт и виден всю ясную ночь: осенним вечером — низко над горизонтом на севере, весной — высоко над головой.</span></span> Возьмите две крайние звезды стенки ковша, противоположной ручке, мысленно продлите линию через них примерно на пять таких же расстояний — упрётесь в Полярную звезду. Она не самая яркая, но стоит одна и почти не двигается за ночь.</p>
+        <p>Полярная звезда — это север. Её высота над горизонтом примерно равна вашей широте.</p>
+        <p><span class="kv-b">Если Большая Медведица скрыта</span> лесом или горой, найдите Кассиопею — пять звёзд буквой W. Полярная примерно посередине между ковшом и Кассиопеей, они всегда по разные стороны от неё.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Луна — точность низкая</summary>
+      <div class="callout-body"><p>Грубая прикидка на случай, когда звёзд не видно, а луна есть. Соедините рожки серпа и продлите линию вниз до горизонта — получится примерно юг. Ещё проще: растущий серп вечером стоит на западе, убывающий под утро — на востоке, полная луна около полуночи — на юге. Ошибка легко достигает четверти горизонта; годится, только чтобы не идти назад.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion">
+      <summary>Народные приметы — не работают</summary>
+      <div class="callout-body"><p>Мох, муравейники, кора, густота крон, годовые кольца, кресты на церквях. <span class="hl-danger">Не ориентируйтесь по ним.</span></p>
+      <p>Мох растёт там, где сыро и тенисто, а это зависит от соседних деревьев, склона и ветра, а вовсе не от севера. В настоящем лесу такие приметы дают правильный ответ примерно в половине случаев — то есть не дают никакого. Хуже того, они внушают ложную уверенность, и человек уходит дальше, чем ушёл бы без них.</p></div>
+    </details>`
+  },
+
+  orient_compass: {
+    type:'terminal', sev:'info', badge:'Компаса нет',
+    title:'Да, можно — но с одной оговоркой',
+    body:`<div class="inline-callout calm">
+      <strong>Что важно понять заранее</strong>
+      <p><span class="kv-b">Самодельный компас реально работает:</span> намагниченная иголка на воде честно встаёт вдоль магнитного поля Земли. Но она показывает <span class="kv-b">линию север-юг, а не сторону.</span><span class="why"> Какой из концов север — иголка не знает.</span></p>
+      <p>Поэтому порядок такой: сделать стрелку → <span class="kv-b">один раз</span> определить север по солнцу или звёздам → пометить этот конец иголки навсегда.<span class="why"> После этого компас работает и ночью, и в тумане, и в лесу.</span></p>
+    </div>
+
+    <div class="step-call"><div class="num">1</div><div class="tx"><span class="kv-b">Найдите стальную иголку.</span> Подойдут швейная игла, булавка, канцелярская скрепка, разогнутая на прямой отрезок, тонкий гвоздик, кусок стальной проволоки, лезвие. <span class="kv-b">Алюминий, медь, латунь, нержавейка немагнитных сортов — не годятся:</span> проверьте, липнет ли предмет к любому магниту.</div></div>
+
+    <div class="step-call"><div class="num">2</div><div class="tx"><span class="kv-b">Намагнитьте её.</span> Способы — ниже, от самого надёжного к самому сомнительному. <span class="kv-b">Запомните, к какому концу иголки вели магнит.</span><span class="why"> Этот конец и станет рабочим.</span></div></div>
+
+    <div class="step-call"><div class="num">3</div><div class="tx"><span class="kv-b">Дайте ей свободно повернуться.</span> Положите иголку на что-то плавучее<span class="why"> — листок, кусочек коры, пенопласт, срез пробки, крышечку, обрывок пакета</span> — и опустите на спокойную воду: кружка, котелок, лужа, ямка, застеленная пакетом. <span class="kv-b">Вариант без воды:</span> подвесьте иголку за середину на нитке, вытянутой из одежды, обязательно в затишье и не за скрученную нить.</div></div>
+
+    <div class="step-call"><div class="num">4</div><div class="tx"><span class="kv-b">Определите, какой конец север,</span> по солнцу, тени или Полярной звезде — и сразу пометьте его: царапина, узелок нитки, капля краски, обломанный кончик.<span class="why"> Без этой отметки компас бесполезен.</span></div></div>
+
+    <details class="inline-callout info accordion">
+      <summary>Чем намагнитить: способы по надёжности</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Настоящий магнит — работает лучше всего.</span> Магниты есть в наушниках и любом динамике, в моторчиках, в жёстких дисках, в магнитных чехлах и держателях, в застёжках сумок, в мебельных защёлках, в динамике самого телефона. Ведите магнитом по иголке в одну сторону, от ушка к острию, 40–60 раз. Обратно магнит проносите <span class="kv-b">по воздуху</span>, не касаясь иглы, — иначе размагнитите обратно.</li>
+          <li><span class="kv-b">Катушка и батарейка</span> — сильно и надолго. Намотайте на иголку изолированный провод в несколько десятков витков и коснитесь концами полюсов батарейки на пару секунд. <span class="hl-danger">Не держите дольше и не делайте этого с литиевым аккумулятором:</span> прямое замыкание греет его до возгорания. Пальчиковой батарейки достаточно.</li>
+          <li><span class="kv-b">Трение о шерсть, шёлк или волосы</span> — способ из всех книжек, но самый слабый. Иногда даёт заметный эффект, чаще почти никакого. Пробуйте, если больше нечем, и не удивляйтесь, если иголка просто не повернётся.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Чего от самодельного компаса ждать не надо</summary>
+      <div class="callout-body"><ul>
+        <li>Точность — порядка десятка-двух градусов. Хватает, чтобы держать общее направление; не хватает, чтобы выйти к конкретной точке за много километров.</li>
+        <li>Намагниченность слабеет за дни. Иголка поворачивается вяло — повторите намагничивание.</li>
+        <li>Все те же помехи, что у обычного компаса: железо, ЛЭП, машина, топор в рюкзаке.</li>
+        <li>Ветер, дрожащие руки и течение сбивают иголку на воде. Ставьте ёмкость на землю и ждите, пока иголка успокоится.</li>
+      </ul></div>
+    </details>
+
+    <div class="inline-callout info">
+      <strong>Раньше, чем мастерить</strong>
+      <p><span class="kv-b">Проверьте очевидное: компас может уже быть</span> — в телефоне (магнитный датчик, работает офлайн), в часах, в брелоке, в свистке-выживальщике, в ремешке рюкзака, в охотничьем ноже. И помните вывод из первого пункта: <span class="kv-b">без понимания, в какой стороне люди, север сам по себе никуда вас не выведет.</span></p>
+    </div>`
+  },
+
+  orient_hold: {
+    type:'terminal', sev:'caution', badge:'Как не ходить кругами',
+    title:'Круги — это не байка',
+    body:`<div class="inline-callout danger">
+      <strong>Прямо человек идти не умеет</strong>
+      <p>Без видимого дальнего ориентира человек <span class="hl-danger">физически не может идти по прямой.</span><span class="why"> Это проверено экспериментами: в лесу, в тумане, в пустыне и в снегопад люди уходят в спираль и через несколько часов выходят на собственный след. У любого человека левая и правая нога чуть различаются по длине шага и силе, и разница копится.</span></p>
+      <p>Значит, <span class="kv-b">по ощущению направление не удержать</span> — держите его по ориентирам.</p>
+    </div>
+
+    <details class="inline-callout calm accordion">
+      <summary>Створ — главный приём</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Створ — это два ориентира, дальний и ближний, стоящие для вас на одной линии.</span> Пока они не расходятся в стороны, вы идёте прямо.</li>
+          <li>Выберите в нужную сторону <span class="kv-b">заметный дальний предмет</span> (к примеру, отдельное дерево, скалу, вершину). Идите к нему, в компас или на солнце по дороге не смотрите.</li>
+          <li>Прежде чем дойти, наметьте <span class="kv-b">следующий</span> ориентир за ним, на той же линии. Так вы всё время идёте по прямой, а не по ощущению.</li>
+          <li><span class="kv-b">Оглядывайтесь.</span> Оставленный позади ориентир должен быть строго за спиной. Два ориентира позади, выстроенные в одну линию, — самая точная проверка прямизны, какая у вас есть.</li>
+          <li>Если дальше 30 метров ничего не видно, идите короткими отрезками: наметить дерево → дойти → выбрать следующее, сверяясь с компасом на каждой остановке, а не раз в час.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Если вы не один — идти проще</summary>
+      <div class="callout-body"><p>В группе прямую линию держат так: один уходит вперёд на предел видимости и встаёт, задний командует «левее / правее», пока передний не окажется точно на нужной линии, потом задний подтягивается. Медленно, зато прямо. В густом лесу и в тумане это едва ли не единственный работающий способ.</p></div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Считайте расстояние и время</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Пара шагов взрослого человека — примерно <span class="kv-b">1,5 метра</span>. Тысяча пар — примерно полтора километра.</li>
+          <li>Проще считать по времени: по дороге около 4 км/ч, по лесу 2 км/ч, по бурелому, болоту или гари — 1 км/ч и меньше.</li>
+          <li>Отмечайте начало движения и делайте остановку каждый час. Записывайте или проговаривайте вслух: «два часа на северо-восток». Это единственный способ потом объяснить спасателям, где вас искать.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Метки — и себе, и тем, кто ищет</summary>
+      <div class="callout-body"><p>Заломы веток в одну сторону, стрелки из палок на земле, зарубки, лоскуты ткани, метки на снегу. Ставьте их так, чтобы <span class="kv-b">метка была видна с предыдущей метки</span>. Это разом решает три задачи: вы поймёте, что вернулись на своё место, вы сможете отойти за водой и найти дорогу назад, а поисковики по цепочке меток найдут вас куда быстрее.</p></div>
+    </details>
+
+    <div class="inline-callout caution">
+      <strong>Когда держать направление невозможно</strong>
+      <p>Туман, метель, темнота, густой ельник без просветов. <span class="kv-b">В таких условиях кружит любой человек,</span> и лишние часы ходьбы просто уводят вас из района поиска. Это не повод геройствовать, это повод остановиться и заняться костром и укрытием.</p>
+    </div>`
+  },
+
+  move: {
+    type:'terminal', sev:'action', badge:'Решаю выходить сам',
+    title:'',
+    body:`<div class="varbox">
+      <div class="chips"><button type="button" class="chip is-on" data-var="go">Стоит ли выходить</button><button type="button" class="chip" data-var="where">Ориентирование. Где я и куда идти</button></div>
+      <div class="varpane is-on" data-var="go">
+        <div class="inline-callout critical">
+        <strong>Три условия. Нет хотя бы одного — не идите</strong>
+        <ul>
+          <li><span class="kv-b">Вы знаете, куда идти.</span> Не «примерно туда», а конкретно: к дороге, к реке, к ЛЭП, к линии, которую видно или слышно. Если нечего назвать — откройте вверху «Ориентирование. Где я и куда идти».</li>
+          <li><span class="kv-b">До темноты минимум 3–4 часа</span>, и у вас есть силы, вода и сухая одежда. <span class="po-reveal"><span class="po-reveal-t">Как понять без часов?</span><span class="po-reveal-body">вытяните руку и уложите ладони одну над другой между солнцем и горизонтом, переставляя руки, пальцы горизонтально: ладонь — примерно час. Помещаются три-четыре ладони — значит, до заката 3–4 часа. В лесу темнеет раньше, чем на открытом месте: берите с запасом.</span></span></li>
+          <li><span class="kv-b">Вас не ищут прямо сейчас в этом месте.</span><span class="why"> Если вы уже дозвонились и назвали координаты — уходить с точки почти всегда хуже, чем остаться.</span></li>
+        </ul>
+        <p><span class="hl-danger">Если хоть одно условие не выполняется</span> — правильный ответ на этой развилке другой: <span class="card-link" data-goto="stay">остаться и быть найденным</span>.</p>
+      </div>
+
+      <div class="check-call">
+        <label><input type="checkbox"><span>Позвонил 112 или отправил близким СМС с координатами</span></label>
+        <label><input type="checkbox"><span>Оставил на месте записку или знак: дата, время, куда иду</span></label>
+        <label><input type="checkbox"><span>Попил и поел, вода набрана</span></label>
+        <label><input type="checkbox"><span>Перешнуровал обувь, поправил носки, заклеил натёртые места</span></label>
+        <label><input type="checkbox"><span>Выбрал направление и вижу первый ориентир</span></label>
+        <label><input type="checkbox"><span>Взял палку-посох</span></label>
+        <label><input type="checkbox"><span>Убрал телефон в тепло, заряд экономлю</span></label>
+      </div>
+
+      <p></p>
+      <div class="inline-callout caution">
+        <strong>Записка на месте — не формальность</strong>
+        <p>Оставьте на видном месте лист, кусок бересты, надпись на земле: <span class="kv-b">кто, сколько человек, дата, время, в какую сторону ушёл.</span><span class="why"> Поиск часто начинается именно с того места, где вас рассчитывают найти. Записка превращает «неизвестно куда» в сектор поиска.</span></p>
+      </div>
+
+      <div class="inline-callout">
+        <strong>Правила движения</strong>
+        <ul>
+          <li>Держите <span class="kv-b">одно направление</span> по ориентирам впереди — как именно, разобрано в карточке <span class="card-link" data-goto="orient_hold">«Как не ходить кругами»</span>.</li>
+          <li><span class="kv-b">Идите к линейному ориентиру, а не «в сторону»:</span> к дороге, ЛЭП, реке, просеке, железной дороге.</li>
+          <li><span class="kv-b">Оставляйте метки:</span> заломы, стрелки из веток, зарубки.<span class="why"> Они помогают и вам, и тем, кто ищет.</span></li>
+          <li><span class="kv-b">Не бегите и не спешите.</span><span class="why"> Пот в холод и потраченные силы дороже сэкономленного часа.</span></li>
+          <li><span class="kv-b">Идите вниз по склону и вдоль воды,</span> а не через хребты и завалы:<span class="why"> короткий путь по карте почти всегда длинный путь ногами.</span></li>
+          <li><span class="kv-b">Каждый час ненадолго останавливайтесь и проверяйте:</span> не изменилось ли что-то, сколько прошли, сколько осталось света.</li>
+        </ul>
+      </div>
+
+      <details class="inline-callout info accordion">
+        <summary>Темп: 45–50 минут идти, 10 сидеть</summary>
+        <div class="callout-body"><ul>
+          <li>Идите ровным медленным шагом, при котором можете говорить не задыхаясь. Рывки и «добежим до того холма» съедают запас, который может понадобиться завтра.</li>
+          <li>Делайте привал <span class="kv-b">каждые 45–50 минут, на 10 минут</span>, даже если кажется, что не устали. Усталость в лесу приходит не постепенно, а обвалом.</li>
+          <li>На привале садитесь на рюкзак или бревно, не на голую землю, и приподнимайте ноги, если есть куда.</li>
+          <li>Пейте понемногу и часто, а не залпом на привале. Терпеть жажду ради экономии — плохая экономия: обезвоженный человек глупеет и ошибается.</li>
+          <li>Сняли слой одежды на подъёме — наденьте обратно, как только остановились. Мокрая от пота одежда на привале — это переохлаждение.</li>
+        </ul></div>
+      </details>
+
+      <details class="inline-callout caution accordion">
+        <summary>Ноги — то, что ломается первым</summary>
+        <div class="callout-body">
+          <p>Больше выходов срывается из-за стёртых ног, чем из-за холода или голода. Человек с кровавыми мозолями просто перестаёт идти, и дальше это уже не «выход», а ожидание.</p>
+          <ul>
+            <li><span class="kv-b">Почувствовали, что где-то трёт, — останавливайтесь сразу.</span> Не «дойду до опушки». Мозоль появляется за 15 минут, а лечится неделю.</li>
+            <li>Заклейте место пластырем, скотчем, куском ткани — до того, как кожа сойдёт.</li>
+            <li>Носки — самое важное. Мокрые снимите, отожмите, наденьте на другую ногу или высушите на теле. Складка на носке за час стирает ногу до мяса.</li>
+            <li>Мокрые ботинки не сушите у костра вплотную — они дубеют и трескаются. Набейте сухой травой или бумагой.</li>
+            <li>Шнуруйте плотно на спуске (нога не должна ползти вперёд) и слабее на подъёме.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="inline-callout danger accordion">
+        <summary>Препятствия: болото, река, склон, бурелом</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Болото.</span> Признаки: осока, сфагновый мох, чахлые низкие сосенки, поверхность пружинит под ногой. <span class="hl-danger">Обходите, даже если обход длинный.</span> Если идёте — только с длинным шестом, проверяя дно перед каждым шагом, по кочкам и корням, по одному, с интервалом. Провалились — не барахтайтесь: <span class="kv-b">лягте грудью на шест, раскиньте руки и выбирайтесь перекатом,</span> медленно, назад по своему следу.</p>
+          <p><span class="kv-b">Река.</span> Не переходите, если вода выше колена или течение быстрое: такая вода сбивает с ног взрослого человека. <span class="po-reveal"><span class="po-reveal-t">Как понять, что течение быстрое?</span><span class="po-reveal-body">бросьте палку в воду и идите по берегу обычным шагом: палка вас обгоняет — течение быстрое.</span></span> Ищите широкое мелкое место с ровным дном, не на повороте и не перед порогом. Ботинки не снимайте (дно режет), носки можно снять. <span class="kv-b">Расстегните поясной и грудной ремни рюкзака,</span> чтобы в случае чего сбросить его в воде. Идите боком, приставным шагом, лицом против течения, опираясь на палку, которую ставите выше по течению. Вдвоём и втроём — в сцепке, обняв друг друга за плечи.</p>
+          <p><span class="kv-b">Склон и осыпь.</span> Не идите поперёк сыпучего склона — двигайтесь зигзагом или в лоб, коротким шагом. Камни из-под ног летят вниз: не идите друг под другом.</p>
+          <p><span class="kv-b">Бурелом и гарь.</span> Это километр в час и высокий риск подвернуть ногу или получить сук в глаз. Почти всегда быстрее обойти по краю, даже с большим крюком.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout calm accordion">
+        <summary>Вышли к дороге, следам или строению</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Дорога.</span> Идите по ней, никуда не сворачивая. Куда именно — туда, где колея свежее, мусора больше, столбы с проводами гуще, а дорога шире. Ночью держитесь обочины лицом к встречному транспорту и сделайте себя заметным: фонарь, светлая тряпка.</li>
+          <li><span class="kv-b">Тропа.</span> Тропа всегда куда-то ведёт, но может вести и от людей — к вырубке, к охотничьей избушке. Всё равно идите: избушка — это крыша, печь, часто запас спичек и еды.</li>
+          <li><span class="kv-b">Заброшенное строение.</span> Не проходите мимо. Даже развалины дают укрытие и ориентир, который легко назвать по телефону.</li>
+          <li><span class="kv-b">Вышли к людям — не молчите.</span> Скажите, что вы потерялись и вас, возможно, ищут. Первым делом отзвонитесь в <a class="brn-tel" href="tel:112">112</a> и отмените поиск: иначе десятки людей будут прочёсывать лес, пока вы пьёте чай.</li>
+        </ul></div>
+      </details>
+
+      <details class="inline-callout danger accordion">
+        <summary>Когда идти не надо</summary>
+        <div class="callout-body"><ul>
+          <li>Темнеет, туман, метель, гроза, сильный дождь.</li>
+          <li>Вы устали, промокли, замёрзли, или у кого-то в группе травма.</li>
+          <li>Впереди болото, каменистый склон, крутой обрыв, ледовая переправа, разлив.</li>
+          <li>Вы уже знаете, что вас ищут, и находитесь на заметном месте.</li>
+          <li>Вы не понимаете, куда идти, — «хоть куда-то» — это не направление, а способ уйти дальше от спасателей.</li>
+          <li><span class="hl-danger">Вам очень хочется «ещё чуть-чуть, вон за тот бугор».</span> Это самая опасная мысль дня: именно она превращает потерявшегося в пропавшего.</li>
+        </ul></div>
+      </details>
+      </div>
+      <div class="varpane" data-var="where"><div class="orient-pane" data-pane="orientation"></div></div>
+    </div>`
+  },
+
+  stay: {
+    type:'terminal', sev:'action', badge:'Остаюсь и жду помощь',
+    title:'Задача — быть найденным',
+    body:`<div class="inline-callout critical">
+      <strong>Сначала честный вопрос: вас вообще ищут?</strong>
+      <p>Быстрее всего вас найдут, если <span class="kv-b">кто-то уже знает, что вы пропали:</span> вы дозвонились в <a class="brn-tel" href="tel:112">112</a>, или дома знают маршрут и время возвращения, или вас ждёт группа.</p>
+      <p>Если никто не знает, что вы ушли в лес, и связи нет, <span class="kv-b">искать вас начнут, только когда хватятся:</span> дома, на работе или когда заметят вашу машину у леса. Это может случиться через несколько часов, а может — через несколько дней.</p>
+      <p><span class="kv-b">Прикиньте, когда это случится и хватит ли вам до этого воды, тепла и сил.</span> Не хватит — задача другая: добраться до места, где ловит связь, или до линейного ориентира. См. <span class="card-link" data-goto="move">«Решаю выходить сам/сама — где я и куда идти?»</span>.</p>
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Выберите место, а не оставайтесь там, где стоите</strong>
+      <p><span class="kv-b">Уже назвали спасателям координаты — с этой точки не уходите:</span> укрытие устраивайте там, откуда её видно. Пришлось уйти туда, откуда точку не видно, — оставьте на ней метку со стрелкой в вашу сторону и, если есть связь, сообщите новое место.</p>
+      <ul>
+        <li><span class="kv-b">Открытое и заметное сверху:</span> поляна, вырубка, берег, верх пологого холма.<span class="why"> В густом лесу человека не видно ни с воздуха, ни с двадцати метров.</span></li>
+        <li><span class="kv-b">Рядом должны быть вода и дрова.</span><span class="why"> Таскать издалека каждый день вы не сможете.</span> Где искать воду — в статье <a href="../block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html">«Вода — поиск в дикой природе»</a>.</li>
+        <li><span class="kv-b">Не в низине и не на дне лощины</span><span class="why"> — там ночью холоднее на несколько градусов и сыро.</span></li>
+        <li><span class="kv-b">Не под сухим или одиноко стоящим деревом:</span><span class="why"> сухие сучья падают, а в одинокое дерево чаще бьёт молния.</span></li>
+        <li><span class="kv-b">Не в русле, не на песчаной косе, не в узком овраге</span><span class="why"> — если выше по течению прошёл ливень, вода может подняться за минуты, даже когда дождя нет.</span></li>
+        <li><span class="kv-b">Со стороны ветра — стена:</span> склон, валун, густой ельник, завал.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout calm accordion">
+      <summary>Сигналы, которые реально работают</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Три любых сигнала подряд — международный знак бедствия.</span> Три костра, три свистка, три вспышки, три удара по стволу. Один сигнал слышат и не понимают, три — понимают.</li>
+        <li><span class="kv-b">Дым днём, огонь ночью.</span> Для густого белого дыма кидайте в готовый костёр сырую траву, мох, зелёные ветки, для чёрного — резину или пластик. Заготовьте эту кучу заранее, рядом: сигналить надо в те 30 секунд, пока вертолёт слышно. Как развести огонь — <a href="../block_05_avtonomnaya_zhizn/Разведение_огня.html">«Разведение огня»</a>.</li>
+        <li><span class="kv-b">Зеркало или экран телефона</span> — самый дальнобойный сигнал из всех, зайчик видно за десятки километров. Целятся так: вытяните руку, поставьте цель между пальцами буквой V и подведите зайчик к пальцам, а потом на цель. Пускайте зайчик по горизонту, даже когда ничего не видите — на звук самолёта, просто веером.</li>
+        <li><span class="kv-b">Свисток</span> слышно в несколько раз дальше крика, и он не сажает голос. Три коротких, пауза, снова.</li>
+        <li><span class="kv-b">Яркое на земле.</span> Пакет, тент, яркие вещи, которые не нужны вам для согрева, разложите на открытом месте, а не держите на себе. Сверху человек в камуфляже неотличим от куста. <span class="kv-b">Куртку и спальник, которыми греетесь, для сигнала не раскладывайте:</span> тепло важнее заметности.</li>
+        <li><span class="kv-b">Ночью — фонарь и экран телефона.</span> Мигающий свет в темноте видно с воздуха очень далеко. Приберегите на это заряд.</li>
+        <li>Услышали вертолёт, машину, голоса — <span class="hl-caution">сигнальте немедленно,</span> не «сейчас соберусь». У вас есть полминуты.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Знаки для тех, кто в воздухе</summary>
+      <div class="callout-body">
+        <p>Знаки выкладывайте на открытом месте из веток, камней, одежды или вытаптывайте в снегу и траве. <span class="kv-b">Размер — не меньше 3 метров,</span> иначе с высоты не читается. Чем сильнее знак выделяется на фоне, тем лучше.</p>
+        <ul>
+          <li><span class="kv-b">V</span> — нужна помощь.</li>
+          <li><span class="kv-b">X</span> — нужна срочная медицинская помощь, идти не могу.</li>
+          <li><span class="kv-b">Стрелка</span> — ушёл в этом направлении. Как идти по прямой — <span class="card-link" data-goto="orient_hold">«Как не ходить кругами»</span>.</li>
+        </ul>
+        <p></p>
+        <p><span class="kv-b">Руками вертолёту:</span> машите <span class="kv-b">двумя руками</span> над головой. Одна поднятая рука на языке авиации читается как «у меня всё в порядке, помощь не нужна» — и вертолёт улетит.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Как вас будут искать — и что от вас нужно</summary>
+      <div class="callout-body"><ul>
+        <li>Поиск начинается от точки, где вас видели последний раз, или от машины. Поэтому чем меньше вы ушли, тем быстрее вас найдут.</li>
+        <li>По дорогам и просекам ездят машины с сиреной и громкой связью, кричат в мегафон, жгут <span class="po-reveal"><span class="po-reveal-t">фальшфейеры</span><span class="po-reveal-body">(сигнальные факелы: горят ярким пламенем, их видно издалека)</span></span>. Обычно ночью — в тишине слышно дальше.</li>
+        <li><span class="kv-b">Отзывайтесь на любой звук, даже если кажется, что померещилось.</span> Кричать «ау» лучше не надо: в лесу его легко не расслышать среди других звуков. Кричите «Я здесь!» или свистите.</li>
+        <li><span class="kv-b">Услышали ответ — оставайтесь на месте</span> и продолжайте сигналить. Идти навстречу — верный способ разминуться.</li>
+        <li>Если вы дали координаты, никуда с этой точки не уходите. Отошли за водой — только по меткам и недалеко.</li>
+        <li>Собаку-поисковика не бойтесь и не отгоняйте, даже если она подбежит молча.</li>
+      </ul></div>
+    </details>
+
+    <div class="inline-callout">
+      <strong>Порядок нужд, если это надолго</strong>
+      <ul>
+        <li><span class="kv-b">Тепло и сухость — важнее еды и даже воды.</span><span class="why"> Переохлаждение убивает за часы, жажда за дни, голод за недели.</span></li>
+        <li><span class="kv-b">Изолируйтесь от земли:</span> лапник, листва, рюкзак, кора.<span class="why"> Через землю тепло уходит быстрее, чем через воздух.</span></li>
+        <li><span class="kv-b">Укрытие от ветра и дождя</span> — навес, яма под деревом, густой лапник, наклонённый ствол, накрытый ветками.</li>
+        <li>Огонь: см. <a href="../block_05_avtonomnaya_zhizn/Разведение_огня.html">«Разведение огня»</a>.</li>
+        <li>Вода: см. <a href="../block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html">«Вода — поиск в дикой природе»</a>.</li>
+        <li><span class="kv-b">Не уходите далеко от заметного места.</span> Если отходите — метки и возврат по ним.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Как продержаться днями и не сломаться</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Заведите распорядок.</span> Утром дрова, днём сигналы и вода, вечером костёр и укрытие. Человек с задачами на день держится в разы дольше, чем человек, который просто ждёт.</li>
+        <li>Отмечайте дни зарубками или узелками. Потеря счёта времени бьёт по голове сильнее, чем голод.</li>
+        <li>Разговаривайте вслух, считайте, пойте, планируйте. Это не блажь — это то, что удерживает вас от импульсивных решений.</li>
+        <li><span class="kv-b">Голод — не повод есть незнакомое.</span> Без еды человек живёт неделями; отравление незнакомыми ягодами или грибами убьёт вас за сутки. Ешьте только то, что узнаёте на сто процентов.</li>
+        <li>Туалет — не ближе 60 метров от лагеря и от воды, и ниже по течению. Расстройство желудка в лесу без воды опаснее, чем кажется.</li>
+        <li>Не пейте алкоголь и не «согревайтесь» им: он расширяет сосуды кожи, и тепло уходит быстрее.</li>
+      </ul></div>
+    </details>`
+  },
+
+  night: {
+    type:'terminal', sev:'danger', badge:'Скоро ночь или уже темно',
+    title:'Ночью не ходят',
+    body:`<div class="inline-callout critical">
+      <strong>Оставайтесь на месте до рассвета</strong>
+      <p>Ночью в лесу или в горах цена ошибки другая: <span class="hl-danger">яма, обрыв, сук в глаз, вывих, переход через ручей.</span><span class="why"> Травма в одиночку и без связи — это уже не «заблудился», а угроза жизни.</span></p>
+      <p>И ещё: ночью вы почти наверняка ходите кругами и просто уходите из района, где вас ищут.</p>
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Начинайте готовиться за два часа до темноты</strong>
+      <div class="timeline" style="margin-top:8px;">
+        <span class="tl-chip"><b>−2 ч</b> · выбрать место</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>−1,5 ч</b> · укрытие и настил</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>−1 ч</b> · дрова</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>−30 мин</b> · костёр и вода</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>темно</b> · сушиться и греться</span>
+      </div>
+      <p style="margin-top:10px;"><span class="why">Главная ночная ошибка — идти до последнего света, а потом в темноте пытаться устроиться. </span><span class="kv-b">Всё, что вы не сделали засветло, ночью не делается вообще.</span></p>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Как понять, сколько осталось светлого времени?</summary>
+      <div class="callout-body"><p>Вытяните руку к горизонту и уложите ладонь между солнцем и линией горизонта, пальцы горизонтально. <span class="kv-b">Каждый палец — примерно 15 минут, вся ладонь (четыре пальца) — примерно час.</span> Помещается две ладони или меньше — начинайте ставить лагерь немедленно. Помните, что в лесу темнеет заметно раньше, чем на открытом месте, а в горах — раньше, чем в долине.</p></div>
+    </details>
+
+    <div class="inline-callout">
+      <strong>Пока не стемнело — успейте</strong>
+      <ul>
+        <li><span class="kv-b">Найти или сделать укрытие</span> от ветра и дождя.</li>
+        <li>Набрать <span class="kv-b">дров на всю ночь — кучу высотой по пояс взрослому.</span> <span class="po-reveal"><span class="po-reveal-t">Так много?</span><span class="po-reveal-body">обычная охапка сгорает примерно за час, а ночь длится 8–12 часов.</span></span> Ночью за дровами ходить <span class="po-reveal"><span class="po-reveal-t">нельзя</span><span class="po-reveal-body">— в темноте не видно ям, сучьев и обрыва, а отойдя на двадцать шагов от костра, вы теряете его из виду и теряетесь второй раз — уже от собственного лагеря. Единственное исключение разобрано ниже, в пункте «Если ночью всё же приходится идти»</span></span>.</li>
+        <li><span class="kv-b">Развести костёр и подготовить настил</span> из веток и лапника<span class="why"> — чтобы не лежать на земле.</span></li>
+        <li><span class="kv-b">Набрать и обеззаразить воду.</span> Как — в статье <a href="../block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html">«Вода — поиск в дикой природе»</a>.</li>
+        <li><span class="kv-b">Надеть всё сухое, что есть,</span> и убрать мокрое от тела.</li>
+        <li><span class="kv-b">Сухую растопку</span><span class="why"> — бересту, смолистые щепки —</span> <span class="kv-b">положить в карман,</span> чтобы не отсырела.</li>
+        <li><span class="kv-b">Собрать всё нужное в одно место у костра</span><span class="why"> — чтобы ночью не искать вещи в темноте.</span></li>
+        <li><span class="kv-b">Подвесить еду на дерево</span> — на высоту не меньше 3 метров, метрах в тридцати от места сна. <span class="po-reveal"><span class="po-reveal-t">Зачем?</span><span class="po-reveal-body">медведь чует еду издалека и может прийти на запах в лагерь ночью, а мыши прогрызут рюкзак.</span></span></li>
+      </ul>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Сколько дров нужно на самом деле</summary>
+      <div class="callout-body">
+        <p>Обычная охапка, которую человек приносит один раз, сгорает <span class="kv-b">примерно за час.</span> Ночь — это 8–12 часов.</p>
+        <ul>
+          <li>Ориентир: куча <span class="kv-b">высотой по пояс взрослому</span> и в два обхвата. Кажется абсурдным — ровно до трёх часов ночи.</li>
+          <li>Заготавливайте три размера: тонкое на растопку, среднее на подкормку, толстые сучья и брёвна на долгое горение.</li>
+          <li>Сухостой (сухое дерево на корню) горит лучше, чем валежник с земли: тот всегда сырой снизу.</li>
+          <li>Толстое бревно можно не рубить, а положить в костёр одним концом и двигать по мере прогорания.</li>
+          <li><span class="hl-danger">Ночью за дровами не ходят.</span> Это правило нарушают чаще всего, и именно так теряются повторно — уже от собственного костра.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Пошёл дождь — как не потерять костёр</summary>
+      <div class="callout-body">
+        <p>Костёр под дождём горит, и довольно уверенно, — но только если он уже разгорелся и защищён сверху. Разжечь его с нуля под ливнем почти невозможно, поэтому готовьте всё заранее.</p>
+        <ul>
+          <li><span class="kv-b">Разводите костёр под естественной защитой:</span> под скальным навесом или под нависающим большим камнем.</li>
+          <li><span class="kv-b">Ничего такого нет — можно под большим деревом с густой высокой кроной, но осторожно:</span> костёр маленький, в нескольких шагах от ствола, а ветки над ним выше пламени минимум втрое. Над огнём загораются сухие ветки и <span class="po-reveal"><span class="po-reveal-t">хвоя</span><span class="po-reveal-body">иголки ели, сосны и других хвойных деревьев; сухая хвоя рыжая и вспыхивает от искры</span></span>, а горящее дерево вы уже не потушите. <span class="kv-b">Костёр не разводите под <span class="po-reveal"><span class="po-reveal-t">елью</span><span class="po-reveal-body">у ели иголки короткие и колючие, растут по одной; крона конусом, ветки ярусами, нижние обычно до самой земли, шишки висят вниз</span></span> или <span class="po-reveal"><span class="po-reveal-t">сосной</span><span class="po-reveal-body">у сосны иголки длинные, растут парами; кора в верхней части ствола рыжая; у старой сосны ветки обычно только наверху</span></span>, если их ветки спускаются до земли.</span> <span class="kv-b">Место под костёр расчистите до голой земли — разгребите хвою, листву и мох на два шага во все стороны:</span> под густой кроной они сухие, загораются от углей и тлеют незаметно.</li>
+          <li><span class="kv-b">Запас дров — под укрытие, а не рядом с костром.</span> Прикройте кучу лапником, корой, пакетом или рюкзаком. Мокрые дрова сушите у огня вторым рядом, пока горит первый.</li>
+          <li><span class="kv-b">Толстые поленья под дождём держатся лучше тонких:</span> тонкое гаснет за минуты, толстое горит изнутри и пережидает ливень. Перед дождём подкиньте самые крупные куски, какие есть.</li>
+          <li>Поднимите костёр над мокрой землёй: настил из толстых сырых поленьев, плоские камни, площадка из песка. Иначе он утонет в собственной луже.</li>
+          <li><span class="kv-b">Сухая растопка всегда в кармане,</span> а не у костра: береста, смолистые щепки, вата, сухое горючее. Карман под курткой — единственное по-настоящему сухое место в лесу.</li>
+        </ul>
+        <p></p>
+        <p><span class="kv-b">Костёр всё-таки залило.</span> Не раздувайте угли под дождём — сначала укройте место от дождя, потом восстанавливайте огонь. Сухое дерево ищите не на земле: сухие нижние ветки у ёлок под кроной, береста с живой берёзы, сердцевина расколотого сухостоя. Мокрое снаружи полено внутри сухое — расколите его и стружку с середины берите на растопку.</p>
+        <p><span class="hl-danger">Если восстановить огонь не выходит — не тратьте на него ночь.</span> Переключайтесь на тепло без костра: укрытие, настил, сухая одежда. Это ниже, в пункте «Если костра нет совсем».</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion">
+      <summary>Если костра нет совсем</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Главное — не лежать на голой земле.</span> Земля вытягивает тепло в разы быстрее воздуха. Настил из лапника, листвы, травы, коры, рюкзака — толщиной хотя бы в ладонь, лучше больше.</li>
+        <li>Зарывайтесь в листву: сделайте гнездо из сухой листвы или хвои, залезьте в него целиком и накройтесь той же листвой сверху. Выглядит нелепо, работает отлично.</li>
+        <li>Свернитесь калачиком, руки к груди, колени к животу. Закройте голову и шею — через них уходит очень много тепла.</li>
+        <li>Вдвоём — спина к спине или прижавшись, под одним укрытием. Втроём — самого слабого в середину.</li>
+        <li>Всё, что не надето, наденьте. Пустой рюкзак — на ноги. Пакет — под одежду как ветрозащита, но не на голое тело.</li>
+        <li>Начали замерзать — двигайтесь: приседания, махи руками, но <span class="kv-b">не до пота.</span> Мокрая одежда хуже, чем холод. <span class="kv-b">Движения стали неуклюжими или речь заплетается — не приседайте и не машите руками:</span> сядьте на настил, укутайтесь и поешьте, если есть что. <span class="po-reveal"><span class="po-reveal-t">Почему не двигаться?</span><span class="po-reveal-body">это уже начало переохлаждения. От нагрузки холодная кровь из рук и ног уходит к сердцу, и внутри тела становится ещё холоднее. Если вы укрыты, дрожь греет лучше, чем движение.</span></span> Если через полчаса стало лучше — двигайтесь понемногу.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout danger accordion">
+      <summary>Переохлаждение — как заметить у себя</summary>
+      <div class="callout-body">
+        <p>Опасность в том, что <span class="hl-danger">человек перестаёт понимать, что замерзает.</span> Следите за этими признаками у себя и у спутников:</p>
+        <ul>
+          <li><span class="kv-b">Сильная дрожь — уже сигнал:</span> тело теряет тепло быстрее, чем вырабатывает. Сразу укройтесь от ветра, наденьте сухое, разведите огонь и грейтесь у него.</li>
+          <li><span class="kv-b">Дрожь прекратилась, а теплее не стало — стало хуже, а не лучше:</span> тело больше не может согреться само. <span class="kv-b">Грейте его снаружи:</span> укройтесь от ветра, снимите мокрое, приложите к груди, шее и паху бутылку с тёплой водой, обёрнутую тканью, или прижмитесь к спутнику. Есть связь — звоните <a class="brn-tel" href="tel:112">112</a>, даже если уже звонили.</li>
+          <li>Речь заплетается, движения неуклюжие, не получается застегнуть пуговицу.</li>
+          <li>Сонливость, безразличие, «полежу пять минут».</li>
+          <li>Человек начинает раздеваться, говоря, что ему жарко.</li>
+        </ul>
+        <p></p>
+        <p>Что делать — подробно в статье <a href="../block_01_pervaya_pomosh/Переохлаждение.html">«Переохлаждение»</a>. Коротко: снимите мокрое, изолируйте от земли, укутайте, дайте тёплое сладкое питьё, если человек в ясном сознании и глотает без труда. Грейте ему грудь, шею и пах — бутылкой с тёплой водой, обёрнутой тканью, или сядьте вплотную к нему под одно одеяло. Есть связь — позвоните <a class="brn-tel" href="tel:112">112</a> и скажите, что начинается переохлаждение.</p>
+      </div>
+    </details>
+
+    <div class="inline-callout">
+      <strong>Как пережить ночь</strong>
+      <ul>
+        <li><span class="kv-b">Спите урывками, поддерживая огонь.</span> Ставьте себе «будильник»<span class="why"> — например, дровами определённого размера.</span></li>
+        <li><span class="kv-b">Двигайтесь, если начинаете замерзать:</span> приседайте, машите руками. Но не потейте. <span class="kv-b">Движения стали неуклюжими или речь заплетается — не приседайте и не машите руками:</span> сядьте у огня на настил, укутайтесь, поешьте и выпейте тёплого сладкого, если есть. <span class="po-reveal"><span class="po-reveal-t">Почему не двигаться?</span><span class="po-reveal-body">это уже начало переохлаждения. От нагрузки холодная кровь из рук и ног уходит к сердцу, и внутри тела становится ещё холоднее. Если вы укрыты, дрожь греет лучше, чем движение.</span></span> Если через полчаса стало лучше — двигайтесь понемногу.</li>
+        <li><span class="kv-b">Не пейте алкоголь</span><span class="why"> — он ускоряет потерю тепла и притупляет здравый смысл.</span></li>
+        <li><span class="kv-b">Страшно и одиноко — это нормально и проходит с рассветом.</span> Разговаривайте вслух, считайте, планируйте утро.</li>
+        <li><span class="kv-b">Ночь — лучшее время слушать:</span><span class="why"> в тишине звук трассы, поезда и собак идёт дальше всего.</span> Заодно посмотрите на горизонт<span class="why"> — зарево над городом видно за десятки километров.</span></li>
+      </ul>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Звуки и звери — трезво</summary>
+      <div class="callout-body"><ul>
+        <li>Ночной лес шумный, и почти все звуки в нём — мыши, птицы, ветки и олени. Страшные звуки ночью — нормально, но это не обязательно означает опасность.</li>
+        <li>Крупные хищники почти никогда не охотятся на человека, но запах еды может привести медведя в лагерь. В пути опасен не зверь, а внезапная встреча: шумите, когда двигаетесь.</li>
+        <li><span class="po-reveal"><span class="po-reveal-t">Встретили медведя у костра — что делать?</span><span class="po-reveal-body">не бегите и не кричите визгливо. Говорите громко и ровно, поднимите руки с курткой, чтобы казаться больше, и отступайте боком, не поворачиваясь спиной и не выпуская медведя из виду. Рюкзак не сбрасывайте — он прикрывает спину. Если медведь пришёл в лагерь ночью и не уходит на шум — говорите ещё громче и стучите; подходит ближе — брызгайте спреем от медведей, если спрей с собой. Бросился на вас или лезет в палатку — деритесь: бейте в морду и нос всем, что есть в руках.</span></span> Разобрано целиком в карточке <span class="card-link" data-goto="pred_bear">«Медведь»</span>.</li>
+        <li><span class="po-reveal"><span class="po-reveal-t">Встретили волков — что делать?</span><span class="po-reveal-body">нападения на человека редки, и почти всегда стая уходит сама. Не бегите и не поворачивайтесь спиной: встаньте в полный рост, кричите низким голосом, машите руками, бросайте палки и камни, отступайте к дереву или скале и встаньте к ним спиной. Огонь, фальшфейер и свет фонаря работают. Группой держитесь вплотную, детей — в середину.</span></span> Разобрано целиком в карточке <span class="card-link" data-goto="pred_wolf">«Волки»</span>.</li>
+        <li>Собаки, лай которых слышно ночью, — это деревня. Это не угроза, а ориентир, запомните направление.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Если ночью всё же приходится идти</summary>
+      <div class="callout-body">
+        <p>Единственные оправданные причины — вы видите огни жилья или вышли на дорогу, либо кому-то нужна срочная помощь, а вы знаете дорогу.</p>
+        <ul>
+          <li>Идите <span class="kv-b">вдвое медленнее</span>, чем хочется, и только по дороге, просеке или берегу — не через лес.</li>
+          <li>Прощупывайте землю палкой перед собой: ямы, корни, обрывы, вода.</li>
+          <li>Один фонарь на группу светит вперёд, остальные экономят заряд.</li>
+          <li>Не смотрите в огонь и в фонарь — глазам нужно 20–30 минут, чтобы привыкнуть к темноте, а одна вспышка сводит это на нет.</li>
+          <li>Потеряли из виду цель, к которой шли, — <span class="hl-danger">немедленно остановитесь</span> и ждите рассвета там, где стоите.</li>
+        </ul>
+      </div>
+    </details>`
+  },
+
+  group: {
+    type:'terminal', sev:'caution', badge:'Я не один/одна',
+    title:'Группа теряется иначе',
+    body:`<div class="inline-callout critical">
+      <strong>Первое правило — не разделяться</strong>
+      <p><span class="hl-danger">Не отправляйте одного человека «сбегать посмотреть».</span><span class="why"> Так из одной проблемы получаются две, причём вторая — хуже.</span> Если разделяться всё же приходится, то <span class="kv-b">минимум по двое,</span> с оговорённым временем возврата и меткой на месте разделения. Исключение — кто-то ранен, а вас всего двое или трое: тогда за помощью идёт один, если точно знает, куда идти, и оставляет метки.</p>
+    </div>
+
+    <div class="step-call"><div class="num">1</div><div class="tx"><span class="kv-b">Остановите всех и пересчитайте по головам.</span> Вслух, тыкая пальцем, а не «вроде все». Повторяйте пересчёт каждый час<span class="why"> — он занимает 20 секунд</span>.</div></div>
+    <div class="step-call"><div class="num">2</div><div class="tx"><span class="kv-b">Выберите одного старшего.</span> Не самого громкого — самого спокойного. Дальше решения принимает он, обсуждение только до решения.<span class="why"> Группа без старшего распадается на спорящих одиночек за полчаса.</span></div></div>
+    <div class="step-call"><div class="num">3</div><div class="tx"><span class="kv-b">Соберите всё в одну кучу и посмотрите.</span> Вода, еда, спички, ножи, тёплое, аптечка, заряд телефонов.<span class="why"> Люди почти всегда обнаруживают, что вместе у них ресурсов заметно больше, чем каждый думал.</span></div></div>
+    <div class="step-call"><div class="num">4</div><div class="tx"><span class="kv-b">Назначьте точку сбора и сигнал.</span> Заметное место, куда возвращается любой, кто отстал или потерялся. Сигнал — свисток или три удара по стволу.</div></div>
+    <div class="step-call"><div class="num">5</div><div class="tx"><span class="kv-b">Один телефон — рабочий, остальные переведите в авиарежим.</span> Звоните <a class="brn-tel" href="tel:112">112</a> с самого заряженного, остальные держите в резерве в тепле.</div></div>
+
+    <details class="inline-callout danger accordion">
+      <summary>Из группы кто-то пропал</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="hl-danger">Не разбегайтесь искать.</span> Это главная ошибка, после которой пропавших становится трое.</li>
+          <li>Все остаются на месте, где человека видели в последний раз. Запомните это место точно — с него начнётся поиск.</li>
+          <li>Шумите: кричите имя, свистите, стучите. Потом <span class="kv-b">замолчите на 30 секунд</span> и слушайте. Повторяйте циклами.</li>
+          <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> сразу,</span> не через два часа «вдруг сам выйдет». Особенно если пропал ребёнок, пожилой человек или больной — тут счёт идёт на часы, а не на сутки.</li>
+          <li>Если решили осмотреться — только парами, недалеко, с оговорённым временем возврата, и один человек всегда остаётся в точке.</li>
+          <li>Запишите, пока помните: во что одет, что с собой, когда видели, куда смотрел. Спасатели спросят именно это.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout special">
+      <strong>Дети</strong>
+      <ul>
+        <li><span class="kv-b">Держите за руку или в пределах видимости всегда.</span><span class="why"> Ребёнок уходит с места за минуту и потом прячется от чужих голосов, потому что боится наказания.</span></li>
+        <li>Заранее договоритесь: <span class="kv-b">потерялся — остановись и жди на месте, кричи, свисти.</span> Дайте ребёнку свисток, это работает лучше любых слов.</li>
+        <li><span class="kv-b">Яркая одежда, а не камуфляж.</span> Карточка с именем и телефоном в кармане.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout special accordion">
+      <summary>Потерялся ребёнок — он ведёт себя не как взрослый</summary>
+      <div class="callout-body">
+        <p>Дети в лесу ведут себя не как взрослые, и знание этого экономит часы:</p>
+        <ul>
+          <li>Ребёнок идёт по пути наименьшего сопротивления: <span class="kv-b">вниз по склону, по тропинке, по просвету</span> — и уходит намного дальше, чем кажется возможным.</li>
+          <li><span class="hl-caution">Он прячется от чужих голосов</span> и часто молчит, когда его зовут незнакомые: боится ругани или чужих людей. Поэтому кричать надо не только имя, но и «это мама, я не сержусь, выходи».</li>
+          <li>Устав, ребёнок забивается в укрытие — под ель, в яму, в трубу, под корягу — и засыпает. Мимо спящего ребёнка проходят в трёх метрах.</li>
+          <li>Дети мёрзнут в разы быстрее взрослых: тела меньше, а поверхность относительно больше. Ночь для ребёнка опаснее, чем для вас.</li>
+          <li>Ищите вниз и вдоль воды в первую очередь. И звоните <a class="brn-tel" href="tel:112">112</a> немедленно.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout">
+      <strong>Темп по слабейшему</strong>
+      <ul>
+        <li><span class="kv-b">Скорость группы — это скорость самого слабого,</span> а не среднего.<span class="why"> Идти «как получается» — значит рано или поздно потерять отстающего.</span></li>
+        <li><span class="kv-b">Замыкающий следит, чтобы никто не отстал;</span> впереди один ведущий, а не соревнование.</li>
+        <li><span class="kv-b">Каждый час — остановка и пересчёт людей вслух.</span> По головам, а не «вроде все».</li>
+        <li><span class="kv-b">Пожилой человек или больной — это причина остаться и ждать,</span> а не идти напролом.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout special accordion">
+      <summary>Пожилой человек или хронически больной</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Сразу спросите про лекарства:</span> есть ли с собой, на сколько дней хватит, что будет без них. Сердечные, от давления, инсулин, противосудорожные — это то, что меняет весь план.</li>
+        <li>Скажите об этом диспетчеру <a class="brn-tel" href="tel:112">112</a> первым делом. Отсутствие лекарств повышает приоритет поиска.</li>
+        <li>Пожилой человек мёрзнет быстрее, обезвоживается незаметнее и хуже чувствует жажду — предлагайте воду сами каждый час.</li>
+        <li>Не давайте ему нести рюкзак «чтобы не обидеть». Разгрузите сразу.</li>
+        <li>Пожилой человек говорит невпопад или невнятно либо не может сказать, какой сегодня день, — возможно, это не испуг, а болезнь. С таким человеком выходить самим не надо, надо ждать и сигналить.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Паника, ссоры и «а я говорил»</summary>
+      <div class="callout-body"><ul>
+        <li>Паника заразна, и в группе она распространяется за минуты. Лучшее лекарство — <span class="kv-b">дать каждому конкретное дело:</span> собрать дрова, набрать воду, разложить яркое на поляне, следить за временем.</li>
+        <li>Разбор, кто виноват, отложите до дома. В лесу он не даёт ничего, кроме раскола группы.</li>
+        <li>Говорите вслух, что происходит и что будет дальше. Неизвестность пугает сильнее плохих новостей.</li>
+        <li>Ребёнку говорите правду в спокойной форме: «мы сбились с дороги, за нами придут, а мы пока сидим у костра». Дети переносят это лучше взрослых, если рядом взрослый, который не мечется.</li>
+        <li>Решение уходить или оставаться примите один раз и не пересматривайте каждые полчаса.</li>
+      </ul></div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Если с вами собака</summary>
+      <div class="callout-body"><ul>
+        <li>Держите на поводке. Убежавшая по следу зверя собака в незнакомом лесу часто не возвращается, и вы теряете и её, и время на поиски.</li>
+        <li>Ночью собака — реальный источник тепла: пустите её под тент, к телу.</li>
+        <li>Воду делите на собаку так же, как на людей; она перегревается быстрее человека и не потеет.</li>
+        <li><span class="kv-b">Не рассчитывайте, что собака выведет вас домой.</span> Иногда выводит, но полагаться на это как на план нельзя.</li>
+        <li>Лай собаки слышно намного дальше человеческого голоса — это ваш дополнительный сигнал.</li>
+      </ul></div>
+    </details>`
+  },
+
+  predator: {
+    type:'choice', optionsMode:'accordion', sev:'danger', badge:'Встретили опасного хищника',
+    title:'Почти всегда зверь уходит сам',
+    body:`<div class="inline-callout critical">
+      <strong>Не бегите — бег включает погоню</strong>
+      <p><span class="why">Крупный зверь почти всегда уходит первым, если дать ему такую возможность. </span><span class="hl-danger">Бег, визг и резкое движение превращают встречу в нападение.</span></p>
+      <p><span class="kv-b">Отступайте медленно и боком,</span> не поворачиваясь спиной и не выпуская зверя из виду. <span class="kv-b">Перед вами кабан — молчите. Любой другой зверь — говорите ровно и громко.</span><span class="why"> Зверь не опознаёт в вас человека — он прикидывает, дорого ли вы ему обойдётесь. Ровный низкий голос и полный рост читаются как крупная и опасная помеха, а молчание и бег — как убегающая добыча. Кабан — другое дело: на человека он не охотится, а защищается, и шум его только злит.</span></p>
+      <details class="subfold"><summary>Одно исключение — лось, от него как раз убегают</summary>
+        <div class="subfold-body">
+          <p>Лось не охотится, он отгоняет. Он не станет преследовать вас дольше нескольких десятков метров, поэтому здесь работает ровно обратное: отбежать и поставить между собой и им толстое дерево.</p>
+          <p>Со всеми остальными это не работает: медведь и волк бегают быстрее человека, и попытка убежать от них только превращает вас в добычу. От кабана по прямой тоже не убежать — от него уходят вбок и наверх.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="inline-callout info">
+      <strong>Первые секунды — одинаковые для любого зверя</strong>
+      <ul>
+        <li><span class="kv-b">Собаку — немедленно на поводок и к ноге.</span><span class="why"> Спущенная собака приводит зверя прямо к вам.</span></li>
+        <li><span class="kv-b">Детей — за спину или на руки,</span> и не позволяйте им кричать и бежать.</li>
+        <li><span class="kv-b">Группой стойте вплотную друг к другу.</span><span class="why"> Плотная группа выглядит крупной, рассыпавшаяся — как несколько отдельных мелких целей.</span></li>
+        <li><span class="kv-b">Рюкзак не сбрасывайте:</span><span class="why"> он прикрывает спину и делает вас выше.</span></li>
+      </ul>
+    </div>
+
+    <p class="lead-warn">Кто перед вами?</p>`,
+    options:[
+      {label:'Медведь', next:'pred_bear'},
+      {label:'Волки', next:'pred_wolf'},
+      {label:'Кабан', next:'pred_boar'},
+      {label:'Лось', next:'pred_moose'},
+      {label:'Стая бродячих собак', next:'pred_dogs'}
+    ]
+  },
+
+  pred_bear: {
+    type:'terminal', sev:'danger', badge:'Медведь',
+    title:'Стоять, говорить, отходить боком',
+    body:`<div class="inline-callout danger">
+      <strong>Что делать прямо сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Остановитесь и не бегите.</span><span class="why"> На коротком отрезке медведь быстрее лошади.</span></li>
+        <li><span class="kv-b">Говорите громко и ровно,</span> поднимите руки или куртку над головой<span class="why"> — так вы крупнее и понятнее.</span></li>
+        <li><span class="kv-b">Отступайте боком,</span> медленно, не поворачиваясь спиной и не глядя в глаза в упор.</li>
+        <li><span class="kv-b">На дерево не лезьте</span> и рюкзак не сбрасывайте:<span class="why"> бурый медведь лазает лучше вас, а рюкзак прикрывает спину.</span></li>
+        <li><span class="kv-b">Между медведицей и медвежатами не вставайте.</span> Увидели медвежонка — уходите той же дорогой, которой пришли, и немедленно.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout caution accordion" open>
+      <summary>Если медведь всё-таки пошёл на вас</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Сначала почти всегда бывает ложный бросок:</span> медведь разгоняется и тормозит в нескольких метрах. Стойте. Побежавшего догоняют.</p>
+        <p><span class="kv-b"><span class="po-reveal"><span class="po-reveal-t">Перцовый спрей от медведей</span><span class="po-reveal-body">— это не баллончик для самообороны от людей: на баллоне должно быть написано «от медведей» или bear spray. Выбирайте баллон от 225 г, который бьёт на 7,5 метра и дальше и распыляет не меньше 6 секунд, — этого хватит на две-три очереди. Носите его в чехле на поясе или на груди, а не в рюкзаке: достать его нужно за секунды. Срок годности на баллоне проверяйте перед каждым выходом.</span></span></span> — самое надёжное средство, которое работает в руках обычного человека. Чеку снимают заранее, а распыляют, когда до медведя остаётся метров двенадцать: струю ведут чуть вниз, перед мордой, очередями по 2–3 секунды, чтобы он вбежал в облако.</p>
+        <p><span class="kv-b">Дальше всё решает один вопрос: он защищается или охотится.</span></p>
+        <ul>
+          <li><span class="kv-b">Защищается</span> — вы застали его врасплох, наткнулись на медведицу с медвежатами или на добычу. Если он всё-таки напал — падайте лицом вниз, руки на затылок, локти к лицу, ноги расставьте пошире, рюкзак на спине. Лежите неподвижно, пока он не уйдёт. <span class="kv-b">Медведь не уходит и продолжает рвать — деритесь:</span> бейте в морду и в нос всем, до чего дотянетесь.</li>
+          <li><span class="kv-b">Охотится</span> — молча преследует вас, пришёл в лагерь ночью, лезет в палатку, зимой не залёг (шатун). Не ложитесь и не бегите: кричите, стучите, брызгайте спреем. <span class="kv-b">Бросился на вас или лезет в палатку — деритесь изо всех сил:</span> бейте в морду и в нос палкой, камнем, топором, чем угодно.</li>
+        </ul>
+        <p></p>
+        <p>Запомнить нужно ровно одну пару: <span class="kv-b">застали врасплох — замирайте; преследует или рвёт и не уходит — деритесь.</span></p>
+      </div>
+    </details>`
+  },
+
+  pred_wolf: {
+    type:'terminal', sev:'danger', badge:'Волки',
+    title:'Стать большим и шумным',
+    body:`<div class="inline-callout danger">
+      <strong>Что делать прямо сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Не бегите и не поворачивайтесь спиной.</span></li>
+        <li><span class="kv-b">Встаньте в полный рост, кричите низким голосом,</span> машите руками, бросайте палки и камни.<span class="why"> Визг и высокий крик работают против вас.</span></li>
+        <li><span class="kv-b">Отступайте медленно к дереву, скале или машине и встаньте к ним спиной,</span> чтобы вас не обошли сзади.</li>
+        <li><span class="kv-b">Огонь, <span class="po-reveal"><span class="po-reveal-t">фальшфейер</span><span class="po-reveal-body">(сигнальный факел: горит ярким пламенем, его видно издалека)</span></span> и луч фонаря отпугивают</span><span class="why"> — это не байка, а рабочее средство.</span></li>
+        <li><span class="kv-b">Группой — вплотную друг к другу, детей в середину.</span> Собаку держите при себе:<span class="why"> стая идёт за ней, а не за вами.</span></li>
+      </ul>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Когда волк действительно опасен и что делать после укуса</summary>
+      <div class="callout-body">
+        <p>Нападения волков на человека редки, и здоровая стая почти всегда уходит сама. Опасны три случая: бешеное животное, волки, которые привыкли кормиться у деревень и на свалках, и зимняя бескормица.</p>
+        <p><span class="kv-b">Признаки бешенства:</span> зверь не боится людей, бродит днём, шатается, у него обильная слюна и странная походка. Такому не уступают дорогу и не ждут — уходите к людям или к машине немедленно.</p>
+        <p><span class="hl-danger">Любой укус и даже царапина — это возможное бешенство.</span> Промойте водой с мылом не меньше 15 минут и добирайтесь до медицины как можно скорее: когда болезнь у человека уже проявилась, она почти всегда смертельна, а прививки, начатые до этого, её предотвращают — даже если после укуса прошло несколько дней. Подробно — <a href="../block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html">«Укус потенциально опасного животного»</a>.</p>
+        <p>Ночью светящиеся глаза в луче фонаря — обычно не волк, а лиса, олень или собака.</p>
+      </div>
+    </details>`
+  },
+
+  pred_boar: {
+    type:'terminal', sev:'danger', badge:'Кабан',
+    title:'Наверх и вбок',
+    body:`<div class="inline-callout danger">
+      <strong>Что делать прямо сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Заберитесь наверх:</span> дерево, пень, крупный камень, машина. <span class="kv-b">Полутора-двух метров достаточно</span><span class="why"> — кабан не лазает.</span></li>
+        <li><span class="kv-b">Не кричите и не шумите</span> — шум кабана не прогоняет, а злит.</li>
+        <li><span class="kv-b">Забраться некуда — уходите вбок, а не по прямой.</span><span class="why"> Кабан бежит быстрее вас, но поворачивает плохо: два шага в сторону из-под его линии решают дело.</span></li>
+        <li><span class="kv-b">Не вставайте между свиньёй и полосатыми поросятами.</span> Увидели поросят — отходите туда, откуда пришли.</li>
+        <li><span class="kv-b">Собаку — на поводок и к себе.</span><span class="why"> Кабан идёт на собаку, а собака приводит его к вам.</span></li>
+        <li><span class="kv-b">Кабан стоит боком и щёлкает зубами — это предупреждение.</span> Уходите, пока он предупреждает.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Почему кабана боятся правильно</summary>
+      <div class="callout-body">
+        <p>Кабан не хищник, и охотиться на вас не собирается. При этом в лесах России именно он чаще любого хищника наносит человеку тяжёлые травмы — просто потому, что его встречают чаще всех.</p>
+        <p><span class="kv-b"><span class="po-reveal"><span class="po-reveal-t">Секач</span><span class="po-reveal-body">(взрослый самец кабана)</span></span> бьёт клыками снизу вверх, по ногам.</span> Рана получается глубокой и рваной, а на бедре рядом проходит крупная артерия. Кровь бьёт струёй или толчками — прижимайте и не отпускайте, см. <a href="../block_01_pervaya_pomosh/Кровотечение.html">«Кровотечение»</a>.</p>
+        <p><span class="kv-b">Опасные сроки:</span> гон с ноября по январь и свинья с поросятами с весны до конца лета.</p>
+        <p>Кабанью лёжку и свежую пороешь (перекопанную полосу земли) обходите стороной — зверь почти наверняка рядом и вас уже слышит.</p>
+      </div>
+    </details>`
+  },
+
+  pred_moose: {
+    type:'terminal', sev:'danger', badge:'Лось',
+    title:'Единственный, от кого убегают',
+    body:`<div class="inline-callout danger">
+      <strong>Что делать прямо сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Здесь бежать как раз нужно.</span><span class="why"> Лось отгоняет, а не охотится: он бросает преследование через несколько десятков метров.</span></li>
+        <li><span class="kv-b">Поставьте между собой и им толстое дерево, камень или машину</span> и держитесь так, чтобы препятствие оставалось между вами.</li>
+        <li><span class="kv-b">Если есть хоть что-то из этого — уши прижаты, шерсть на загривке дыбом, облизывает губы, — он ударит через секунду.</span> Это последний момент, когда можно уйти.</li>
+        <li><span class="kv-b">Не приближайтесь к телёнку</span> и не пытайтесь его сфотографировать:<span class="why"> лосиха рядом, даже если вы её не видите.</span></li>
+      </ul>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Если лось сбил с ног</summary>
+      <div class="callout-body">
+        <p>Лось бьёт передними ногами сверху вниз, и удар ломает кости. <span class="kv-b">Свернитесь, закройте голову и шею руками и лежите неподвижно.</span> Как только вы перестаёте двигаться, он теряет к вам интерес и уходит.</p>
+        <p>Не вставайте, пока он не отошёл далеко: поднявшийся человек для лося — новая угроза, и он возвращается.</p>
+        <p><span class="kv-b">Опасные сроки:</span> гон в сентябре и октябре, лосиха с телёнком — с конца весны и всё лето. В это время лось агрессивен без всякого повода.</p>
+        <p>Отдельно про дорогу: лось на трассе ночью опаснее, чем в лесу. Его глаза не отсвечивают в фарах, а туловище оказывается выше света и на уровне лобового стекла.</p>
+      </div>
+    </details>`
+  },
+
+  pred_dogs: {
+    type:'terminal', sev:'danger', badge:'Стая бродячих собак',
+    title:'Боком, без глаз в глаза, с палкой',
+    body:`<div class="inline-callout danger">
+      <strong>Что делать прямо сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Не бегите, не кричите визгливо и не смотрите в глаза.</span><span class="why"> Всё это стая читает как начало погони.</span></li>
+        <li><span class="kv-b">Встаньте боком, руки прижмите к телу,</span> отступайте медленно и не размахивайте руками перед мордами.</li>
+        <li><span class="kv-b">Один громкий низкий окрик и замах, и снова руки к телу.</span><span class="why"> Чаще всего этого хватает, чтобы стая отошла.</span></li>
+        <li><span class="kv-b">Подберите палку или камень,</span> но не наклоняйтесь резко:<span class="why"> резкий наклон читается как бросок.</span></li>
+        <li><span class="kv-b">Прикрывайте горло и запястья.</span> Сбили с ног — свернитесь и закройте руками лицо и шею.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Почему стая опаснее одиночки и что делать после укуса</summary>
+      <div class="callout-body">
+        <p>Одиночная собака чаще пугает, чем нападает. <span class="kv-b">Стая работает иначе:</span> одна отвлекает вас спереди и лает, остальные заходят сзади и сбоку. Поэтому спина должна быть прикрыта деревом, забором или машиной, а отступать надо, не теряя из виду фланги.</p>
+        <p><span class="hl-danger">Любой укус и даже царапина от бродячей собаки — это возможное бешенство.</span> Промойте рану водой с мылом не меньше 15 минут, не зашивайте и добирайтесь до медицины: прививки начинают как можно скорее, но и через несколько дней после укуса начинать ещё не поздно. Подробно — <a href="../block_01_pervaya_pomosh/Укус_потенциально_опасного_животного.html">«Укус потенциально опасного животного»</a>.</p>
+        <p>Если с вами своя собака, держите её на коротком поводке у ноги и не давайте ей отвечать на лай: драка двух собак почти всегда заканчивается укушенным хозяином.</p>
+      </div>
+    </details>`
+  },
+
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Найдут вас или нет, решается до выхода из дома',
+    body:`<div class="inline-callout critical">
+      <strong>Скажите, куда идёте и когда вернётесь</strong>
+      <p>Поиск начинается не тогда, когда вы заблудились, а тогда, когда кто-то заметил, что вас нет. <span class="hl-danger">Если никто не знает, что вы ушли в лес, начнут ли вас там искать и когда?</span></p>
+      <p>Перед каждым выходом назовите конкретному человеку четыре вещи: <span class="kv-b">куда идёте, откуда заходите, во сколько вернётесь и во сколько звонить <a class="brn-tel" href="tel:112">112</a>, если вы не вышли на связь.</span></p>
+      <details class="subfold"><summary>Как это выглядит на практике и что делать одиночкам</summary>
+        <div class="subfold-body">
+          <p>Достаточно сообщения в мессенджере: «Иду в лес у такой-то деревни, захожу от такого-то поворота, машина там же, вернусь к 19:00. Не вышел на связь до 21:00 — звони 112». Контрольное время ставьте с запасом в пару часов, чтобы не поднимать людей из-за севшего телефона.</p>
+          <p>Живёте один и сказать некому — напишите на бумаге и оставьте под дворником машины или на приборной панели: маршрут, время выхода, время возврата, телефон. Машина на опушке — это первое, что находят.</p>
+          <p>Отдельно снимите себя на телефон перед выходом — во весь рост, в той одежде, в которой идёте. Спасателей это избавляет от получаса расспросов «а что на нём было надето».</p>
+        </div>
+      </details>
+    </div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Что положить в карман, а не в рюкзак</summary>
+      <div class="callout-body">
+        <p>Рюкзак ставят у костра, снимают на привале и забывают у ручья. В карманах должно лежать то, без чего нельзя остаться.</p>
+        <ul>
+          <li><span class="kv-b">Свисток</span> — самая дешёвая вещь в списке и самая полезная. Его слышно в несколько раз дальше крика, и он работает, когда голос сел. По штуке на каждого, на шнурке на шею.</li>
+          <li><span class="kv-b">Зажигалка и спички в герметичной упаковке</span> — два источника огня, в разных карманах. Плюс кусок бересты или готовая растопка. Что именно поджигается с одной спички — в статье <a href="../block_05_avtonomnaya_zhizn/Разведение_огня.html">«Разведение огня»</a>.</li>
+          <li><span class="kv-b">Налобный фонарь</span> и запасные батарейки. Налобный, а не ручной: руки нужны свободными.</li>
+          <li><span class="kv-b">Повербанк на 10 000 мА·ч и выше</span> и свой кабель. Это полторы-две полные зарядки телефона, то есть ещё пара дней связи.</li>
+          <li><span class="kv-b">Термоодеяло</span> (спасательное покрывало из фольги) — 50 граммов и размер с ладонь. Оно задерживает тепло тела, но само не греет: заворачивайтесь в него поверх сухой одежды, а под себя подстелите лапник или рюкзак. По штуке на человека.</li>
+          <li>Нож, моток яркой ленты или шнура, маленький компас, вода, еда с запасом на сутки, личные лекарства на два-три дня.</li>
+          <li>В рюкзак — запасная тёплая кофта и дождевик.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Телефон: что настроить дома, пока есть интернет</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Скачайте офлайн-карту района</span> в Organic Maps, OsmAnd или Maps.me. Загруженная карта работает без сети, и GPS по ней тоже работает.</li>
+          <li><span class="kv-b">Найдите, где ваш телефон показывает координаты, и продиктуйте их вслух — дома.</span> В лесу учиться этому поздно. На iPhone это приложение «Компас», на Android — любая офлайн-карта.</li>
+          <li>Проверьте, есть ли в телефоне магнитный компас и не врёт ли он. У дешёвых и старых аппаратов датчика может не быть вовсе.</li>
+          <li>Включите экстренную функцию телефона (SOS, экстренный вызов кнопкой) и внесите в неё контакты.</li>
+          <li>Выходите из дома с полным зарядом. Телефон на 40 % — это не «почти полный», это полдня.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Чему стоит научиться один раз и навсегда</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Держать направление створом.</span> Попробуйте в ближайшем парке: наметить дальний предмет, дойти, наметить следующий. Разбор приёма — в карточке <span class="card-link" data-goto="orient_hold">«Как не ходить кругами»</span>.</li>
+          <li><span class="kv-b">Определять север по <span class="po-reveal"><span class="po-reveal-t">тени от палки</span><span class="po-reveal-body">(воткните ровную палку в землю на открытом месте и отметьте камешком конец тени. Подождите 15–20 минут и отметьте конец тени второй раз. Линия от первой метки ко второй идёт примерно с запада на восток. Встаньте так, чтобы первая метка была слева, вторая справа, — вы смотрите примерно на север)</span></span>.</span> Пятнадцать минут во дворе, и способ остаётся с вами навсегда.</li>
+          <li>Развести огонь мокрой весной, а не только сухим летом — см. <a href="../block_05_avtonomnaya_zhizn/Разведение_огня.html">«Разведение огня»</a>.</li>
+          <li>Обеззаразить воду из ручья — см. <a href="../block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html">«Вода — поиск в дикой природе»</a>.</li>
+          <li>Собрать аптечку и знать, что в ней лежит, — см. <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Дети, пожилые и животные — что сделать до выхода</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Ребёнку — свисток на шею и одно правило:</span> потерялся — остановись, оставайся на месте, свисти и кричи. Проговорите вслух, что ругать за это не будут: дети прячутся от чужих голосов именно из-за страха наказания.</li>
+          <li><span class="kv-b">Одевайте детей ярко,</span> а не в камуфляж и хаки. В карман — карточку с именем и телефоном родителей.</li>
+          <li>Сфотографируйте ребёнка перед выходом, во весь рост. Это первое, что попросят спасатели.</li>
+          <li><span class="kv-b">Пожилому человеку и тому, у кого хроническая болезнь, — лекарства с запасом на два-три дня</span> и записку в карман: диагноз, препараты, дозы, телефон родственника.</li>
+          <li>Собаке — ошейник с жетоном и вашим телефоном, поводок в рюкзак. В незнакомом лесу собаку не спускают. Идеально — <span class="po-reveal"><span class="po-reveal-t">радиоошейник</span><span class="po-reveal-body">он же GPS-трекер для собак. Бытовые модели (Tractive, Whistle и подобные) стоят недорого, но показывают собаку на карте только там, где ловит сотовая сеть, — то есть ровно не там, где вы потерялись. Для леса берут охотничий радиопеленгационный ошейник: Garmin Astro и Alpha, «Гарпун», Trackeer. Он работает по собственному радиоканалу, без оператора и без интернета, и держит связь на несколько километров. Самый дешёвый вариант, который всё равно лучше ничего, — бипер или обычный колокольчик на ошейнике</span></span>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Договорённости, которые стоит завести один раз</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Точка сбора на случай, если группа разошлась:</span> конкретный предмет — мост, вышка, поворот дороги, — а не «у входа в лес».</li>
+          <li>Кто именно звонит <a class="brn-tel" href="tel:112">112</a>, если человек не вышел на связь, и во сколько.</li>
+          <li>Договоритесь заранее, что поздний звонок — это нормально, а «не хотел никого дёргать» — нет.</li>
+          <li>Запишите на бумаге телефоны, которых не помните наизусть: телефон в лесу садится, а бумага нет.</li>
+          <li>Номер поисково-спасательного отряда «ЛизаАлерт» — <a class="brn-tel" href="tel:88007005452">8-800-700-54-52</a>. Заявку подают родные, не дожидаясь трёх суток: такого правила не существует.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Если врача и спасателей не будет — что это меняет?</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>`
+  },
+
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Если врача и спасателей не будет',
+    title:'Приоритет смещается с «выйти» на «не сделать хуже»',
+    body:`<div class="inline-callout danger">
+      <strong>Что меняется, когда помощи не придёт</strong>
+      <p><span class="why">Пока есть кому вас искать, главная задача — быть найденным, и ради неё стоит оставаться на месте. </span>Если искать некому, задача другая: <span class="kv-b">дойти своими силами и не потерять по дороге человека.</span></p>
+      <p>Отсюда одно практическое правило: <span class="kv-b">принимайте решения медленнее и выбирайте наименьший риск.</span><span class="why"> Вывих, перелом или глубокая рана в обычной жизни — неприятность; здесь это конец движения для всей группы.</span></p>
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Травма у спутника: что делать и чего не делать</strong>
+      <ul>
+        <li><span class="hl-danger">Не пытайтесь нести человека с травмой ноги или спины на себе по бездорожью.</span><span class="why"> Волочение и падения повреждают сильнее, чем сама травма, а несущий выматывается за сотни метров и становится вторым пострадавшим.</span></li>
+        <li><span class="kv-b">Вас четверо и больше — разделитесь на месте:</span> с пострадавшим остаются вода, тепло, всё яркое и хотя бы один человек, а за помощью идут двое, которые точно понимают, куда идти, — запоминая дорогу и оставляя метки. Если не понимает никто — остаётесь все и сигналите.<span class="why"> Идут самые ходкие, а не самые старшие.</span></li>
+        <li><span class="kv-b">Вас трое</span> — один остаётся с пострадавшим. Если второй точно знает, куда идти, — он идёт за помощью и оставляет метки; не знает — остаётесь все и сигналите.</li>
+        <li><span class="kv-b">Вас двое, и пострадавший не может идти</span> — выбор из двух, и его делают сразу, а не через день: либо оба остаётесь и сигналите, либо вы уходите за помощью, оставив ему воду, тепло, всё яркое и записку со временем ухода и направлением. Уходить стоит, только если вы точно знаете, куда идти; если нет — остаётесь.</li>
+        <li><span class="kv-b">Вы один и пострадали сами</span> — никуда не идите. Оставайтесь у заметного сверху места, сигнальте и берегите тепло:<span class="why"> с травмой в одиночку вы потеряете и силы, и точку, по которой вас можно найти.</span></li>
+        <li><span class="kv-b">Перелом — обездвижьте в том положении, в каком нашли,</span> шиной из палок и одежды. <span class="kv-b">Проверяйте пальцы ниже шины:</span> тёплые, чувствуют, не синеют. <span class="kv-b">Синеют, немеют или холодеют — сразу ослабьте шину.</span> <span class="po-reveal"><span class="po-reveal-t">Почему?</span><span class="po-reveal-body">тугая шина пережала сосуды: кровь не доходит до пальцев, и ткани без неё могут погибнуть.</span></span> Подробно — <a href="../block_01_pervaya_pomosh/Травма_Перелом.html">«Травма / Перелом»</a>.</li>
+        <li><span class="kv-b">Рана — прижмите и держите,</span> промойте <span class="po-reveal"><span class="po-reveal-t">чистой водой</span><span class="po-reveal-body">(питьевой или кипячёной и остуженной — не меньше литра на крупную рану; лейте струёй из бутылки с проколотой крышкой: под напором грязь смывается лучше)</span></span>, накройте, <span class="kv-b">не зашивайте.</span> Без антибиотиков заражение может перейти в сепсис (заражение крови): он даже в больнице убивает примерно каждого пятого, а без лечения — гораздо чаще. Поэтому промывание в первые часы — основное лечение. Подробно — <a href="../block_01_pervaya_pomosh/Кровотечение.html">«Кровотечение»</a>.</li>
+        <li><span class="kv-b">Тепло важнее всего:</span><span class="why"> раненый мёрзнет в разы быстрее здорового, даже летом.</span> Изолируйте от земли, укройте. <span class="kv-b">Если есть хоть что-то из этого — бледный, в холодном липком поту, дышит часто, — не поите:</span> только смачивайте ему губы мокрой тканью, пока эти признаки не пройдут. <span class="po-reveal"><span class="po-reveal-t">Почему не поить?</span><span class="po-reveal-body">это признаки шока: от питья его может вырвать, и он захлебнётся рвотой.</span></span> Ни одного из них нет — давайте тёплое сладкое питьё, если человек в ясном сознании и глотает без труда.</li>
+        <li>Человек <span class="kv-b">не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</li>
+      </ul>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Выход своими силами: что меняется в плане</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Идите вниз по течению, берегом, а не по <span class="po-reveal"><span class="po-reveal-t">азимуту</span><span class="po-reveal-body">азимут — это направление, заданное числом градусов по компасу: «идти на 120 градусов». Держать его в лесу без карты можно часами и всё равно промахнуться мимо деревни на километры, потому что ошибка в пару градусов копится с каждым шагом</span></span>.</span> Так дольше, зато вода для питья всегда рядом и направление не потеряете. Ручьи впадают в реки, а у рек обычно стоят деревни и дороги. Но это не гарантия: в тайге и на севере река может вести в глушь на сотни километров. Берег стал болотом или обрывом — обойдите это место и возвращайтесь к воде; в воду не лезьте.</li>
+          <li><span class="kv-b">Считайте не километры, а дни.</span> Планируйте переход так, чтобы за два часа до темноты уже стоял лагерь. Ночёвка по плану стоит дешевле, чем выигранный час.</li>
+          <li><span class="kv-b">Часов нет — <span class="po-reveal"><span class="po-reveal-t">как понять, что пора вставать на ночь?</span><span class="po-reveal-body">вытяните руку к горизонту и уложите ладонь между солнцем и линией горизонта, пальцы горизонтально, ребром вниз. Каждый палец — примерно 15 минут, вся ладонь в четыре пальца — примерно час. Помещаются две ладони — солнце сядет через два часа, и это ваш сигнал останавливаться. В лесу темнеет заметно раньше, чем на открытом месте, а в горах раньше, чем в долине.</span></span></span></li>
+          <li>Берегите ноги и зубы: это две вещи, которые останавливают человека насовсем и не лечатся в поле.</li>
+          <li>Не переходите реку вброд и не лезьте на осыпь ради экономии времени. Цена ошибки теперь не «вызовем вертолёт», а «дальше не пойдём».</li>
+          <li>Ешьте только то, что узнаёте на сто процентов. Отравление в поле опаснее голода: рвота и понос обезвоживают за сутки.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Честно о том, чего сделать нельзя</summary>
+      <div class="callout-body">
+        <p>Тяжёлая травма головы, проникающие ранения груди и живота, внутреннее кровотечение без больницы почти всегда заканчиваются плохо, сколько бы вы ни делали. Знать это заранее лучше, чем потратить последние силы группы на то, что не помогает.</p>
+        <p>Ваши реальные рычаги в поле три, и они работают: <span class="kv-b">остановка кровотечения прямым давлением, тепло и вода.</span> На них и тратьте силы. Только если есть хоть один признак шока — раненый бледный, в холодном липком поту или часто дышит, — пить не давайте, смачивайте ему губы.</p>
+      </div>
+    </details>`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Остановись',
+  phone:'Телефон',
+  orientation:'Ориентирование',
+  orient_where:'Куда идти',
+  orient_north:'Стороны света',
+  orient_compass:'Свой компас',
+  orient_hold:'Направление',
+  move:'Выхожу сам',
+  stay:'Жду помощь',
+  night:'Ночь',
+  group:'Не один',
+  predator:'Хищник',
+  pred_bear:'Медведь',
+  pred_wolf:'Волки',
+  pred_boar:'Кабан',
+  pred_moose:'Лось',
+  pred_dogs:'Собаки',
+  prep:'Заранее',
+  nohelp:'Помощи нет'
+};
+
+/* Раскрывашка в строке: один делегированный обработчик на document. Вешать слушатель
+   на сами элементы нельзя — движок перерисовывает панель при каждом переходе, и после
+   первого же перехода слушатель умрёт вместе со старой разметкой. Делегирование на
+   document переживает любую перерисовку и ни во что в движке не вмешивается. */
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('.po-reveal-t');
+  if (t) t.parentElement.classList.toggle('is-open');
+});
+
+/* =====================================================================
+   СЛОЙ ДЛЯ ТЕЛЕФОНА — движок (N-37, N-38, N-39, T-24, T-28, T-30, T-31).
+
+   Слой ставился 14.09.2026, когда движок статьи был общим файлом сайта и правило
+   «общие файлы не трогать» действовало буквально. Поэтому слой не переопределяет ни одной
+   функции движка и ничего в нём не знает по имени: он смотрит за #panel
+   через MutationObserver, а «Назад» нажимает собственную кнопку движка
+   в .panel-actions. Весь код завёрнут в IIFE и не объявляет НИ ОДНОГО имени
+   в общей области видимости — скрипты страницы делят её с движком, и повторное
+   объявление занятого имени убило бы скрипт статьи целиком.
+
+   Три механики прокрутки разведены (запись владельца от 08.09.2026):
+   переход вперёд — к верху карточки; «Назад» — к опоре перехода (T-31);
+   раскрытие на месте — экран не двигается, кроме подтяжки раскрытого
+   пункта аккордеон-списка на телефоне.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var panel = document.getElementById('panel');
+  var bar   = document.getElementById('mbar');
+  if(!panel || !bar) return;
+
+  var SERVICE = '112';
+  var NARROW  = window.matchMedia('(max-width:600px)');
+  var modeUser = null;
+  function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+  function isNarrow(){ return NARROW.matches; }
+
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+  /* T-30 · прокрутка движка только мгновенная. В общем style.css стоит
+     html{scroll-behavior:smooth}, и window.scrollTo берёт значение оттуда —
+     читатель полсекунды смотрит на текст прежней карточки. Гасим на время
+     прыжка инлайновым стилем; чтение offsetHeight обязательно, иначе браузер
+     держит пересчёт отложенным и читает только что снятый smooth. */
+  var rawScrollTo = window.scrollTo.bind(window);
+  function killSmooth(fn){
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    void root.offsetHeight;
+    fn();
+    root.style.scrollBehavior = prev;
+  }
+  function jumpTo(top){ killSmooth(function(){ rawScrollTo(0, top); }); }
+  /* прокрутка, которую зовёт сам движок, тоже обязана быть мгновенной —
+     иначе две прокрутки на один переход дерутся между собой */
+  window.scrollTo = function(a, b){
+    killSmooth(function(){
+      if(a && typeof a === 'object'){
+        var o = {}; for(var k in a) o[k] = a[k]; o.behavior = 'auto'; rawScrollTo(o);
+      } else rawScrollTo(a, b);
+    });
+  };
+
+  function docTop(el){ var y = 0; for(var n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+  function cardTopPos(){ return isNarrow() ? Math.max(0, docTop(panel) - 8) : 0; }
+
+  /* пересчёт высоты открытого пункта аккордеон-списка: раскрытый хвост
+     меняет высоту уже после того, как она зафиксирована в max-height */
+  function refreshAcc(item){
+    if(!item) return;
+    var p = item.querySelector('.acc-panel'), inner = item.querySelector('.acc-panel-inner');
+    if(p && inner) p.style.maxHeight = inner.scrollHeight + 'px';
+  }
+
+  /* ─────────────── N-37 / N-38: разметка режима ─────────────── */
+  var busy = false;
+  function nextElem(n){
+    var x = n.nextSibling;
+    while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling;
+    return x;
+  }
+  function mk(wg){
+    var m = document.createElement('span');
+    m.className = 'why-mark'; m.setAttribute('aria-hidden','true');
+    m.dataset.wg = wg; m.textContent = '\u2026';
+    return m;
+  }
+  function applyMode(){
+    var compact = currentMode() === 'compact';
+    document.body.classList.toggle('m-compact', compact);
+    document.body.classList.toggle('m-full', !compact);
+    busy = true;
+    Array.prototype.forEach.call(panel.querySelectorAll('li, p, .step-call > .tx'), function(el){
+      Array.prototype.forEach.call(el.querySelectorAll(':scope > .why-mark'), function(m){ m.parentNode.removeChild(m); });
+      el.classList.remove('why-open');
+      var whys = Array.prototype.filter.call(el.children, function(ch){ return ch.classList.contains('why'); });
+      el.classList.toggle('has-why', whys.length > 0);
+      whys.forEach(function(w){ w.classList.remove('why-on'); });
+      /* в режиме «подробно» меток нет в разметке вовсе: скрытие стилем — не то же,
+         что отсутствие, и на ПК переключателя режима нет вообще */
+      if(!whys.length || !compact) return;
+      var groups = [];
+      whys.forEach(function(w){
+        var last = groups[groups.length - 1];
+        if(last && nextElem(last[last.length - 1]) === w) last.push(w); else groups.push([w]);
+      });
+      groups.forEach(function(g, gi){ g.forEach(function(w){ w.dataset.wg = String(gi); }); });
+      if(groups.length > 2){ el.appendChild(mk('*')); return; }
+      groups.forEach(function(g, gi){
+        var tail = g[g.length - 1], m = mk(String(gi));
+        tail.parentNode.insertBefore(m, tail.nextSibling);
+      });
+    });
+    Array.prototype.forEach.call(panel.querySelectorAll('details.fold-m'), function(d){ d.open = !compact; });
+    Array.prototype.forEach.call(panel.querySelectorAll('.acc-item.open'), refreshAcc);
+    busy = false;
+    var sw = bar.querySelector('.mb-mode');
+    if(sw){
+      sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+      sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+    }
+  }
+  function setMode(mode){ modeUser = mode; applyMode(); }
+  /* T-44 · подписка на смену ширины с подстраховкой: у MediaQueryList метод addEventListener
+     есть только с Safari 14; в старом Safari вызов без проверки ронял бы весь слой. */
+  function onNarrowChange(){ modeUser = null; applyMode(); }
+  if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+  else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+  /* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает
+     только её хвост, касание по раскрытому хвосту сворачивает его, касание по
+     тексту пункта вне метки раскрывает или сворачивает все хвосты пункта.
+     В фильтре стоит КОНТЕЙНЕР раскрывашки (.po-reveal), а не её триггер,
+     иначе клик по уже раскрытому телу справки считается касанием пункта. */
+  function whyGroup(unit, wg){
+    var all = Array.prototype.filter.call(unit.children, function(ch){ return ch.classList.contains('why'); });
+    return wg === '*' ? all : all.filter(function(w){ return w.dataset.wg === wg; });
+  }
+  function setWhy(unit, wg, on){
+    whyGroup(unit, wg).forEach(function(w){ w.classList.toggle('why-on', on); });
+    Array.prototype.forEach.call(unit.querySelectorAll(':scope > .why-mark'), function(m){
+      var g = whyGroup(unit, m.dataset.wg);
+      m.classList.toggle('why-on', g.length > 0 && g.every(function(w){ return w.classList.contains('why-on'); }));
+    });
+    unit.classList.toggle('why-open', whyGroup(unit, '*').some(function(w){ return w.classList.contains('why-on'); }));
+    refreshAcc(unit.closest('.acc-item.open'));
+  }
+  panel.addEventListener('click', function(e){
+    if(currentMode() !== 'compact') return;
+    var mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, label, .po-reveal, .acc-trigger, .chip')) return;
+    var openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    var unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(function(w){ return w.classList.contains('why-on'); }));
+  });
+
+  /* раскрывашка в строке внутри пункта аккордеон-списка меняет его высоту */
+  panel.addEventListener('click', function(e){
+    if(e.target.closest('.po-reveal-t')) setTimeout(function(){ refreshAcc(e.target.closest('.acc-item.open')); }, 0);
+  });
+
+  /* ─────────────── N-39: панель действий ─────────────── */
+  function backControl(){
+    var b = panel.querySelector('#backBtn, .panel-actions .btn-ghost, .panel-actions [data-back]');
+    if(b) return b;
+    var list = panel.querySelectorAll('.panel-actions button, .panel-actions a');
+    for(var i = 0; i < list.length; i++){
+      if(/назад/i.test(list[i].textContent || '')) return list[i];
+    }
+    return null;
+  }
+  function currentId(){
+    try { if(typeof trail !== 'undefined' && trail && trail.length) return trail[trail.length - 1]; } catch(e){}
+    var b = panel.querySelector('.badge');
+    if(b){
+      var t = b.textContent.trim();
+      for(var k in STEPS) if(STEPS[k].badge === t) return k;
+    }
+    return 'start';
+  }
+  function trailLen(){
+    try { if(typeof trail !== 'undefined' && trail && trail.length) return trail.length; } catch(e){}
+    return null;
+  }
+  /* Номер службы берётся из поля КАРТОЧКИ (callTop), а не из константы статьи:
+     решение «звонить или нет» остаётся у карточки, и расхождения двух источников
+     номера не возникает в принципе. В статье номер один — 112 (Г-15). */
+  function telOf(step){
+    if(!step) return '';
+    if(step.callTop) return String(step.callTop);
+    if(typeof step.call === 'string') return step.call;
+    if(step.call) return SERVICE;
+    return '';
+  }
+  function renderBar(id){
+    var step = STEPS[id] || {};
+    var num  = telOf(step);
+    var canBack = !!backControl();
+    bar.innerHTML =
+      '<button class="mb-back" type="button"' + (canBack ? '' : ' hidden') + '>' + ARROW + 'Назад</button>' +
+      '<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>' +
+      '<a class="mb-call" href="tel:' + (num || SERVICE) + '"' + (num ? '' : ' hidden') + '>' + (num || SERVICE) + CALL_ICON + '</a>';
+    bar.querySelector('.mb-back').addEventListener('click', goBack);
+    bar.querySelector('.mb-mode').addEventListener('click', function(){
+      setMode(currentMode() === 'compact' ? 'full' : 'compact');
+    });
+  }
+
+  /* ─────────────── T-31: «Назад» возвращает к опоре перехода ─────────────── */
+  var anchors = [];       /* список опор, параллельный маршруту движка */
+  var pending = null;     /* чем вызвана ближайшая отрисовка */
+  var first = true;
+
+  function shown(el){
+    for(var n = el; n && n !== document.body; n = n.parentElement){
+      if(n.tagName === 'DETAILS' && !n.open) return false;
+      if(n.classList && n.classList.contains('acc-panel')){
+        var item = n.closest('.acc-item');
+        if(item && !item.classList.contains('open')) return false;
+      }
+      var st = getComputedStyle(n);
+      if(st.display === 'none' || st.visibility === 'hidden') return false;
+    }
+    return true;
+  }
+  function anchorFor(id, near){
+    var sel = '.opt-btn[data-next="' + id + '"], [data-goto="' + id + '"], .card-link[data-card="' + id + '"]';
+    var list = Array.prototype.filter.call(panel.querySelectorAll(sel), shown);
+    if(!list.length) return null;
+    if(near == null || list.length === 1) return list[0];
+    return list.reduce(function(a, b){
+      return Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a;
+    });
+  }
+  function goBack(){
+    var b = backControl();
+    if(!b) return;
+    pending = {kind:'back', from: currentId()};
+    b.click();
+  }
+
+  /* Намерение записывается ДО обработчика движка, в фазе перехвата.
+     Пункт аккордеон-списка опорой не бывает: он раскрывает карточку на месте,
+     а не уводит на неё, — возврата с такого пункта не существует. */
+  panel.addEventListener('click', function(e){
+    var back = e.target.closest('#backBtn, .panel-actions .btn-ghost, .panel-actions button, .panel-actions a');
+    if(back && (back.id === 'backBtn' || /назад/i.test(back.textContent || ''))){
+      pending = {kind:'back', from: currentId()};
+      return;
+    }
+    var fwd = e.target.closest('.opt-btn[data-next], [data-goto], .card-link[data-card]');
+    if(fwd){ pending = {kind:'fwd', top: docTop(fwd)}; return; }
+    if(e.target.closest('.acc-trigger')){
+      pending = null;
+      /* раскрытие на месте: на телефоне к своему верху подтягивается только сам
+         пункт — он длиннее экрана, и его начало иначе уезжает вверх. Повторяется
+         по transitionend: анимация max-height двигает страницу ещё 300 мс. */
+      var item = e.target.closest('.acc-item');
+      if(item && isNarrow()) setTimeout(function(){
+        if(!item.classList.contains('open')) return;
+        jumpTo(Math.max(0, docTop(item) - 8));
+        var p = item.querySelector('.acc-panel');
+        if(p) p.addEventListener('transitionend', function once(){
+          p.removeEventListener('transitionend', once);
+          if(item.classList.contains('open')) jumpTo(Math.max(0, docTop(item) - 8));
+        });
+      }, 0);
+      return;
+    }
+    pending = null;
+  }, true);
+
+  var rail = document.getElementById('rail');
+  if(rail) rail.addEventListener('click', function(e){
+    /* прыжок по шкале и «Начать заново» режут маршрут — список опор режется вместе с ним */
+    var step = e.target.closest('.rail-step');
+    if(step && !step.classList.contains('current')){
+      var all = Array.prototype.slice.call(rail.querySelectorAll('.rail-step'));
+      pending = {kind:'cut', cut: all.indexOf(step) + 1};
+      return;
+    }
+    if(e.target.closest('.rail-reset')){ pending = {kind:'reset'}; return; }
+  }, true);
+
+  /* ─────────────── отрисовка: слой идёт следом за движком ─────────────── */
+  function onRender(){
+    var near = null;
+    if(pending){
+      if(pending.kind === 'fwd') anchors.push(pending.top);
+      else if(pending.kind === 'back') near = anchors.pop();
+      else if(pending.kind === 'cut') anchors.length = pending.cut;
+      else if(pending.kind === 'reset') anchors = [null];
+    }
+    var len = trailLen();
+    if(len != null && anchors.length !== len) anchors.length = len;
+
+    /* панель собирается ДО applyMode: иначе подсветка выбранного режима,
+       которую ставит applyMode, тут же затирается перезаписью innerHTML панели */
+    renderBar(currentId());
+    applyMode();
+
+    if(first){ first = false; pending = null; return; }
+    if(pending && pending.kind === 'back'){
+      var el = anchorFor(pending.from, near);
+      var top = cardTopPos();
+      jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+    } else {
+      jumpTo(cardTopPos());
+    }
+    pending = null;
+  }
+
+  new MutationObserver(function(){ if(!busy) onRender(); }).observe(panel, {childList:true});
+  if(panel.children.length) onRender();
+})();
+</script>
+
+</body>
+</html>

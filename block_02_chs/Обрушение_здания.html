@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Обрушение здания — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Локальный CSS этой статьи — только то, чего НЕТ в общем style.css.
+     .kv-b, .acc-* (N-19), .src-box (N-13/N-20), .step-call (N-05), .edge (N-04),
+     .timeline (N-11), .hard-alarm (N-09), hover-фикс «таблетки» — уже общие.
+
+     1) .art-link — кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* 2) .offgrid — блок «Если помощи не будет». Отдельный вид, чтобы блок
+        опознавался и в свёрнутом состоянии. */
+  .panel .body details.expand.offgrid{border-color:var(--caution);}
+  .panel .body details.expand.offgrid > summary{color:var(--caution);}
+  .panel .body details.expand.offgrid > summary::before{color:var(--caution);}
+  .panel .body details.expand.offgrid .expand-body{border-top-color:var(--caution);}
+
+  /* N-21 (задача T-1 из «Вёрстка: дефекты и техдолг»): красная сноска БЕЗ заливки.
+     Нужна там, где стоп-сигналов в карточке больше одного: залитым красным
+     остаётся только самый страшный блок (правило Д-3). В общем style.css
+     правила пока нет — живёт здесь, имя составное, ничего не задевает.
+     Две строки с details — цвет заголовка у свёрнутого входа N-34: модификатора
+     .danger у аккордеона в общем файле нет, и без них вход рендерится серым. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger strong{color:var(--danger);}
+  .panel .body details.inline-callout.danger > summary{color:var(--danger);}
+  .panel .body details.inline-callout.danger > summary::before{color:var(--danger);}
+
+  /* N-22 · .subfold — подблок внутри цветной сноски (правило Д-10): главное
+     открыто, подробности под раскрытием, внутри того же блока. Без рамки и
+     заливки: только линия-разделитель и заголовок цветом родительского блока. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Д-13: подблок внутри КРАСНОГО блока — красный текст по красной заливке,
+     строка не читается как кнопка. Контраст добавляется в двух точках:
+     жёлтая стрелка и жёлтое слово-подсказка в конце строки. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* N-23 — кнопка-подготовка (Г-12, Г-13, Д-16). CSS взят из «Справочника
+     элементов», раздел 5.2, без изменений. В общем style.css элемента пока
+     нет — задача T-8. Класс ставится парой, class="opt-btn prep-btn". */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* N-24 — срочный выход (.urgent-exit), «Справочник», раздел 5.3.
+     Капс-подписи .ue-cap и строки признака .ue-lead здесь НЕТ, и по Ж-2
+     не восстанавливать: они ставятся, когда срочна вся тема, а тут срочна
+     одна ветка из пяти — «Здание повреждено» идёт на дни, «Завалило» на сутки. */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15px;font-weight:600;color:var(--ink);
+    background:transparent;}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger-bg);border-color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn > svg{color:var(--danger);}
+
+  /* N-34 — аккордеон-вход в карточку (.acc-host / .acc-card), «Справочник» 5.13.
+     Обязательный сброс типографики: у .inline-callout она своя, 13.5px и
+     --ink-soft, и без сброса подставленная карточка мельчает целиком. */
+  .panel .body details.acc-host > .acc-card{
+    margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > .body > *:last-child{margin-bottom:0;}
+
+  /* T-40 — правила цветного аккордеона протекают в подставленную карточку:
+     в общем файле вид заголовка задан ПОТОМКУ (.inline-callout.accordion summary),
+     поэтому любой вложенный details ловит его на себя. Сброс типографики и
+     ПАРА правил поворота стрелки; вторая обязательна — поворот в общем файле
+     объявлен по состоянию аккордеона-хозяина, а он всегда раскрыт.
+     У .subfold внутри .acc-card своя типографика, и она выигрывает по специфичности,
+     но ПОВОРОТ стрелки — нет: общий файл объявляет его по состоянию аккордеона-хозяина
+     (.inline-callout.accordion[open] summary::before), а хозяин раскрыт всегда, когда
+     карточку видно. Закрытый .subfold показывал стрелку «открыто». Пара строк ниже. */
+  .panel .body .acc-card details.subfold > summary::before{transform:none;}
+  .panel .body .acc-card details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body .acc-card details.expand > summary{
+    font-family:inherit;text-transform:none;letter-spacing:normal;
+    display:flex;align-items:center;gap:8px;padding:11px 14px;
+    font-size:13.5px;font-weight:600;color:var(--ink);}
+  .panel .body .acc-card details.expand > summary::before{
+    position:static;flex:none;color:var(--accent);font-size:11px;transform:none;}
+  .panel .body .acc-card details.expand[open] > summary::before{transform:rotate(90deg);}
+  .panel .body .acc-card details.inline-callout.accordion > summary::before{transform:none;}
+  .panel .body .acc-card details.inline-callout.accordion[open] > summary::before{transform:rotate(90deg);}
+
+  /* T-13 — у .options есть верхний отступ и нет нижнего. Пока под кнопками
+     ничего не лежало, это было незаметно; после переноса по Ж-1 первый
+     перенесённый блок встаёт вплотную к последней кнопке. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* T-11 · a.brn-tel — номер службы прямо в строке текста. Цвет НЕ задаётся
+     (Г-15): номер стоит и в красном блоке, и в сером подвале — он берёт цвет
+     соседнего текста, а нажимаемость показывает подчёркивание. */
+  .brn-tel{color:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:3px;}
+  .brn-tel:hover{color:var(--accent);}
+  .panel .body a.brn-tel{color:inherit;border-bottom:none;}
+  .panel .body a.brn-tel::after{content:none;}
+
+  /* T-17 / Д-31 — ссылка, уводящая СО СТРАНИЦЫ: зелёная, сплошная линия,
+     стрелка. Пунктир из общего файла гасится: пунктир значит «дочитаешь здесь».
+     Кнопки .art-link исключены — стрелка у них своя, внутри кнопки. */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);text-decoration:none;
+    border-bottom:1px solid var(--accent);}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;font-size:.85em;}
+
+  /* Правка после проверки 15.10.2026 (замечание владельца). Подпись-вопрос старта
+     «Что происходит прямо сейчас?» стоит под срочным выходом и подтянута к кнопкам:
+     сверху 24 px от красной кнопки, снизу около 10 px до первой кнопки списка
+     (.options стоит вне .body, поля не схлопываются — нижнее поле подписи отрицательное). */
+  .panel .body > p.obr-q{margin-top:24px;margin-bottom:-14px;}
+  /* Кнопка подготовки — внизу стартовой карточки, под входом «Если врача нет и не будет»
+     (Г-12, дополнение 30.09.2026). Поле сверху — как между соседними блоками хвоста. */
+  .panel .body details.acc-host + .prep-slot{margin:14px 0 0;}
+
+  /* Раскрывашка в строке (Б-5, Б-14) — канон «Укуса», нейтральная редакция Д-31 / Д-34.
+     Наведение — только для мыши (T-52). */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){
+    .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+    border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Чипы «1–2 этаж — выход рядом / 3 этаж и выше» на экране «Я внутри, здание рушится…»
+     (N-17: .chips, .chip, .is-on из style.css) — копия рамки с чипами из «Пожара»
+     (.fr-chips-*), перенесённая в тело карточки. Правка после проверки 15.10.2026, решение
+     владельца: у каждого варианта свои шаги; изначально оба чипа закрыты, нажатие раскрывает
+     шаги под рядом, повторное — закрывает, другой чип — переключает. */
+  .panel .body .obr-chips-wrap{
+    border:1px solid var(--line-bright);border-radius:14px;background:var(--bg-2);
+    padding:12px 14px 14px;margin:0 0 20px;transition:border-color .15s ease;}
+  .panel .body .obr-chips-wrap.is-open{border-color:var(--accent);}
+  .panel .body .obr-chips-cap{
+    display:block;margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;line-height:1.4;color:var(--ink-soft);}
+  .panel .body .obr-chips{gap:8px;}
+  .panel .body .obr-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    min-height:44px;padding:10px 13px 10px 16px;font-size:14px;line-height:1.3;
+    color:var(--ink);text-align:left;background:var(--panel-2);border-color:var(--line-bright);}
+  .panel .body .obr-chip > svg{width:15px;height:15px;flex:none;color:var(--ink-soft);transition:transform .2s ease;}
+  .panel .body .obr-chip.is-on{color:var(--accent);background:var(--accent-bg);border-color:var(--accent);}
+  .panel .body .obr-chip.is-on > svg{transform:rotate(180deg);color:var(--accent);}
+  @media (hover:hover){
+    .panel .body .obr-chip:not(.is-on):hover{border-color:var(--ink-soft);}
+  }
+  /* T-52: обычная рамка чипа здесь --line-bright, а сброс style.css ставит --line — вписан свой вид. */
+  @media (hover:none){
+    html .panel .body .obr-chip:not(.is-on):hover{border-color:var(--line-bright);}
+  }
+  .panel .body .obr-cpane{display:none;}
+  .panel .body .obr-cpane.is-on{
+    display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+
+  /* Кнопка «Открыть «…»» сразу под текстом: своё верхнее поле кнопки отрывало её от строки
+     над ней (замечание владельца 15.10.2026: «Пожар» на «На пути дым или огонь», «Аптечка» и
+     «Землетрясение» в «Жить рядом с домом, в который нельзя заходить»). */
+  .panel .body p.obr-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:0;}
+  .panel .body p.obr-links > a.art-link{margin-top:0;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий
+     style.css не тронут. Идея одна: на узком экране карточка показывает
+     СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки), а «почему» и
+     «подробности» лежат в одно нажатие. На широком экране ни одно правило
+     ниже не действует, кроме .src-fold.
+
+     Чего здесь НЕТ и почему (копия правила без адресата не вставляется):
+     — копии .urgent-exit из раздела 7 инструкции: свой N-24 в статье уже
+       есть выше, и он намеренно без .ue-cap и .ue-lead (оговорка Ж-2);
+     — правил .io-slot / .io-pane и их двойников .panel .options …:
+       кнопок N-28 в статье нет ни одной;
+     — правил .card-link: переходов из текста в статье нет.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт со
+     спрятанным хвостом помечен многоточием НА МЕСТЕ каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Метку .why-mark вписывает applyMode сразу за своим .why — и ТОЛЬКО в режиме
+     «кратко»; в «подробно» меток в разметке нет вовсе. Меток больше двух — ни одной
+     на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает СВОЙ хвост:
+     касание по тексту пункта вне метки раскрывает и сворачивает все. Отступы у метки —
+     площадь касания, отрицательные поля возвращают строке прежнюю ширину.
+     Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: атрибут open ставит и снимает движок (applyMode). Единственный
+     адресат в этой статье — плашка источников: все цветные сноски статьи либо плоские
+     div (перевод в details менял бы вид на ПК), либо уже свёрнутые аккордеоны. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Номер тот же, что в статье (112), и ставится по полю tel карточки — дубля на
+     одной цифре не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    /* Списки кнопок пишутся от .panel: в статье уже стоит обход T-13 той же
+       специфичности (.panel .options / .panel .acc-list), и правило .options
+       из канона ему проигрывает — сжатие не срабатывало бы вовсе (семья T-33). */
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    .panel .body > p.obr-q{margin-top:14px;margin-bottom:-4px;}
+    .panel .body details.acc-host + .prep-slot{margin:10px 0 0;}
+    .panel .body .obr-chips-wrap{padding:10px 10px 12px;margin-bottom:14px;}
+    .panel .body .obr-chip{padding:10px 11px 10px 14px;}
+    .panel .body .obr-cpane.is-on{margin-top:12px;padding-top:12px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 — мёртвая полоса у свёрнутой плашки: палец попадает в блок, а не в
+       summary, и блок не открывается. Отступ переносится с коробки на заголовок.
+       Стрелка ▸ у .subfold и .acc-host стоит на абсолютном top в пикселях, поэтому
+       строку padding и строку top правим ПАРОЙ — иначе метка уезжает со строки. */
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding:8px 0 0 17px;}
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .body details.expand:not([open]) > summary{padding-top:14px;padding-bottom:14px;}
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 10px 28px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    /* У .src-fold мёртвая полоса своя: собственный padding-top над заголовком вместе с
+       пунктирным разделителем. Снимается переносом отступа на сам summary, а не полями. */
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;padding-bottom:2px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте. На старте, где спрятаны обе, место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_02_Чрезвычайные_ситуации.html">блок 02</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Падают куски потолка — сначала укройтесь. Здание трещит или оседает — уходите сейчас.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия спасателей. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+const rv = (t, b) => `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">${t}</span><span class="rst-reveal-body">${b}</span></span>`;
+/* Третья проверка 28.11.2026: как отмерить полторы высоты шагами (пересчёт свой, шаг взрослого около 75 см)
+   и какая стена — внутренняя (слова из prep, пункт про детей). */
+const STEPS_Q = rv('Как отмерить?', 'Шагами: шаг взрослого — около 75 см, так что 40 метров — примерно 50 шагов, 25 метров — 35 шагов, 100 метров — 130 шагов.');
+/* Кран на вводе газа: ПБ 12-529-03 — надземные газопроводы жёлтые, по фасадам могут быть под цвет стены. */
+const GAS_IN = rv('на вводе', '(кран на газовой трубе там, где она входит в дом; обычно труба жёлтая, но на стене дома её могут покрасить под цвет фасада)');
+const WALL_Q = rv('внутренней капитальной стены', '(толстая стена внутри дома — кирпичная или бетонная, а не тонкая перегородка и не та, где окна на улицу)');
+
+/* Переиспользуемая сноска про зону обрушения. Вставка одна — в карточку выхода.
+   В карточке «Снаружи» то же число стоит открытым текстом первым шагом: свой
+   залитый красным блок там уже есть, и второй его обесценил бы (Д-3).
+   У блока есть внешние отступы на месте вставки (Е-5). */
+const ZONE_NOTE = `<div class="inline-callout critical" style="margin-top:20px;">
+  <strong>Отойдите на полторы высоты здания</strong>
+  <p><span class="kv-b">Отмерьте расстояние в полтора раза больше высоты здания</span> — для девятиэтажки это примерно 40 метров, для пятиэтажки — 25, для высотки — 100 метров и больше. ${STEPS_Q} Отойдите на это расстояние сами и уведите людей. Если спасатели поставили оцепление дальше — стойте за ним.</p>
+  <details class="subfold">
+    <summary>Почему полторы высоты, а не «подальше от стены»</summary>
+    <div class="subfold-body">
+      <p>Именно так пожарные и спасатели размечают опасную зону вокруг здания: стена падает не отвесно, обломки летят дальше основания, а фасад и стёкла сыплются ещё долго после основного обрушения.</p>
+    </div>
+  </details>
+</div>`;
+
+/* Вход в сценарий «врача нет и не будет» — красный свёрнутый аккордеон N-34
+   (Д-11, Г-14). Стоит в двух местах и ведёт в один узел nohelp: копии текста
+   в файле нет, содержимое подставляет fillPanes. Менять текст входа — здесь. */
+const paneEntry = (pane, label) => `<details class="inline-callout danger accordion acc-host">
+  <summary>${label}</summary>
+  <div class="acc-card" data-pane="${pane}"></div>
+</details>`;
+const NOHELP_ENTRY = paneEntry('nohelp', 'Если врача нет и не будет');
+
+/* Справки «под пунктиром» (канон .rst-reveal «Укуса»), правка после перекрёстной проверки 01.11.2026.
+   Текст каждой — в одном месте: одно объяснение звучит во всех карточках одинаково (В-20). */
+/* Жгут: как наложить и как сделать из подручного — слова «Кровотечения» (тема-владелец, В-14),
+   правка 02.11.2026 по слову владельца. Поменялось в «Кровотечении» — поменять здесь и в парной статье
+   («Боевые действия» / «Обрушение здания»). */
+const TQ_HOW = rv('Как наложить?', 'Оберните ленту вокруг руки или ноги на ширину ладони выше раны. Не на локоть и не на колено: если рана на суставе или чуть ниже, накладывайте сразу над суставом. Не видно, где именно рана, — накладывайте выше. Можно поверх одежды.<br>Потяните за свободный конец и затяните ленту как можно туже; есть липучка — прилепите к ней конец.<br>Крутите вороток — палку-закрутку на жгуте, — пока кровь не перестанет идти совсем. Это очень больно — так и должно быть.<br>Защёлкните вороток в зажим, чтобы он не раскрутился.<br>Запомните время наложения и скажите его врачам.<br>Не ослабляйте и не снимайте жгут — снимать его должен врач.<br>Кровь всё равно идёт — наложите второй жгут вплотную выше первого.');
+const TQ_MAKE = rv('Как сделать?', 'Возьмите широкую полосу ткани — не уже вашей ладони: сложенный платок, разрезанную вдоль штанину, полосу простыни. Ремень, верёвку, провод и тонкий резиновый жгутик не берите: узкая полоса пережимает только вены, и кровь пойдёт сильнее.<br>Оберните полосу вокруг руки или ноги на ширину ладони выше раны и завяжите обычным узлом.<br>Положите на узел палку — ветку, ложку, отвёртку — и завяжите поверх неё второй узел.<br>Крутите палку, пока кровь не перестанет идти. Не отпуская палку, привяжите её к руке или ноге концами той же полосы — иначе она раскрутится.<br>Такой жгут держит хуже покупного. ' + rv('Не опасен ли самодельный жгут?', 'Опасен, если затянут слабо: тогда он пережимает только вены — кровь в руку или ногу притекает, а оттечь не может, и рана кровит сильнее. Затянутый до полной остановки кровотечения не опаснее покупного, и держать его можно столько же.'));
+/* Питьё при сдавлении и наркоз (В-20): вопрос владельца 01.11.2026 — «везде уточнить». */
+const OP_Q = rv('Почему пить, если впереди может быть операция?', 'Под наркозом выпитое может выйти рвотой и попасть в лёгкие, поэтому врачам и говорят, сколько выпито. Но если при долгом сдавлении не пить, за часы ожидания могут отказать почки, и это опаснее. Таких людей врачи оперируют с расчётом на полный желудок.');
+/* Полив завала — только без тока (CDC, Cleaning Safely After a Disaster). */
+const WATER_Q = rv('Почему?', 'Вода проводит ток от оборванных проводов под обломками, и он ударит и того, кто разбирает завал, и того, кто под ним.');
+/* Одышка при отказе почек — отёк лёгких (JTS 2016, с. 4: при малом диурезе жидкость уменьшают). */
+const EDEMA_Q = rv('Почему?', 'Почки уже не выводят воду, и лишняя пропитывает лёгкие изнутри — это отёк лёгких: человек задыхается, и без врача от этого умирают. Сидя дышать легче, чем лёжа.');
+/* Возможная травма позвоночника, не реагирует, но дышит: решения владельца «Травма / Перелом» 01.11.2026 (2),
+   «Массовые беспорядки» 02.11.2026 (4), «Террористический акт» 03.11.2026 (9); MedlinePlus, Spine injury.
+   Правка после второй перекрёстной проверки 14.11.2026. */
+const NOMOVE_Q = rv('Почему не двигать?', 'После завала может быть сломан позвоночник: от лишнего движения можно повредить спинной мозг, и человек останется парализованным. На бок поворачивают, только если он может захлебнуться.');
+const LOG_Q = rv('бревном', '— голову, плечи и таз поворачивают разом, как одно бревно, чтобы шея и спина не согнулись: один стоит у головы, держит её ладонями и командует «Раз, два, три — поворот», второй по этой команде тянет к себе за плечо и бедро');
+/* Третья проверка 28.11.2026: «вы один» — видимой строкой (по «Потере сознания» и «Травме / Перелому»). */
+const LOG_ALONE = `<span class="kv-b">Вы один — поворачивайте сами: одной рукой придерживайте голову, другой тяните к себе за плечо и бедро.</span> ` + rv('Не опасно для позвоночника?', 'Риск есть, но захлебнуться опаснее: рвота или кровь затекут в дыхательные пути, и человек задохнётся.');
+/* «Могу выбраться сам»: пить больше — только при сдавлении около часа и дольше (решение 01.11.2026 (2)), остальным — В-20. */
+const NOFOOD_Q = rv('Почему?', 'Может понадобиться операция, а под наркозом съеденное и выпитое может выйти рвотой и попасть в лёгкие.');
+const CRUSH_DIFF_Q = rv('Почему тогда придавленному надолго пить?', 'Из мышц, сдавленных час и дольше, в кровь выходят вещества, которые забивают почки, а после часов под завалом человек ещё и обезвожен. Без питья почки могут отказать, и это опаснее рвоты под наркозом. Если придавило ненадолго, мышцы почти не пострадали: лишнее питьё почкам не нужно, а риск под наркозом остаётся.');
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Обрушение здания',
+    /* Заголовка нет — правка после проверки 15.10.2026, решение владельца: «Что происходит
+       прямо сейчас?» стоит подписью над кнопками, вместо прежней «Где вы сейчас?». */
+    title:'',
+    body:`<div class="inline-callout critical">
+      <strong>Три запрета, общих для всех</strong>
+      <ul>
+        <li><span class="hl-danger">Никакого открытого огня.</span> Из повреждённых труб может идти газ. Свет — только фонарик или экран телефона.</li>
+        <li><span class="hl-danger">Никакого лифта.</span> Ни во время обрушения, ни после — даже если кнопки горят.</li>
+        <li><span class="hl-danger">Не возвращайтесь в повреждённое здание.</span> Ни за вещами, ни за документами, ни «на минуту».</li>
+      </ul>
+    </div>
+
+    <div class="urgent-exit">
+      <button class="opt-btn" data-next="escape">Я внутри, здание рушится или трещит — нужно выбираться${ARROW}</button>
+    </div>
+
+    <p class="lead-warn obr-q">Что происходит прямо сейчас?</p>`,
+    options:[
+      {label:'Меня завалило, сам выбраться не могу', next:'trapped'},
+      {label:'Могу выбраться из-под обломков сам', next:'self_extract'},
+      {label:'Дом рухнул целиком или частично — под обломками могут быть люди', next:'outside'},
+      {label:'Дом устоял, но повреждён — можно ли заходить?', next:'damaged'}
+    ],
+    /* Кнопка подготовки — в самом низу, под входом «Если врача нет и не будет», над плашкой
+       источников (Г-12, дополнение 30.09.2026; правка после проверки 15.10.2026). */
+    afterOptions:`${NOHELP_ENTRY}
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+
+      <details class="src-fold fold-m">
+        <summary>Проверено по официальным источникам (сентябрь — ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Поведение под завалом, сигналы, пыль, сухая ткань на лицо — <a href="https://www.ready.gov/explosions" target="_blank" rel="noopener">FEMA / Ready.gov, Explosions</a>.<br>
+          Укрытие под столом, а не рядом с мебелью; «треугольник жизни» не рекомендован — <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html" target="_blank" rel="noopener">American Red Cross, Earthquake Safety</a> · <a href="https://www.ready.gov/earthquakes" target="_blank" rel="noopener">FEMA / Ready.gov, Earthquakes</a>.<br>
+          Зона обрушения в полторы высоты здания — <a href="https://www.cdc.gov/niosh/publications/numbered/2014-120.html" target="_blank" rel="noopener">NIOSH, Establishing Collapse Zones (2014-120)</a>.<br>
+          Выход из повреждённого здания, повторные обрушения — <a href="https://www.cdc.gov/earthquakes/safety/index.html" target="_blank" rel="noopener">CDC, Earthquake Safety</a>.<br>
+          Синдром длительного сдавления, питьё до освобождения — <a href="https://www.era-online.org/wp-content/uploads/2025/09/CRUSH-RECOMMENDATIONS-FIELD-VERSION.pdf" target="_blank" rel="noopener">ISN / ERBP, Management of Crush Victims in Mass Disasters</a> · <a href="https://www.tandfonline.com/doi/full/10.1080/10903127.2024.2413876" target="_blank" rel="noopener">NAEMSP, Management of the Entrapped Patient (2024)</a> · <a href="https://jts.health.mil/assets/docs/cpgs/Crush_Syndrome_PFC_28_Dec_2016_ID58.pdf" target="_blank" rel="noopener">Joint Trauma System, Crush Syndrome in Prolonged Field Care</a> · <a href="https://insarag.org/wp-content/uploads/2023/05/Attachment-C2-MWG-The-Medical-Management-of-the-Entrapped-Patient-with-Crush-Syndrome-March-2023.pdf" target="_blank" rel="noopener">INSARAG (ООН), The Medical Management of the Entrapped Patient with Crush Syndrome (2023)</a>.<br>
+          Кровотечение и порядок помощи нескольким пострадавшим — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external" target="_blank" rel="noopener">American Red Cross, Life-Threatening Bleeding</a> · <a href="https://chemm-cms.beam.hhs.gov/incident-primer/triage/salt-triage" target="_blank" rel="noopener">HHS CHEMM, SALT Mass Casualty Triage</a>.<br>
+          Пыль завалов: кремнезём, асбест, какая маска работает — <a href="https://archive.cdc.gov/www_cdc_gov/niosh/topics/emres/sitemgt.html" target="_blank" rel="noopener">CDC / NIOSH, Disaster Site Management</a> · <a href="https://www.cdc.gov/niosh/silica/about/index.html" target="_blank" rel="noopener">NIOSH, Silica</a> · <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1101" target="_blank" rel="noopener">OSHA, Asbestos (29 CFR 1926.1101)</a> · <a href="https://www.cdc.gov/natural-disasters/safety/what-you-can-do-to-protect-your-respiratory-health-during-disaster-cleanup.html" target="_blank" rel="noopener">CDC, Respiratory Health During Disaster Cleanup</a>.<br>
+          Признаки опасных повреждений здания — <a href="https://www.atcouncil.org/atc-20" target="_blank" rel="noopener">Applied Technology Council, ATC-20</a>.
+        </div>
+      </div>
+      </details>`
+  },
+
+  /* ===================== ЭВАКУАЦИЯ ===================== */
+  escape: {
+    type:'choice', sev:'danger', badge:'Я внутри, здание рушится или трещит — нужно выбираться', optionsMode:'accordion',
+    title:'Уходите, не собирая вещей',
+    /* Чипы «на каком вы этаже» — правка после проверки 15.10.2026, решение владельца (второй круг):
+       делят не по высоте дома, а по этажу читателя. С 1–2 этажа выбегают сразу — счёт на секунды
+       («15–20 секунд» сняты 01.11.2026: это время из памятки МЧС о землетрясении); с 3-го и выше до выхода не успеть, поэтому сначала укрываются и спускаются,
+       когда стихнет (так в российских памятках МЧС; Ready.gov при толчках наружу не бежать вовсе).
+       Разметка и поведение — копия чипов «Пожара», см. CSS .obr-chips-* и bindObrChips. */
+    body:`<div class="obr-chips-wrap">
+      <span class="obr-chips-cap">На каком вы этаже?</span>
+      <div class="chips obr-chips">
+        <button type="button" class="chip obr-chip" data-chip="low" aria-expanded="false">1–2 этаж — выход рядом${CHEV}</button>
+        <button type="button" class="chip obr-chip" data-chip="high" aria-expanded="false">3 этаж и выше${CHEV}</button>
+      </div>
+      <div class="obr-cpane" data-cpane="low">
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Падают куски потолка или кирпичи — сначала укройтесь,</b> как в пункте «Путь отрезан или не успеваю» ниже, и выходите, когда перестанет падать.<br><b>Не падает — выходите сразу, счёт на секунды.</b> Не собирайте вещи, не ищите документы, не звоните на ходу.<span class="why"> С нижнего этажа выход ближе любого укрытия, а секунды дороже всего, что лежит в квартире.</span><br><b>Сыплются штукатурка и пыль — прикройте голову руками или тем, что уже в руках, и выходите.</b></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Лифтом не пользуйтесь.</b><span class="why"> Лифт при обрушении — гарантированная ловушка: он встанет, а шахта сложится вместе с домом.</span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Обходите опасные участки.</b> Явные трещины в стенах, провисший потолок, вспученный или просевший пол, лестничные марши<span class="why"> (пролёты между этажами)</span> с отошедшими ступенями — туда не идите, ищите обход.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Выйдя наружу, не останавливайтесь у стены.</b> Не стойте перед окнами и стеклянными дверями, не задерживайтесь на крыльце<span class="why">: именно там падает то, что не упало сразу.</span></div></div>
+      </div>
+      <div class="obr-cpane" data-cpane="high">
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Трясёт или сыплется прямо сейчас — сначала укройтесь.</b> Заберитесь под прочный стол или сядьте у ${WALL_Q} — как в пункте «Путь отрезан или не успеваю» ниже. К лестнице идите, когда стихнет.<span class="why"> С третьего этажа и выше до выхода за секунды не добежать, а на лестнице во время толчков некуда укрыться от того, что падает.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Спускайтесь только по лестнице.</b> Лифтом не пользуйтесь, даже если он работает.<span class="why"> Лифт встанет между этажами, и из шахты будет не выбраться.</span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Обходите опасные участки.</b> Явные трещины в стенах, провисший потолок, вспученный или просевший пол, лестничные марши<span class="why"> (пролёты между этажами)</span> с отошедшими ступенями — туда не идите, ищите обход.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>На лестнице дым или завал — идите к другой лестнице.</b> Есть вторая лестница или переход на лестницу через общий балкон или лоджию на этаже — спускайтесь там. Другого пути нет — вернитесь в квартиру, в комнату подальше от повреждённой стороны дома, закройте дверь, заткните щели тканью, звоните <a class="brn-tel" href="tel:112">112</a> и подавайте знаки из окна.</div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><b>Выйдя наружу, сразу уходите от дома.</b> Не стойте у стены, под окнами и под козырьком подъезда<span class="why">: с высоты стёкла и обломки фасада летят далеко.</span></div></div>
+      </div>
+    </div>
+
+    ${ZONE_NOTE}
+
+    <p class="lead-warn">Если выйти не получается или есть пара секунд — выберите свой случай ниже.</p>`,
+    options:[
+      {label:'🧱 Путь отрезан или не успеваю', next:'esc_shelter'},
+      {label:'💨 На пути дым или огонь', next:'esc_smoke'},
+      {label:'🧰 Есть пара секунд что-то схватить', next:'esc_grab'}
+    ],
+    afterOptions:`<div class="options" style="margin-top:20px;">
+      <button class="opt-btn btn-primary" data-next="trapped">Меня завалило, сам выбраться не могу${ARROW}</button>
+      <button class="opt-btn" data-next="self_extract">Могу выбраться из-под обломков сам${ARROW}</button>
+    </div>`
+  },
+
+  esc_shelter: {type:'terminal', sev:'danger', badge:'Путь отрезан или не успеваю',
+    title:'Укрывайтесь на месте',
+    body:`<ul>
+      <li><span class="kv-b">Заберитесь под прочный стол и держитесь за его ножку одной рукой.</span><span class="why"> Держаться обязательно: стол едет вместе с полом, и без захвата вы окажетесь рядом с ним, а не под ним.</span><br><span class="kv-b">Стола нет — сядьте у ${WALL_Q}, подальше от окон, шкафов и всего, что может упасть.</span><br><span class="kv-b">Не можете опуститься на пол — сядьте или оставайтесь сидеть и закройте голову и шею руками или подушкой.</span></li>
+      <li><span class="kv-b">Закройте голову и шею:</span> под столом — предплечьем свободной руки, у стены — обеими руками. Прижмитесь к полу, подтянув колени к груди.<span class="why"> Голову и шею может покалечить даже обломок размером с кирпич.</span> ${rv('Зачем, если я под столом?', 'Стол закрывает только сверху, а сбоку летят стёкла и обломки.')}</li>
+      <li><span class="kv-b">Не вставайте в дверной проём.</span> <span class="hl-caution">Проём не прочнее остальной стены</span><span class="why"> и не прикрывает голову сверху. Совет вставать в проём устарел.</span></li>
+      <li><span class="kv-b">Не бегите наружу, пока падают куски потолка или кирпичи.</span><span class="why"> Большинство травм даёт не само обрушение, а то, что падает на человека по дороге к выходу.</span></li>
+      <li><span class="kv-b">Держитесь подальше от лестничных клеток и <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">наружных стен</span><span class="rst-reveal-body">(за ними сразу улица, в них окна наружу)</span></span></span><span class="why">: они складываются первыми.</span></li>
+    </ul>
+    <div class="inline-callout danger"><strong>Ложиться рядом с мебелью в расчёте на пустоту не надо</strong>
+      <p>Совет «не под стол, а рядом с ним, потому что там останется спасительная пустота» известен как «треугольник жизни», и американские спасательные службы его не рекомендуют. Причина простая: <span class="kv-b">заранее угадать, с какой стороны предмета останется пустота, нельзя</span><span class="why"> — это зависит от направления удара и от того, как именно сложится конкретный дом.</span></p>
+      <p><span class="kv-b">Под столом люди выживают</span>, и укрытие под ним защищает от главного<span class="why"> — от того, что падает сверху, пока здание ещё стоит.</span></p>
+    </div>`},
+
+  esc_smoke: {type:'terminal', sev:'danger', badge:'На пути дым или огонь',
+    title:'Низко к полу и в другую сторону',
+    body:`<ul>
+      <li><span class="kv-b">Лестница или коридор впереди в дыму — не входите туда,</span> ищите другой путь.</li>
+      <li><span class="kv-b">Дым уже вокруг вас — опуститесь и двигайтесь на четвереньках</span><span class="why">: внизу у пола воздух чище и видно лучше. Горячий дым и угарный газ идут поверху.</span></li>
+      <li><span class="kv-b">Прикройте нос и рот тканью,</span> лучше влажной, — но от угарного газа она не спасает.<span class="why"> Ткань задерживает сажу и немного охлаждает воздух. Она даёт минуты, а не защиту, поэтому на задымлённую лестницу и в задымлённый коридор не идут даже с тканью.</span></li>
+      <li><span class="kv-b">Проверяйте закрытые двери тыльной стороной кисти</span> — сначала низ, потом верх. <span class="hl-caution">Дверь горячая — не открывайте</span>, ищите другой путь.</li>
+      <li><span class="hl-danger">Наверх и на крышу не поднимайтесь:</span> дым идёт туда же, а выход на крышу обычно заперт.</li>
+      <li><span class="kv-b">Выхода нет — закройтесь в комнате с окном,</span> заткните щели под дверью тканью, подавайте знаки из окна. <span class="hl-caution">За прочной закрытой дверью с плотно заткнутыми щелями люди переживали пожар часами.</span><br>Подробнее — в теме «Пожар», кнопка ниже.</li>
+    </ul>
+    <p class="obr-links"><a class="art-link danger" href="Пожар.html">Открыть «Пожар»${ARROW}</a></p>`},
+
+  esc_grab: {type:'terminal', sev:'caution', badge:'Есть пара секунд что-то схватить',
+    title:'Три предмета, и не больше',
+    body:`<ul>
+      <li><span class="kv-b">Возьмите что-то тяжёлое и металлическое,</span> помещающееся в руку: ключи с брелоком, гантель, разводной ключ.<span class="why"> Если вас завалит, стук по трубе — главный способ заявить о себе, а голыми руками по бетону не постучишь.</span></li>
+      <li><span class="kv-b">Возьмите воду.</span> Любую бутылку, которая под рукой. Без воды счёт под завалом идёт на трое-четверо суток, с водой — заметно дольше.</li>
+      <li><span class="kv-b">Возьмите телефон.</span><span class="why"> Даже без сети он работает как фонарь, как источник звука и как маячок в щели.</span></li>
+    </ul>
+    <p>Свисток, если он есть на рюкзаке или связке ключей, стоит всех трёх вместе взятых<span class="why">: его слышно дальше крика, а сил он почти не отнимает.</span></p>
+    <div class="inline-callout caution"><strong>Не превращайте это в сборы</strong><p style="margin:0">Правило простое: <span class="kv-b">то, что не лежит на пути к двери, не берите.</span><span class="why"> Люди гибнут именно тогда, когда возвращаются в комнату «ещё за одной вещью».</span></p></div>`},
+
+  /* ===================== МЕНЯ ЗАВАЛИЛО ===================== */
+  trapped: {
+    type:'terminal', sev:'danger', badge:'Меня завалило, сам выбраться не могу', call:true, tel:true,
+    title:'Дышать, экономить, стучать',
+    body:`<div class="step-call"><div class="num">01</div><div class="tx"><b>Прикройте рот и нос сухой тканью.</b> Плотный хлопок фильтрует лучше всего, дышите через него. Постарайтесь замедлить дыхание: паническое дыхание затягивает в лёгкие больше пыли. Ткань берите сухую — воду берегите на питьё.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Кровь бьёт струёй или быстро пропитывает одежду:</b> рана на руке или ноге — наложите жгут на ширину ладони выше раны. ${TQ_HOW} Жгута нет — сразу прижмите рану тканью или ладонью изо всех сил и не отпускайте. Прижали, а кровь всё равно идёт — сделайте жгут из широкой полосы ткани и палки. Рядом кто-то есть — пусть держит рану, пока вы делаете жгут. ${TQ_MAKE} Сделать не из чего или рана в другом месте — держите рану прижатой, пока кровь не остановится.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Двигайтесь как можно меньше.</b><span class="why"> Каждое движение поднимает осевшую пыль и тратит воздух и силы, а их должно хватить надолго.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Стучите: три удара — пауза — три удара.</b> Такой повтор слышно сквозь шум, и его не спутать со случайным стуком. Повторяйте каждые несколько минут. Стучите по трубе, бетону, арматуре<span class="why"> (стальные прутья внутри бетона)</span> — по чему угодно твёрдому.<span class="why"> Спасатели слушают именно это.</span></div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><b>Звоните <a class="brn-tel" href="tel:112">112</a>.</b> <b>Не дозвонились — отправьте СМС близким:</b> адрес, подъезд, этаж — и попросите позвонить <a class="brn-tel" href="tel:112">112</a> за вас.<span class="why"> СМС может пройти, когда звонок не проходит.</span> Дозвонились — не кладите трубку первым.</div></div>
+    <div class="step-call"><div class="num">06</div><div class="tx"><b>Кричите только в крайнем случае</b> — когда точно слышите людей рядом. <span class="why">Крик сажает голос, тратит воздух и заставляет глубже вдыхать пыль.</span> Свисток вместо крика — если он есть.</div></div>
+
+    <div class="inline-callout critical" style="margin-top:20px;">
+      <strong>Три вещи, которые убивают под завалом</strong>
+      <ul>
+        <li><span class="hl-danger">Светите только фонариком или экраном телефона.</span> Спички, зажигалку и сигареты не зажигайте: газ скапливается именно в замкнутых пустотах вроде вашей.</li>
+        <li><span class="hl-danger">Трогайте только мелкие обломки, крупные оставьте как есть.</span> То, что держится над вами сейчас, может сложиться от одного смещения.</li>
+        <li><span class="hl-danger">Всю воду берегите на питьё.</span> Отмывать ею кожу от пыли и смачивать повязку нельзя — это трата запаса, от которого зависят сутки.</li>
+      </ul>
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Придавлена рука или нога</strong>
+      <p style="margin:0">Придавило около часа и дольше — <span class="kv-b">сделайте несколько глотков (если вас не рвёт и вы не давитесь) и сразу освобождайтесь.</span> <span class="hl-caution">Знайте: после освобождения может резко стать хуже — вплоть до остановки сердца.</span></p>
+      <p style="margin:8px 0 0">Придавило меньше часа — <span class="kv-b">освобождайтесь сразу, как только можете сделать это безопасно.</span></p>
+      <p style="margin:8px 0 0"><span class="kv-b">Без рывков:</span> мелкие обломки убирайте по одному, крупные не трогайте.</p>
+      <p></p>
+      <p style="margin:0"><span class="kv-b">Освободиться не получается — пейте понемногу, но постоянно,</span> всё время, пока вы придавлены, — <span class="kv-b">если вас не рвёт и вы не давитесь.</span><span class="why"> Питьё помогает почкам выдержать то, что попадёт в кровь после освобождения.</span> ${OP_Q}</p>
+      <p style="margin:8px 0 0"><span class="kv-b">Пьёте уже несколько часов, и появилась одышка — перестаньте пить и скажите об этом <a class="brn-tel" href="tel:112">112</a> или спасателям.</span> Если есть место и над вами ничего не сдвинется — сядьте. ${EDEMA_Q}</p>
+      <details class="subfold">
+        <summary>Освободиться не получается или уже освободились</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Не можете убрать то, что давит, — пейте, стучите и ждите.</span> Услышали спасателей — скажите им, сколько времени вы придавлены и сколько выпили: врачи могут поставить капельницу ещё до освобождения.</p>
+          <p><span class="kv-b">Освободились, а придавило около часа и дольше — продолжайте пить,</span> пока вас не заберут врачи, и скажите им, сколько времени были придавлены и сколько выпили.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="inline-callout info">
+      <strong>Как продержаться</strong>
+      <p style="margin:0"><span class="kv-b">Рассчитывайте силы на долгое ожидание.</span> Хорошая новость: <span class="hl-calm">подавляющее большинство спасённых достают в первые сутки</span><span class="why">, и чаще всего это делают не спасатели с техникой, а соседи и прохожие — руками и лопатой.</span></p>
+      <p></p>
+      <p style="margin:0"><span class="kv-b">Берегите тепло:</span> под завалом холод и <a href="../block_01_pervaya_pomosh/Переохлаждение.html">переохлаждение</a> убивают не реже травм. Свернитесь, прикройтесь всем, что есть, не лежите прямо на бетоне, если можно подложить хоть что-нибудь.</p>
+    </div>
+
+    <details class="expand">
+      <summary>Как растянуть заряд телефона на сутки</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Сразу включите энергосбережение.</span> Потяните шторку уведомлений сверху вниз и найдите значок батареи. Или откройте Настройки → Батарея → Режим энергосбережения. Убавьте яркость до минимума и закройте лишние приложения.</p>
+        <p><span class="kv-b">Не держите фонарик включённым.</span> Он съедает заряд быстрее всего. Включайте короткими вспышками — когда сигналите или когда действительно надо что-то рассмотреть.</p>
+        <p><span class="kv-b">Светите в щель.</span> Видите проблеск снаружи — направьте туда луч фонарика или включённый экран. Снаружи это заметнее, чем кажется изнутри.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ВЫБИРАЮСЬ САМ ===================== */
+  self_extract: {
+    type:'terminal', sev:'caution', badge:'Могу выбраться из-под обломков сам', tel:true,
+    title:'Выбирайтесь осторожно, а не рывком',
+    body:`<div class="step-call"><div class="num">01</div><div class="tx"><b>Держите руки у лица и груди</b>, а не вытянутыми в стороны.<span class="why"> Так остаётся пространство для дыхания и проще ощупать, что вокруг.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Проверьте каждую часть тела по отдельности.</b> Где-то резкая боль, онемение или не двигается рука либо нога — <b>не выбирайтесь силой: берегите силы и стучите, чтобы вас нашли.</b><span class="why"> Рывком вы, скорее всего, не выберетесь, а силы понадобятся, чтобы дождаться помощи.</span> <b>Кровь бьёт струёй или быстро пропитывает одежду — сначала остановите её, потом выбирайтесь:</b> рана на руке или ноге — наложите жгут на ширину ладони выше раны. ${TQ_HOW} Жгута нет — сразу прижмите рану тканью или ладонью изо всех сил и не отпускайте. Прижали, а кровь всё равно идёт — сделайте жгут из широкой полосы ткани и палки. Рядом кто-то есть — пусть держит рану, пока вы делаете жгут. ${TQ_MAKE} Сделать не из чего или рана в другом месте — держите рану прижатой, пока кровь не остановится.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Идите туда, откуда тянет воздухом или пробивается свет.</b> Ищите не самый короткий путь, а самый свободный<span class="why">: к воздуху и свету обычно ведут пустоты, а не самый плотный участок завала.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Проверяйте каждый обломок на устойчивость,</b> прежде чем опереться или потянуть. Убирайте только мелкое и лёгкое; плиты, балки и арматуру не трогайте и не протискивайтесь мимо них силой.</div></div>
+
+    <div class="inline-callout critical" style="margin-top:20px;">
+      <strong>Пока выбираетесь</strong>
+      <span class="kv-b">Прикрывайте рот и нос тканью,</span> дышите через неё. <span class="hl-danger">Никакого открытого огня</span> — из повреждённых труб может идти газ, и одной искры хватит.
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Застряли и не можете сдвинуться дальше</strong>
+      <p style="margin:0"><span class="kv-b">Перестаньте тянуть и толкать</span> — вы тратите впустую силы, которые ещё понадобятся. Дальше действуйте как при полном завале: экономьте воздух, каждые несколько минут стучите «три удара — пауза — три удара», ждите.</p>
+      <p style="margin:8px 0 0"><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> и пишите близким, где вы.</span></p>
+      <div class="options" style="margin:12px 0 0;">
+        <button class="opt-btn" data-next="trapped">Меня завалило, сам выбраться не могу${ARROW}</button>
+      </div>
+    </div>
+
+    <div class="edge caution"><b>Выбрались из-под обломков — вы ещё не в безопасности.</b> Не хватайтесь за оголённые провода, проверяйте пол и ступени, прежде чем встать на них. К выходу — только по лестнице, обходя трещины и провисшие потолки.</div>
+    <div class="edge danger"><b>Выйдя наружу, сразу отойдите на полторы высоты здания</b> — для девятиэтажки это примерно 40 метров, для пятиэтажки — 25, для высотки — 100 метров и больше. ${STEPS_Q} Не садитесь отдышаться у стены: это самое опасное место на всём пути.</div>
+
+    <div class="inline-callout info" style="margin-top:20px;">
+      <strong>Покажитесь врачу, даже если кажется, что обошлось</strong>
+      <p style="margin:0"><span class="why">Придавленные ткани и мелкие раны от обломков не всегда болят сразу.</span> <span class="kv-b">Тревожные признаки в ближайшие часы и дни:</span> моча тёмная, цвета крепкого чая или колы · нарастающий отёк и деревянная плотность конечности · онемение · мочи стало заметно меньше. <span class="hl-caution">Хотя бы один из этих признаков — повод искать помощь любой ценой.</span></p>
+      <p style="margin:8px 0 0"><span class="kv-b">Придавило около часа и дольше — пейте больше обычного</span> и скажите врачу, сколько выпили с тех пор, как выбрались. ${OP_Q}</p>
+      <p style="margin:8px 0 0"><span class="kv-b">Пьёте уже несколько часов, а мочи всё равно заметно меньше обычного или нет совсем — за сутки пейте не больше, чем вышло мочи за прошлые сутки, плюс пол-литра; не знаете, сколько вышло, — только по жажде, глотками.</span></p>
+      <p style="margin:8px 0 0"><span class="kv-b">Мочи всё ещё мало или нет, и появилась одышка — перестаньте пить, сядьте и звоните <a class="brn-tel" href="tel:112">112</a>.</span> ${EDEMA_Q}</p>
+      <p style="margin:8px 0 0"><span class="kv-b">Придавило ненадолго или не придавливало: есть перелом, глубокая рана или сильная боль — до врача не ешьте и не пейте; травм нет — пейте как обычно, не больше.</span> ${NOFOOD_Q} ${CRUSH_DIFF_Q}</p>
+    </div>
+`
+  },
+
+  /* ===================== СНАРУЖИ ===================== */
+  outside: {
+    type:'choice', sev:'action', badge:'Дом рухнул целиком или частично — под обломками могут быть люди', optionsMode:'accordion', call:true, tel:true,
+    title:'Отойти, вызвать, слушать',
+    body:`<div class="step-call"><div class="num">01</div><div class="tx"><b>Отойдите и уведите людей.</b> На полторы высоты уцелевшей части здания: для девятиэтажки это примерно 40 метров, для пятиэтажки — 25, для высотки — 100 метров и больше. ${STEPS_Q} Если спасатели поставили оцепление дальше — стойте за ним. Не давайте зевакам подходить ближе<span class="why"> — при повторном обрушении погибают в основном те, кто стоял рядом.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Звоните <a class="brn-tel" href="tel:112">112</a>.</b> Точный адрес, ориентиры, сколько этажей, что именно обрушилось, сколько людей может быть внутри. Пахнет газом или видно огонь — скажите об этом первым делом.</div></div>
+    <details class="inline-callout caution accordion">
+      <summary>Когда можно подойти к завалу</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Подходите, только если выполнено всё, что ниже.</span> Не выполнено хотя бы одно — оставайтесь на расстоянии, зовите оттуда и ждите спасателей.</p>
+      <ul>
+        <li>Сверху и рядом нет уцелевшей стены, плиты или балкона, которые могут упасть на это место.</li>
+        <li>Не пахнет газом, нет огня, дыма и оборванных проводов.</li>
+        <li>Завал не оседает и не трещит, с него ничего не сыплется.</li>
+        <li>Человека видно или слышно у поверхности, и к нему не надо лезть под плиты или в пустоты.</li>
+        <li>Один человек стоит поодаль и следит за зданием, готовый скомандовать «уходим».</li>
+      </ul>
+      </div>
+    </details>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Зовите — и замолкайте на 15 секунд.</b> Крикните и слушайте: стук, стон, скрежет. <span class="hl-caution">Непрерывный крик заглушает как раз то, ради чего вы кричите.</span> Просите всех вокруг соблюдать тишину. Ближе к завалу слышно лучше, но подходите, только если выполнены условия из блока «Когда можно подойти к завалу» выше.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Отметьте место отклика</b> — тряпкой, курткой, камнем, чем угодно заметным.<span class="why"> Даже если сейчас до человека не добраться, для спасателей это самая ценная информация на объекте.</span></div></div>
+
+    <div class="inline-callout critical" style="margin-top:20px;">
+      <strong>Соблюдайте осторожность при разборе завала</strong>
+      <p><span class="hl-calm">Разбирайте руками только то, что лежит у самой поверхности</span> — там, где человека видно или слышно. Именно так вытаскивают большинство выживших, задолго до приезда техники.</p>
+      <p><span class="hl-danger">Бетонные плиты, балки и арматуру не трогайте вообще.</span> Это то, на чём гибнут добровольцы.</p>
+      <details class="subfold">
+        <summary>Почему одно сдвинутое перекрытие убивает обоих</summary>
+        <div class="subfold-body">
+          <p>Плита, лежащая под углом, часто и есть та единственная опора, которая держит всё остальное. Стоит её сдвинуть — складывается и пустота, в которой лежит человек, и то место, где стоите вы. Резать и поднимать такое можно только с домкратами и подпорками.</p>
+        </div>
+      </details>
+    </div>
+
+    <p class="lead-warn">Уточните ситуацию.</p>`,
+    options:[
+      {label:'👀 Вижу человека, могу дотянуться', next:'out_reach'},
+      {label:'🧱 Глубоко — нужна техника', next:'out_deep'},
+      {label:'🩸 Человека придавило — чем это опасно?', next:'out_crush'},
+      {label:'😷 Чем дышать при разборе завала?', next:'out_dust'},
+      {label:'👥 Нас несколько — как распределиться?', next:'out_team'}
+    ],
+    afterOptions:`<div class="options" style="margin-top:20px;">
+      <button class="opt-btn" data-next="damaged">Дом устоял, но повреждён — можно ли заходить?${ARROW}</button>
+    </div>`
+  },
+
+  out_reach: {type:'terminal', sev:'action', badge:'Вижу человека, могу дотянуться',
+    title:'Разбирайте только лёгкое, сверху вниз',
+    body:`<ul>
+      <li><span class="kv-b">Убирайте обломки по одному, руками, сверху вниз</span> — начиная с того, что лежит выше всего. <span class="hl-danger">Снизу дёргать нельзя: верхнее осядет.</span></li>
+      <li><span class="kv-b">Не тяните человека за придавленную часть тела</span> и не тащите за руки и ноги.<span class="why"> Сначала убирают груз, потом достают человека.</span></li>
+      <li><span class="kv-b">Крупное не трогайте — плиты, балки, арматуру. Убирайте только то, что поднимаете одной-двумя руками и на что сверху ничего не опирается.</span> <span class="hl-danger">Плита, лежащая под углом, часто и есть та единственная опора, которая не даёт всему сложиться.</span></li>
+      <li><span class="kv-b">Говорите с пострадавшим не переставая,</span> если он в сознании.<span class="why"> Это нужно не только для поддержки: по голосу вы слышите, как меняется его состояние.</span></li>
+      <li><span class="kv-b">Придавило около часа и дольше — начните поить ещё до освобождения,</span> если он в сознании, понимает, где он, не давится при глотках и его не рвёт. Первые часы после освобождения не оставляйте его одного: опаснее всего первые минуты — может остановиться сердце. Врачам скажите, сколько времени он был придавлен и сколько выпил. Подробнее — в пункте «Человека придавило — чем это опасно?». ${OP_Q}</li>
+      <li><span class="kv-b">Освободили — сразу уводите его от здания</span> на полторы высоты (для девятиэтажки это примерно 40 метров, для пятиэтажки — 25, для высотки — 100 метров и больше). ${STEPS_Q} <span class="kv-b">Не может идти или был придавлен около часа и дольше — уносите.</span> ${rv('Как нести?', 'Вдвоём или вчетвером — на одеяле, куртке или доске. За руки и ноги не тащите.')} <span class="kv-b">Исключение — кровь бьёт струёй или быстро пропитывает одежду:</span> на руке или ноге — наложите жгут сразу. ${TQ_HOW} Жгута нет — сразу прижмите рану тканью или ладонью изо всех сил и не отпускайте. Прижали, а кровь всё равно идёт — сделайте жгут из широкой полосы ткани и палки. Рядом кто-то есть — пусть держит рану, пока вы делаете жгут. ${TQ_MAKE} Сделать не из чего или рана в другом месте — держите рану прижатой по дороге. Остальную помощь оказывают уже там.</li>
+    </ul>
+    <details class="inline-callout danger accordion">
+      <summary>Вытащили, а он не реагирует</summary>
+      <div class="callout-body">
+      <p>Если человек не реагирует <span class="hl-danger">и</span> не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье «<a href="../block_01_pervaya_pomosh/Остановка_сердца.html">Остановка сердца</a>».</p>
+      <p><span class="kv-b">Не реагирует, но дышит нормально — когда унесли от здания, больше его не двигайте и держите голову ровно, ладонями с двух сторон.</span> ${NOMOVE_Q} <span class="kv-b">Начало рвать, во рту кровь или в горле булькает — поверните его на бок ${LOG_Q}.</span> ${LOG_ALONE} Не отходите и проверяйте дыхание. <span class="kv-b">Перестал дышать нормально — уложите на спину и начинайте нажатия на грудную клетку.</span></p>
+      </div>
+    </details>
+    <div class="inline-callout caution"><strong>Работайте не в одиночку</strong><p style="margin:0"><span class="kv-b">Один разбирает, второй стоит поодаль и следит за зданием</span> — за трещинами, пылью, звуками. У него одна задача: скомандовать «уходим», и его команда не обсуждается.</p><p style="margin:8px 0 0"><span class="kv-b">Второго нет — к завалу не подходите, пока кто-нибудь не встанет следить за зданием.</span></p></div>`},
+
+  out_deep: {type:'terminal', sev:'danger', badge:'Глубоко — нужна техника',
+    title:'Обозначайте и не лезьте',
+    body:`<ul>
+      <li><span class="kv-b">Обозначайте точку, где слышали отклик,</span> и, если человек отвечает, разговаривайте с ним.</li>
+      <li><span class="hl-danger">Не разбирайте бетонные и металлические конструкции.</span><span class="why"> Без домкратов, подпорок и опыта это заканчивается вторым погибшим, а не спасённым.</span></li>
+      <li><span class="hl-danger">Не пускайте на завал экскаватор, погрузчик или трактор,</span> пока не приехали спасатели, — даже если водитель сам вызвался помочь<span class="why">: ковш складывает пустоты, в которых люди как раз и выживают.</span></li>
+      <li><span class="kv-b">Расчистите подъезд для спасателей</span> и уберите с дороги машины.<span class="why"> Это скучная работа, но она заметно ускоряет спасение.</span></li>
+      <li><span class="kv-b">Соберите информацию, пока ждёте:</span> сколько квартир, кто дома в это время, есть ли подвал, где проходит газ.<span class="why"> Всё это спросят в первую минуту.</span></li>
+    </ul>
+    <div class="inline-callout info"><strong>Ожидание — тоже работа</strong><p style="margin:0"><span class="kv-b">Записывайте, что и когда слышали,</span> и в какой точке.<span class="why"> Через час на объекте будет шумно, людно и никто не вспомнит, откуда именно шёл стук в самом начале.</span></p></div>`},
+
+  out_crush: {type:'terminal', sev:'danger', badge:'Человека придавило — чем это опасно?',
+    title:'Поите с первой минуты и не освобождайте рывком',
+    body:`<div class="inline-callout danger"><strong>Опаснее всего первые минуты после освобождения</strong>
+      <span class="kv-b">Придавило около часа и дольше</span> — пока конечность придавлена, продукты распада мышц заперты в ней. При освобождении они разом уходят в кровь: возможны остановка сердца в первые минуты и отказ почек в последующие дни. <span class="hl-danger">Примерно пятая часть смертей на завалах приходится именно на момент после извлечения,</span> а не на само придавливание. <span class="kv-b">Но и с освобождением не медлите:</span> чем дольше давит, тем хуже.</div>
+    <ul>
+      <li><span class="kv-b">Не поите, если человек без сознания, не понимает, где он, давится при глотках или его рвёт</span><span class="why"> — захлебнётся.</span></li>
+      <li><span class="kv-b">Начинайте поить сразу, как установили контакт</span> — ещё до того, как начали освобождать, и продолжайте, пока освобождаете. <span class="kv-b">Солевой раствор лучше простой воды: на литр воды 6 чайных ложек сахара и половина чайной ложки соли, всё без горки. Нет сахара или соли — поите простой водой.</span><span class="why"> Питьё здесь заменяет больничную капельницу.</span> ${OP_Q}</li>
+      <li><span class="kv-b">Поите долго и понемногу:</span> часто, мелкими глотками. Цель — чтобы моча была светлой и обильной.<br><span class="kv-b">Человек пьёт уже несколько часов, а мочи всё равно мало или нет — за сутки поите не больше, чем вышло мочи за прошлые сутки, плюс пол-литра; не знаете, сколько вышло, — только по жажде, глотками.</span><br><span class="kv-b">Мочи всё ещё мало или нет, и появилась одышка — перестаньте поить и звоните <a class="brn-tel" href="tel:112">112</a>.</span> Если его уже освободили и он может сесть сам, помогите ему сесть. ${EDEMA_Q}</li>
+      <li><span class="kv-b">После освобождения поите дальше,</span> пока человека не забрали врачи; им скажите, сколько времени он был придавлен и сколько выпил.<span class="why"> Первые часы решают, будут ли работать почки.</span></li>
+      <li><span class="kv-b">Держите человека в тепле</span> и по возможности не давайте ему двигаться самому.</li>
+    </ul>
+    <div class="inline-callout caution"><strong>Когда освобождать</strong>
+      <p style="margin:0">Врачи уже рядом или вот-вот будут — <span class="kv-b">делайте по их командам:</span> они могут поставить капельницу ещё до освобождения.</p>
+      <p></p>
+      <p style="margin:0">Врачей рядом нет — <span class="kv-b">освобождайте, как только можете сделать это безопасно.</span> Придавило около часа и дольше — <span class="kv-b">сначала начните поить.</span> Без рывков: снимайте груз, а не выдёргивайте из-под него руку или ногу. Первые часы после освобождения не оставляйте человека одного.</p>
+    </div>`},
+
+  out_dust: {type:'terminal', sev:'caution', badge:'Чем дышать при разборе завала?',
+    title:'Медицинская маска здесь не защищает',
+    body:`<ul>
+      <li>Пыль от разрушенного здания — это <span class="kv-b">измельчённый бетон</span><span class="why"> (кремнезём, он же кварцевая пыль)</span> и <span class="kv-b">асбест</span> из старой изоляции и плит.<span class="why"> Такая пыль обжигает слизистые сразу и рубцует лёгкие потом.</span></li>
+      <li><span class="kv-b">Наденьте респиратор класса FFP2/N95 и выше</span> и плотно прижмите его к лицу; есть выбор — берите FFP3. <span class="hl-caution">Медицинская и тканевая маски от этой пыли не защищают</span><span class="why"> — они не прилегают и не держат мелкую фракцию.</span> <span class="kv-b">Старую изоляцию — серую волокнистую вату, крошащиеся плиты, шифер — не ломайте и не крошите даже в респираторе:</span> от асбеста не защищает ни FFP2, ни FFP3. Человек под шифером или листом изоляции — снимайте лист целым, не ломая.</li>
+      <li><span class="kv-b">Респиратора нет — дышите через плотную хлопковую ткань,</span> сложенную в несколько слоёв и смоченную водой, <span class="kv-b">и уходите из пыли, как только человека достали.</span><span class="why"> Ткань задерживает только крупную пыль.</span></li>
+      <li><span class="kv-b">Защитите глаза любыми очками,</span> даже плавательными.<span class="why"> Абразивная пыль царапает роговицу.</span></li>
+      <li><span class="kv-b">Появились кашель, жжение в груди или одышка — сразу уйдите из пыли.</span><br><span class="kv-b">Одышка не проходит в покое — к врачу в тот же день; дышать всё труднее — звоните <a class="brn-tel" href="tel:112">112</a>.</span><span class="why"> Одышка может прийти и через день-два после работы в пыли.</span></li>
+    </ul>
+    <div class="inline-callout info"><strong>Смачивайте завал, когда ток отключён</strong><p style="margin:0"><span class="kv-b">Поливайте место разбора, только если спасатели или энергетики подтвердили, что ток в доме отключён.</span> ${WATER_Q} Мокрая пыль не поднимается.<span class="why"> Этим приёмом пользуются все профессиональные расчёты, и для него хватит ведра.</span> <span class="kv-b">Туда, где лежит человек, воду не лейте.</span></p></div>`},
+
+  out_team: {type:'terminal', sev:'info', badge:'Нас несколько — как распределиться?',
+    title:'Раздайте роли вслух, по именам',
+    body:`<ul>
+      <li><span class="kv-b">Наблюдатель.</span> Стоит поодаль, не копает, смотрит только на здание: трещины, пыль, звук, наклон. Командует «уходим» — все уходят молча.</li>
+      <li><span class="kv-b">Встречающий.</span> Стоит у въезда, машет спасателям, ведёт их к точке.<span class="why"> Без него бригада теряет минуты на поиск нужного подъезда.</span></li>
+      <li><span class="kv-b">Слушающие.</span> Обходят завал по краю, зовут и слушают, отмечают отклики. На завал не заходят.</li>
+      <li><span class="kv-b">Разбирающие.</span> Разбирают только там, где человек виден или слышен у самой поверхности.</li>
+      <li><span class="kv-b">Меняйтесь каждые 20–30 минут.</span><span class="why"> В пыли и на адреналине усталость не чувствуется, а ошибки от неё начинаются раньше, чем кажется.</span></li>
+    </ul>
+    <div class="inline-callout info"><strong>Один человек ведёт список</strong><p style="margin:0">Кого достали, откуда, в каком состоянии, куда увезли.<span class="why"> В первые часы на объекте это единственный способ понять, кого ещё ищут, а кто уже в больнице.</span></p></div>`},
+
+  /* ===================== ЗДАНИЕ ПОВРЕЖДЕНО ===================== */
+  damaged: {
+    type:'choice', sev:'caution', badge:'Дом устоял, но повреждён — можно ли заходить?', optionsMode:'accordion', tel:true,
+    title:'Признаки, при которых заходить нельзя',
+    body:`<div class="inline-callout critical">
+      <strong>Рухнула хотя бы часть дома — не заходите вообще</strong>
+      <p>Если дом устоял целиком, заходить нельзя, когда есть хотя бы один признак ниже.</p>
+      <ul>
+        <li>Трещины <span class="kv-b"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">по диагонали</span><span class="rst-reveal-body">(наискосок, а не вертикально или горизонтально)</span></span> или крест-накрест</span> в стенах и колоннах — сквозь кирпич или бетон, а не только по штукатурке.<span class="why"> Диагональная трещина опаснее вертикальной: так рвётся несущая конструкция.</span></li>
+        <li>Из бетона торчит или выгнулась арматура (стальные прутья внутри бетона) или бетон раскрошен у основания колонн.</li>
+        <li>Стена отошла от потолка или пола — по стыку идёт сквозная щель.</li>
+        <li>Потолок провис, пол прогнулся или ощутимо наклонился.</li>
+        <li>Дом заметно наклонён или продолжает оседать на глазах.</li>
+        <li>Слышны треск, скрип, щелчки; с потолка сыплется пыль без всякой тряски.</li>
+        <li>Пахнет газом, видны оборванные провода или течёт вода.</li>
+      </ul>
+      <p>Выбитые стёкла, трещины в штукатурке и осыпавшаяся плитка сами по себе ещё не запрет.</p>
+    </div>
+
+    <div class="inline-callout caution">
+      <strong>Пока здание не проверили — за вещами не заходите</strong>
+      <p style="margin:0">После обрушения дом обследуют специалисты, и заходить можно только после их заключения — о нём объявляет штаб или администрация. <span class="kv-b">Никто не запрещал — ещё не значит, что можно.</span><span class="why"> Скорее всего, до вашего дома ещё не дошли, а при крупной беде на это уходят дни и недели.</span></p>
+      <p style="margin:10px 0 0"><span class="hl-caution">Если внутри люди — опасность та же, но рисковать или нет, решаете вы: пункт «Кажется, внутри люди» ниже.</span></p>
+    </div>
+
+    <div class="edge danger"><b>Повторное обрушение</b> случается заметно чаще, чем кажется по внешнему виду здания, и может прийти без всякого предупреждения. Вещи, документы и деньги внутри не стоят этого риска — <span class="hl-danger">за ними возвращаются те, кто потом оказывается под вторым завалом.</span></div>
+
+    <p class="lead-warn">Уточните ситуацию.</p>`,
+    options:[
+      {label:'👤 Кажется, внутри люди', next:'dmg_people'},
+      {label:'🐈 Внутри домашние животные', next:'dmg_pets'},
+      {label:'📄 Нужны документы, лекарства, вещи', next:'dmg_things'}
+    ],
+    afterOptions:`<div class="options" style="margin-top:20px;">
+      <button class="opt-btn" data-next="outside">Дом рухнул целиком или частично — под обломками могут быть люди${ARROW}</button>
+    </div>
+
+    ${paneEntry('dmg_nohelp', 'Официальной проверки не будет никогда')}`
+  },
+
+  /* Узел dmg_nohelp открывается красным свёрнутым входом под кнопками экрана «Дом устоял, но повреждён…»
+     (правка после проверки 15.10.2026, решение владельца), а не пунктом списка. */
+  dmg_people: {type:'terminal', sev:'danger', badge:'Кажется, внутри люди', call:true,
+    title:'Не заходите в одиночку',
+    body:`<ul>
+      <li><span class="kv-b">Сначала позвоните <a class="brn-tel" href="tel:112">112</a>:</span> точный адрес, этаж, что известно о людях внутри.<span class="why"> Это делается до всего остального, а не после.</span></li>
+      <li><span class="kv-b">Докричитесь через окно или с улицы</span> и просите человека <span class="hl-caution">самому двигаться к выходу или к оконному проёму,</span> а не ждать в глубине.<span class="why"> Каждый метр к периметру повышает его шансы.</span></li>
+      <li><span class="kv-b">Решили зайти всё равно — идите вдвоём</span> и только с наблюдателем снаружи, который видит здание и вас. Никаких «я быстро один».</li>
+      <li><span class="kv-b">Не поднимайтесь выше первого этажа</span> и не заходите в подвал.</li>
+    </ul>
+    <div class="inline-callout info"><strong>Решение — за вами</strong><p style="margin:0"><span class="kv-b">Идти внутрь или ждать спасателей — выбор, который некому сделать за вас.</span><span class="why"> Здесь только факты: повторное обрушение способно убить и вас, и того, кого вы спасаете, а у спасателей для этого риска есть подготовка и оборудование, которых у случайного человека нет.</span></p></div>`},
+
+  dmg_pets: {type:'terminal', sev:'caution', badge:'Внутри домашние животные',
+    title:'Скажите спасателям — часто есть отдельные бригады',
+    body:`<ul>
+      <li><span class="kv-b">Сообщите о животных спасателям или волонтёрам на месте:</span> квартира, этаж, кто именно, как зовут.<span class="why"> Во многих ЧС этим занимаются отдельные группы, и рисковать самому не обязательно.</span></li>
+      <li><span class="kv-b">Оставьте у оцепления записку</span> с адресом, номером квартиры и своим телефоном<span class="why"> — в суматохе записка надёжнее устной просьбы.</span></li>
+      <li>Если вас всё-таки пустят внутрь, <span class="kv-b">ищите под мебелью, за трубами, в шкафах,</span> а не зовите с порога.<span class="why"> Испуганное животное прячется и не откликается даже на хозяина.</span></li>
+      <li><span class="kv-b">Не рвитесь в здание в первые часы</span><span class="why">: у животных запас времени больше, чем у человека под завалом, и больше, чем у вас в повреждённом доме.</span></li>
+    </ul>`},
+
+  dmg_things: {type:'terminal', sev:'caution', badge:'Нужны документы, лекарства, вещи',
+    title:'Дождитесь разрешения и заходите не один',
+    body:`<ul>
+      <li><span class="hl-danger">Не заходите, пока здание официально не признано пригодным.</span><span class="why"> Документы восстанавливаются, деньги зарабатываются, а из-под плиты не возвращаются.</span></li>
+      <li><span class="kv-b">Вещи нужны прямо сейчас (лекарства, документы) — заходите только вместе со спасателями или по их указанию,</span> а не в одиночку и не тайком.</li>
+      <li><span class="kv-b">Не включайте свет и не щёлкайте выключателями,</span> не пользуйтесь зажигалкой и спичками. Фонарь — единственный источник света.</li>
+      <li><span class="kv-b">Заходите только за тем, что заранее записали в список,</span> и выходите. Не «раз уж я тут».</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Пахнет газом — не входите вообще</strong>
+      <p>Ничего не включайте и не выключайте, даже телефон. По возможности перекройте газ ${GAS_IN} снаружи, отойдите и звоните <a class="brn-tel" href="tel:112">112</a> уже с улицы.</p></div>`},
+
+  dmg_nohelp: {type:'terminal', sev:'caution', badge:'Официальной проверки не будет никогда',
+    title:'Как оценить дом самому, если оценивать больше некому',
+    body:`<div class="inline-callout caution"><strong>Сначала честно</strong>Самому не определить, выдержит ли дом. Можно только отсеять очевидно опасное. Всё, что ниже, снижает риск, но не убирает его.</div>
+    <details class="expand offgrid">
+      <summary>Что смотреть и в каком порядке</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Снаружи, обойдя дом целиком.</span> Наклон стен, просевший угол, отошедшая от здания пристройка, разрушенный или треснувший цоколь (нижняя часть стены, стоящая на фундаменте), диагональные трещины по фасаду. Дом, севший на один угол, опаснее дома с сеткой мелких трещин.</p>
+        <p><span class="kv-b">Несущее, а не отделку.</span> Колонны, простенки между окнами, места, где балка ложится на стену. Осыпавшаяся штукатурка и трещины в перегородках пугают сильнее, но значат меньше.</p>
+        <p><span class="kv-b">Лестница.</span> Отошедшие от стены марши, треснувшие площадки, проседание ступеней — это отдельный приговор: обрушение лестницы отрежет всех, кто наверху.</p>
+        <p><span class="kv-b">Пометьте трещины.</span> Поставьте карандашом на концах крупных трещин метки с датой или наклейте поперёк полоску бумаги. Через сутки видно, растут они или стоят. Растущая трещина — уходить сегодня.</p>
+      </div>
+    </details>
+    <details class="expand offgrid">
+      <summary>Заходить приходится — тогда только так</summary>
+      <div class="expand-body">
+        <p>Только в дом, который устоял целиком; в частично рухнувший не заходите.</p>
+        <p>Вдвоём, с наблюдателем снаружи. Не в темноте. Не после дождя, снегопада или нового толчка — вода и вибрация добивают то, что держалось.</p>
+        <p>Только первый этаж. Дверь за собой не закрывайте, путь отхода держите свободным. В подвал не спускайтесь вообще: оттуда не выбираются.</p>
+        <p>Ничего не переставляйте и не выносите тяжёлое. Снятый со шкафа груз меняет распределение нагрузок сильнее, чем кажется.</p>
+        <p>Услышали треск или увидели свежую пыль с потолка — выходите немедленно, не дособирая.</p>
+      </div>
+    </details>
+    <details class="expand offgrid">
+      <summary>Жить рядом с домом, в который нельзя заходить</summary>
+      <div class="expand-body">
+        <p>Ставьте палатку или навес за пределами полутора высот здания — для девятиэтажки это примерно 40 метров, для пятиэтажки — 25, для высотки — 100 метров и больше. Это неудобно, но это единственное правило, которое здесь работает. ${STEPS_Q}</p>
+        <p>Вынесенное из дома складывайте там же, за границей зоны. Возвращаться придётся не один раз — каждый заход должен быть коротким и по списку.</p>
+        <p class="obr-links"><a class="art-link" href="../block_05_avtonomnaya_zhizn/Аптечка.html">Открыть «Аптечка»${ARROW}</a>
+        <a class="art-link" href="Землетрясение.html">Открыть «Землетрясение»${ARROW}</a></p>
+      </div>
+    </details>`},
+
+  /* ===================== ПОДГОТОВКА ЗАРАНЕЕ ===================== */
+  prep: {
+    type:'terminal', sev:'action', badge:'Как подготовиться заранее?',
+    title:'Исход решает то, что лежит в кармане и привинчено к стене',
+    body:`<div class="inline-callout critical">
+      <strong>Свисток — то, чего под завалом уже не достать</strong>
+      <p><span class="kv-b">Повесьте свисток на связку ключей, на рюкзак и на ранец ребёнка.</span><span class="why"> Под завалом его слышно дальше крика, и сил он почти не отнимает, а крик сажает голос и загоняет в лёгкие пыль.</span></p>
+      <details class="subfold">
+        <summary>Что ещё носить при себе, а не держать в тумбочке</summary>
+        <div class="subfold-body">
+          <p>На ту же связку — маленький фонарик и что-нибудь тяжёлое металлическое: ключами по трубе стучать можно, голыми руками по бетону — нет. Работает только то, что лежит в кармане или на связке: до ящика в прихожей вы уже не дойдёте.</p>
+        </div>
+      </details>
+    </div>
+
+    <details class="inline-callout info accordion">
+      <summary>Что купить и где это держать</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Налобный фонарь</span> — по одному на человека, у кровати. Налобный, а не ручной: руки понадобятся свободными.</li>
+          <li><span class="kv-b">Респираторы FFP2/FFP3 — 3–5 штук на человека.</span> Пыль обрушения — это кремнезём и асбест, медицинская маска от них не защищает.</li>
+          <li><span class="kv-b">Плотные перчатки и обувь с жёсткой подошвой</span> — под кроватью, вместе с носками. Пол после обрушения — это битое стекло и торчащая арматура.</li>
+          <li><span class="kv-b">Вода на трое суток и заряженный повербанк</span> на каждый телефон в доме. Воды — 4 литра на человека в сутки, на питьё и гигиену.</li>
+          <li><span class="kv-b">Аптечка,</span> собранная заранее, а не в последний момент: <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">Аптечка</a>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Что проверить в самой квартире</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Прикрепите к стене шкафы, стеллажи и телевизор.</span> Они калечат и убивают раньше, чем дом успевает сложиться.</li>
+          <li><span class="kv-b">Уберите тяжёлое с полок над кроватями — своей и детской.</span> Восемь часов в сутки человек лежит прямо под ними.</li>
+          <li><span class="kv-b">Найдите заранее, под какой стол вы полезете.</span> Годится тот, у которого прочная столешница и который вы не заставили коробками.</li>
+          <li><span class="kv-b">Узнайте, где перекрывается газ и где ваш автомат в щитке.</span> Газ в квартире перекрывают краном на трубе перед плитой, в частном доме — ещё и ${GAS_IN}. Посмотрите на них сейчас, при свете, а не с фонариком в дыму.</li>
+          <li><span class="kv-b">Держите свободной лестницу и запасной выход.</span> Коляска и шкаф на площадке — это перекрытый путь для всех квартир сразу.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Чему научиться, пока есть время</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Останавливать кровотечение:</span> прямое давление, жгут, чем его заменить — <a href="../block_01_pervaya_pomosh/Кровотечение.html">Кровотечение</a>.</li>
+          <li><span class="kv-b">Делать реанимацию.</span> На завале она нужна чаще всего в момент, когда человека только вытащили — <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">Остановка сердца</a>.</li>
+          <li><span class="kv-b">Проговорите с домашними сигнал «три удара — пауза — три удара».</span> Такой повтор слышно сквозь шум, и его не спутать со случайным стуком. Под завалом договариваться о нём будет некогда.</li>
+          <li><span class="kv-b">Напомните домашним: в первые часы после ЧС звонки могут не проходить</span> — сеть перегружена. СМС может пройти, когда звонок не проходит.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Бумаги</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Держите копии документов</span> в другом месте: у родственников, в своей электронной почте, в бумажной папке вне дома.</li>
+          <li><span class="kv-b">Выпишите телефоны на бумагу.</span> Наизусть их не помнит никто, а разряженный телефон номеров не покажет.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Дети, пожилые, животные</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Ребёнку — свисток на ранец</span> и выученный наизусть телефон взрослого. Проговорите с ним, что прятаться надо под стол, а если стола нет — сесть у внутренней стены и закрыть голову руками. ${rv('Какая стена — внутренняя?', 'Толстая стена внутри квартиры — кирпичная или бетонная, а не тонкая перегородка и не та, где окна на улицу. Подальше от окон, шкафов и полок, которые могут упасть. Выберите это место с ребёнком заранее, чтобы он знал, где прятаться.')} Не в шкаф и не под кровать: там его не найти и не достать.</li>
+          <li><span class="kv-b">Пожилому или тому, кто плохо ходит, нужен сосед, с которым вы заранее договорились:</span> он зайдёт проверить и поможет выйти. Один такой разговор решает больше, чем любой запас.</li>
+          <li><span class="kv-b">Животному — адресник с вашим телефоном или чип, зарегистрированный в базе на ваш телефон,</span> и переноска у двери. По адреснику или чипу с вами смогут связаться, если животное потеряется.</li>
+          <li><span class="kv-b">Держите для животного отдельную бутылку воды и корм</span> там же, где ваш запас. В момент эвакуации искать будет некогда.</li>
+        </ul>
+      </div>
+    </details>
+
+    ${NOHELP_ENTRY}`
+  },
+
+  /* ===== ВРАЧА НЕТ И НЕ БУДЕТ (открывается аккордеоном-входом N-34) ===== */
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Если врача нет и не будет',
+    title:'Что меняется, когда скорая не приедет',
+    body:`<div class="inline-callout danger">
+      <strong>Придавленного поите с первой минуты и не освобождайте рывком</strong>
+      <p>Это главное отличие от обычной ситуации: врачи приехали бы и поставили капельницу, а вы — нет, и <span class="kv-b">единственная замена капельнице — питьё, начатое ещё до освобождения.</span></p>
+      <p><span class="kv-b">Не поите, если человек без сознания, не понимает, где он, давится при глотках или его рвёт</span> — захлебнётся.</p>
+      <p><span class="kv-b">Солевой раствор лучше простой воды: на литр воды 6 чайных ложек сахара и половина чайной ложки соли, всё без горки. Нет сахара или соли — поите простой водой.</span> Поите глотками, часами.</p>
+      <p>Мочу собирайте в литровую банку или бутылку — так видно, сколько вышло. <span class="kv-b">Человек пьёт уже несколько часов, а мочи всё равно мало или нет — за сутки поите не больше, чем вышло мочи за прошлые сутки, плюс пол-литра; не знаете, сколько вышло, — только по жажде, глотками.</span></p>
+      <p><span class="kv-b">Мочи всё ещё мало или нет, и появилась одышка — перестаньте поить и ищите помощь, даже далёкую.</span> Если он может сесть сам, помогите ему сесть. ${EDEMA_Q}</p>
+      <details class="subfold">
+        <summary>Как освобождать, если ждать больше некого</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Освобождайте, как только можете сделать это безопасно, — сколько бы времени ни прошло:</span> чем дольше давит, тем хуже. Без рывков, продолжая поить. Первые часы после освобождения не оставляйте человека одного: опаснее всего первые минуты после снятия груза, но состояние может резко ухудшиться и позже. Дальше — тепло, покой и питьё до светлой обильной мочи.</p>
+        </div>
+      </details>
+    </div>
+
+    <details class="inline-callout caution accordion" open>
+      <summary>Что делать своими руками в первые часы</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Останавливайте кровотечение прямым давлением, а на руке или ноге — жгутом,</span> если кровь бьёт струёй или толчками, а также если рана кровит, хотя её прижимают: растекается лужа или повязка промокает насквозь. Подробнее — в статье <a href="../block_01_pervaya_pomosh/Кровотечение.html">«Кровотечение»</a>.</li>
+          <li><span class="kv-b">Промывайте раны чистой водой</span> — обильно и долго. <span class="kv-b">Зашивать раны от завала нельзя:</span> они забиты пылью и бетонной крошкой, и зашитая рана нагнаивается.</li>
+          <li><span class="kv-b">Сломанное не вправляйте, а обездвижьте в том положении, в каком нашли.</span> Подробнее — в статье <a href="../block_01_pervaya_pomosh/Травма_Перелом.html">«Травма, перелом»</a>.</li>
+          <li><span class="kv-b">Грейте и укрывайте всех, кого достали.</span> После нескольких часов под бетоном <a href="../block_01_pervaya_pomosh/Переохлаждение.html">переохлаждение</a> наступает даже в тёплую погоду.</li>
+          <li><span class="kv-b">Ведите записи:</span> кого и когда достали, что с ним, что он пил и когда. Через сутки без записей никто ничего не помнит.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Признаки, при которых помощь ищут любой ценой</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Моча тёмная, цвета крепкого чая или колы,</span> или её стало заметно меньше обычного. Так отказывают почки после сдавления, и дома это не лечится.</li>
+          <li><span class="kv-b">Конечность стала деревянно-плотной, немеет, холодная и бледная.</span> Счёт идёт на часы.</li>
+          <li><span class="kv-b">Рана краснеет и горячая, вокруг ползёт краснота, поднялась температура.</span> Это заражение, и без антибиотика оно не останавливается.</li>
+          <li><span class="kv-b">Одышка нарастает через часы или сутки</span> после того, как человека вытащили из пыли и дыма.</li>
+          <li><span class="kv-b">Любая рана от ржавого металла или с грязью в ней</span> — повод искать прививку от столбняка, даже если рана мелкая.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Если пострадавших несколько, а помощников мало</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Быстро обойдите всех, начиная с тех, кто молчит и не двигается.</span><span class="why"> Кто громко кричит, тот дышит и в сознании, а молчащему помощь может быть нужна прямо сейчас.</span></p>
+        <p><span class="kv-b">Две вещи делайте сразу, по ходу обхода, а не после:</span></p>
+        <p><span class="kv-b">Кровь бьёт струёй или быстро пропитывает одежду:</span> на руке или ноге — наложите жгут и идите дальше. ${TQ_HOW} Жгута нет — сразу прижмите рану тканью или ладонью изо всех сил и не отпускайте. Прижали, а кровь всё равно идёт — сделайте жгут из широкой полосы ткани и палки. Рядом кто-то есть — пусть держит рану, пока вы делаете жгут. ${TQ_MAKE} Сделать не из чего или рана в другом месте — прижмите рану тканью или ладонью и поручите держать кому-то, а сами идите дальше. Поручить некому — держите сами.</p>
+        <p><span class="kv-b">Человек не реагирует, но дышит нормально — поверните его на бок ${LOG_Q}.</span> Это занимает секунды. ${rv('Почему на бок?', 'Лёжа на спине, он может задохнуться: язык западает и перекрывает горло, а рвота затекает в дыхательные пути.')} ${LOG_ALONE}</p>
+        <p>Остальное — после обхода.</p>
+        <p>Кому помогать, когда рук не хватает на всех, — решение, которое никто не может принять за вас.</p>
+      </div>
+    </details>`
+  }
+};
+
+/* Подписи для шкалы слева. Пункты аккордеона (esc_shelter, out_reach и т.д.) сюда не входят
+   намеренно: аккордеон разворачивается внутри карточки и в историю шагов не попадает.
+   nohelp подписан на случай глубокой ссылки: кнопкой он не достижим, только входом N-34. */
+const RAIL_LABELS = {
+  start:'Обрушение здания',
+  escape:'Выбираюсь наружу',
+  trapped:'Завалило',
+  self_extract:'Выбираюсь сам',
+  outside:'Под обломками люди',
+  damaged:'Дом устоял, повреждён',
+  prep:'Заранее',
+  nohelp:'Помощи не будет'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Только среди ВИДИМЫХ
+   элементов. Из канонического селектора убраны .io-btn[data-open] и .card-link[data-card]:
+   ни кнопок N-28, ни переходов из текста в статье нет. Кнопка подготовки N-23 носит
+   data-next и находится этим же селектором. Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. Обе кнопки «Назад» — .mb-back в панели
+   N-39 и #backBtn в .panel-actions — ведут сюда. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;   /* у старта заголовка нет (15.10.2026) */
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обёртка в .body обязательна (задача T-14): без неё перенесённый по Ж-1 текст
+     оказывается СНАРУЖИ .body, и до него не дотягивается ни одно правило .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  /* Большой кнопки «Позвонить 112» нет — правка после проверки 15.10.2026, решение владельца:
+     звонят по цифре в тексте, на телефоне — ещё кнопкой нижней панели (поле tel). */
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* Заполнение аккордеонов-входов N-34 идёт ДО навешивания остальных обработчиков:
+     иначе вложенные details подставленной карточки останутся без слушателя toggle. */
+  fillPanes(panel);
+
+  /* Фильтр [data-next] обязателен (задача T-16): кнопка без него отправила бы
+     движок в STEPS[undefined]. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  bindObrChips(panel);
+  /* Раскрывашка в строке внутри пункта аккордеон-списка меняет высоту уже после того, как
+     высота пункта зафиксирована, — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(t => {
+    t.addEventListener('click', () => {
+      const item = t.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  /* Вложенный details внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и тот же номер службы, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом.
+   Кнопка службы ставится по решению КАРТОЧКИ (поле tel), а не по номеру статьи: в теме есть
+   ветки, где вызова по существу нет. Поле названо tel, а не call: call в renderPanel рисует
+   штатную кнопку внизу, и на широком экране они задвоились бы (Г-16).
+   У развилки на аккордеон-списке tel стоит по её ДЕТЯМ: кнопок «Позвонить 112» в пунктах списка
+   нет (15.10.2026), и без tel читатель, раскрывший «Кажется, внутри люди», остался бы без номера. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Чипы «1–2 этаж — выход рядом / 3 этаж и выше» (N-17), правка после проверки 15.10.2026.
+   Изначально оба закрыты; нажатие раскрывает шаги своего дома, повторное — закрывает,
+   другой чип — переключает. Раскрытие на месте страницу не двигает. */
+function bindObrChips(panel){
+  panel.querySelectorAll('.obr-chip[data-chip]').forEach(c => {
+    c.addEventListener('click', () => {
+      const wrap = c.closest('.obr-chips-wrap');
+      const id = c.classList.contains('is-on') ? null : c.dataset.chip;
+      wrap.querySelectorAll('.obr-chip').forEach(x => {
+        const on = x.dataset.chip === id;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+      wrap.querySelectorAll('.obr-cpane').forEach(p => p.classList.toggle('is-on', p.dataset.cpane === id));
+      wrap.classList.toggle('is-open', !!id);
+    });
+  });
+}
+
+/* N-34 — аккордеон-вход: содержимое карточки подставляется из STEPS, второй копии
+   текста в файле нет. Обёртка в .body обязательна по той же причине, что в T-14. */
+function fillPanes(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    pane.innerHTML = `<p class="acc-lead">${s.title}</p><div class="body">${s.body}</div>`;
+  });
+}
+
+/* Аккордеон-список N-19 на ОБЩИХ именах acc-* из style.css — локальный CSS не нужен. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

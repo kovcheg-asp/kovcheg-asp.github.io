@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отравление — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Г-15 · номер службы ссылкой: цвет берётся у соседнего текста. */
+  .emergency-strip .bar a, .site-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент:
+     общего класса под это в style.css пока нет. Селектор узкий, на собственном
+     имени .art-link — ничего в проекте не задевает. Перенесено из «Укуса…». */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+  /* Кнопка вплотную к своему абзацу: без верхнего отступа (решение владельца 02.10.2026,
+     первый экран — «подтянуть выше к тексту»). Остаётся только отступ абзаца. */
+  .panel .body a.art-link.tight{margin-top:0;}
+
+  /* N-28 · кнопка, раскрывающая карточку на месте. Копия из «Справочника
+     элементов», раздел 5.6, без изменений. Заливка кнопки светлее обычной —
+     чтобы её не путали с уводящей. */
+  .panel .body .io-slot{margin:14px 0;}
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+  /* Внешний ряд кнопок и вложенный в него различаются тоном фона. На одном
+     экране оказываются два ряда одинаковых на вид кнопок, и без разницы в тоне
+     теряется, какая из них «мать», а какая раскрылась внутри неё.
+
+     Внешний ряд — прямые дети .panel, то есть верхний список текущего экрана —
+     уходит на тон ниже фона панели и читается как углубление. Вложенные списки
+     лежат внутри .acc-panel-inner и остаются на --paper, то есть светлее своей
+     матери. Разница взята минимальной, #121d18 против #0b120f: она различает
+     ряды, но не спорит с цветной точкой тревожности слева.
+
+     Селектор по прямому родству, а не через :has() — статья должна открываться
+     и в браузерах, которые старше правила :has(). */
+  .panel > .acc-list > .acc-item{background:var(--bg);}
+
+  /* N-34 · аккордеон-вход в готовую карточку из STEPS: классический цветной
+     <details> вместо кнопки-раскрывашки. Содержимое подставляет тот же
+     bindInlineOpen по data-pane, второй копии текста в файле нет.
+     Обязательный сброс типографики: у .inline-callout она своя — 13.5px и
+     --ink-soft, и без сброса подставленная карточка мельчает целиком вместе с
+     вложенными сносками и перестаёт быть похожей на себя же на своём экране. */
+  .panel .body details.acc-host > .acc-card{
+    margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > :last-child{margin-bottom:0;}
+
+  /* Блок «Если врача нет и не будет» внутри карточки: тот же красный свёрнутый
+     аккордеон, что и вход выше (Д-11). Прежняя жёлтая рамка .expand снята —
+     цвет теперь один на все входы в этот сценарий по всему сайту. */
+  .panel .body details.inline-callout.danger.offgrid{border-color:var(--danger);}
+  .panel .body details.inline-callout.danger.offgrid > summary{color:var(--danger);}
+
+  /* N-21 (задача T-1 из «Вёрстка: дефекты и техдолг»): красная сноска БЕЗ заливки.
+     Нужна там, где стоп-сигналов в карточке больше одного: залитым красным
+     остаётся только самый страшный блок (правило Д-3). В общем style.css
+     правила пока нет — живёт здесь, имя составное, ничего не задевает. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger strong{color:var(--danger);}
+  .panel .body details.inline-callout.danger > summary{color:var(--danger);}
+
+  /* .subfold — подблок внутри цветной сноски (правило Д-10): главное открыто,
+     подробности под раскрытием, внутри того же блока. Без рамки и заливки:
+     только линия-разделитель и заголовок цветом родительского блока. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Д-13: подблок внутри КРАСНОГО блока — красный текст по красной заливке,
+     строка не читается как кнопка. Контраст добавляется в двух точках:
+     жёлтая стрелка и жёлтое слово-подсказка в конце строки. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* Е-2 · воздух после блоков, у которых в общем style.css внешних отступов нет
+     вовсе: .duo, .hard-alarm, .timeline. Следующий за ними абзац, список или
+     сноска прилипают вплотную и читаются как продолжение блока (дефект Е-3).
+     Дефекты названы пользователем в четырёх местах статьи; лечится один раз
+     здесь, а не отступами в карточках. */
+  .panel .body .duo,
+  .panel .body .hard-alarm,
+  .panel .body .timeline{margin-bottom:16px;}
+  .panel .body .duo:last-child,
+  .panel .body .hard-alarm:last-child,
+  .panel .body .timeline:last-child{margin-bottom:0;}
+  .panel .body .duo + p, .panel .body .duo + ul, .panel .body .duo + .inline-callout,
+  .panel .body .duo + details, .panel .body .duo + .step-call,
+  .panel .body .hard-alarm + p, .panel .body .hard-alarm + ul,
+  .panel .body .hard-alarm + .inline-callout, .panel .body .hard-alarm + details,
+  .panel .body .hard-alarm + .step-call,
+  .panel .body .timeline + p, .panel .body .timeline + ul,
+  .panel .body .timeline + .inline-callout,
+  .panel .body .timeline + details{margin-top:16px;}
+
+  /* T-13 · у .options и .acc-list в общем файле нет нижнего отступа, и первый
+     блок afterOptions встаёт вплотную к последней кнопке. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* Раскрывающаяся справка прямо в строке текста (Б-5, Д-20). Нейтральная
+     редакция Д-31: пунктир белый — «дочитаешь на месте»; подложка раскрытой
+     части нейтральная; наведение текст НЕ перекрашивает (триггер бывает белым,
+     красным и обычным). Значения — по реестру локальных элементов «Вёрстки».
+     Разделителя ::after нет: видов триггера в статье несколько сразу
+     (слово-термин, словосочетание, фраза), и по Б-13 разделитель тогда один
+     на всех — отступ. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Та же справка внутри залитой красным плашки: там текст тёмный по красному,
+     и нейтральная светлая подложка на ней не читается. */
+  .panel .body .hard-alarm .rst-reveal-t{border-bottom-color:var(--bg-2);}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-body{
+    color:var(--bg-2);font-weight:600;background:rgba(var(--t-shade-rgb),.13);}
+  .panel .body .hard-alarm .rst-reveal.is-open > .rst-reveal-t{background:rgba(var(--t-shade-rgb),.34);}
+  /* Справка в подписи крупной цифры (мёд при батарейке, третья проверка 16.11.2026): подпись набрана
+     прописными моноширинными, а раскрытый текст справки читается обычным шрифтом и строчными. */
+  .panel .body .kv-call > .cap .rst-reveal.is-open > .rst-reveal-body{font-family:'Inter',system-ui,sans-serif;font-size:13.5px;letter-spacing:normal;text-transform:none;line-height:1.5;}
+
+  /* T-17 · пунктир у .card-link приезжает из общего style.css и после появления
+     раскрывашки начинает означать два разных поведения сразу. Правило взято по
+     реестру локальных элементов, седьмой адрес: сплошная линия бордюром,
+     стрелка через ::after, пунктир погашен. Префикс .panel, а не .panel .body —
+     чтобы доставало и до afterOptions. Ссылки на другие статьи прямо в строке
+     идут тем же видом: для читателя уход на карточку и уход на статью — одно
+     событие. Исключение .art-link своё: переходы кнопками несут свою стрелку,
+     а плашка источников отсечена по [target]. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.home-link){
+    color:var(--accent);font-weight:600;text-decoration:none;
+    border-bottom:1px solid currentColor;cursor:pointer;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.home-link)::after{
+    content:"\2197";margin-left:2px;font-size:.85em;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.home-link):hover{
+    color:var(--ink);}
+
+  /* Три правила на старте — строка из трёх ячеек с крупной цифрой (замечание владельца
+     01.10.2026: «горизонтально, а не вертикально»). Локальный элемент, имя .otr-rules
+     в style.css не занято. Цифра — тем же шрифтом и цветом, что номер шага .step-call.
+     Развилка стандартов (.std-now, .std-old, .opt-hint) снята вместе с веткой 2000-х. */
+  .panel .body .otr-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;}
+  .panel .body .otr-rules .otr-rule{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:12px 14px 13px;}
+  .panel .body .otr-rules .n{display:block;font-family:'Oswald',system-ui,sans-serif;font-size:26px;line-height:1;color:var(--accent);margin-bottom:8px;}
+  .panel .body .otr-rules .t{display:block;color:var(--ink);font-weight:600;font-size:14px;line-height:1.35;}
+  @media (max-width:600px){
+    .panel .body .otr-rules{gap:6px;margin-bottom:12px;}
+    .panel .body .otr-rules .otr-rule{padding:9px 9px 10px;border-radius:10px;}
+    .panel .body .otr-rules .n{font-size:22px;margin-bottom:6px;}
+    .panel .body .otr-rules .t{font-size:12.5px;}
+  }
+
+  /* Сплошная жёлтая плашка — жёлтый двойник .hard-alarm без тени: заливка цветом
+     --caution, тёмный текст (решение владельца 02.10.2026, «Проглотил» — строка про
+     банку для рвоты). Локальный модификатор, имя .solid в style.css не занято. */
+  .panel .body .inline-callout.caution.solid{background:var(--caution);border-color:var(--caution);color:var(--bg-2);font-weight:600;}
+
+  /* Номер службы в тексте карточек — красный (решение владельца 01.10.2026), вид как у
+     общего .tel-link. Большой кнопки «Позвонить 103» под карточкой нет: номер нажимается
+     в строке, на телефоне он ещё и в нижней панели. Правила :hover нет — касание вид не
+     меняет (T-52). В залитой красным плашке номер берёт её цвет, иначе пропал бы. */
+  .panel .body a[href^="tel:"]{color:var(--danger);font-weight:600;text-decoration:underline dotted;text-underline-offset:3px;}
+  .panel .body .hard-alarm a[href^="tel:"]{color:inherit;}
+
+  /* .src-fold — плашка источников за одной строкой. Форма выбрана базой окончательно
+     (справочник 5.25): обёртка вокруг НЕТРОНУТОГО .src-box, общий класс не переопределяется.
+     Прежняя форма статьи (details был сам .src-box) снята — двух форм одного модификатора
+     больше нет. Атрибут open ставит движок: на широком экране открыта, на телефоне свёрнута. */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-23 · кнопка-подготовка (Г-12, Д-16). Разметка и значения — из
+     «Справочника элементов интерфейса», раздел 5.2, без изменений. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует.
+
+     Чего здесь нет и почему. N-24 (.urgent-exit) не заводится: роль срочного
+     выхода на старте несёт красный блок с кнопкой «Остановка сердца», как в
+     «Мигрени». Правил .panel .options .io-slot тоже нет — в этой статье слоты
+     N-28 лежат в ТЕЛЕ карточки, а не в списке вариантов; копия правила без
+     адресата не вставляется. Плашка источников свёрнута своей формой статьи
+     .src-fold — обёртка вокруг нетронутого .src-box; прежняя форма статьи
+     (details был сам .src-box) снята, форм модификатора снова одна (справочник 5.25).
+     ====================================================================== */
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. Тот же класс висит
+     на плашке источников (.src-fold), и открывает её тот же движок. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка службы стоит по полю tel карточки; дубля на одной цифре не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;margin-left:auto;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    /* T-38 · нажимается вся плашка, а не только строка заголовка. У .inline-callout свои
+       отступы, summary лежит внутри них, и палец, попавший в отступ, блок не открывает:
+       до правки на телефоне нажимались 42 точки из 90. Отрицательные поля растягивают
+       summary СВЁРНУТОГО блока на всю плашку; стрелка ::before стоит от верха summary,
+       поэтому её левый и верхний отступы возвращаются вручную. Правило живёт только в
+       медиаблоке — на широком экране плашка прежняя. */
+    .panel .body details.inline-callout.accordion:not([open]) > summary{
+      margin:-10px -11px -12px;padding:10px 11px 12px 28px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{
+      left:11px;top:calc(10px + .15em);}
+    /* .src-fold: отступ перед заголовком отдан самому заголовку, иначе палец,
+       попавший в padding-top блока, плашку не открывает (та же T-38). */
+    .panel .body details.src-fold{padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(12px + .15em);}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* Длинный аккордеон-список сжимается самим пунктом, а не отступами карточки. */
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    .panel .body .io-pane.is-open{padding:12px 12px 13px;}
+    .panel .body details.src-fold{margin-top:16px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    .panel .body details.acc-host > .acc-card{font-size:14px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливалась за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+
+  /* T-40 · правила цветного аккордеона в style.css написаны потомком (.inline-callout.accordion summary)
+     и достают до вложенных свёрнутых блоков. Внутри раскрытого входа «Врача и скорой не будет» стрелка
+     закрытого подблока, а внутри раскрытого «О том, почему…» стрелки закрытых вложенных сносок стояли
+     повёрнутыми, как у открытых; жёлтые заголовки внутри синего блока брали синий цвет. Поворот — по
+     своему [open], цвет — по своему модификатору прямым ребёнком. Замер до и после — в записи прогона. */
+  .panel .body details:not([open]) > summary::before{transform:none;}
+  .panel .body details.inline-callout.accordion.caution > summary{color:var(--caution);}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Б-5 / Д-20 · раскрывашка в строке: слово под пунктиром, справка раскрывается на месте.
+   Справки, которые стоят в нескольких карточках, лежат здесь по одному разу: Б-2 требует
+   расшифровку в каждой карточке, где слово встречается, а копии текста разошлись бы при
+   первой же правке (В-12: правится константа, а не карточки). Падеж и вид триггера —
+   аргументами. Справки, которые стоят в одном месте, написаны в карточке как раньше. */
+const REVEAL = (w, body, cls) => `<span class="rst-reveal"><span class="rst-reveal-t${cls ? ' ' + cls : ''}" onclick="this.parentNode.classList.toggle('is-open')">${w}</span><span class="rst-reveal-body">${body}</span></span>`;
+
+/* Как проверить дыхание — из «Потери сознания», сжато до одной справки (замечание владельца
+   01.10.2026). «Не дольше 10 секунд» стоит в видимом тексте там, где проверка первая. */
+const BREATH_BODY = 'смотрите на грудь и живот сбоку, а не сверху: сбоку движение видно. Одновременно наклонитесь щекой к его рту — услышите или почувствуете выдох. Дыхание — это когда грудь поднимается ровно, раз за разом, пусть и шумно. Редкие вдохи с паузами в несколько секунд — с храпом, хрипом, бульканьем или громким всхлипом — дыханием не считаются. Сомневаетесь — считайте, что дыхания нет.';
+const BREATH = (w, cls) => REVEAL(w, BREATH_BODY, cls);
+
+/* Аспирационная пневмония — MedlinePlus, Aspiration pneumonia. */
+const ASP_BODY = 'воспаление лёгких, когда в них попадает то, что должно было уйти в пищевод: рвота, еда, питьё, а при отравлении бензином и растворителями — сама жидкость. Чаще всего так бывает у того, кто без сознания, сонный или пьяный: рефлексы, которые закрывают вход в дыхательное горло, у него ослаблены.';
+
+/* Блистер. */
+const BLISTER_BODY = 'пластины из фольги с ячейками, в которых продают таблетки. По ним считают, сколько штук не хватает, а на обороте напечатаны название и, возможно, дозировка — часто это всё, что остаётся, когда коробку уже выбросили.';
+
+/* Сколько пить раствор соли и сахара — The MOST Project / USAID, Diarrhoea Treatment Guidelines
+   (на сайте ВОЗ): после каждого жидкого стула 50–100 мл до 2 лет, 100–200 мл старше, взрослому —
+   сколько хочет; после рвоты — пауза 10 минут; при обезвоживании 75 мл на кг за 4 часа. */
+const ORS_AMOUNT_BODY = 'после каждого жидкого стула ребёнку до 2 лет — 50–100 мл, от 2 до 10 лет — 100–200 мл, старше и взрослому — сколько хочет, обычно стакан и больше. После рвоты — пауза 10 минут, дальше медленнее. Если есть признаки обезвоживания — сухой язык, запавшие глаза, нет мочи 8–12 часов, — за первые 4 часа нужно выпить около 75 мл на килограмм веса: ребёнку весом 10 кг — около 750 мл.';
+const REHYD_BODY = 'восполнение потерянной воды и солей. Раствор: на 1 литр кипячёной остывшей воды или воды из запечатанной бутылки — 6 чайных ложек сахара и половина чайной ложки соли, ложки без горки. Пить маленькими глотками, часто: ' + ORS_AMOUNT_BODY;
+
+/* Дозы сорбентов. Уголь — AACT / EAPCCT и Poison Control; Полисорб МП — инструкция (РЛС):
+   разовая доза при отравлении 0,1–0,15 г на кг, столовая ложка с горкой — 2,5–3 г, в ¼–½ стакана
+   воды; Энтеросгель — инструкция (Видаль): 1–1,5 ст. ложки взрослому, 1 ложка в 5–14 лет,
+   половина — младше 5 лет. */
+const SORB_ALT_BODY = 'Полисорб — взрослому 0,1–0,15 г на килограмм веса за раз (на 70 кг — 3 столовые ложки с горкой) в ¼–½ стакана воды, детям — по таблице в инструкции. Энтеросгель размешивают в воде: взрослому — 1–1,5 столовой ложки, ребёнку 5–14 лет — 1 столовая ложка, младше 5 лет — половина столовой ложки, грудному — половина чайной. В международных руководствах по отравлениям этих средств нет, поэтому их дозы берутся из инструкций.';
+const SORB_DOSE_BODY = 'уголь — взрослому 25–50 г один раз, ребёнку около 1 г на килограмм веса. В таблетке 0,25 г угля: для такой дозы их нужно 100–200, поэтому таблетки толкут в порошок. Размешайте в воде до жидкой кашицы — пусть пьёт сидя, не спеша. Угля нет — подойдут Полисорб или Энтеросгель. ' + SORB_ALT_BODY;
+
+/* Низкий сахар — CDC, правило «15–15». Одна справка на два места. */
+const SUGAR_BODY = 'взрослому — столовая ложка сахара, растворённого в воде, или полстакана сладкого сока. Через 15 минут проверьте сахар снова, а если глюкометра нет, посмотрите, стало ли лучше; сахар всё ещё низкий или лучше не стало — дайте ещё столько же. Без сознания — ничего в рот, звоните <a href="tel:103">103</a>';
+
+/* Налоксон — тот же смысл, что в «Передозировке» (карточка подготовки). */
+const NALOX_O_BODY = 'противоядие при отравлении опиоидами — героином, метадоном, трамадолом, морфином, оксикодоном, фентанилом. Возвращает дыхание за 2–3 минуты. Бывает спреем в нос и в ампулах; в российских аптеках — обычно ампулы и только по рецепту: попросите рецепт у врача, который выписал обезболивающее.';
+
+/* Метанол и этанол — MSF, Methanol Poisoning. */
+const METH_BODY = 'технический, или древесный, спирт. По запаху и вкусу его не отличить от обычного, а ослепнуть можно примерно от 10 мл. Бывает в незамерзайке, растворителях, поддельном спирте и алкоголе «из-под полы».';
+const ETH_BODY = 'питьевой спирт — тот, что в водке, коньяке и любом обычном алкоголе.';
+
+/* Фосфорорганика и атропин. */
+const OP_BODY = 'фосфорорганические яды — средства от насекомых и клещей вроде карбофоса и средства для обработки полей и садов. Отравиться ими можно и через кожу.';
+const ATROP_BODY = 'противоядие: оно подсушивает слюну и слизь в бронхах и снимает спазмы. Колют его в больнице, большими дозами и повторно.';
+
+/* Силибинин — StatPearls, Amatoxin Mushroom Toxicity. */
+/* «Так много?» у дозы угля — StatPearls, Activated Charcoal (1 г/кг, 10 : 1, не всасывается); AACT / EAPCCT (взрослому 25–100 г; рвота); Poison Control, Activated charcoal. Третья проверка 16.11.2026. */
+const MUCH_BODY = 'Это больничная доза: в больнице тоже дают около 1 г угля на килограмм веса. Чтобы удержать яд в кишечнике, угля нужно примерно в 10 раз больше, чем яда, иначе остаток всосётся. А в таблетке всего 0,25 г. Передозировки угля не бывает: он не всасывается в кровь и выходит со стулом. Опасен он другим — может вызвать рвоту, поэтому его пьют медленно и сидя.';
+/* «Чем он мешал?» — эндоскоп: эта статья, «Едкая химия»; рвота и N-ацетилцистеин — AACT / EAPCCT, Single-Dose Activated Charcoal. */
+const HINDER_BODY = 'При едком уголь окрашивает слизистую в чёрный цвет, и врач через эндоскоп не видит, где ожог. От угля может начаться рвота, и она задержит дорогу в больницу. А противоядие, которое дают через рот, уголь частично связывает.';
+
+const SILIB_BODY = 'лекарство из расторопши: оно мешает аматоксину проникать в клетки печени.';
+
+/* Как вынести человека из помещения с газом или дымом и когда входить нельзя — одна формулировка
+   для первого экрана (справка) и карточки «Нашли человека» (открытым текстом). Правка 10.11.2026,
+   вторая перекрёстная проверка; совпадает с правилом «Спасения» (решение владельца 26.10.2026). */
+const RESCUE_BODY = 'Распахните дверь, не заходя внутрь. Если можете открыть окна снаружи, откройте и их.<br><span class="kv-b">Не входите, если есть хоть что-то из этого:</span> человека не видно от порога, до него дальше нескольких шагов, в помещении плотный дым или резкий химический запах. Тогда зовите на помощь и ждите тех, у кого есть дыхательный аппарат.<br><span class="kv-b">Если человек виден от порога, до него несколько шагов, а дыма и резкого запаха нет,</span> — глубоко вдохните снаружи, задержите дыхание, войдите и тащите его волоком за руки или за ноги. Ничего внутри не включайте и не выключайте.<br>Внутри не вдыхайте: если чувствуете, что больше не можете задерживать дыхание, а вы ещё в помещении, — бросайте всё (и его) и бегите наружу.';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', tel:true, badge:'Отравление', optionsMode:'accordion',
+    title:'Сначала дыхание, потом яд',
+    body:`<div class="inline-callout critical"><strong>Не реагирует и не дышит нормально — начинайте реанимацию</strong>
+      <p><span class="kv-b">Сначала оглянитесь:</span> в помещении работает генератор, печь, мангал или обогреватель, пахнет газом, дымом или химией? <span class="kv-b">Тогда помогать человеку там нельзя — только снаружи, на воздухе.</span> ${REVEAL('Как вынести и когда входить нельзя?', RESCUE_BODY)}</p>
+      <p><span class="kv-b">Окликните громко и потрясите за плечи.</span> Не реагирует — позовите людей, позвоните <a href="tel:103">103</a> и за 10 секунд ${BREATH('проверьте дыхание')}. Грудь не поднимается ровно, раз за разом, или он делает редкие судорожные всхлипы — <span class="kv-b">начинайте нажатия на грудную клетку (реанимацию) немедленно.</span> Пульс не ищите.</p>
+      <p><a class="art-link danger tight" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a></p>
+      <details class="subfold">
+        <summary>Судороги? Проверьте дыхание, как только они стихнут</summary>
+        <div class="subfold-body">
+          <p>Во время приступа дыхание не проверить: дождитесь, пока судороги стихнут, и проверьте сразу. После обычного приступа человек дышит часто и шумно — это нормальное дыхание: уложите его на бок и следите. Не реагирует, а вдохи редкие, с паузами в несколько секунд, похожие на всхлипы, или их нет вовсе — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+          <p>Синие губы во время приступа сами по себе ещё не значат, что сердце остановилось. А остановка сердца сама может начаться с короткого приступа судорог.</p>
+        </div>
+      </details>
+      <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright)"><span class="kv-b">Не реагирует, но дышит нормально — поверните его на бок,</span> лицом чуть вниз, чтобы рвота вытекала изо рта. После удара, падения или аварии поворачивайте всем корпусом, придерживая голову. Ничего не давайте в рот и каждую минуту проверяйте дыхание.</p></div>
+
+    <p class="lead-warn">Три правила почти для любого отравления</p>
+    <div class="otr-rules">
+      <div class="otr-rule"><span class="n">1</span><span class="t">Не вызывать рвоту намеренно</span></div>
+      <div class="otr-rule"><span class="n">2</span><span class="t">Не давать сорбент «на всякий случай»</span></div>
+      <div class="otr-rule"><span class="n">3</span><span class="t">Сохранить упаковку</span></div>
+    </div>
+
+    <!-- Свёрнут на телефоне и на ПК — решение владельца 04.10.2026. -->
+    <details class="inline-callout caution accordion"><summary>Без сознания, но дышит нормально</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Звоните <a href="tel:103">103</a>, если ещё не позвонили.</span></p>
+        <p><span class="kv-b">Поверните на бок, лицом чуть вниз</span> — чтобы рвота вытекала изо рта, а не в лёгкие.</p>
+        <p><span class="hl-danger">Ничего в рот: ни воды, ни угля, ни таблеток.</span></p>
+        <p>Каждую минуту ${BREATH('проверяйте дыхание')}. Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+        <p style="margin:0"><span class="kv-b">Соберите упаковки и остатки</span> — потом будет некогда.</p>
+      </div>
+    </details>
+
+    <p class="lead-warn">Как яд попал в организм?</p>`,
+    options:[
+      {label:'Проглотил — таблетки, химия, еда, алкоголь и т.д.', next:'swallow'},
+      {label:'Вдохнул — дым, газ, пары, угарный газ', next:'inhale'},
+      {label:'Попало на кожу или в глаза', next:'skin'},
+      {label:'Нашли человека — чем отравился, неизвестно', next:'found'},
+      {label:'Отравился питомец', next:'pet'}
+    ],
+    afterOptions:`<p>Таблетки, лекарства, наркотики, укол, «выпил горсть таблеток», приём нарочно — это соседняя тема <a href="Передозировка.html">«Передозировка»</a>. Химия, яды, грибы, газ — эта.</p>
+
+      <div style="border-top:1px dashed var(--line);margin-top:24px;"></div>
+
+      <details class="inline-callout info accordion" style="margin-top:24px;">
+        <summary>Уголь, Энтеросгель, Полисорб — когда помогают, а когда нет</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Отравились едой (тошнит, понос) — сорбент принять можно</span><span class="why"> — в России врачи советуют сорбенты при кишечных инфекциях. Такое отравление обычно проходит само за день-два, а сорбент его облегчает. Энтеросгель и Полисорб удобнее таблеток угля: дозу легко отмерить ложкой.</span></p>
+          <p><span class="kv-b">Главное при этом — пить.</span> Чем поить и когда уже нужен врач — в «Проглотил…» → «🍲 Еда…».</p>
+          <p><span class="kv-b">Яды, бытовая химия, ядовитые растения — тут дома сорбент почти не помогает</span><span class="why">: он работает, только если совпало всё сразу — прошло меньше часа, человек полностью в сознании, вещество из тех, что сорбент связывает, и доза сорбента большая. Угля взрослому нужно 25–50 граммов, а привычная «таблетка на 10 килограммов» даёт двадцатую часть. Спирты, кислоты, щёлочи, железо и нефтепродукты не связывает ни один сорбент, а сонному давать его нельзя — попадёт в лёгкие.</span></p>
+          <p><span class="kv-b">При ядах звоните <a href="tel:103">103</a>:</span> сорбент скорую не заменяет.</p>
+          <p>Скорой не будет — когда сорбент всё же давать и сколько, сказано в «Врача и скорой не будет — что тогда?» ниже на этом экране.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion acc-host">
+        <summary>О том, почему совет вызвать рвоту и дать уголь — устаревший и опасный</summary>
+        <div class="acc-card" data-pane="myths"></div>
+      </details>
+
+      <details class="inline-callout danger accordion acc-host">
+        <summary>Врача и скорой не будет — что тогда?</summary>
+        <div class="acc-card" data-pane="n_nohelp"></div>
+      </details>
+
+      <div class="prep-slot">
+        <button class="opt-btn prep-btn" data-next="prep">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+        </button>
+      </div>
+
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (октябрь 2026)</summary>
+        <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Первая помощь при отравлении — <a href="https://www.poison.org/first-aid-for-poisonings" target="_blank" rel="noopener">National Capital Poison Center, First Aid: Act Fast</a> · <a href="https://www.nhs.uk/conditions/poisoning/" target="_blank" rel="noopener">NHS, Poisoning</a> · <a href="https://www.redcross.org.uk/first-aid/learn-first-aid/poisoning" target="_blank" rel="noopener">British Red Cross, Poisoning</a>.<br>
+          Как проверить дыхание и когда начинать нажатия — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001369" target="_blank" rel="noopener">AHA, Part 7: Adult Basic Life Support (2025)</a>.<br>
+          Активированный уголь — <a href="https://eapcct.org/wp-content/uploads/2024/09/PS_SingleDoseActivatedCharcoal.pdf" target="_blank" rel="noopener">AACT / EAPCCT, Position Paper: Single-Dose Activated Charcoal</a> · <a href="https://www.poison.org/articles/activated-charcoal" target="_blank" rel="noopener">Poison Control, Activated charcoal</a>.<br>
+          Дозы Полисорба и Энтеросгеля — инструкции: <a href="https://www.rlsnet.ru/drugs/polisorb-mp-1391" target="_blank" rel="noopener">РЛС, Полисорб МП</a> · <a href="https://www.vidal.ru/drugs/enterosgel__18814" target="_blank" rel="noopener">Видаль, Энтеросгель</a>. Сорбенты при кишечных инфекциях — <a href="https://medaccreditation.online/klinicheskiye_rekomendatsii/ostrye-kishechnye-infekcii-oki-u_875_1" target="_blank" rel="noopener">Минздрав России, клинические рекомендации «Острые кишечные инфекции у взрослых» (2024)</a>.<br>
+          Рвотные средства — <a href="https://eapcct.org/wp-content/uploads/2024/09/PS2013_IpecacSyrup.pdf" target="_blank" rel="noopener">AACT / EAPCCT, Position Paper Update: Ipecac Syrup</a>.<br>
+          Аспирационная пневмония и чёрный стул — <a href="https://medlineplus.gov/ency/article/000121.htm" target="_blank" rel="noopener">MedlinePlus, Aspiration pneumonia</a> · <a href="https://medlineplus.gov/ency/article/003130.htm" target="_blank" rel="noopener">MedlinePlus, Stools — black or tarry</a>.<br>
+          Капсулы для стирки — <a href="https://www.poison.org/articles/laundry-detergent-pods-and-children" target="_blank" rel="noopener">Poison Control, Laundry Detergent Pods and Children</a>.<br>
+          Плоские батарейки — <a href="https://www.poison.org/battery/guideline" target="_blank" rel="noopener">NCPC, Button Battery Ingestion Triage and Treatment Guideline</a>.<br>
+          Мёд и ботулизм у младенцев — <a href="https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit.html" target="_blank" rel="noopener">CDC, Foods and Drinks to Avoid or Limit</a> · <a href="https://www.cdc.gov/botulism/hcp/clinical-overview/infant-botulism.html" target="_blank" rel="noopener">CDC, Clinical Overview of Infant Botulism</a>.<br>
+          Угарный газ — <a href="https://www.cdc.gov/carbon-monoxide/about/index.html" target="_blank" rel="noopener">CDC, Carbon Monoxide Poisoning</a> · <a href="https://www.cdc.gov/natural-disasters/psa-toolkit/prevent-carbon-monoxide-poisoning.html" target="_blank" rel="noopener">CDC, Prevent Carbon Monoxide Poisoning</a> · <a href="https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center/Carbon-Monoxide-Questions-and-Answers" target="_blank" rel="noopener">CPSC, Carbon Monoxide Questions and Answers</a>.<br>
+          Грибы — <a href="https://www.cdc.gov/mmwr/volumes/75/wr/mm7520a2.htm" target="_blank" rel="noopener">CDC MMWR, Amanita Species Mushroom Poisonings</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK431052/" target="_blank" rel="noopener">StatPearls, Amatoxin Mushroom Toxicity</a> · <a href="https://www.clintox.org/wp-content/uploads/2016/04/Position-Statement-Multi-Dose-Activated-Charcoal-1.pdf" target="_blank" rel="noopener">AACT / EAPCCT, Multi-Dose Activated Charcoal (1999)</a>.<br>
+          Пищевое отравление и домашние консервы — <a href="https://www.cdc.gov/food-safety/signs-symptoms/index.html" target="_blank" rel="noopener">CDC, Food Poisoning Symptoms</a> · <a href="https://cdc.gov/botulism/prevention/home-canned-foods.html" target="_blank" rel="noopener">CDC, Home-Canned Foods and Botulism</a> · <a href="https://www.nnepc.org/national-news/practice-safe-canning-to-avoid-botulism" target="_blank" rel="noopener">Northern New England Poison Center, Practice Safe Canning to Avoid Botulism</a>.<br>
+          Сколько пить при поносе и рвоте — <a href="https://cdn.who.int/media/docs/default-source/2021-dha-docs/pnadk428.pdf" target="_blank" rel="noopener">The MOST Project / USAID, Diarrhoea Treatment Guidelines (на сайте ВОЗ)</a>.<br>
+          Алкоголь — <a href="https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-dangers-of-alcohol-overdose" target="_blank" rel="noopener">NIAAA, Understanding the Dangers of Alcohol Overdose</a> · <a href="https://www.poison.org/articles/alcohol-a-dangerous-poison-for-children" target="_blank" rel="noopener">Poison Control, Alcohol: A Dangerous Poison for Children</a>.<br>
+          Метанол и суррогаты — <a href="https://methanolpoisoning.msf.org/en/for-health-professionals/" target="_blank" rel="noopener">MSF, Methanol Poisoning</a>.<br>
+          Крысиный яд и витамин K1 — <a href="https://www.clintox.org/wp-content/uploads/2016/05/Anticoagulant-Rodenticide-Poisoning.pdf" target="_blank" rel="noopener">AAPCC, Long-acting Anticoagulant Rodenticide Poisoning: Guideline for Out-of-Hospital Management (2007)</a> · <a href="https://www.mdpoison.com/media/SOP/mdpoisoncom/healthcareprofessionals/antidote-facts/Phytonadione%20Antidote%20Facts.pdf" target="_blank" rel="noopener">Maryland Poison Center, Vitamin K1 (Phytonadione) Antidote Facts</a>.<br>
+          Косточки и семена — <a href="https://www.efsa.europa.eu/en/press/news/160427" target="_blank" rel="noopener">EFSA, Apricot kernels pose risk of cyanide poisoning</a> · <a href="https://www.anses.fr/fr/system/files/VigilansesN5_AmandesEN.pdf" target="_blank" rel="noopener">ANSES, Vigil’Anses n°5: apricot kernels</a>. Вех ядовитый — <a href="https://www.ars.usda.gov/pacific-west-area/logan-ut/poisonous-plant-research/docs/water-hemlock-cicuta-douglasii/" target="_blank" rel="noopener">USDA ARS, Water Hemlock</a>.<br>
+          Животные — <a href="https://www.aspca.org/news/it-ever-safe-induce-vomiting" target="_blank" rel="noopener">ASPCA APCC, Is It Ever Safe to Induce Vomiting?</a> · <a href="https://www.akc.org/expert-advice/health/how-To-make-a-dog-throw-up/" target="_blank" rel="noopener">AKC, How to Make a Dog Throw Up</a> · <a href="https://vcahospitals.com/know-your-pet/hydrogen-peroxide-3-oral" target="_blank" rel="noopener">VCA, Hydrogen Peroxide 3% (oral)</a> · <a href="https://www.merckvetmanual.com/toxicology/toxicology-introduction/principles-of-toxicosis-treatment-in-animals" target="_blank" rel="noopener">Merck Veterinary Manual, Principles of Toxicosis Treatment in Animals</a>.
+        </div>
+        </div>
+      </details>`
+  },
+
+
+  /* ===================== ПУНКТЫ СТАРТА: КАК ЯД ПОПАЛ В ОРГАНИЗМ ===================== */
+  swallow: {
+    type:'choice', sev:'danger', tel:true, badge:'Проглотил — таблетки, химия, еда, алкоголь и т.д.', optionsMode:'accordion',
+    title:'Не вызывайте рвоту намеренно. Не давайте сорбент «на всякий случай».',
+    body:`<div class="duo">
+      <div class="yes"><span class="h">Можно и нужно</span>Прополоскать рот и выплюнуть · вынуть остатки изо рта пальцем · несколько глотков воды или молока, если жжёт и человек глотает · уложить на бок при сонливости · сохранить упаковку, остатки, рвоту · записать время и примерное количество.</div>
+      <div class="no"><span class="h">Нельзя</span>Вызывать рвоту намеренно · давать уголь, Полисорб или Энтеросгель «на всякий случай» при химии, лекарствах, ядах и алкоголе · нейтрализовать содой, уксусом, лимонной кислотой · поить литрами «чтобы промыть желудок» · давать что-либо в рот сонному или человеку без сознания.</div>
+    </div>
+
+    <p><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Почему вызывать рвоту намеренно — почти всегда во вред</span><span class="rst-reveal-body">К моменту, когда человека вырвет, большая часть уже всосалась: вернуть удаётся непредсказуемо мало. Зато рвотные массы могут попасть в лёгкие — особенно у того, кто через пять минут станет сонным. Едкое пройдёт по пищеводу второй раз и сожжёт его снова. А пока человека рвёт, ни сорбент, ни антидот дать нельзя.</span></span>.</p>
+
+    <p><span class="kv-b">Если человека рвёт само — не мешайте.</span> <span class="why">Это не то же самое, что вызванная рвота.</span> Если он сидит и держится сам — пусть наклонится вперёд, дайте прополоскать рот. Если ослаб или его клонит в сон — уложите на бок, лицом чуть вниз.</p>
+
+    <div class="inline-callout caution solid">Если есть минута — соберите немного рвоты в банку с крышкой: по рвоте врачи могут понять, что это было.</div>
+
+    <p class="lead-warn">Что именно проглочено?</p>`,
+    options:[
+      {label:'🔄 Таблетки, лекарства, наркотики — это передозировка', next:'s_pills'},
+      {label:'🧴 Едкая химия — «Крот», отбеливатель, эссенция, капсулы для посудомойки', next:'s_caustic'},
+      {label:'⛽ Бензин, керосин, растворитель, масло для ламп, полироль', next:'s_petro'},
+      {label:'🍄 Грибы', next:'s_mushroom'},
+      {label:'🌿 Растения, ягоды, семена', next:'s_plant'},
+      {label:'🍲 Еда — испортилась, консервы, «что-то не то съел»', next:'s_food'},
+      {label:'🍷 Алкоголь, в том числе суррогат и незамерзайка', next:'s_alcohol'},
+      {label:'🔋 Круглая плоская батарейка или магниты (обычно ребёнок)', next:'s_battery'},
+      {label:'🧪 Пестициды, отрава от грызунов и насекомых, удобрения', next:'s_pesticide'},
+      {label:'🚬 Никотин — жидкость для вейпа, снюс, сигареты', next:'s_nicotine'},
+      {label:'❓ Не знаю, что это было', next:'s_unknown'}
+    ]
+  },
+
+  s_pills: {sev:'danger', call:true, tel:true,
+    title:'Соберите упаковки и запишите время',
+    body:`<p><span class="kv-b">Звоните <a href="tel:103">103</a>, если выпито больше, чем можно по инструкции, если таблетки проглотил ребёнок или взрослый выпил их нарочно,</span> — даже когда ему пока хорошо.</p>
+    <ul>
+      <li><span class="kv-b">Найдите все упаковки и ${REVEAL('блистеры', BLISTER_BODY)}.</span> Посчитайте, сколько таблеток не хватает. <span class="why">Это ценнее любых ваших действий: от названия и количества зависит, есть ли антидот.</span></li>
+      <li><span class="kv-b">Запишите время приёма.</span> Не «где-то днём», а как можно точнее. <span class="why">По времени приёма врачи решают, какое лечение ещё успеет помочь.</span></li>
+      <li><span class="kv-b">Не вызывайте рвоту намеренно.</span> Прополощите рот. Пить можно обычную воду, немного.</li>
+      <li><span class="kv-b">Появляется сонливость — сразу уложите на бок,</span> не дожидаясь, пока человек потеряет сознание.</li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Дальше зависит от того, что именно принято</strong>
+      <p><span class="kv-b">Парацетамол, снотворное с алкоголем, стимуляторы, взрослая таблетка у ребёнка, приём нарочно</span> — у каждого свой порядок и свои сроки. Всё это разобрано в отдельной теме, вместе с тем, что делать, когда человек очнётся.</p>
+      <p><a class="art-link danger" href="Передозировка.html">Открыть «Передозировка»${ARROW}</a></p></div>`},
+
+  s_caustic: {sev:'danger', call:true, tel:true,
+    title:'Не нейтрализуйте — прополощите рот, а если глотает, дайте несколько глотков воды',
+    body:`<p>Средства для труб и духовок, «Крот», отбеливатель, «Белизна», средство от накипи, уксусная эссенция, аккумуляторный электролит, гель-капсулы для посудомойки и стирки, нашатырь.</p>
+    <p><span class="kv-b">Звоните <a href="tel:103">103</a> сразу, даже если глоток был маленький.</span></p>
+    <ul>
+      <li><span class="kv-b">Не вызывать рвоту намеренно.</span> <span class="why">Кислота или щёлочь пройдёт по обожжённому пищеводу второй раз — и пищевод может порваться.</span></li>
+      <li><span class="kv-b">Не нейтрализовать.</span> <span class="why">Сода на кислоту и уксус на щёлочь дают в желудке тепло и газ: к химическому ожогу может добавиться разрыв.</span></li>
+      <li><span class="kv-b">Не давать уголь.</span> <span class="why">Он тут ничего не связывает, зато чернит слизистую, и врач через эндоскоп не увидит, где ожог.</span></li>
+      <li><span class="kv-b">Прополоскать рот водой и выплюнуть.</span> Смыть с губ, подбородка, рук.</li>
+      <li>Если человек в сознании и нормально глотает — <span class="kv-b">несколько глотков воды или молока</span>, чтобы разбавить. Именно глотков<span class="why">: полный желудок сам провоцирует рвоту.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Признаки, при которых счёт идёт на минуты</strong>
+      Течёт слюна, и человек не может её сглотнуть · изменился голос, охрип · свист или шум на вдохе · невозможно глотать. Это отёк входа в гортань. Держите человека сидя — так дышать легче, — не кладите на спину.</div>
+
+    <details class="inline-callout special accordion fold-m"><summary>Ребёнок раскусил капсулу для посудомойки или стирки</summary>
+      <div class="callout-body">
+        <p>Внутри — концентрированное моющее средство под тонкой плёнкой, которая лопается во рту. У маленьких детей от него бывают сильная рвота, сонливость, кашель и одышка, ожоги рта и глаз. Звоните <a href="tel:103">103</a> сразу.</p>
+        <p style="margin:0">Выньте изо рта остатки, протрите рот влажной тряпкой и дайте несколько глотков воды. Попало в глаза — промывайте проточной водой 15–20 минут, на кожу — смойте водой.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Сделать почти нечего: средств от ожога пищевода дома нет. Помогают только покой, положение сидя и в первые минуты — вода или молоко глотками, если человек нормально глотает.</p>
+        <p><span class="kv-b">Не кормить твёрдым.</span> Течёт слюна, которую человек не может сглотнуть, или глотать больно и трудно — не кормите и не поите, даже водой: ищите любую возможность добраться до больницы, пусть далёкой. <span class="kv-b">Глотает без боли — несколько дней только жидкое и тёплое:</span> бульон, кисель, разведённая каша. Обожжённый пищевод может порваться даже от куска хлеба.</p>
+        <p><span class="kv-b">Через 2–4 недели ожог заживает рубцом,</span> и пищевод сужается: человек начинает давиться сперва мясом, потом кашей, потом водой. Без больницы это не решается. Если так и случилось, а медицины нет, продлить жизнь может только жидкая еда малыми порциями — и как можно калорийнее: жир, сахар, масло.</p>
+        <p><span class="kv-b">Признаки прободения</span> (пищевод или желудок прорвался) — резкая боль за грудиной или в животе, живот твёрдый как доска, температура, хруст под кожей на шее. Без хирурга это почти всегда смертельно; дома остаются только обезболивание и покой.</p>
+        <p><span class="kv-b">Пока держится боль за грудиной или в животе, не кормите и не поите</span><span class="why"> — всё выпитое вытекает через дыру в пищеводе или желудке прямо в грудь или живот.</span> Губы и рот смачивайте мокрой тканью.</p>
+        <p><span class="kv-b">Боль стихла — давайте воду по глотку,</span> а если за сутки боль не вернулась — жидкое, как выше.</p>
+      </div>
+    </details>`},
+
+  s_petro: {sev:'danger', call:true, tel:true,
+    title:'Опасность не в желудке, а в лёгких',
+    body:`<p>Бензин, солярка, керосин, растворители, уайт-спирит, масло для ламп и факелов, жидкость для розжига, полироль для мебели, жидкость для снятия лака.</p>
+
+    <div class="hard-alarm">Не вызывать рвоту намеренно — ни при каких условиях. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Одна капля в лёгких хуже, чем полстакана в желудке</span><span class="rst-reveal-body">эти жидкости текучие, как вода, и почти не имеют поверхностного натяжения. При рвоте они мгновенно затекают в дыхательные пути и вызывают химическую пневмонию — от неё и умирают, а не от «яда в крови».</span></span>.</div>
+
+    <p><span class="kv-b">Звоните <a href="tel:103">103</a>, если после глотка человек кашлял или поперхнулся, его рвало, ему трудно дышать или его клонит в сон.</span> Это может начаться и позже, поэтому следите за ним не меньше 6 часов.</p>
+
+    <ul>
+      <li><span class="kv-b">Если его рвёт само — наклоните его вперёд,</span> а если ослаб или его клонит в сон — уложите на бок, лицом чуть вниз. <span class="why">Так рвота уйдёт изо рта, а не в лёгкие.</span></li>
+      <li><span class="kv-b">Не давать уголь</span><span class="why">: он их не связывает, а попытка выпить провоцирует рвоту.</span></li>
+      <li><span class="kv-b">Не поить «чтобы разбавить»:</span> питьё тоже провоцирует рвоту. Прополоскать рот — можно.</li>
+      <li><span class="kv-b">Снять облитую одежду,</span> кожу вымыть с мылом.</li>
+      <li><span class="kv-b">Держать человека в покое, а если он не сонный — полусидя.</span> <span class="why">Меньше движений — меньше шансов, что стошнит.</span></li>
+    </ul>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Почему кашель после глотка — плохой знак</summary>
+      <div class="callout-body">
+        <p style="margin:0">Кашель, поперхивание, одышка, хрипы или температура в ближайшие часы означает, что жидкость уже в лёгких. Даже если сейчас всё нормально, наблюдать нужно не меньше 6 часов: пневмония разворачивается с задержкой.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Небольшой глоток, который остался в желудке и не пошёл в лёгкие, обычно ничем серьёзным не заканчивается: рвота, понос, головная боль — и через сутки-двое всё проходит. Главное — самому не спровоцировать аспирацию (попадание жидкости в лёгкие).</p>
+        <p>Появились температура, одышка или боль в груди — значит, началась ${REVEAL('аспирационная пневмония', ASP_BODY, 'kv-b')}. Дома остаются только покой, тепло, обильное питьё и положение полусидя. В первые дни антибиотики обычно не нужны и не помогают: воспаление здесь химическое, а не от микробов. Они нужны, только если через 2–3 дня температура держится, а мокрота стала гнойной.</p>
+      </div>
+    </details>`},
+
+  s_mushroom: {sev:'danger', call:true, tel:true,
+    title:'Смотрите на часы, а не на самочувствие',
+    body:`<div class="kv-call danger"><span class="big">6–24 ч</span><span class="cap">задержка симптомов у смертельных грибов</span></div>
+
+    <p><span class="kv-b">Главный признак — не что болит, а когда началось.</span> Тошнота и понос через 20 минут – 4 часа обычно означают просто раздражение желудка<span class="why">: неприятно, но чаще всего проходит.</span> Симптомы, начавшиеся <span class="hl-danger">позже 6 часов</span> после еды, — это, пока не доказано обратное, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">аматоксин</span><span class="rst-reveal-body">яд бледной поганки, весенней и белой поганок, а также некоторых галерин и мелких зонтиков. Не имеет ни вкуса, ни запаха, не разрушается варкой, сушкой, заморозкой и вымачиванием. Всасывается за часы, а потом методично убивает клетки печени: первые сутки человек чувствует только рвоту и понос, на вторые ему становится лучше, а к третьим-четвёртым отказывает печень. Надёжного антидота нет даже в больнице.</span></span>. Смертельная доза — одна шляпка.</p>
+
+    <p><span class="kv-b">Ели дикие грибы и кому-то стало плохо — звоните <a href="tel:103">103</a>.</span> Симптомы начались позже 6 часов после еды — звоните немедленно, даже если потом стало легче.</p>
+
+    <div class="timeline">
+      <span class="tl-chip"><b>0–6 ч</b> ничего</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>6–24 ч</b> рвота, понос</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>1–2 сут</b> «полегчало»</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>2–6 сут</b> отказ печени</span>
+    </div>
+
+    <div class="inline-callout critical"><strong>«Ложное выздоровление» — самая опасная фаза</strong>
+      На вторые сутки рвота проходит, и человек чувствует себя почти здоровым. Печень в это время продолжает гибнуть. Именно на этой фазе людей отпускают домой, и именно поэтому многие погибают. Улучшение после грибов ничего не отменяет.</div>
+
+    <ul>
+      <li><span class="kv-b">Не вызывать рвоту намеренно.</span> <span class="why">Организм и так избавляется от съеденного — рвотой и поносом, когда они начнутся.</span></li>
+      <li><span class="kv-b">Пить много и постоянно.</span> <span class="why">Обезвоживание от поноса добивает почки, а именно почки выводят токсин.</span> Раствор: на 1 литр воды 6 чайных ложек сахара и половина чайной ложки соли, ложки без горки; пить маленькими глотками непрерывно.</li>
+      <li><span class="kv-b">Сохранить всё:</span> остатки блюда, сырые грибы, очистки, землю из-под ножки, фото места сбора. <span class="why">По кусочку кожицы вид определяют, по варёному супу — почти никогда.</span></li>
+      <li><span class="kv-b">Все, кто ел из одной кастрюли, считаются отравившимися</span>, даже те, кому пока хорошо. Их тоже надо везти и обследовать.</li>
+      <li><span class="kv-b">Варка, жарка, сушка и вымачивание аматоксин не разрушают.</span> <span class="why">«Мы же отварили дважды» — не аргумент.</span></li>
+    </ul>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Другие быстрые сценарии</summary>
+      <div class="callout-body">
+        <p style="margin:0">Через 15–30 минут: потливость, слюна, слёзы, сужение зрачков, спазмы в животе — мускарин (говорушки, волоконницы). Через 30 минут – 2 часа: опьянение, бред, галлюцинации, буйство — мухоморы. Оба отравления лечатся в больнице, но угрожают жизни реже, чем поганка. Отдельно: навозники вместе с алкоголем дают тяжёлую реакцию с покраснением и сердцебиением.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Надёжного антидота от аматоксина нет даже в больнице.</span> Там поддерживают работу органов и капельницей вводят ${REVEAL('силибинин', SILIB_BODY)}. В крайнем случае пересаживают печень. Дома главное — ${REVEAL('регидратация', REHYD_BODY)}.</p>
+        <p>При аматоксине человек теряет несколько литров в сутки, а почки выводят токсин, только пока сами целы. Поите раствором круглосуточно, маленькими глотками, даже если тошнит: так удерживается почти всё.</p>
+        <p><span class="kv-b">Уголь здесь полезен и после первого часа.</span> Аматоксин из печени снова выходит с желчью в кишечник, и уголь перехватывает его там. Давайте уголь каждые 4 часа: взрослому — 50 г (200 таблеток), ребёнку — около 1 г (4 таблетки) на килограмм веса, порошком или растолчёнными таблетками, размешав в воде. ${REVEAL('Так много?', MUCH_BODY)} Только если человек полностью в сознании и его не рвёт. Для Полисорба и Энтеросгеля такой схемы нет — нужен именно уголь.</p>
+        <p><span class="kv-b">Давайте тёплое сладкое питьё всё время, пока человек может глотать.</span> Разрушенная печень перестаёт держать уровень глюкозы, и человек уходит в кому не от токсина, а от гипогликемии — слишком низкого сахара в крови.</p>
+        <p><span class="kv-b">Если вы не разбираетесь в грибах, без медицины дикие грибы — не еда.</span> Калорий в них почти нет, а ошибка смертельна, и лечить её нечем.</p>
+      </div>
+    </details>`},
+
+  s_plant: {sev:'caution', call:true, tel:true,
+    title:'Сфотографируйте растение целиком',
+    body:`<ul>
+      <li><span class="kv-b">Вынуть остатки изо рта, прополоскать, дать попить.</span></li>
+      <li><span class="kv-b">Сфотографировать растение:</span> лист, стебель, цветок, ягоду, а если можно — выкопать с корнем и положить кусок в пакет. <span class="why">Одна ягода в ладони опознаётся плохо.</span></li>
+      <li><span class="kv-b">Не вызывать рвоту намеренно.</span></li>
+    </ul>
+
+    <p><span class="kv-b">В большинстве случаев с детьми ничего не происходит</span><span class="why">: одна-две ягоды садовых и лесных растений обычно дают самое большее понос.</span> Опасны единицы, но опасны серьёзно.</p>
+
+    <p><span class="kv-b">Звоните <a href="tel:103">103</a>, если растение есть в списке ниже, если вы не знаете, что это за растение, или если человеку стало плохо:</span> рвота, сонливость, бред, сердцебиение, судороги.</p>
+
+    <div class="inline-callout critical"><strong>Растения, при которых нужна помощь всегда</strong>
+      <p><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Борец (аконит)</span><span class="rst-reveal-body">высокая, до полутора метров, свеча из синих или фиолетовых цветков, каждый — как шлем с капюшоном. Листья резные, «лапой». Корень похож на мелкую тёмную репку — им и травятся чаще всего.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">болиголов</span><span class="rst-reveal-body">до двух метров, зонтики мелких белых цветков, как у моркови. Отличается стеблем: он полый и в красно-бурых пятнах, будто забрызган. При растирании листа — резкий мышиный запах.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вех ядовитый (цикута)</span><span class="rst-reveal-body">растёт по канавам, болотам и берегам, белые зонтики, похож на дудник. Опознаётся по корневищу: оно толстое, как небольшая репа, а разрезанное вдоль — поделено поперечными перегородками на пустые камеры и пахнет сельдереем. Самое ядовитое растение средней полосы.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">тис</span><span class="rst-reveal-body">тёмный хвойный куст или дерево, хвоя плоская и мягкая, расположена гребёнкой. «Ягода» — мягкий красный бокальчик с твёрдым семечком внутри. Ядовиты хвоя, кора и семя; безобиден только красный бокальчик, но отделить его ребёнок не сумеет.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">клещевина и её «бобы»</span><span class="rst-reveal-body">крупное садовое растение с огромными пальчатыми листьями, часто красноватыми или бордовыми. Семена — пёстрые бело-коричневые «бобы» в колючей коробочке, похожи на клеща, за что и названы. Одно-два разжёванных семени опасны для ребёнка.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">волчья ягода</span><span class="rst-reveal-body">так в народе зовут волчеягодник: низкий прутик-кустик. Весной розовые цветки сидят прямо на голой ветке, до листьев; летом вдоль ветки — ярко-красные ягоды, плотно прижатые к стеблю. Кора не ломается, а отдирается лентой — отсюда второе название, волчье лыко.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вороний глаз</span><span class="rst-reveal-body">узнаётся сразу: одна чёрно-синяя ягода стоит в центре розетки из четырёх крупных листьев крест-накрест. Растение низкое, лесное, одиночное.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">дурман</span><span class="rst-reveal-body">крупные белые цветки-граммофоны длиной с ладонь, колючая коробочка размером с грецкий орех, внутри чёрные семена. Всё растение неприятно пахнет. Растёт на пустырях и свалках.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">белена</span><span class="rst-reveal-body">грязно-жёлтые цветки с густой сеткой фиолетовых прожилок, липкие мохнатые листья, тяжёлый неприятный запах. Плод — коробочка-кувшинчик с крышечкой, полная мелких семян: дети едят их как мак.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">наперстянка</span><span class="rst-reveal-body">высокая односторонняя свеча из колокольчиков-напёрстков, розовых, лиловых или белых, с тёмными крапинами внутри. Частое садовое и кладбищенское растение.</span></span> · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ландыш</span><span class="rst-reveal-body">пара широких гладких листьев и кисть мелких белых колокольчиков. Осенью на том же месте — оранжево-красные ягоды; листья до цветения путают с черемшой, и это отдельная частая беда.</span></span> — если съедено много.</p>
+      <p>Отдельно — <span class="kv-b">разжёванные абрикосовые ядра</span>. Ребёнку до 5 лет <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">уже одно маленькое — больше безопасного</span><span class="rst-reveal-body">от 5–10 ядер у детей 2–5 лет описаны тяжёлые отравления, вплоть до судорог и комы: выжили только в реанимации</span></span>. Взрослому — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">больше трёх маленьких или половина крупного</span><span class="rst-reveal-body">три маленьких — предел, при котором вреда точно не будет. Чем больше съедено, тем чаще плохо: из съевших меньше 20 ядер примерно у каждого пятого кружится и болит голова, тошнит, колотится сердце. После 40–50 ядер бывали падение давления и инфаркт — нужна больница</span></span>. Остальные косточки и семечки — вишня, слива, яблоко — дают цианид, только если их разжевали, и только если очень много. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Сколько это — «очень много», у каждого плода своё</span><span class="rst-reveal-body">Персиковые и сливовые ядра ядовиты так же, как абрикосовые. Яблочные семечки, наоборот, самые безобидные: взрослому пришлось бы тщательно разжевать примерно 150–200 семечек, то есть вычистить 15–20 яблок за один присест.<br>Вишнёвые, персиковые и сливовые косточки зубами не раскалываются вовсе — опасна только специально извлечённая и размолотая сердцевина. Целиком проглоченная косточка любого из этих плодов проходит насквозь и не даёт ничего.</span></span>.</p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Дурман и белена — как понять, что это они</summary>
+      <div class="callout-body">
+        <p style="margin:0">Широкие зрачки, сухая горячая красная кожа, сухость во рту, бред, человек хватает руками воздух и не узнаёт близких, температура. Семена дурмана и белены подростки иногда едят нарочно — ради галлюцинаций. Это состояние опасно перегревом и остановкой сердца: держать в прохладе, поить, не оставлять одного, не удерживать силой без нужды.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Растительные яды уголь связывает хорошо, в отличие от спиртов и металлов, поэтому в первый час, если человек полностью в сознании, уместен ${REVEAL('сорбент в верной дозе', SORB_DOSE_BODY)}.</p>
+        <p>Дальше остаются тепло, питьё, покой, а при бреде — темнота и тишина. Наперстянка, ландыш и олеандр действуют на сердце: держите человека в полном покое лёжа — любая нагрузка может сбить ритм сердца, вплоть до остановки.</p>
+        <p><span class="kv-b">В автономной ситуации большинство отравлений дикими растениями — это попытка есть незнакомое.</span> Незнакомое растение — не еда, каким бы съедобным оно ни выглядело, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">даже если пробовать понемногу</span><span class="rst-reveal-body">у самых ядовитых растений, например у веха, для тяжёлого отравления хватает маленького кусочка. А у части растений признаки появляются только через несколько часов, и маленькая проба ничего не покажет.</span></span>. Голодать три дня безопаснее, чем один раз ошибиться.</p>
+      </div>
+    </details>`},
+
+  s_food: {sev:'caution',
+    title:'Здесь главное — не остановить, а восполнить',
+    body:`<p><span class="why">Обычное пищевое отравление — тот редкий случай, когда организм уже делает ровно то, что нужно. Рвота и понос выносят наружу и микробов, и их токсины.</span> Мешать рвоте не надо, а понос лечат питьём.</p>
+
+    <div class="kv-call info"><span class="big">1 л + 6 + ½</span><span class="cap">вода · ч.л. сахара · ч.л. соли</span></div>
+
+    <ul>
+      <li><span class="kv-b">Раствор для питья</span> — на литр чистой воды 6 чайных ложек сахара и половина чайной ложки соли, ложки без горки. <span class="why">Это домашний вариант того же, что продаётся в пакетиках.</span> Пить <span class="kv-b">маленькими глотками каждые 5–10 минут</span><span class="why"> — большой объём сразу вызовет рвоту, маленький усвоится.</span></li>
+      <li>После каждого жидкого стула давайте <span class="kv-b">ребёнку до 2 лет — 50–100 мл, от 2 до 10 лет — 100–200 мл,</span> старше и взрослому — сколько хочет, обычно стакан и больше. После рвоты подождите 10 минут и продолжайте медленнее.</li>
+      <li><span class="kv-b">Сорбент принять можно, но лечит питьё</span><span class="why">: сорбенты при пищевых отравлениях и кишечных инфекциях советуют российские врачи, но воду и соли, которые организм теряет с поносом, сорбент не восполняет — это делает только раствор для питья. Дозу берите по инструкции.</span></li>
+      <li><span class="kv-b">Не голодать сутками</span><span class="why">: как только перестаёт тошнить, обычная простая еда ускоряет восстановление.</span></li>
+      <li><span class="kv-b">Лоперамид и другие средства от поноса не давайте при крови в стуле и при температуре,</span> а детям младше 6 лет и при чёрном стуле — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не давайте вовсе</span><span class="rst-reveal-body">у маленьких детей они опасны: кишечник может перестать работать, а дыхание — ослабнуть. Чёрный стул может означать кровотечение в желудке или кишечнике — тогда нужен врач, а не таблетка от поноса. Безвредно чернят стул уголь, препараты висмута и железа.</span></span>. Если ничего из этого нет, а понос водянистый, взрослому можно, но раствор для питья нужен и с таблеткой<span class="why">: таблетка лишь уменьшает потерю воды.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Когда это уже не «просто отравление»</strong>
+      Кровь или чёрный цвет в стуле · температура выше 38,9 °C · понос дольше 3 дней · нет мочи 8–12 часов, сухой язык, запавшие глаза · не удаётся удержать даже глоток воды · спутанность сознания, сильная слабость, головокружение при вставании. У ребёнка до года и у пожилого обезвоживание наступает за часы, а не за сутки. <span class="kv-b">С любым из этих признаков — к врачу, не откладывая; добраться не можете — звоните <a href="tel:103">103</a>.</span></div>
+
+    <div class="inline-callout caution"><strong>Ботулизм — не про желудок</strong>
+      Домашние закатки, вяленая и копчёная рыба, грибы и мясо в банках. Через 18–36 часов (бывает от 6 часов до 10 суток): <span class="hl-danger">двоится в глазах, опускается веко, расплывается текст, гнусавый голос, трудно глотать</span>, слабость идёт сверху вниз. Живот при этом может вообще не беспокоить. Это паралич, и он доходит до дыхания. <span class="kv-b">Звоните <a href="tel:103">103</a> немедленно:</span> помогает только антитоксин в больнице, и ввести его нужно до того, как станет трудно дышать. Вздутая, помятая или повреждённая крышка, подтёки, пена при открывании, плесень, изменившийся цвет или неприятный запах — повод выбросить банку, не пробуя; но и нормальная крышка ничего не гарантирует: токсин не виден, не пахнет и не имеет вкуса.</div>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Лечение здесь —</span> ${REVEAL('регидратация', REHYD_BODY, 'kv-b')}. Почти все, кто умирает от кишечной инфекции без медицины, умирают от обезвоживания, а не от микроба. Поите раствором круглосуточно, по чуть-чуть. Вы справляетесь, если человек мочится хотя бы раз в 6–8 часов и моча не тёмная.</p>
+        <p><span class="kv-b">Если не удаётся пить совсем</span> — попробуйте лёд или замороженный раствор мелкими кусочками, прохладный раствор вместо тёплого, паузы по 10 минут после каждой рвоты. Часто только так питьё и удаётся удержать.</p>
+        <p><span class="kv-b">Антибиотики при обычном пищевом отравлении не нужны.</span> Кровь в стуле вместе с температурой — повод искать врача любой ценой. Антибиотик тут — решение на свой страх и риск: при дизентерии он помогает, но с крови в стуле начинается и заражение <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">опасной кишечной палочкой</span><span class="rst-reveal-body">особой её разновидностью, которая выделяет яд. Понос с кровью у неё такой же, как при дизентерии, и без анализа их не различить. Заражаются ею от недожаренного фарша, сырого молока, немытой зелени</span></span>. При ней антибиотик может вызвать <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">отказ почек</span><span class="rst-reveal-body">почки перестают очищать кровь: мочи почти нет, человек отекает, бледнеет и слабеет. Лечат это только в больнице, часто аппаратом, который чистит кровь вместо почек; чаще всего так болеют дети</span></span>.</p>
+        <p><span class="kv-b">При ботулизме без антитоксина</span> человека может спасти только чужое дыхание: паралич проходит сам за недели, если всё это время кто-то дышит за него. В домашних условиях это почти невыполнимо, и лучше знать это заранее, чем надеяться.</p>
+        <p>Опасны прежде всего домашние консервы без кислоты, закатанные без автоклава: грибы, мясо, рыба, овощи без уксуса. Фрукты, ягоды, варенье, всё, что замариновано с уксусом по проверенному рецепту, квашеная капуста и солёные огурцы ботулизма почти не дают. Домашние консервы без кислоты перед едой кипятите 10 минут, а выше 300 м над уровнем моря — ещё по минуте на каждые 300 м: кипячение разрушает токсин. Банку с признаками порчи — выбросить, не пробуя. Как закатывать без риска — в теме <a href="../block_05_avtonomnaya_zhizn/Консервация.html">«Консервация»</a>.</p>
+      </div>
+    </details>`},
+
+  s_alcohol: {sev:'danger', call:true, tel:true,
+    title:'<span class="hl-caution">Как отличить отравление от «просто перебрал»</span>',
+    body:`<div class="duo">
+      <div class="no"><span class="h">Отравление</span>Не будится · дыхание реже 8 раз в минуту или паузы дольше 10 секунд · холодная липкая кожа · синюшные губы · судороги · рвота во сне без пробуждения · недержание.</div>
+      <div class="yes"><span class="h">Что делать</span>Звонить <a href="tel:103">103</a> при любом признаке отравления · дышит нормально — уложить на бок, лицом чуть вниз · укрыть · не оставлять одного · каждые несколько минут ${BREATH('проверять дыхание')} · не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — нажатия на грудную клетку (реанимация), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</div>
+    </div>
+
+    <ul>
+      <li><span class="kv-b">Не вызывать рвоту намеренно, не совать пальцы в рот.</span> <span class="why">Алкоголь уже всосался в кровь, из желудка возвращать почти нечего, а защитные рефлексы у пьяного ослаблены: рвота может пойти в лёгкие, и он захлебнётся.</span></li>
+      <li><span class="kv-b">Не класть на спину.</span> <span class="why">Пьяный, лёжа на спине, может захлебнуться собственной рвотой — так от алкоголя умирают часто.</span></li>
+      <li><span class="kv-b">Не давать кофе, не ставить под холодный душ,</span> не выводить «проветриться» на улицу, не заставлять ходить. <span class="why">Ничто из этого не снижает уровень алкоголя, а холод и падения добавляют проблем.</span></li>
+      <li><span class="kv-b">Укрыть и держать в тепле.</span> <span class="why">Алкоголь расширяет сосуды кожи, и человек теряет тепло в разы быстрее, чем трезвый.</span> Смертельное переохлаждение случается и при +5 °C, и в неотапливаемой квартире.</li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Суррогат: метанол и незамерзайка</strong>
+      <p><span class="kv-b">Везите в больницу всех, кто пил из одной бутылки, — не только того, кому уже плохо.</span> Если кому-то плохо прямо сейчас — звоните <a href="tel:103">103</a>. Разливное «из-под полы», спирт неизвестного происхождения, незамерзайка, антифриз, растворители: ослепнуть можно примерно от 10 мл метанола, смертельной бывает доза от 25–30 мл.</p>
+      <details class="subfold">
+        <summary>Через сколько часов и по каким признакам это видно</summary>
+        <div class="subfold-body">
+          <p>Первые часы неотличимы от обычного опьянения. Затем, <span class="kv-b">через 6–24 часа и позже</span>: туман или «снегопад» перед глазами, светобоязнь, резкое глубокое дыхание, боль в животе, головная боль — при почти ясном сознании.</p>
+          <p>Именно поэтому ждать симптомов нельзя: к моменту, когда «поплыло зрение», часть повреждения уже необратима.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout special accordion fold-m"><summary>Ребёнок выпил спиртное — звоните 103</summary>
+      <div class="callout-body">
+        <p style="margin:0">У детей алкоголь вызывает не столько опьянение, сколько падение сахара в крови — до судорог и комы, иногда от небольшого количества. Звоните <a href="tel:103">103</a>, а пока ребёнок в сознании и глотает, дайте ему сладкое питьё: сок или сладкий чай.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">При обычном отравлении алкоголем</span> задача одна: чтобы человек дожил до утра, не захлебнувшись и не замёрзнув. Бок, тепло, кто-то рядом всю ночь. Не поить водой насильно: у спящего она вызовет рвоту.</p>
+        <p><span class="kv-b">Дома есть одно действенное средство на случай, если в выпитом мог быть</span> ${REVEAL('метанол', METH_BODY, 'kv-b')}<span class="kv-b">. Это</span> ${REVEAL('обычный этанол', ETH_BODY, 'kv-b')}. Оба спирта расщепляет один и тот же фермент, и пока он занят обычной водкой, метанол не превращается в яд и выводится нетронутым. Это официальная мера при массовых отравлениях суррогатом там, где нет больниц (протоколы MSF и Methanol Institute).</p>
+        <p><span class="kv-b">Взрослому дают крепкий алкоголь 40 %, разбавив водой или соком;</span> миллилитры ниже — самой водки, до разбавления. <span class="kv-b">Сначала 2 мл на килограмм веса:</span> на 70 кг около 140 мл. <span class="kv-b">Затем каждый час, круглосуточно: непьющему — четверть миллилитра на килограмм,</span> на 70 кг около 18 мл; <span class="kv-b">тому, кто пьёт регулярно, — вдвое больше,</span> на 70 кг около 35 мл. Одновременно поите и кормите сладким: этанол снижает сахар в крови.</p>
+        <p>Этанол не выводит метанол, а только не даёт ему превратиться в кислоту, пока вы ищете помощь: <span class="kv-b">это отсрочка, а не лечение.</span> Уже наступившая слепота не проходит. Человеку без сознания ничего не вливать. И это единственный случай во всей статье, когда алкоголь — лекарство; во всех остальных он вредит.</p>
+      </div>
+    </details>`},
+
+  s_battery: {sev:'danger', call:true, tel:true,
+    title:'Дайте мёд и везите в больницу — счёт на часы',
+    body:`<div class="kv-call danger"><span class="big">2 ч.л.</span><span class="cap">мёда каждые 10 минут, до 6 раз, ребёнку старше года. ${REVEAL('Почему?', 'Младенцу мёд нельзя: в мёде бывают споры ботулизма, и в кишечнике младенца они прорастают и выделяют яд. О взрослых руководство токсикологов не пишет, потому что батарейки почти всегда глотают дети. Проглотил взрослый — просто везите в больницу.')}</span></div>
+
+    <p>Плоская круглая батарейка размером с монету — из пульта, часов, весов, светящейся игрушки или брелока. Застряв в пищеводе, она не «травит» — она работает как электрод и <span class="kv-b">уже за 2 часа тяжело обжигает стенку пищевода, а дальше может прожечь её насквозь</span>. Само это не проходит.</p>
+
+    <p><span class="kv-b">Везите в больницу сразу.</span> Не на чем ехать или ребёнку стало хуже — звоните <a href="tel:103">103</a>.</p>
+
+    <ul>
+      <li><span class="kv-b">Ребёнку старше года</span>, который проглотил меньше 12 часов назад и нормально глотает: <span class="kv-b">10 мл (2 чайные ложки) мёда каждые 10 минут, всего до 6 раз</span> — по дороге в больницу. <span class="why">Обычный магазинный мёд. Точность дозы не важна.</span></li>
+      <li><span class="hl-danger">Ребёнку младше года мёд нельзя</span> — риск <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ботулизма</span><span class="rst-reveal-body">споры его возбудителя бывают в мёде, и убрать их нельзя — кипячение они выдерживают. Взрослому и ребёнку старше года они не опасны: сложившаяся микрофлора кишечника не даёт им прорасти. У младенца такой микрофлоры ещё нет: споры могут прорасти прямо в кишечнике и начать вырабатывать токсин внутри него. Поэтому у взрослых ботулизм — это про консервы с уже готовым токсином, а у младенцев — про живые споры и собственный кишечник. Начинается с запора и вялости, потом слабеют сосание и мышцы шеи.</span></span>. Просто везите, ничего не давая.</li>
+      <li><span class="kv-b">Мёд не лечит.</span> <span class="why">Он покрывает батарейку и замедляет ожог.</span> Дорогу из-за него не задерживайте ни на минуту.</li>
+      <li><span class="kv-b">Не вызывать рвоту намеренно.</span> Не кормить и не поить ничем, кроме мёда.</li>
+      <li><span class="kv-b">В больнице сделают рентген.</span> Батарейку в пищеводе достают сразу, а в желудке обычно <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ждут, пока выйдет сама</span><span class="rst-reveal-body">пройдя пищевод, батарейка обычно не задерживается и через несколько дней выходит со стулом. Из желудка её всё же достают, если вместе с ней проглочен магнит, если появились боль, рвота или кровь, а у ребёнка младше 6 лет — если батарейка крупная, от 15 мм, и через 4 дня всё ещё в желудке.</span></span>.</li>
+      <li><span class="kv-b">Возьмите такую же батарейку из той же вещи</span><span class="why"> — по ней определят размер и тип.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Проглоченные магниты</strong>
+      <p><span class="kv-b">Везите так же срочно, как с батарейкой, даже если ребёнок весел и ни на что не жалуется</span> — и даже если кажется, что магнит один: сколько их, видно только на рентгене. Два магнита или магнит вместе с любой металлической мелочью могут прорвать кишку. Мёд при магнитах не нужен.</p>
+      <details class="subfold">
+        <summary>Почему два магнита или магнит с металлической мелочью так опасны</summary>
+        <div class="subfold-body">
+          <p>Два магнита или магнит и металлическая мелочь в соседних петлях кишки притягиваются друг к другу через стенки, пережимают их и прорезают насквозь за сутки-двое. Симптомов может не быть до самой перфорации (прорыва стенки кишки).</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Батарейка в носу или ухе</summary>
+      <div class="callout-body">
+        <p style="margin:0">Тот же ожог, только виден снаружи. Ничего не закапывать — влага запускает реакцию. Везти так же срочно.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Без рентгена вы не узнаете, где батарейка, а без эндоскопа — не достанете. Остаётся мёд по схеме выше в первые часы. <span class="kv-b">Отказывается пить, течёт слюна или больно глотать — ничего не давайте в рот, ${REVEAL('даже мёд', 'тот, кто не может нормально глотать, может поперхнуться мёдом и ' + REVEAL('вдохнуть его', 'мёд попадёт в дыхательное горло, а не в пищевод. Человек может задохнуться, а позже в лёгких может начаться воспаление'))}.</span> Батарейка, скорее всего, застряла в пищеводе; ищите любую возможность довезти до больницы. <span class="kv-b">Пьёт и глотает без боли — первые дни только жидкая пища.</span></p>
+        <p><span class="kv-b">Батарейка, которая прошла пищевод, обычно выходит со стулом за несколько дней</span> — проверяйте стул внимательно. Пока батарейку не нашли в стуле, нельзя считать, что она вышла.</p>
+        <p><span class="kv-b">Признаки прожога</span> — отказ от еды, слюнотечение, боль за грудиной, рвота с кровью, чёрный стул, температура. Если батарейка успела задержаться в пищеводе, они могут появиться и через несколько недель, даже когда она уже вышла. Дома это не лечится: остаются обезболивание и покой, а пока течёт слюна или больно глотать — не кормите и не поите.</p>
+        <p>В автономной ситуации плоских батареек в доме становится больше — в фонарях, часах, приборах. Держите их там, где ребёнок не достанет. Выбирайте вещи, у которых крышка отсека закреплена винтом, а крышку на защёлке заклейте изолентой. Использованные складывайте в отдельную закрытую банку: разряженная батарейка обжигает почти так же, как новая.</p>
+      </div>
+    </details>`},
+
+  s_pesticide: {sev:'danger', call:true, tel:true,
+    title:'Сначала снять одежду, потом всё остальное',
+    body:`<ul>
+      <li><span class="kv-b">Надеть перчатки или полиэтиленовые пакеты на руки, прежде чем снимать с человека одежду и мыть его.</span> <span class="why">Многие из этих веществ всасываются через кожу — и через вашу тоже.</span></li>
+      <li><span class="kv-b">Снять облитую одежду,</span> кожу мыть с мылом под проточной водой <span class="kv-b">15–20 минут</span>, волосы тоже.</li>
+      <li><span class="kv-b">Звонить <a href="tel:103">103</a>, если средство проглочено или человеку стало плохо.</span></li>
+      <li><span class="kv-b">Не вызывать рвоту намеренно</span><span class="why">: часть таких средств растворена в керосине или другом растворителе, а он опаснее самого яда.</span></li>
+      <li><span class="kv-b">Сохранить упаковку</span><span class="why"> — на ней действующее вещество, и это главное, что нужно врачу.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Как понять, что это фосфорорганика</strong>
+      <p>По сочетанию: <span class="kv-b">зрачки-точки</span>, обильная слюна, слёзы, пот, насморк, спазмы в животе, понос, мышечные подёргивания. Это средства от насекомых старого типа и для обработки полей. <span class="kv-b">Снимите с человека всю одежду и звоните <a href="tel:103">103</a>: нужна больница.</span></p>
+      <details class="subfold">
+        <summary>Чем это заканчивается и почему нужна именно больница</summary>
+        <div class="subfold-body">
+          <p>Без лечения нарастает слабость и приходит удушье от заполненных слизью бронхов.</p>
+          <p>Антидот — атропин, и он нужен в больших повторных дозах, то есть в больнице. Одежду снимать обязательно: она продолжает травить человека всё время, пока на нём.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Крысиный яд обычно не действует сразу</summary>
+      <div class="callout-body">
+        <p style="margin:0">Большинство современных средств от крыс и мышей — антикоагулянты: вещества, которые не дают крови сворачиваться. Сразу ничего не происходит, а через несколько дней могут начаться кровотечения: дёсны, нос, синяки, кровь в моче. Противоядие — витамин K1; его дают большими дозами неделями и месяцами, а назначает врач. Ребёнку, который лизнул или надкусил приманку, анализы обычно не нужны: несколько дней следите, нет ли синяков и кровотечений, а если появились — к врачу, нужен анализ на свёртываемость крови. Отдельно опасны средства с фосфидом цинка и с брометалином — те действуют быстро.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Если яд попал на кожу, главное, что вы можете сделать сами, — отмыть его.</span> Снимите с человека всю одежду и вынесите её из дома, а кожу и волосы мойте с мылом под проточной водой 15–20 минут.</p>
+        <p>Если пестицид проглочен, человек в полном сознании, а средство не на масле и не на керосине, в первый час уместен ${REVEAL('сорбент в верной дозе', SORB_DOSE_BODY)}.</p>
+        <p>Бронхи заливает слизью, и человек в ней тонет — так действует ${REVEAL('фосфорорганика', OP_BODY)}. Снять это может только ${REVEAL('атропин', ATROP_BODY)}. Без него уложите человека на бок, голову ниже, чтобы жидкость вытекала, вытирайте ему рот и держите в тепле.</p>
+        <p><span class="kv-b">При отравлении крысиным ядом-антикоагулянтом</span> помогает витамин K1 (фитоменадион) в таблетках, если он есть. Его дают, когда появились синяки или кровотечения: взрослому по 50 мг 2–3 раза в день. <span class="kv-b">Не бросайте, когда синяки пройдут:</span> такой яд держится в организме неделями и месяцами, и столько же длится курс, а сколько именно — покажет только анализ крови на свёртываемость; сдайте его при первой возможности. Сильное кровотечение таблетками не остановить — ищите любую помощь, пусть далёкую. Викасол — другой витамин K, здесь он не подойдёт. Берегите человека от травм и порезов, не давайте аспирин и ибупрофен.</p>
+      </div>
+    </details>`},
+
+  s_nicotine: {sev:'caution', call:true, tel:true,
+    title:'Жидкость для вейпа опаснее сигарет',
+    body:`<ul>
+      <li><span class="kv-b">Звоните <a href="tel:103">103</a>, если ребёнок проглотил никотин в любом виде,</span> если кто-то выпил жидкость для вейпа или появились признаки отравления. <span class="why">В нескольких миллилитрах жидкости для заправки — доза, смертельная для маленького ребёнка.</span></li>
+      <li><span class="kv-b">Выньте изо рта всё, что осталось</span> — кусочки сигареты, окурка, снюса, никотиновой подушечки.</li>
+      <li><span class="kv-b">Никотиновый пластырь снимите, кожу под ним вымойте водой с мылом.</span></li>
+      <li><span class="kv-b">Пролилось на кожу — смойте с мылом</span><span class="why">: никотин всасывается через кожу.</span></li>
+      <li>Признаки отравления — тошнота, обильная рвота, бледность, холодный пот, слюна, сердцебиение, затем слабость, вялость, судороги.</li>
+      <li><span class="why">Рвота здесь — обычная реакция и часто спасительная.</span> <span class="kv-b">Рвоте не мешайте, но и не вызывайте её намеренно.</span></li>
+      <li><span class="kv-b">Признаки обычно появляются в первые 15–60 минут.</span> Если за 4 часа их нет — почти наверняка обошлось; от жвачки и пластыря они могут появиться и позже.</li>
+    </ul>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Противоядия от никотина нет и в больнице — только поддержка, и её вы можете обеспечить сами: покой, положение на боку, тепло, питьё маленькими глотками, когда рвота утихнет.</p>
+        <p>Уголь хорошо связывает никотин, поэтому в первый час, если человек полностью в сознании, уместен ${REVEAL('сорбент в верной дозе', SORB_DOSE_BODY)}.</p>
+        <p>Опасный период короткий: никотин выводится за несколько часов. Если через 4–6 часов человек в ясном сознании, рвота стихла и он не жалуется, что сердце колотится или сбивается, — опасность, скорее всего, позади.</p>
+        <p>Если через 4–6 часов всё ещё клонит в сон, сильная слабость, трудно дышать, рвота не стихла, сердце колотится или сбивается, — опасность не прошла: не оставляйте человека одного и ищите помощь.</p>
+      </div>
+    </details>`},
+
+  s_unknown: {sev:'caution', call:true, tel:true,
+    title:'Осмотрите не только человека, но и комнату',
+    body:`<p><span class="kv-b">Звоните <a href="tel:103">103</a>, если человеку плохо, а если это ребёнок — даже когда с ним пока всё в порядке.</span></p>
+    <ul>
+      <li>Открытые упаковки, стаканы, банки, шприцы, следы порошка, лужи на полу, пустые ${REVEAL('блистеры', BLISTER_BODY)}.</li>
+      <li>Пятна и запах на одежде, на руках, вокруг рта. Ожоги и краснота на губах.</li>
+      <li>Работающий генератор, печь, мангал, обогреватель — тогда это может быть угарный газ, и опасность грозит и вам. Выведите всех на воздух и выйдите сами.</li>
+      <li><span class="kv-b">Сфотографируйте всё, что нашли, и заберите с собой.</span> <span class="why">Даже мусорное ведро иногда подсказывает, что это было.</span></li>
+      <li><span class="kv-b">Не вызывать рвоту намеренно и не давать сорбент вслепую</span><span class="why">: не зная вещества, навредить так же легко, как помочь.</span></li>
+      <li><span class="kv-b">Появилась сонливость — уложить на бок.</span> Ничего не давать в рот.</li>
+    </ul>
+
+    <details class="inline-callout info accordion fold-m"><summary>Приметы, которые сужают круг</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Зрачки-точки</span> — опиоиды или ${REVEAL('фосфорорганика', OP_BODY)}.</li>
+          <li><span class="kv-b">Широкие зрачки, сухая красная кожа, бред</span> — дурман, лекарства от аллергии, антидепрессанты.</li>
+          <li><span class="kv-b">Запах бензина или растворителя</span> — нефтепродукты.</li>
+          <li><span class="kv-b">Чесночный запах</span> — отрава для грызунов с фосфидом цинка, мышьяк.</li>
+          <li><span class="kv-b">Обильный пот и слюна</span> — фосфорорганика, некоторые грибы, никотин.</li>
+          <li><span class="kv-b">Частое глубокое шумное дыхание при ясном сознании</span> — кислота в крови: её дают антифриз, аспирин и ${REVEAL('метанол', METH_BODY)}.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Не только отравление</summary>
+      <div class="callout-body">
+        <p style="margin:0 0 9px">Похоже выглядят низкий сахар у диабетика, инсульт, черепно-мозговая травма, эпилепсия, инфекция. Если в доме есть глюкометр или инсулин — низкий сахар проверяется первым: если человек в сознании и глотает, сахар поднимают ${REVEAL('сладким питьём', SUGAR_BODY)}.</p>
+        <p style="margin:0"><a class="art-link" href="Потеря_сознания.html">Открыть «Потеря сознания»${ARROW}</a></p>
+      </div>
+    </details>`},
+
+  inhale: {
+    type:'choice', sev:'danger', tel:true, badge:'Вдохнул — дым, газ, пары, угарный газ', optionsMode:'accordion',
+    title:'Вынести на воздух — и не стать вторым пострадавшим',
+    body:`<div class="hard-alarm">Не заходите в задымлённое или загазованное помещение без защиты дыхания. Чаще всего вторым погибает тот, кто пошёл вытаскивать первого.</div>
+
+    <p class="lead-warn">Чем именно надышался?</p>`,
+    options:[
+      {label:'🔥 Угарный газ — генератор, печь, мангал, обогреватель, машина в гараже', next:'i_co'},
+      {label:'💨 Бытовой газ — пахнет газом', next:'i_gas'},
+      {label:'🚒 Дым пожара', next:'i_smoke'},
+      {label:'🧽 Смешал средства при уборке — хлорка с кислотой или нашатырём', next:'i_chlorine'},
+      {label:'🧴 Аэрозоли, растворители, перцовый баллончик', next:'i_spray'}
+    ]
+  },
+
+  i_co: {type:'choice', sev:'danger', call:true, tel:true, optionsMode:'accordion',
+    title:'Без цвета, без запаха, узнаётся по «гриппу без температуры»',
+    body:`<p><em>Генератор, печка, буржуйка, мангал, газовая колонка, обогреватель на топливе, машина в гараже.</em> <span class="why"><em>Массово травит именно при отключениях света — когда генератор ставят в подсобку, в тамбур или под окно.</em></span></p>
+
+    <div class="inline-callout critical"><strong>Главный признак — плохо нескольким сразу</strong>
+      Головная боль, тошнота, слабость и головокружение <span class="kv-b">у нескольких человек одновременно</span> или вместе с вялостью у кошки, собаки, птицы. Похоже на грипп, но <span class="kv-b">без температуры и без насморка</span>. Стало легче на улице и снова плохо в доме — почти наверняка это угарный газ.</div>
+
+    <ul>
+      <li><span class="kv-b">Все — на улицу, и звоните <a href="tel:103">103</a> оттуда.</span> <span class="why">Внутри угарный газ продолжает травить и вас.</span></li>
+      <li><span class="kv-b">Врач нужен всем, у кого были признаки, даже если на воздухе стало лучше.</span> Беременным, детям, пожилым и людям с болезнями сердца — даже если признаков не было.</li>
+      <li><span class="kv-b">Есть кислородный баллон — дайте дышать чистым кислородом без перерыва.</span> <span class="why">Так угарный газ уходит из крови в несколько раз быстрее, чем на обычном воздухе.</span> <span class="kv-b">Баллона нет — держите человека на свежем воздухе,</span> в тепле и в покое: угарный газ уходит и так, только медленнее.</li>
+      <li><span class="kv-b">Будите и выводите всех, кто спит или пьян:</span> спящий и пьяный погибают, не проснувшись и не почувствовав вообще ничего.</li>
+    </ul>`,
+    options:[
+      {label:'🚪 Спасение, если кто-то остался внутри', next:'i_rescue'}
+    ],
+    afterOptions:`<details class="inline-callout caution accordion fold-m"><summary>Отсроченные последствия</summary>
+      <div class="callout-body">
+        <p style="margin:0">Через 2–40 дней после тяжёлого отравления могут появиться забывчивость, изменение характера, трудности с речью, шаткость. Это не «показалось» — это отдалённое поражение мозга, о нём нужно сказать врачу и напомнить про отравление.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Свежий воздух — и есть лечение</span>, просто медленное. На обычном воздухе угарный газ уходит из крови примерно наполовину за 4–5 часов, на чистом кислороде — за час. Поэтому держите человека на улице, вдали от выхлопа, или в другом доме, где не работают генератор, мангал или обогреватель на топливе, — в тепле и в покое, пока не пройдут головная боль и слабость. Никакой нагрузки: даже подъём по лестнице в этом состоянии опасен.</p>
+        <p><span class="kv-b">Не давать алкоголь и снотворное</span> — они маскируют ухудшение.</p>
+        <p><span class="kv-b">Об угарном газе вовремя предупредит только датчик.</span> Автономный датчик стоит недорого, работает от батареек годами и не требует ничего от вас; при генераторах и печах это, пожалуй, самая выгодная покупка в доме. Генератор — только на улице, не ближе 6 метров (это восемь шагов) от окон, дверей и вентиляции, выхлопом в сторону от дома.</p>
+      </div>
+    </details>`},
+
+  i_rescue: {sev:'danger',
+    title:'Не дышите внутри и не задерживайтесь там',
+    body:`<ul>
+      <li><span class="kv-b">Выведите всех, кто может идти, включая животных, и оставьте двери и окна открытыми.</span></li>
+      <li><span class="kv-b">Не ищите источник и не задерживайтесь «на минутку выключить».</span></li>
+    </ul>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Оцените, можете ли вы туда войти.</b> Угарный газ не виден и не пахнет, поэтому решайте по тому, видно ли человека и далеко ли он: не видно от порога или до него дальше нескольких шагов — нет. Плотный дым или резкий запах — тоже нет. Распахните дверь, не заходя внутрь; если можете открыть окна снаружи, откройте и их. Зовите на помощь и ждите тех, у кого есть дыхательный аппарат.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Если решились</b> — глубоко вдохните снаружи, задержите дыхание, войдите, хватайте человека за руки или за ноги и тащите волоком. Внутри не дышите, не разговаривайте, ничего не включайте и не выключайте. Если чувствуете, что больше не можете задерживать дыхание, а вы ещё в помещении, — бросайте всё (и его) и бегите наружу.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>На воздухе</b> — если он в сознании, усадите полусидя, расстегните воротник и пояс. Укройте и держите в покое<span class="why">: любое усилие увеличивает потребность в кислороде.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Не возвращайтесь внутрь</b> и не пускайте туда никого, пока источник не перестанет работать — не погаснет печь или мангал, не заглохнет генератор или мотор, — и пока датчик угарного газа не замолчит или спасатели не скажут, что воздух чистый: по запаху и хорошему самочувствию этого не понять. Датчика нет и спасателей не будет — не входите, пока источник не перестанет работать и помещение не простоит открытым настежь несколько часов. <span class="kv-b">Вернулись, и заболела или закружилась голова, начало тошнить — сразу все на улицу:</span> угарный газ ещё есть.</div></div>
+
+    <p><span class="kv-b">Вынесенный не реагирует — позовите людей, позвоните <a href="tel:103">103</a> и за 10 секунд ${BREATH('проверьте дыхание')}.</span> Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. Не реагирует, но дышит нормально — уложите на бок.</p>`},
+
+  i_gas: {sev:'danger', call:true, tel:true,
+    title:'Ничего не включать и не выключать',
+    body:`<ul>
+      <li><span class="hl-danger">Не щёлкать выключателями</span> — ни включать, ни выключать. <span class="why">Искры в выключателе хватит для взрыва.</span></li>
+      <li><span class="kv-b">Не звонить и не пользоваться телефоном внутри помещения.</span> Не зажигать спички и зажигалки. Не пользоваться домофоном и звонком.</li>
+      <li><span class="kv-b">Перекрыть кран на трубе или на баллоне,</span> если кран рядом и до него можно дойти.</li>
+      <li><span class="kv-b">Открыть окна и двери, выйти, увести соседей.</span> В аварийную газовую службу звонить только с улицы, через <a href="tel:112">112</a>: сказать, что пахнет газом.</li>
+      <li><span class="kv-b">Пострадавшего вынести на воздух;</span> если он в сознании — полусидя, расстегнуть одежду. Ему плохо — звонить <a href="tel:103">103</a>, тоже с улицы.</li>
+      <li>Природный газ сам по себе травит слабо: он опасен тем, что вытесняет кислород и взрывается.<span class="why"> При этом от неполного сгорания в той же квартире образуется угарный газ, и он куда коварнее.</span></li>
+    </ul>
+    <p><a class="art-link danger" href="../block_02_chs/Утечка_газа.html">Открыть «Утечка газа»${ARROW}</a></p>`},
+
+  i_smoke: {sev:'danger', call:true, tel:true,
+    title:'Дым — это одновременно и угарный газ, и цианид',
+    body:`<p><span class="why">При горении пластика, поролона, мебели, утеплителя выделяется не только угарный газ, но и цианистый водород.</span> Вместе они убивают быстрее, чем огонь.</p>
+
+    <div class="inline-callout critical"><strong>Признаки ожога дыхательных путей</strong>
+      Копоть вокруг носа и рта, опалённые брови и волосы в носу · охрипший или пропавший голос · кашель с чёрной мокротой · свист при вдохе · боль при глотании. <span class="kv-b">Отёк может развиться через несколько часов после пожара</span>, когда человеку уже кажется, что всё позади. С любым из этих признаков человека надо немедленно везти в больницу или вызывать скорую по номеру <a href="tel:103">103</a>, смотря что быстрее, — независимо от самочувствия.</div>
+
+    <ul>
+      <li><span class="kv-b">Вынести на воздух;</span> если он в сознании — усадить полусидя, укрыть, не давать двигаться.</li>
+      <li><span class="kv-b">Есть кислородный баллон — дать кислород.</span></li>
+      <li><span class="kv-b">Не давать пить много</span> — при отёке гортани это опасно.</li>
+      <li><span class="kv-b">Снять пропахшую дымом одежду</span><span class="why">: она продолжает выделять то, чем человек уже надышался.</span></li>
+    </ul>`},
+
+  i_chlorine: {sev:'caution', call:true, tel:true,
+    title:'Классика уборки: хлорка плюс кислота',
+    body:`<p>«Белизна» вместе со средством от накипи, с «Кротом», с уксусом, с нашатырём или просто два разных средства в одном унитазе. <span class="why">Реакция даёт хлор или хлорамин мгновенно.</span></p>
+    <ul>
+      <li><span class="kv-b">Выйти из помещения, открыть окна,</span> не возвращаться проверять и <span class="hl-danger">не нюхать</span>.</li>
+      <li><span class="kv-b">Промыть глаза и лицо водой,</span> прополоскать рот и нос.</li>
+      <li><span class="kv-b">Снять одежду, на которой осело вещество.</span></li>
+      <li>Держать в покое. Тёплый влажный воздух облегчает кашель.</li>
+      <li><span class="kv-b">Трудно дышать или кашель не стихает на воздухе — звонить <a href="tel:103">103</a>.</span></li>
+    </ul>
+    <details class="inline-callout caution accordion fold-m"><summary>Опасность отложенная — следите 24 часа</summary>
+      <div class="callout-body">
+        <p style="margin:0">Лёгкий кашель и жжение в горле сразу — обычная картина. Но при заметной дозе <span class="kv-b">через 2–12 часов</span> может развиться отёк лёгких: нарастающая одышка, чувство нехватки воздуха лёжа, розоватая пенистая мокрота. Наблюдать нужно 24 часа, даже если сначала «просто покашлял». Нарастает одышка — звоните <a href="tel:103">103</a>, даже ночью.</p>
+      </div>
+    </details>`},
+
+  i_spray: {sev:'caution',
+    title:'Промыть и переждать',
+    body:`<p><span class="kv-b">Перцовый баллончик и слезоточивый газ.</span> Отойти на воздух, не тереть глаза, не умываться горячей водой<span class="why"> — от неё жжёт сильнее.</span> Кожу промывать прохладной проточной водой 15–20 минут, глаза — тоже. Снять одежду не через голову, а если иначе не снять — разрезать<span class="why">: вещество осело на одежде и продолжает жечь, а через голову снова попадёт в глаза.</span> Контактные линзы снять и выбросить. Жжение обычно проходит за 30–60 минут. Опасно при астме: может начаться приступ — тогда звоните <a href="tel:103">103</a>.</p>
+
+    <p><span class="kv-b">Растворители, клей, газ из баллончиков «нюхали».</span> Вывести на воздух, оставить в покое, ничем не пугать и не гоняться. <span class="why">Резкий выброс адреналина в этом состоянии останавливает сердце — это отдельный, хорошо описанный механизм смерти.</span> Не кричать, не хватать, говорить спокойно.</p>
+
+    <p><span class="kv-b">Бытовые аэрозоли — освежители, лаки, монтажная пена.</span> Обычно достаточно воздуха и промывания. Появилась одышка или за час не прошёл кашель — к врачу. Отекают губы, язык или горло, трудно дышать или по коже пошла сыпь — это может быть тяжёлая аллергия: звоните <a href="tel:103">103</a> и откройте <a href="Анафилактический_шок.html">«Анафилактический шок»</a>.</p>`},
+
+  skin: {type:'terminal', sev:'danger', badge:'Попало на кожу или в глаза', call:true, tel:true,
+    title:'Промывайте водой: сначала глаза, потом кожу',
+    body:`<div class="inline-callout critical"><strong>Глаза — здесь секунды решают зрение</strong>
+      <p><span class="kv-b">Снимите линзы и промывайте полные 15–20 минут</span> слабой струёй, направленной на переносицу или на лоб, чтобы вода стекала по глазу, а не била в него. Веко придерживайте открытым, просите моргать. Не трите глаз и ничего не закапывайте.</p>
+      <details class="subfold">
+        <summary>Как промывать ребёнку и когда всё равно нужен врач</summary>
+        <div class="subfold-body">
+          <p>Ребёнка проще завернуть в полотенце и положить, чем держать под краном.</p>
+          <p>Если через час после промывания сохраняется боль, краснота или мутное зрение — везите к врачу срочно. При щёлочи (средства для труб и духовок, известь, цемент) — сразу, не выжидая час: щёлочь идёт вглубь и после промывания.</p>
+        </div>
+      </details></div>
+
+    <p><span class="kv-b">Звоните <a href="tel:103">103</a>, если ожог больше ладони пострадавшего, в глаз попала щёлочь или человеку плохо.</span></p>
+
+    <p><span class="kv-b">Помогаете другому — наденьте перчатки или полиэтиленовые пакеты на руки.</span> <span class="why">Многие вещества всасываются через кожу — и через вашу тоже.</span></p>
+
+    <p class="lead-warn">Кожу промывать долго. Считайте по часам, не «пока не смылось»</p>
+
+    <div class="kv-call caution"><span class="big">15–20 мин</span><span class="cap">непрерывного промывания</span></div>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Снимите одежду, на которую попало.</b> Свитера и футболки лучше срезать, а не тянуть через голову<span class="why"> — иначе протащите химию по лицу и глазам.</span> Снимите кольца и часы.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Сухой порошок сначала стряхните.</b> Известь, цемент, сухая щёлочь от воды разогреваются — сметите щёткой или тряпкой, и только потом лейте воду.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Промывайте 15–20 минут</b> проточной водой комнатной температуры. Большая площадь — в душ. Мыло можно<span class="why">, оно помогает снять маслянистое.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Ничего не мажьте.</b> Ни мази, ни масла, ни сметаны, ни соды, ни уксуса «чтобы нейтрализовать». Только чистая сухая повязка сверху.</div></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Плавиковая кислота — к врачу даже при маленьком пятне</summary>
+      <div class="callout-body">
+        <p style="margin:0">Средства для травления стекла, некоторые очистители дисков и ржавчины. Кожа сначала может почти не болеть, а боль приходит через часы; кислота проходит вглубь и разрушает кость, и так снижает кальций в крови, что может остановиться сердце. Промывать, затем нужен гель с глюконатом кальция и врач — даже при небольшом пятне на пальце.</p>
+      </div>
+    </details>
+
+    <p>Что делать с ожогом дальше — в статье <a href="Химический_ожог.html">«Химический ожог»</a>.</p>`},
+
+  found: {type:'terminal', sev:'danger', badge:'Нашли человека — чем отравился, неизвестно', call:true, tel:true,
+    title:'Сначала убедитесь, что опасность не действует и на вас',
+    body:`<div class="inline-callout critical"><strong>Прежде чем подойти</strong>
+      Работающий генератор, печь, мангал, обогреватель · запах газа · резкий химический запах · пролитая жидкость · несколько пострадавших сразу или лежащие рядом животные. <span class="kv-b">Любое из этого означает, что вы войдёте в ту же ловушку.</span><br>${RESCUE_BODY}</div>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Реагирует? Дышит?</b> Окликните и потрясите за плечи. Не реагирует — позовите людей, позвоните <a href="tel:103">103</a> и за 10 секунд ${BREATH('проверьте дыхание')}. Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. Не реагирует, но дышит нормально — уложите на бок, лицом чуть вниз, чтобы рвота вытекала изо рта, и проверяйте дыхание каждую минуту.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Ничего не давайте в рот</b> — ни воды, ни таблеток, ни угля — и не подносите нашатырь к носу.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Осмотрите комнату, а не человека.</b> Стаканы, шприцы, бутылки, следы порошка, записки, упаковки и ${REVEAL('блистеры', BLISTER_BODY)}. Сфотографируйте и заберите с собой.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Держите в тепле и наблюдайте.</b> Лежащий без сознания человек остывает быстро — накройте.</div></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Это может быть не отравление</summary>
+      <div class="callout-body">
+        <p style="margin:0 0 9px">Так же выглядят низкий сахар у диабетика, инсульт, эпилепсия, травма головы, тяжёлая инфекция. Если в доме есть глюкометр или инсулин — сахар проверяют первым: пропущенный низкий сахар убивает. Если человек в сознании и глотает, сахар поднимают ${REVEAL('сладким питьём', SUGAR_BODY)}.</p>
+        <p style="margin:0"><a class="art-link" href="Потеря_сознания.html">Открыть «Потеря сознания»${ARROW}</a>
+      <a class="art-link" href="Инсульт.html">Открыть «Инсульт»${ARROW}</a></p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Если человек мог сделать это намеренно</summary>
+      <div class="callout-body">
+        <p style="margin:0">Не оставляйте его одного и после того, как он придёт в себя, — даже если он говорит, что всё в порядке, и просит не поднимать шум. Уберите из доступа лекарства и опасные вещества. Разговаривайте спокойно, без упрёков и допроса: сейчас важнее не дать этому повториться, чем выяснить причину. Это не отдельный «психологический» шаг, это часть той же неотложной помощи.</p>
+      </div>
+    </details>`},
+
+  pet: {type:'terminal', sev:'caution', badge:'Отравился питомец',
+    title:'Рвоту кошке — никогда. Собаке — только по указанию ветеринара',
+    body:`<ul>
+      <li><span class="kv-b">Сразу звоните в ветклинику или везите туда</span> — скажите, что съедено, сколько, когда и сколько весит животное. <span class="kv-b">Отравление антифризом, лилиями у кошки, ксилитом у собаки, человеческими лекарствами — везите, не дожидаясь признаков:</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">противоядие от антифриза помогает только в первые часы</span><span class="rst-reveal-body">собаке — в первые 8 часов, кошке — в первые 3; потом помочь почти нечем</span></span>.</li>
+      <li><span class="kv-b">Кошкам, птицам, грызунам, кроликам вызывать рвоту дома нельзя вообще ничем.</span> <span class="why">Безопасного домашнего средства для них не существует; перекись водорода у кошек вызывает тяжёлое воспаление желудка и пищевода, иногда смертельное.</span></li>
+      <li><span class="kv-b">Собаке</span> рвоту иногда вызывают 3%-й перекисью водорода — но только по указанию ветеринара и только когда клиники нет и не будет. <span class="why">Перекись сама повреждает желудок.</span> <span class="hl-caution">Передозировка убивает.</span></li>
+      <li><span class="hl-danger">Тем более никогда не вызывать рвоту намеренно, если животное вялое, шатается, у него судороги, трудно дышать, если его уже рвёт — и если проглочено едкое или нефтепродукт.</span></li>
+      <li>Попало на шерсть — <span class="kv-b">не давайте вылизывать</span>: наденьте воротник или замотайте, смойте водой с мягким шампунем.</li>
+      <li><span class="kv-b">Заберите упаковку и запишите вес животного</span><span class="why">: дозу лекарства считают по весу.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Что чаще всего травит домашних животных</strong>
+      Антифриз — сладкий на вкус, для кошки смертельна чайная ложка · ксилит в жвачке, зубной пасте, «диетических» сладостях — для собак смертелен · шоколад · виноград и изюм · лук и чеснок · парацетамол — кошке хватает одной таблетки · ибупрофен · лилии — для кошек смертельны даже пыльца и вода из вазы · крысиный яд · противоблошиные средства для собак, нанесённые на кошку.</div>
+
+    <details class="inline-callout danger accordion offgrid"><summary>Если ветеринара нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Перекись 3 % собаке</span> — примерно 1 чайная ложка (5 мл) на каждые 2,5 кг веса, не больше 45 мл. Влейте шприцем без иглы за щёку, между задними зубами. Имеет смысл только в первые часы — чем раньше, тем лучше — и только у бодрой собаки, которая нормально глотает. Рвота обычно начинается через 10–15 минут; <span class="kv-b">не началась — больше не давайте</span>: лишняя перекись сама обжигает желудок.</p>
+        <p><span class="kv-b">Уголь не давайте, если животное вялое или шатается, ему трудно дышать, у него судороги или его сейчас рвёт</span> — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">он может попасть в лёгкие</span><span class="rst-reveal-body">такое животное плохо глотает, и уголь уходит в дыхательное горло — начнётся воспаление лёгких, которое без ветеринара лечить нечем</span></span>.</p>
+        <p><span class="kv-b">Уголь не давайте и после едкого,</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">нефтепродуктов</span><span class="rst-reveal-body">бензина, керосина, солярки, растворителя, жидкости для розжига. Выдаёт их запах из пасти и от шерсти; животное кашляет, давится, пускает слюну</span></span>, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">антифриза</span><span class="rst-reveal-body">охлаждающей жидкости для машины (тосола) — она сладкая на вкус, обычно зелёная, синяя или красная. Выдают её лужица у машины или в гараже и мокрые следы на морде; в первые часы животное шатается, как пьяное, его рвёт, оно много пьёт. Потом может будто полегчать — это не выздоровление: в это время отказывают почки</span></span> и <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ксилита</span><span class="rst-reveal-body">сахарозаменителя в жвачке без сахара, «диетических» сладостях и некоторых зубных пастах. Ищите погрызенную упаковку: в составе «ксилит» или E967. Обычно уже через 10–60 минут, но иногда только через 12 часов у собаки падает сахар в крови: её рвёт, она слабеет и шатается, бывают судороги</span></span> — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">он их не связывает</span><span class="rst-reveal-body">а при едком и нефтепродуктах рвота, которую он может вызвать, снова обожжёт горло или забросит нефтепродукт в лёгкие</span></span>.</p>
+        <p>Если ничего из перечисленного выше нет, собаке — примерно 1–2 г активированного угля на кг веса, размешать в воде и вливать шприцем за щёку понемногу, давая сглотнуть. Кошке — только если она глотает добровольно; насильно почти невозможно и опасно.</p>
+        <p><span class="kv-b">При антифризе</span> дома помочь нечем: противоядие дают только в клинике — собаке в первые 8 часов, кошке в первые 3. Если есть хоть какой-то шанс добраться до ветеринара — везите сразу и скажите, что это антифриз.</p>
+        <p>Дальше — тепло, покой, вода, тёмное тихое место: многие отравления у животных проходят сами, если пережить первые сутки.</p>
+      </div>
+    </details>`},
+
+  prep: {type:'terminal', sev:'action', badge:'Как подготовиться заранее?',
+    title:'Что делается до того, как кто-то что-то проглотит',
+    body:`<div class="inline-callout critical"><strong>Две вещи, которые потом не исправить</strong>
+      <p><span class="kv-b">Купите автономный датчик угарного газа</span> — один возле спален, чтобы сигнал разбудил спящих, и ещё по одному туда, где стоит горелка, печь, колонка или где однажды окажется генератор. Угарный газ не пахнет и не виден, а спящего не будит: ночью узнать о нём можно только по сигналу датчика.</p>
+      <p><span class="kv-b">Уберите едкую химию и капсулы для посудомойки с уровня пола</span> — на верхнюю полку или под замок, отдельно от еды и никогда не в бутылки из-под напитков. Ожог пищевода лечится только в больнице.</p>
+      <details class="subfold">
+        <summary>Какой датчик брать и куда вешать</summary>
+        <div class="subfold-body">
+          <p>Нужен датчик именно угарного газа — на корпусе буквы CO. Датчик дыма и датчик бытового газа на угарный газ не срабатывают; комбинированный «дым + CO» подходит. Автономный — значит, работает сам: от батареек или от розетки с запасной батарейкой, без пульта и проводов к другим приборам. Сенсор служит 5–10 лет, дата замены стоит на корпусе.</p>
+          <p>Датчик ставьте в розетку или вешайте высоко на стену — как написано в его инструкции; не у вентиляционной решётки и не за мебелью или шторами. На кухне — как можно дальше от плиты, в другом конце, иначе он будет срабатывать впустую, и его снимут.</p>
+          <p>Генератор — только на улице, не ближе 6 метров (это восемь шагов) от окон, дверей и вентиляции, выхлопом в сторону от дома. Тамбур, балкон, подсобка и гараж с открытой дверью — это внутри.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout calm accordion">
+      <summary>Что собрать — ещё шесть позиций</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Соль и сахар с мерной ложкой.</span> Раствор для питья — на 1 литр воды 6 чайных ложек сахара и половина чайной ложки соли, ложки без горки. Пьют его маленькими глотками, часто, а сколько — ${REVEAL('зависит от возраста и потерь', ORS_AMOUNT_BODY)}. При рвоте и поносе людей вытаскивает именно этот раствор, а не <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">сорбент</span><span class="rst-reveal-body">любой из них: и уголь, и Энтеросгель, и Полисорб. Ни один не восполняет воду и соли, которые организм теряет с рвотой и поносом, — а умирают чаще именно от обезвоживания</span></span>.</li>
+          <li><span class="kv-b">Обычный мёд, банка.</span> Единственное, что реально делают дома при проглоченной ребёнком плоской батарейке: 2 чайные ложки каждые 10 минут, до 6 раз, по дороге в больницу. Мёд дают, только если ребёнок проглотил батарейку меньше 12 часов назад и нормально глотает. <span class="rst-reveal"><span class="rst-reveal-t hl-danger" onclick="this.parentNode.classList.toggle('is-open')">Ребёнку младше года мёд нельзя</span><span class="rst-reveal-body">в мёде бывают споры возбудителя ботулизма. Взрослому и ребёнку старше года они не опасны — их подавляет уже сложившаяся микрофлора кишечника. У младенца её ещё нет, и споры могут прорасти прямо в кишечнике.</span></span>.</li>
+          <li><span class="kv-b">Уголь в порошке, Полисорб или Энтеросгель</span> — на случай, когда врача нет и не будет. Угля взрослому за раз нужно 25–50 г, это 100–200 таблеток, поэтому берут порошок, а не таблетки в ${REVEAL('блистерах', 'пластинах из фольги с ячейками, в которых продают таблетки.')}. ${REVEAL('Так много?', MUCH_BODY)}</li>
+          <li><span class="kv-b">Если дома есть опиоидные обезболивающие —</span> ${REVEAL('налоксон', NALOX_O_BODY, 'kv-b')}. Если человек отравился не опиоидом, налоксон просто не подействует и заметного вреда не причинит, поэтому при сомнении его вводят.</li>
+          <li><span class="kv-b">Запишите на бумаге вес каждого ребёнка</span> в килограммах и постоянные лекарства всех, кто живёт в доме, с дозами. Дозы лекарств детям считают по весу.</li>
+          <li><span class="kv-b">Держите бытовую химию в родной упаковке с этикеткой.</span> На этикетке написано действующее вещество — это главное, что нужно врачу. Перелитый в бутылку из-под лимонада антифриз — известная причина детских смертей.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Дети, беременные и животные — что для них меняется</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Капсулы для посудомойки и стиральные «подушечки»</span> — частая причина тяжёлых отравлений у маленьких детей. Они мягкие, яркие и пахнут конфетой; держите их там же, где лекарства и яды, — высоко или под замком, а не под раковиной.</li>
+          <li><span class="kv-b">Плоские батарейки</span> — круглые, размером с монету, из пультов, весов, часов и брелоков. Выбирайте вещи, у которых крышка отсека закреплена винтом, а крышку на защёлке заклейте изолентой. Использованные складывайте в отдельную закрытую банку: разряженная батарейка прожигает пищевод почти так же, как новая.</li>
+          <li><span class="kv-b">Беременным датчик угарного газа обязателен.</span> Плод страдает раньше и сильнее матери: угарный газ вытесняет кислород из его крови охотнее, чем из её.</li>
+          <li>У животных свои опасности: антифриз сладкий на вкус, и кошке хватает чайной ложки · ксилит из жвачки и «диетических» сладостей смертелен для собак · <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">лилии в доме с кошкой нельзя держать вообще</span><span class="rst-reveal-body">речь о настоящих лилиях и лилейниках — тех, что стоят в букетах. У кошек они вызывают отказ почек, и доза, после которой это происходит, ничтожна: два лепестка, немного пыльцы с шерсти, глоток воды из вазы. Никакого домашнего лечения нет, счёт идёт на часы. Для собак они почти безобидны, поэтому совет и звучит странно, пока не знаешь, о ком он.</span></span> — опасна даже вода из вазы · парацетамол убивает кошку одной таблеткой. Вес животного тоже запишите.</li>
+        </ul>
+      </div>
+    </details>
+`},
+
+  n_nohelp: {type:'terminal', sev:'caution', badge:'Врача и скорой не будет — что тогда?',
+    title:'Что меняется, когда скорая не приедет',
+    body:`<p><span class="why">Нынешние рекомендации написаны для мира, в котором скорая приезжает за 20 минут.</span> Если скорой не будет, часть расчёта меняется — но меняется не вся, и важно понимать, какая именно.</p>
+
+    <div class="duo">
+      <div class="yes"><span class="h">Что меняется</span>Сорбент становится оправданным: он больше не «мешает врачу», потому что врача не будет. ${REVEAL('Чем он мешал?', HINDER_BODY)}</div>
+      <div class="no"><span class="h">Что не меняется</span>Вызывать рвоту намеренно — по-прежнему плохая идея. Отсутствие врача не делает аспирацию (попадание рвоты в лёгкие) менее смертельной — наоборот: лечить пневмонию тоже будет некому.</div>
+    </div>
+
+    <p class="lead-warn">Сорбент: когда можно</p>
+    <ul>
+      <li>Прошло <span class="kv-b">меньше часа</span> с момента проглатывания.</li>
+      <li>Человек <span class="kv-b">полностью в сознании</span>, нормально сидит, глотает и разговаривает.</li>
+      <li>Вещество — <span class="kv-b">таблетки, растения, грибы, никотин, большинство пестицидов и неедкой бытовой химии</span>.</li>
+      <li>Доза верная: взрослому 25–50 г угля-порошка (100–200 таблеток, растолочь), ребёнку около 1 г (4 таблетки) на кг. ${REVEAL('Так много?', MUCH_BODY)} Угля нет — Полисорб или Энтеросгель, ${REVEAL('по своим инструкциям', SORB_ALT_BODY)}.</li>
+      <li><span class="kv-b">Размешать в воде до жидкой кашицы,</span> пить сидя, не спеша, через трубочку<span class="why"> — так легче.</span></li>
+    </ul>
+
+    <p class="lead-warn">Сорбент: когда нельзя</p>
+    <ul>
+      <li>Человек сонный или заторможенный, его рвёт, он плохо глотает или есть судороги — <span class="hl-danger">уголь, попавший в лёгкие, вызывает пневмонию</span>, и без больницы она смертельна почти наверняка.</li>
+      <li>Едкое: кислоты, щёлочи, отбеливатель, капсулы для посудомойки.</li>
+      <li>Нефтепродукты: бензин, керосин, растворители, масло для ламп.</li>
+      <li><span class="kv-b">Спирты:</span> алкоголь, метанол, антифриз, изопропиловый спирт. <span class="why">Уголь их не связывает вообще.</span></li>
+      <li>Металлы и соли: железо, литий, калий, фтор, борная кислота.</li>
+      <li>Прошло больше часа — пользы почти нет, а риск остаётся. Исключение — бледная поганка и другие грибы с аматоксином: при них уголь дают и позже, по схеме в «Проглотил…» → «🍄 Грибы» → «Если врача нет и не будет».</li>
+    </ul>
+
+    <div class="inline-callout danger"><strong>Рвоту намеренно не вызывать — и здесь тоже</strong>
+      <p><span class="kv-b">Не вызывайте рвоту намеренно даже в полностью автономной ситуации.</span> То немногое, что она может дать, полностью перекрывается риском, что рвота попадёт в лёгкие, а без больницы нечем вылечить ${REVEAL('аспирационную пневмонию', ASP_BODY)}.</p>
+      <p><span class="kv-b">Ни при едком, ни при нефтепродуктах, ни у сонного, ни у ребёнка — никогда.</span></p>
+      <details class="subfold">
+        <summary>Единственный сценарий, где взрослый может решить иначе</summary>
+        <div class="subfold-body">
+          <p>Все пять условий одновременно: человек <span class="kv-b">в полном сознании</span>; прошли <span class="kv-b">считанные минуты</span>; вещество <span class="kv-b">известно и это точно не едкое и не нефтепродукт</span>; от этого вещества <span class="kv-b">не клонит быстро в сон и не бывает судорог</span> (если не знаете — условие не выполнено); и помощи не будет ни через час, ни через сутки.</p>
+          <p>Это осознанное решение взрослого человека с известным риском, а не рекомендация страницы. Для ребёнка такого сценария нет.</p>
+        </div>
+      </details></div>
+
+    <p><span class="kv-b">Важнее всего этого — вода и наблюдение.</span> Сонного — на бок, дежурство по очереди всю ночь, тепло, сахар, а при рвоте и поносе — ${REVEAL('регидратация', REHYD_BODY)}. <span class="why">Это скучно и не похоже на спасение — но именно этим вытаскивают людей там, где нет капельницы.</span></p>
+
+    <div class="footnote"><p>Все дозы и сроки на этой странице приведены как ориентир для ситуации без доступа к медицине. При любой возможности получить помощь решение о сорбентах и антидотах принимает врач, а не эта страница.</p></div>`},
+
+
+  /* ===================== РАЗБОР «РВОТА И УГОЛЬ» — вход на старте, под кнопками ===================== */
+  myths: {
+    type:'choice', sev:'info', badge:'О том, почему совет вызвать рвоту и дать уголь — устаревший и опасный', optionsMode:'accordion',
+    title:'«Два пальца в рот и уголь» — почему теперь говорят иначе',
+    body:`<p>Совет поменялся не из осторожности. <span class="why">В начале 2000-х наконец посчитали исходы, а не ощущения, и данные оказались против старых приёмов.</span></p>
+
+    <div class="duo">
+      <div class="no"><span class="h">Так учили до 2000-х</span>Вызвать рвоту, промыть желудок литрами воды, дать горсть угля, нейтрализовать содой или уксусом, держать дома рвотный сироп. Логика: «вынуть яд обратно».</div>
+      <div class="yes"><span class="h">Так рекомендуют сейчас</span>Ничего не вызывать, ничего не нейтрализовать, сорбент — решение врача, а не привычка. Логика: «не добавить второй травмы к первой».</div>
+    </div>
+
+    <p>Ниже — оба подхода по пунктам<span class="why">, чтобы можно было решить самому, а не поверить на слово.</span> Когда старый способ становится оправданным, потому что другого нет, — в блоке «Врача и скорой не будет — что тогда?» под этим.</p>`,
+    options:[
+      {label:'🕰 Старая школа: что делали и почему отменили', next:'m_old'},
+      {label:'✅ Что делают сейчас вместо этого', next:'m_now'}
+    ]
+  },
+
+  m_old: {sev:'caution',
+    title:'Разбор по пунктам: каждый приём и что с ним не так',
+    body:`<details class="inline-callout danger accordion"><summary>«Два пальца в рот» — вызвать рвоту</summary>
+      <div class="callout-body">
+      <p>Вредит сразу четырьмя способами.</p>
+      <p><span class="kv-b">Первое: возвращается мало и непредсказуемо.</span> Всасывание начинается в первые минуты, и к моменту, когда человека вырвало, значительная часть уже в крови. Сколько именно вернётся — никто не знает: от почти всего до почти ничего.</p>
+      <p><span class="kv-b">Второе: рвота попадает в лёгкие.</span> Особенно у того, кто прямо сейчас в сознании, а через десять минут будет сонным — то есть у большинства отравившихся таблетками и алкоголем.</p>
+      <p><span class="kv-b">Третье: едкое проходит по пищеводу второй раз</span> и жжёт его снова, а обожжённый пищевод может порваться от рвотного напряжения.</p>
+      <p><span class="kv-b">Четвёртое: потерянное время.</span> Пока человека рвёт, он не едет в больницу и не может принять сорбент или антидот.</p>
+      <p>Рвотный сироп (ипекакуана), который десятилетиями стоял в домашних аптечках, отменили не из перестраховки: Американская академия педиатрии в 2003 году прямо порекомендовала выбросить домашние запасы, потому что за годы наблюдений не нашлось ни одного доказательства, что от него исходы становятся лучше — зато нашлись доказательства вреда. В международном положении токсикологов сказано ещё жёстче: рутинного применения следует безусловно избегать.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>«Промыть желудок»: выпить литр-два воды и вызвать рвоту</summary>
+      <div class="callout-body">
+      <p>Дома это не промывание желудка, а рвота с разбегом. Настоящее промывание — это толстый зонд, защищённые дыхательные пути и решение врача; сейчас его делают редко и по узким показаниям, потому что польза не подтвердилась, а осложнения реальны.</p>
+      <p>Домашняя версия добавляет к рвоте ещё одну беду: вода проталкивает содержимое желудка дальше в кишечник, где всасывание идёт быстрее. Так отравление только ускоряется.</p></div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>«Дать уголь, лишним не будет»</summary>
+      <div class="callout-body">
+      <p>Уголь — настоящее лекарство, и в больнице он работает. Но три вещи делают домашнее применение бесполезным или вредным.</p>
+      <p><span class="kv-b">Дозы почти никогда не хватает.</span> Взрослому нужно 25–50 граммов, а одна таблетка — 0,25 г. Привычная схема «таблетка на 10 килограммов» даёт 1,5–2 грамма — около двадцатой части нужного.</p>
+      <p><span class="kv-b">После первого часа толку мало.</span> В опытах уголь, данный через 30 минут, снижал всасывание примерно наполовину, через два часа — уже примерно на шестую часть.</p>
+      <p><span class="kv-b">Многие вещества уголь не связывает</span> — спирты, кислоты и щёлочи, железо, литий, соли калия, нефтепродукты. При едком он вдобавок чернит слизистую и мешает врачу увидеть ожог, а у сонного человека попадает в лёгкие и вызывает тяжелейшую пневмонию.</p>
+      <p>То же относится к Полисорбу, Энтеросгелю и прочим сорбентам: при ядах ограничения у них те же. При отравлении едой — другое дело: сорбент, и уголь тоже, принять можно.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>«Нейтрализовать»: кислоту содой, щёлочь уксусом или лимонной кислотой</summary>
+      <div class="callout-body">
+      <p>Логика школьной химии, которая в желудке даёт ровно обратный результат. Реакция нейтрализации идёт с выделением тепла и газа. Тепло — это термический ожог поверх химического. Газ — это резкое раздувание уже повреждённого желудка, то есть риск разрыва.</p>
+      <p>Ни одно современное руководство нейтрализацию не рекомендует. Разбавление — да, несколько глотков воды или молока. Нейтрализация — нет.</p></div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>«Молоко — универсальное противоядие»</summary>
+      <div class="callout-body">
+      <p>Наполовину правда, и именно поэтому живёт. Молоко действительно смягчает и разбавляет при едком — как и вода, ничем не лучше. Но противоядием оно не является ни для чего, а при жирорастворимых ядах (пестициды на масляной основе, некоторые растворители) жир молока может даже ускорить всасывание.</p>
+      <p>Литр молока в желудке ещё и провоцирует рвоту — то есть возвращает нас к пункту первому.</p></div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>«Марганцовка», «солёная вода», «мыльная вода», «горчица»</summary>
+      <div class="callout-body">
+      <p>Все эти рецепты решали одну задачу — вызвать рвоту — и наследуют все её минусы, плюс добавляют свои.</p>
+      <p><span class="kv-b">Марганцовка</span> — сама по себе едкое вещество. Нерастворившийся кристалл даёт ожог слизистой, а крепкий раствор травит сам, поверх того, чем человек уже отравился.</p>
+      <p><span class="kv-b">Солёная вода</span> — описаны смерти детей от отравления солью.</p>
+      <p><span class="kv-b">Мыльная и горчичная вода</span> — просто раздражители, ненадёжные и неприятные.</p></div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>«Сырые яйца — они свяжут яд»</summary>
+      <div class="callout-body">
+      <p>Белок ничего не связывает. Зато несколько сырых яиц в такой момент — это реальный шанс получить сальмонеллу поверх отравления. Единственное, что они делают, — вызывают рвоту у части людей, и мы снова в пункте первом.</p></div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>«Кофе, холодный душ, пройтись — чтобы протрезвел»</summary>
+      <div class="callout-body">
+      <p>Ни один из этих способов не выводит алкоголь: печень перерабатывает его с постоянной скоростью, и повлиять на неё нельзя ничем. Получается только бодрый пьяный человек, который переоценивает себя.</p>
+      <p>Холодный душ и прогулка на морозе вдобавок опасны: у пьяного нарушена терморегуляция, и переохлаждение развивается быстро и незаметно.</p></div>
+    </details>
+
+    <div class="footnote"><p>Что из старого набора осталось в силе и работает: промывать кожу и глаза долго и проточной водой, полоскать рот, несколько глотков воды или молока при едком, выносить на свежий воздух, класть на бок, сохранять упаковку. <span class="why">Это и есть современная первая помощь.</span></p></div>`},
+
+  m_now: {sev:'action',
+    title:'Что делают вместо этого — и почему это не «ничегонеделание»',
+    body:`<p><span class="why">Со стороны кажется, что всё сводится к «ничего не трогайте и ждите».</span> На самом деле современный подход просто переносит усилие туда, где оно что-то меняет.</p>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><b>Обеспечить дыхание.</b> Положение на боку и наблюдение спасают больше отравившихся, чем любые манипуляции с желудком. <span class="why">Почти все, кто умирает дома от отравления, умирают от того, что перестали дышать или захлебнулись — а не от того, что яд «не вынули».</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><b>Прекратить поступление.</b> Снять облитую одежду, промыть кожу и глаза, вынести на воздух, вынуть остатки изо рта. Это единственная <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">деконтаминация</span><span class="rst-reveal-body">то есть удаление яда с человека и из человека до того, как он всосался. Сюда относят промывание кожи и глаз, промывание желудка и сорбенты — всё, что убирает вещество, а не лечит его последствия.</span></span>, эффективность которой доказана<span class="why">, и она полностью в ваших руках.</span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><b>Собрать информацию.</b> Что, сколько, когда. Этикетка, фото растения, образец рвоты, упаковки и ${REVEAL('блистеры', BLISTER_BODY)}. <span class="why">Часто именно это, а не первая помощь, определяет исход: от вещества зависит, есть ли антидот и сколько времени на него.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><b>Передать врачу как можно раньше.</b> Настоящее лечение отравлений — это антидоты, поддержка дыхания, капельницы, иногда диализ. <span class="why">Ничего из этого не заменяется домашними действиями, и почти всё работает тем лучше, чем раньше начато.</span></div></div>
+
+    <p><span class="kv-b">Почему «не давайте сорбент» — не то же самое, что «сорбент бесполезен».</span> Он не бесполезен, он просто требует условий: полное сознание, правильное вещество, первый час, верная доза. Дома эти условия почти никогда не совпадают, а цена ошибки — ${REVEAL('аспирационная пневмония', ASP_BODY)}. <span class="why">Поэтому решение оставили за тем, кто может оценить все эти условия сразу.</span></p>
+
+    <p><span class="kv-b">Почему рекомендации звучат так категорично?</span> Они пишутся для всех сразу — для человека в панике, ночью, не знающего вещества. В такой формулировке «никогда не вызывайте рвоту намеренно» спасает больше людей, чем аккуратное «в некоторых случаях можно, если». <span class="why">Это осознанное упрощение, а не незнание нюансов.</span> Нюансы — в блоке «Врача и скорой не будет — что тогда?» ниже.</p>`},
+
+};
+
+const RAIL_LABELS = {
+  start:'Отравление',
+  prep:'Подготовка',
+  myths:'Разбор: рвота и уголь'
+};
+
+/* Подпись карточки, открытой глубокой ссылкой (#узел). Пункты аккордеон-списков своей плашки
+   и подписи шкалы не имеют: берётся подпись пункта, который ведёт на карточку (T-51; правка
+   10.11.2026, вторая перекрёстная проверка — было «undefined» в плашке и имя узла в шкале). */
+const OPT_LABEL = {};
+Object.keys(STEPS).forEach(k => (STEPS[k].options || []).forEach(o => {
+  if(o.next && !(o.next in OPT_LABEL)) OPT_LABEL[o.next] = o.label;
+}));
+function stepLabel(id){ const s = STEPS[id] || {}; return s.badge || OPT_LABEL[id] || ''; }
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопка N-28 уводит на отдельный экран. Широкий экран всегда
+   «подробно» — там всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar;
+   выбор читателя держится до перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (сюда же плашка источников) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту; в этой статье пункты бывают вложенными,
+     поэтому высоты пересчитывает syncOpenHeights, а не refreshAccordionHeight поштучно */
+  syncOpenHeights();
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14; старым браузерам — addListener,
+   иначе скрипт падает раньше первой отрисовки и карточка остаётся пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, раскрывашки в строке и заголовки details касание
+   не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер, — иначе
+   клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  if(unit.closest('.acc-item.open')) syncOpenHeights();
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с, и читатель это время смотрит на прежний текст. Помощник гасит smooth инлайновым
+   стилем на время одного прыжка и возвращает как было. Строка void root.offsetHeight обязательна:
+   без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior, и на широком экране прыжок остаётся
+   полётом. Имя 'instant' не годится — браузер, который его не знает, молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Отравление.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Видим ли элемент на самом деле. Проверка el.offsetParent !== null сама по себе НЕ отсекает
+   содержимое закрытого <details> и свёрнутого пункта аккордеон-списка: Chromium прячет первое
+   через content-visibility, второе — через max-height у контейнера, и геометрия сохраняется
+   в обоих случаях («Инфаркт», урок 3). */
+function shown(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    if(n.classList.contains('acc-panel') && !n.closest('.acc-item.open')) return false;
+    if(n.classList.contains('io-pane') && !n.classList.contains('is-open')) return false;
+    const cs = getComputedStyle(n);
+    if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+  }
+  return true;
+}
+/* Опора спряталась вместе со своим блоком — возвращаемся к подписи блока-хозяина,
+   она на экране и открывается одним касанием. */
+function anchorTarget(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    if(shown(n)) return n;
+  }
+  return null;
+}
+
+/* Опора возврата: кнопка выбора или слот N-28, по которому ушли на карточку id.
+   Переходов .card-link в этой статье нет, поэтому в селекторе их и нет.
+   Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].map(anchorTarget).filter(Boolean);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница встаёт к той опоре, по которой читатель ушёл,
+   примерно на треть экрана сверху, но не выше верха карточки (T-31). */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || stepLabel(id) || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        /* шаг шкалы режет маршрут — список опор режется вместе с ним, иначе индексы разъедутся */
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  const badgeTx = step.badge || OPT_LABEL[id] || '';
+  if(badgeTx) html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${badgeTx}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn${opt.cls ? ' ' + opt.cls : ''}" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение». */
+  if(step.afterOptions){
+    /* T-14 · afterOptions обязан лежать ВНУТРИ .body: иначе до перенесённого
+       текста не дотягивается ни одно правило вида .panel .body … — ни цвет
+       ссылок, ни локальные элементы статьи. */
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  /* Большой кнопки «Позвонить 103» под карточкой нет — решение владельца 01.10.2026:
+     номер стоит в тексте карточки ссылкой (Г-15), на телефоне — ещё и в нижней панели. */
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* T-16 · только кнопки С АДРЕСОМ. У кнопки N-28 data-next нет по определению —
+     без фильтра движок ушёл бы на STEPS[undefined] и отдал белый экран. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  bindInlineOpen(panel);
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleAccordionItem(btn.closest('.acc-item'));
+      syncOpenHeights();
+    });
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => syncOpenHeights());
+  });
+  /* Раскрывашка .rst-reveal внутри пункта аккордеона меняет высоту содержимого
+     после того, как maxHeight панели уже зафиксирован, — без пересчёта текст
+     обрезается. Ловушка описана в реестре локальных элементов «Вёрстки». */
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(t => {
+    t.addEventListener('click', () => syncOpenHeights());
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   режима и кнопка службы. На широком экране панель скрыта CSS-ом.
+   tel:true — карточка, где статья сама решает звонить, ИЛИ экран со списком, чьи пункты
+   зовут звонить: кнопки звонка под пунктом нет (решение владельца 01.10.2026), номер —
+   ссылкой в тексте, и без поля у экрана в панели не было бы кнопки службы. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Аккордеон-список N-19 на общих именах acc-* (см. «Справочник элементов: дополнение»).
+   Пункты аккордеона в шкалу шагов слева не попадают — они разворачиваются внутри карточки.
+   Под вложенным списком пункта рисуется его afterOptions — так в «Угарном газе» свёрнутые
+   блоки стоят ниже кнопки «Спасение, если кто-то остался внутри» (01.10.2026). */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.type === 'choice' && s.optionsMode === 'accordion' ? buildAccordionHTML(s.options) : ''}
+          ${s.afterOptions ? `<div class="body">${s.afterOptions}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+/* Высота открытых пунктов аккордеона.
+
+   Ловушка вложенного аккордеона: у .acc-panel стоит overflow:hidden и
+   max-height, и внешний пункт нельзя держать на пиксельном значении, пока
+   внутри него раскрывается другой пункт. Значение считается в момент клика, а
+   вложенная панель в этот момент ещё нулевая и только начинает свою анимацию в
+   0.3 с. Внешняя рамка остаётся прежней высоты, содержимое уезжает под неё, и
+   прокрутки нет — её съедает overflow:hidden.
+
+   Поэтому пиксельная высота остаётся только у самого нижнего открытого пункта,
+   ради его собственной анимации раскрытия. Всем пунктам над ним ставится
+   естественная высота: они растут и сжимаются вместе с содержимым, и считать
+   там нечего. */
+function syncOpenHeights(){
+  document.querySelectorAll('.acc-item.open').forEach(item => {
+    const panelEl = item.querySelector('.acc-panel');
+    const inner = item.querySelector('.acc-panel-inner');
+    if(!panelEl || !inner) return;
+    const hasOpenChild = item.querySelector('.acc-item.open, .io-pane.is-open');
+    panelEl.style.maxHeight = hasOpenChild ? 'none' : inner.scrollHeight + 'px';
+  });
+}
+
+/* Свернуть панель. Из естественной высоты в ноль анимации не бывает, поэтому
+   сначала фиксируем текущую высоту в пикселях и принудительной перерисовкой
+   заставляем браузер её засчитать — иначе внешний пункт закрывался бы рывком. */
+function collapsePanel(panelEl){
+  if(!panelEl) return;
+  if(panelEl.style.maxHeight === 'none'){
+    panelEl.style.maxHeight = panelEl.scrollHeight + 'px';
+    void panelEl.offsetHeight;
+  }
+  panelEl.style.maxHeight = '';
+}
+
+/* N-28 · кнопка, раскрывающая карточку прямо под собой. Содержимое панели
+   подставляется из STEPS, второй копии текста в файле нет. Кнопки звонка внутри
+   панели нет даже при call:true — Г-16, две кнопки на одну цифру в одной
+   прокрутке запрещены. На телефоне та же кнопка уводит на карточку отдельным
+   экраном: раскрытие на месте удлиняло бы и без того длинную страницу. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    /* Узел, раскрываемый на месте, может сам быть аккордеон-списком: без этой
+       достройки его пункты просто исчезли бы. Обработчики на них вешаются ниже
+       по renderPanel — bindInlineOpen вызывается ДО привязки .acc-trigger. */
+    pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`
+      + (s.type === 'choice' && s.optionsMode === 'accordion' ? buildAccordionHTML(s.options) : '');
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(isNarrow() && !btn.closest('.io-stay')){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = slot ? slot.querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]') : null;
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      if(slot) slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      syncOpenHeights();
+    });
+  });
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    collapsePanel(sib.querySelector('.acc-panel'));
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => syncOpenHeights());
+
+bindWhy(document.getElementById('panel'));
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

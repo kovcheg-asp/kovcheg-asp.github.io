@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личные документы — Блок 06 — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* 30.10.2026: путь к папке в подсказке («pdf/block_06/lichnye_dokumenty/insurance_and_property/») — одно длинное
+     «слово» без пробелов; на телефоне 360 px он не переносился и страница ехала вбок на 60 px. Переносится в любом месте */
+  .doc-group .doc-note strong{overflow-wrap:anywhere;}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ // СПРАВОЧНИК ДЕЙСТВИЙ</span></div>
+  <nav>
+    <a class="home-link" href="Блок_06_Знание_и_документы.html">блок 06</a>
+    <a class="home-link" href="../index.html">на главную</a>
+    <a class="home-link" href="#" id="lockLink">🔒 заблокировать</a>
+  </nav>
+</header>
+
+<section class="hub-hero">
+  <div class="eyebrow">блок 06 / личный архив</div>
+  <h1>Личные документы</h1>
+  <p class="lede"><span class="flag" style="font-weight:600;">Точно следуйте инструкции</span></p>
+</section>
+
+<div class="wrap">
+
+  <div class="side-note" style="margin-bottom:28px;">
+    <strong>Как это работает</strong>
+    Страница сама проверяет папки и подхватывает файлы. Условие одно: имя файла должно <strong style="color:var(--danger);">ТОЧНО</strong> совпадать с образцом (см. под каждым разделом), а расширение — <span style="color:var(--danger);">.jpg, .jpeg или .png</span> (никакие иные расширения включая <span style="color:var(--danger);">pdf</span> не добавятся без прямой правки кода).
+  </div>
+
+  <div class="doc-group">
+    <h3 style="color:var(--ink);">Паспорт и удостоверения</h3>
+    <div class="doc-note">
+      Называйте файлы <span class="flag" style="font-weight:600;">точно так</span> (<span style="color:var(--ink);text-decoration:underline;">без пробелов</span>):
+      <ul style="margin:8px 0 8px 20px;padding:0;line-height:1.8;">
+        <li><strong>Паспорт</strong> — <code>pasport01</code> … <code>pasport15</code></li>
+        <li><strong>СНИЛС</strong> — <code>snils01</code> … <code>snils15</code></li>
+        <li><strong>Свидетельство о рождении</strong> — <code>svidetelstvo_rozhdeniya01</code> … <code>15</code></li>
+        <li><strong>Свидетельство о браке</strong> — <code>svidetelstvo_braka01</code> … <code>15</code></li>
+      </ul>
+      Не обязательно занимать все 15 — просто по порядку, на скольких членов семьи нужно. Кладите в <strong>pdf/block_06/lichnye_dokumenty/passport/</strong>.
+    </div>
+    <div id="gallery-passport"><div class="doc-empty">Проверяю папку…</div></div>
+  </div>
+
+  <div class="doc-group">
+    <h3 style="color:var(--ink);">Медкарта</h3>
+    <div class="doc-note">
+      Диагнозы, аллергии, группа крови, назначения.<br>
+      Называйте файлы <span class="flag" style="font-weight:600;">точно так</span> (<span style="color:var(--ink);text-decoration:underline;">без пробелов</span>): <strong>Медкарта / выписка</strong> — <code>medkarta01</code> … <code>medkarta15</code> (один файл на человека).<br>
+      Кладите в <strong>pdf/block_06/lichnye_dokumenty/medical_card/</strong>.
+    </div>
+    <div id="gallery-medcard"><div class="doc-empty">Проверяю папку…</div></div>
+  </div>
+
+  <div class="doc-group">
+    <h3 style="color:var(--ink);">Страховки и собственность</h3>
+    <div class="doc-note">
+      Называйте файлы <span class="flag" style="font-weight:600;">точно так</span> (<span style="color:var(--ink);text-decoration:underline;">без пробелов</span>):
+      <ul style="margin:8px 0 8px 20px;padding:0;line-height:1.8;">
+        <li><strong>Полис страхования</strong> — <code>polis01</code> … <code>polis15</code></li>
+        <li><strong>Документы на недвижимость</strong> — <code>nedvizhimost01</code> … <code>15</code></li>
+        <li><strong>Документы на авто</strong> — <code>avto01</code> … <code>15</code></li>
+        <li><strong>Завещание</strong> — <code>zaveschanie01</code> … <code>15</code></li>
+        <li><strong>Доверенность</strong> — <code>doverennost01</code> … <code>15</code></li>
+      </ul>
+      Кладите в <strong>pdf/block_06/lichnye_dokumenty/insurance_and_property/</strong>.
+    </div>
+    <div id="gallery-insurance"><div class="doc-empty">Проверяю папку…</div></div>
+  </div>
+
+  <div class="doc-group">
+    <h3 style="color:var(--ink);">Контакты и план сбора</h3>
+    <div class="doc-note">Инструкция по изменению таблицы находится внизу.</div>
+    <div class="contact-table">
+      <div class="contact-row head"><span>Имя</span><span>Роль</span><span>Телефон</span><span>Группа крови</span><span>Если связи нет</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>муж</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>жена</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>сын</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>дочь</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>мама</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>папа</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>бабушка</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>дедушка</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>брат</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>сестра</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>тётя</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>дядя</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>друг</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>сосед</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+      <div class="contact-row"><span>Имя Фамилия</span><span>коллега</span><span>+7 *** ***-**-**</span><span>**(*) Rh*</span><span>Место сбора: ******</span></div>
+    </div>
+    <div class="side-note" style="margin-top:18px;">
+      <strong>Как отредактировать эту таблицу</strong>
+      <ol style="margin:6px 0 0;padding-left:18px;">
+        <li>Найдите файл <strong class="hl">Личные_документы_архив.html</strong> в папке сайта на вашем компьютере (они находятся в основной папке «kovcheg»).</li>
+        <li>Откройте его не двойным щелчком (иначе откроется в браузере), а через «Открыть с помощью» → любой текстовый или код-редактор (подойдёт обычный Блокнот, удобнее — бесплатный VS&nbsp;Code).</li>
+        <li>Нажмите Ctrl+F, введите «Имя Фамилия» или, например, «муж» — и замените на настоящие имена, роли и телефоны.</li>
+        <li>Сохраните файл (Ctrl+S).</li>
+        <li>Обновите страницу сайта в браузере (F5) — изменения появятся.</li>
+      </ol>
+    </div>
+
+    <div class="side-note" style="margin-top:14px;">
+      <strong>Как сменить пароль</strong>
+      <ol style="margin:6px 0 0;padding-left:18px;">
+        <li>Найдите файл <strong class="hl">Личные_документы.html</strong> (не архив, а именно страницу входа) и откройте его через Блокнот.</li>
+        <li>Нажмите Ctrl+F, найдите строку <code>const CORRECT_PASSWORD = "1234";</code></li>
+        <li>Замените цифры <strong class="hl">1234</strong> на свой набор символов, не трогая кавычки и точку с запятой.</li>
+        <li>Сохраните файл (Ctrl+S) — новый пароль подхватится сразу же.</li>
+      </ol>
+      <p style="margin:12px 0 0;color:var(--danger);">Важно: этот пароль — заглушка от случайного просмотра, а не настоящая защита. Если у злоумышленника будет доступ к самому файлу, он его не остановит.</p>
+      <p style="margin:8px 0 0;">На всякий случай сохраните эту инструкцию по смене пароля где-то отдельно (скриншот, заметка на телефоне) — на случай, если забудете, где искать эти шаги на сайте.</p>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните 112.
+</footer>
+
+<script>
+function checkImage(basePath){
+  const exts = ['jpg','jpeg','png'];
+  return new Promise(resolve => {
+    let i = 0;
+    function tryNext(){
+      if(i >= exts.length){ resolve(null); return; }
+      const url = basePath + '.' + exts[i];
+      const img = new Image();
+      img.onload = () => resolve(url);
+      img.onerror = () => { i++; tryNext(); };
+      img.src = url;
+    }
+    tryNext();
+  });
+}
+
+async function renderSlots(containerId, folder, types){
+  const container = document.getElementById(containerId);
+  const tasks = [];
+  types.forEach(([prefix, label]) => {
+    for(let n = 1; n <= 15; n++){
+      const num = String(n).padStart(2, '0');
+      const base = folder + prefix + num;
+      tasks.push(checkImage(base).then(url => url ? {label: label + ' — ' + num, url} : null));
+    }
+  });
+  const found = (await Promise.all(tasks)).filter(Boolean);
+
+  if(found.length === 0){
+    container.innerHTML = `<div class="doc-empty">Пока ничего не найдено. Положите файл с точным именем из подсказки выше (расширение .jpg, .jpeg или .png) в указанную папку и обновите страницу (F5).</div>`;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'img-gallery';
+  found.forEach(f => {
+    const a = document.createElement('a');
+    a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = `<img src="${f.url}" alt="${f.label}" loading="lazy"><span class="cap">${f.label}</span>`;
+    grid.appendChild(a);
+  });
+  container.innerHTML = '';
+  container.appendChild(grid);
+}
+
+renderSlots('gallery-passport', '../pdf/block_06/lichnye_dokumenty/passport/', [
+  ['pasport', 'Паспорт'],
+  ['snils', 'СНИЛС'],
+  ['svidetelstvo_rozhdeniya', 'Свидетельство о рождении'],
+  ['svidetelstvo_braka', 'Свидетельство о браке'],
+]);
+
+renderSlots('gallery-medcard', '../pdf/block_06/lichnye_dokumenty/medical_card/', [
+  ['medkarta', 'Медкарта / выписка'],
+]);
+
+renderSlots('gallery-insurance', '../pdf/block_06/lichnye_dokumenty/insurance_and_property/', [
+  ['polis', 'Полис страхования'],
+  ['nedvizhimost', 'Документы на недвижимость'],
+  ['avto', 'Документы на авто'],
+  ['zaveschanie', 'Завещание'],
+  ['doverennost', 'Доверенность'],
+]);document.getElementById('lockLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  sessionStorage.removeItem('kovcheg_docs_unlocked');
+  window.location.href = 'Личные_документы.html';
+});
+</script>
+
+</body>
+</html>

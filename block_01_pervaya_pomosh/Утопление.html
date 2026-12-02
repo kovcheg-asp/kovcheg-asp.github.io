@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Утопление — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Единственное локальное правило этой статьи.
+     Небольшой зазор между чипами-переключателями (Взрослый/Ребёнок/Младенец) и панелью под ними:
+     у .inline-callout margin-top:0, поэтому без этого правила рамка панели визуально касается кнопок.
+     Всё остальное, что раньше жило здесь локально (.kv-b, .callout-light-plain, hover-фикс «таблетки»,
+     ссылки в .src-box), с 03.08.2026 есть в общем style.css — дубли убраны. */
+  .chips[data-switch]{margin-bottom:3px;}
+
+  /* T-13 — у списка кнопок есть верхний отступ и нет нижнего. Пока под кнопками ничего
+     не лежало, это было незаметно; после переноса разбора признаков по Ж-1 красный блок
+     встал вплотную к последней кнопке. Обязательная пара к T-14 (регламент, Ж-1). */
+  .panel .options{margin-bottom:24px;}
+
+  /* N-23 — кнопка-подготовка. Постоянный вход в блок подготовки на стартовой карточке
+     (Г-12, Г-13, Д-16). В общем style.css элемента пока нет — задача T-8. Класс ставится
+     парой, class="opt-btn prep-btn": бордюр, шрифт и флекс наследуются от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:24px 0 0;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);}
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  /* N-24 — срочный выход (.urgent-exit), редакция 04.09.2026 («Справочник», 5.3; Ж-2). Кнопка
+     «Достали из воды — не реагирует и не дышит нормально» стоит первой на старте, над кнопкой
+     подготовки, — решения владельца 29.09.2026. Красная рамка и красная стрелка, заливки нет
+     намеренно: на экране уже есть залитый красный блок (Д-3), а сплошной красной таблеткой
+     на сайте выглядит кнопка звонка. Капс-подписи .ue-cap и строки .ue-lead нет — владелец
+     просил только кнопку; по Ж-2 не восстанавливать без его слова.
+     Отступы: от заголовка — 22 px, как прежде у кнопки подготовки; от срочной кнопки до кнопки
+     подготовки и от кнопки подготовки до списка — по 24 px (владелец, 29.09.2026). */
+  .panel .body .urgent-exit{margin:22px 0 0;}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+
+  /* N-34 — аккордеон-вход в готовую карточку из STEPS: классический цветной <details>
+     вместо кнопки-перехода на отдельный экран. Сброс типографики обязателен: у
+     .inline-callout она своя, 13.5 px и --ink-soft, и без сброса подставленная карточка
+     мельчает целиком вместе со вложенными сносками. Редакция «Инфаркта»: вход стоит
+     внутри .body (T-14 в статье выполнена), поэтому префикс .panel .body. */
+  .panel .body details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > :last-child{margin-bottom:0;}
+  /* T-1 (N-21) — сноска «опасно»: красная рамка и красный заголовок, фон без заливки.
+     Модификатора .inline-callout.danger в общем style.css нет, поэтому правила здесь; у
+     аккордеона без модификатора цвет summary не задан вовсе — красный вход рендерился бы серым.
+     Заливка остаётся одному блоку на экран (Д-3). Рамка — с префиксом .panel, а не .panel .body:
+     так правило достаёт и до afterOptions (запись 58 «Вёрстки»). Итоговый чат 26.09.2026. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  .panel .body details.inline-callout.danger > summary,
+  .panel .body details.inline-callout.danger > summary::before{color:var(--danger);}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     номер стоит и в красной сноске, и в шапке, и в сером подвале, и берёт цвет соседнего
+     текста. Нажимаемость показывает подчёркивание. Перенесено из «Пожара». */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* Д-31 (T-17): сплошная линия и стрелка ↗ — «уйдёшь отсюда»; пунктир зарезервирован
+     за раскрывашкой. Плашка источников под правило не попадает по [target], номер
+     службы — тоже: tel: со страницы не уводит, это действие, а не переход. */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link),
+  .panel .body a[href*=".html#"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after,
+  .panel .body a[href*=".html#"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover,
+  .panel .body a[href*=".html#"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* Раскрывашка в строке, нейтральная редакция Д-31, канон «Укуса» (реестр локальных элементов «Вёрстки»):
+     объяснение живёт внутри самой фразы, а не открытым текстом. Д-34: после раскрытия подсвечивается
+     сам триггер, ярче тела справки — .34 против .09. Заведена 29.09.2026 по замечанию владельца. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Отступ заголовка у .plain рассчитан на отдельный блок между карточками (16/8 px).
+     Внутри цветной сноски, между двумя абзацами, он читается дырой — здесь шаг меньше. */
+  .panel .body .inline-callout > details.plain{margin-bottom:6px;}
+  .panel .body .inline-callout > details.plain > summary{margin:8px 0 6px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Правил без адресата в статье не заведено: N-24 (с 29.09.2026 он есть — правила выше, у кнопки подготовки),
+     .io-slot / .io-pane (кнопок N-28 нет), details.expand и details.subfold
+     (в статье их ноль), .prep-slot (карточки подготовки нет), .acc-call
+     (кнопок звонка внутри пунктов аккордеон-списка нет).
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт со
+     спрятанным хвостом помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Меток
+     больше двух — ни одной на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает
+     СВОЙ хвост: касание по тексту пункта вне метки раскрывает и сворачивает все. Отступы у метки —
+     площадь касания, отрицательные поля возвращают строке прежнюю ширину. Имя .is-on занято (N-36). */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. Хвост :not(.why-mark) — это T-32:
+     без него правило гасит левое поле самой метки, и буфер в 3 px исчезает. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО .btn-call.standalone и .panel-actions, которые на телефоне
+     спрятаны. Номер тот же и по тому же условию (callTop карточки) — дубля на одной
+     цифре не возникает (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* N-24 и отступы старта на телефоне: у списка кнопок здесь верхний отступ 14 px, а не 24, —
+       под срочным выходом добавлено 10 px, чтобы и тут вышло 24 (владелец, 29.09.2026).
+       30.09.2026: кнопка подготовки переехала вниз стартовой карточки, под вход «Доступа к врачу
+       нет / не будет» (замечание владельца), и 10 px перешли к срочному выходу: он теперь стоит
+       прямо над списком. Под кнопкой подготовки — плашка источников, отступ 16 px её собственный. */
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .body .urgent-exit{margin-bottom:10px;}
+
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26: шкала на узком экране переносится на строки, «Начать заново» не уезжает за край */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* длинный аккордеон-список сжимается самим пунктом, а не отступами карточки */
+    .panel .acc-list{gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;font-size:14.5px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body details.src-fold{margin-top:16px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    .timeline{gap:6px;}
+    .kv-call{padding:12px 13px;}
+
+    /* T-38 — у свёрнутой цветной плашки нажималась только строка заголовка: вертикальные
+       отступы стояли на самом блоке, а не на summary, и сверху и снизу оставались мёртвые
+       полосы. Отступы переезжают на summary, открытому состоянию нижний возвращается —
+       высота плашки та же, нажимается вся. Стрелка ▸ стоит position:absolute от верха
+       summary, поэтому её верх сдвигается на величину нового отступа. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:10px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.src-fold{padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    /* У безрамочного .plain мёртвую полосу даёт собственный margin заголовка (16/8 px):
+       он лежит внутри коробки details и вне коробки summary. Переводится в padding —
+       геометрия та же, нажимается вся плашка. */
+    .panel .body details.plain > summary{margin:0;padding:16px 0 8px;}
+    .panel .body .inline-callout > details.plain > summary{margin:0;padding:8px 0 6px;}
+
+    /* Г-16: любая кнопка звонка внутри карточки гасится — ту же цифру несёт .m-bar.
+       Сюда попадают и .btn-call.standalone под заголовком, и кнопка в .panel-actions. */
+    .panel .btn-call{display:none;}
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок: переключатель слева, «Назад» по центру, служба справа — через order,
+       разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливалась за правый край на 4 px. T-24, редакция 16.09.2026 («Пандемия»):
+     пара «Назад» + номер службы держится на 360 px только вместе с полями самих кнопок — без них
+     кнопка «112» заходила на правое поле панели на 6 px. Итоговый чат 26.09.2026. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const CHEV_SVG = '<svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Аккордеон-список N-19: собирается прямо в теле карточки (не из шагов движка),
+   потому что каждый пункт — короткий частный случай, а не отдельная ветка. */
+function accList(items){
+  let html = '<div class="acc-list">';
+  items.forEach(it => {
+    html += '<div class="acc-item sev-' + it.sev + '">' +
+      '<button type="button" class="acc-trigger" aria-expanded="false">' +
+        '<span class="acc-label"><span class="acc-dot"></span>' + it.label + '</span>' + CHEV_SVG +
+      '</button>' +
+      '<div class="acc-panel"><div class="acc-panel-inner">' +
+        (it.lead ? '<p class="acc-lead">' + it.lead + '</p>' : '') + it.body +
+      '</div></div>' +
+    '</div>';
+  });
+  return html + '</div>';
+}
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Утопление',
+    title:'Что происходит сейчас',
+    body:`<div class="urgent-exit"><button class="opt-btn" data-next="cpr">Достали из воды — не реагирует и не дышит нормально${ARROW_SVG}</button></div>`,
+    options:[
+      {label:'Человек в воде, тонет прямо сейчас', next:'rescue'},
+      {label:'Провалился под лёд / ледяная вода', next:'ice'},
+      {label:'Машина в воде — вы или кто-то внутри', next:'car'},
+      {label:'Достали — без сознания, но дышит нормально', next:'unconscious'},
+      {label:'Достали — в сознании, кашляет', next:'after'}
+    ],
+    afterOptions:`<div class="inline-callout critical">
+      <strong>Тонущий человек не кричит и не машет</strong>
+      <p>Голова запрокинута, рот на уровне воды, тело вертикально, руками будто «взбирается по лестнице», взгляд пустой или глаза закрыты. На крик воздуха уже не хватает.</p>
+      <p><span class="hl-danger">Со стороны это выглядит, как будто человек просто барахтается или замер.</span> Под воду он уходит за 20–60 секунд, ребёнок — ещё быстрее и часто беззвучно.</p>
+    </div>
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Доступа к врачу нет / не будет</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW_SVG}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь — ноябрь 2026)</summary>
+    <div class="src-box">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="tx">
+        Реанимация взрослого — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001369" target="_blank" rel="noopener">AHA 2025, Part 7: Adult Basic Life Support</a>.<br>
+        Ребёнок и младенец — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001370" target="_blank" rel="noopener">AHA / AAP 2025, Part 6: Pediatric Basic Life Support</a>.<br>
+        Утопление, холодная вода, гипотермия — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001380" target="_blank" rel="noopener">AHA 2025, Part 10: Special Circumstances</a> · <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001274" target="_blank" rel="noopener">AHA / AAP 2024, Focused Update: Resuscitation Following Drowning</a> · <a href="https://doi.org/10.1177/10806032241227460" target="_blank" rel="noopener">Wilderness Medical Society 2024, Drowning Guidelines</a>.<br>
+        Спасение без входа в воду, 5 вдуваний, АНД — <a href="https://www.resuscitationjournal.com/article/S0300-9572(25)00264-3/fulltext" target="_blank" rel="noopener">ERC Guidelines 2025, First Aid</a>.<br>
+        Наблюдение после спасения и миф о «вторичном утоплении» — <a href="https://www.redcross.org/take-a-class/resources/articles/dry-or-delayed-secondary-drowning" target="_blank" rel="noopener">American Red Cross</a>.<br>
+        Воспаление лёгких после утопления — <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11031557/" target="_blank" rel="noopener">Cousin &amp; Pittet, 2024 (обзор)</a>.<br>
+        Обратное течение — <a href="https://www.noaa.gov/jetstream/ocean/rip-currents/rip-current-safety" target="_blank" rel="noopener">NOAA, Rip Current Safety</a>.<br>
+        Холодная вода, правило 1-10-1 — <a href="https://csbc.ca/1-10-1-principle/" target="_blank" rel="noopener">Canadian Safe Boating Council</a> · <a href="https://www.weather.gov/safety/coldwater" target="_blank" rel="noopener">National Weather Service, Cold Water Safety</a>.<br>
+        Машина в воде — <a href="https://cluballiance.aaa.com/the-extra-mile/advice/car/how-to-escape-a-sinking-vehicle" target="_blank" rel="noopener">AAA, How to Escape a Sinking Vehicle</a>.<br>
+        Как узнать трёхслойное стекло — <a href="https://www.acg.aaa.com/connect/blogs/4c/auto/car-escape-tool-laminated-window-glass" target="_blank" rel="noopener">AAA, Car Escape Tool 101</a>.<br>
+        Загубник в автомобильной аптечке — <a href="https://legalacts.ru/doc/prikaz-minzdrava-rossii-ot-24052024-n-260n-ob-utverzhdenii/" target="_blank" rel="noopener">приказ Минздрава № 260н</a>.<br>
+        Паводок — <a href="https://www.weather.gov/safety/flood-turn-around-dont-drown" target="_blank" rel="noopener">National Weather Service, Turn Around Don't Drown</a>.<br>
+        Одежда в ледяной воде — <a href="https://www.dnr.state.mn.us/safety/ice/survival.html" target="_blank" rel="noopener">Minnesota DNR, Ice Safety</a> · <a href="https://www.army.mil/article/212474/tips_to_survive_a_fall_into_cold_water" target="_blank" rel="noopener">U.S. Army, Tips to survive a fall into cold water</a>.<br>
+        Опасности открытой воды, плавать вдвоём — <a href="https://www.cdc.gov/drowning/prevention/index.html" target="_blank" rel="noopener">CDC, Preventing Drowning</a>.<br>
+        Алкоголь и холод — <a href="https://www.cdc.gov/winter-weather/safety/stay-safe-during-after-a-winter-storm-safety.html" target="_blank" rel="noopener">CDC, Winter Weather Safety</a>.
+      </div>
+    </div>
+    </details>`
+  },
+
+  /* ===================== ЧЕЛОВЕК В ВОДЕ ===================== */
+  rescue: {
+    type:'choice', sev:'danger', badge:'Человек в воде', callTop:'112',
+    title:'Не прыгайте в воду первым делом',
+    body:`<div class="inline-callout critical">
+      <strong>Порядок именно такой</strong>
+      <p><span class="hl-calm">Кричи → бросай → тянись → плыви.</span> Плыть — последнее, и только если <span class="kv-b">вас учили спасать на воде</span>, вы взяли с собой что-то плавучее и другого пути нет.</p>
+    </div>
+    <div class="inline-callout caution">
+      <ul>
+        <li><span class="kv-b">Кричи.</span> Скажите, что помощь идёт, и командуйте коротко: «ложись на спину», «дыши», «держись». Зовите людей: один звонит, другой ищет плавучее.</li>
+        <li><span class="kv-b">Бросай.</span> Любое плавучее:<span class="why"> круг, мяч, канистра, надувной матрас, закрытая пустая пластиковая бутылка, пенопласт.</span> Лучше с верёвкой.</li>
+        <li><span class="kv-b">Тянись.</span> С берега или бортика подайте палку, весло, ветку, полотенце, ремень. Сами лягте на живот<span class="why">, чтобы вас не сдёрнули в воду.</span></li>
+        <li><span class="kv-b">Плыви.</span> Подплывайте сзади. <span class="kv-b">Подавайте предмет, а не руку</span>, и держитесь за другой его конец.</li>
+      </ul>
+    </div>
+    <div class="inline-callout danger">
+      <strong>Почему нельзя подплывать спереди и давать руку</strong>
+      <p>Тонущий действует не рассудком, а рефлексом: он вцепится и полезет наверх, топя вас. <span class="hl-danger">Те, кто бросился спасать, гибнут часто, а не редко.</span> Между вами всегда должен быть предмет.</p>
+    </div>
+    <p class="lead-warn">Частные случаи</p>` +
+    accList([
+      {sev:'danger', label:'🌊 Тянет от берега — обратное течение', lead:'Не плыть против течения — оно быстрее вас',
+       body:`<ul>
+         <li>Сначала нужно перестать бороться и <span class="kv-b">лечь на спину</span><span class="why">: течение не топит, оно только уносит от берега. Паника и попытки грести к берегу быстро отнимают силы — именно от этого тонут.</span></li>
+         <li>Отдышавшись, плыть <span class="kv-b">вдоль берега</span>, поперёк потока, пока не отпустит. Потом — к берегу по диагонали, вместе с волнами.</li>
+         <li>Не получается — <span class="kv-b">оставаться на спине, махать рукой и кричать.</span><span class="why"> Многие такие течения сами выносят человека обратно к берегу.</span></li>
+       </ul>`},
+      {sev:'danger', label:'🧒 Тонет ребёнок', lead:'Действовать сразу, не дожидаясь других',
+       body:`<ul>
+         <li><span class="kv-b">Дети тонут за секунды и почти беззвучно,</span><span class="why"> часто в паре метров от взрослых и на мелководье, где «ничего не могло случиться».</span></li>
+         <li><span class="kv-b">Ребёнок легче взрослого</span> — его чаще удаётся просто вытащить или подать ему предмет. Но и он вцепится в вас, как взрослый.</li>
+         <li><span class="kv-b">В воде ребёнок должен быть на расстоянии вытянутой руки,</span> а не «под присмотром».</li>
+       </ul>`},
+      {sev:'danger', label:'🕳 Ушёл под воду и не всплывает', lead:'Запомните точку',
+       body:`<ul>
+         <li><span class="kv-b">Отметьте место, где человека видели в последний раз:</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open');var i=this.closest('.acc-item.open');if(i)refreshAccHeight(i,true)">створом</span><span class="rst-reveal-body">(это прямая через два ориентира: встаньте так, чтобы место, где скрылся человек, и два предмета на берегу оказались на одной прямой, и запомните эти предметы)</span></span> по двум ориентирам на берегу (к примеру, дерево и столб на одной линии).<span class="why"> Течение сносит, память врёт — без ориентиров точку теряют за минуту.</span></li>
+         <li><span class="kv-b">Это самое ценное, что вы можете дать спасателям.</span> <span class="kv-b">Нырять за человеком — только тем, кого учили спасать на воде, и не в одиночку</span>.<span class="why"> В мутной воде и в течении ныряльщик-одиночка чаще становится вторым погибшим.</span></li>
+         <li><span class="kv-b">Даже через 10–20 минут под водой шанс есть</span>, хоть и небольшой. Достали — сразу к вдуваниям.</li>
+       </ul>`},
+      {sev:'caution', label:'🦵 Свело судорогой — вы сами в воде', lead:'Не паниковать, лечь на спину',
+       body:`<ul>
+         <li><span class="kv-b">Перевернуться на спину и дышать.</span><span class="why"> На спине человек держится на воде почти без усилий, даже со сведённой ногой.</span></li>
+         <li><span class="kv-b">Икру или стопу</span> — тянуть носок на себя рукой; <span class="kv-b">бедро</span> — согнуть ногу и подтянуть пятку к ягодице.</li>
+         <li><span class="kv-b">Дальше плыть к берегу спокойно,</span> помогая в основном руками. Кричать и махать — не стыдно, а правильно.</li>
+       </ul>`},
+      {sev:'caution', label:'❄️ Очень холодная/ледяная вода', lead:'Первая минута решает всё',
+       body:`<ul>
+         <li>В очень холодной или ледяной воде рефлекторно перехватывает дыхание — человек может утонуть в первую минуту, даже если отлично плавает. Задача — <span class="kv-b">удержать голову над водой и отдышаться</span>: перехват дыхания проходит за 1–2 минуты.</li>
+         <li>Дальше руки слушаются недолго. <span class="hl-danger">В очень холодной воде</span> осмысленных движений может остаться <span class="hl-danger">всего на 2–10 минут</span> — поэтому подавать предмет надо сейчас, а не искать идеальный.</li>
+         <li><span class="kv-b">Куртку и обувь в воде не снимайте:</span> пока вы в воде, мокрая одежда почти не тянет вниз.<span class="why"> Тяжёлой она становится, только когда выбираетесь из воды. Воздух под курткой поначалу помогает держаться на плаву, а сама одежда сохраняет тепло: раздетый в ледяной воде остывает быстрее.</span> Снимать — уже на берегу.</li>
+         <li><span class="kv-b">Лезть в такую воду за человеком — почти гарантированно утонуть вдвоём:</span><span class="why"> вас накроет тот же рефлекс.</span></li>
+       </ul>`}
+    ]) + `
+    <div class="edge info" style="margin-top:16px;margin-bottom:0;">Лёд и ледяная вода — подробнее в ветке «Провалился под лёд» на первом экране.</div>`,
+    options:[
+      {label:'Достали — не реагирует и не дышит нормально', next:'cpr', primary:true},
+      {label:'Достали — без сознания, но дышит нормально', next:'unconscious', primary:true},
+      {label:'Достали — в сознании, кашляет', next:'after'}
+    ]
+  },
+
+  /* ===================== МАШИНА В ВОДЕ ===================== */
+  car: {
+    type:'choice', sev:'danger', badge:'Машина в воде',
+    title:'Ремень → окно → наружу. У вас около минуты',
+    body:`<div class="hard-alarm" style="margin-bottom:14px;">Вы в тонущей машине — не звоните 112 и не ждите помощи. Пока машина плавает, окна ещё над водой — это всё ваше время.</div>
+    <div class="edge info" style="margin-bottom:14px;"><p style="margin:0 0 6px">Машину несёт паводок, а в салон вода не идёт — <span class="kv-b">оставайтесь внутри</span>: поток может сбить с ног, даже когда воды чуть выше щиколотки. <span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>.</span> Пошла вода — <span class="kv-b">выбирайтесь через окно на крышу.</span></p><p style="margin:0">Вы на берегу — <span class="kv-b">звоните <a class="brn-tel" href="tel:112">112</a> сразу.</span> Плыть к машине — только если вас учили спасать на воде. Не учили — <span class="kv-b">кричите тем, кто внутри: «Ремень! Окно!»</span> — а выбравшимся бросайте что-нибудь плавучее.</p></div>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Ремень.</span> Отстегнуть свой. Не отстёгивается? Режьте ножом или <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">лезвием аварийного молотка</span><span class="rst-reveal-body">(у многих аварийных молотков есть встроенное лезвие для ремня — оно режет его без усилия)</span></span>.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Окно.</span> Опустить стекло, пока электрика работает. Дверь не трогать<span class="why"> — её прижимает вода.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Дети.</span> Отстегнуть и вытолкнуть в окно <span class="kv-b">от старшего к младшему</span><span class="why">: старший поможет с младшими.</span></span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Наружу.</span> Выбираться следом, младенца (до 1 года) — на руках. Дальше на крышу, если машина ещё держится, или к берегу.</span></div>
+    <div class="inline-callout critical">
+      <strong>Не ждите, пока салон заполнится водой</strong>
+      <p>Совет «дождаться, пока давление сравняется, и открыть дверь» <span class="hl-danger">убивает.</span><span class="why"> Давление выравнивается не сразу, а машина к тому моменту уже под водой, в темноте, и воздуха у вас нет.</span></p>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Окно не открывается</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Бить в угол или край</span> бокового либо заднего стекла — в центре оно держит удар лучше всего. <span class="hl-danger">Лобовое не трогать:</span> оно трёхслойное и не разбивается.</li>
+        <li><span class="kv-b">Чем разбить:</span> аварийный молоток, кернер, металлические штыри подголовника, каблук, любой тяжёлый предмет с острым углом.</li>
+        <li>Стекло не бьётся — <span class="kv-b">бейте другое боковое или заднее.</span></li>
+        <li><span class="hl-danger">У многих новых машин боковые стёкла тоже трёхслойные</span> — их не берёт ни молоток, ни кернер. Тогда остаётся успеть опустить стекло электрикой в первые секунды или уходить через заднюю дверь багажника.<br><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как проверить, какое стекло?</span><span class="rst-reveal-body">Посмотрите на клеймо в нижнем углу стекла: LAMINATED — трёхслойное, его не разбить; TEMPERED — закалённое, оно бьётся. Свою машину проверьте заранее.</span></span></li>
+      </ul></div>
+    </details>
+    <details class="inline-callout critical accordion">
+      <summary>Машина уже ушла под воду</summary>
+      <div class="callout-body">
+        <p>Шансы резко падают, но они есть. Сразу отстегните ремни у всех. <span class="kv-b">Ещё раз попробуйте опустить или разбить боковое или заднее стекло.</span></p>
+        <p>Не вышло — теперь, и только теперь, остаётся ждать: <span class="kv-b">дверь откроется, только когда салон заполнится почти до потолка.</span> Пока вода прибывает, держите голову у потолка — там воздух остаётся дольше всего. Наберите воздуха, толкните дверь, вытолкните детей, выйдите сами. Всплывайте вдоль корпуса, глядя вверх на свет.</p>
+      </div>
+    </details>
+    <div class="edge info"><p style="margin:0">Ушла под лёд — сначала выбраться, потом см. ветку «Провалился под лёд».</p></div>`,
+    options:[
+      {label:'Человека достали — не реагирует и не дышит нормально', next:'cpr', primary:true},
+      {label:'Достали — без сознания, но дышит нормально', next:'unconscious', primary:true},
+      {label:'Все выбрались, все в сознании', next:'after'}
+    ]
+  },
+
+  /* ===================== НЕ ДЫШИТ ===================== */
+  cpr: {
+    type:'choice', sev:'danger', badge:'Не реагирует и не дышит нормально', callTop:'112',
+    title:'При утоплении реанимация начинается со вдуваний',
+    body:`<p><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a> или поручите:</span> рядом есть люди — покажите пальцем на одного и скажите: «Вы звоните 112».<span class="why"> Когда просят всех сразу, каждый думает, что позвонит другой, — и в итоге может не позвонить никто.</span></p>
+    <p>Включите громкую связь и положите телефон рядом.</p>
+    <details class="inline-callout info accordion fold-m">
+      <summary>Это отличается от обычной реанимации</summary>
+      <div class="callout-body">
+        <p style="margin:0">При обычной <a href="Остановка_сердца.html">остановке сердца</a> — сначала нажатия. <span class="hl-info">При утоплении сердце останавливается от нехватки воздуха</span>, поэтому воздух дают первым.</p>
+      </div>
+    </details>
+    <div class="kv-call danger">
+      <span class="big">5 → 30 : 2</span>
+      <span class="cap">5 вдуваний один раз в начале · дальше 30 нажатий на 2 вдувания</span>
+    </div>
+    <div class="chips" data-switch>
+      <button type="button" class="chip is-on" data-order="adult">Взрослый</button>
+      <button type="button" class="chip" data-order="child">Ребёнок</button>
+      <button type="button" class="chip" data-order="infant">Младенец (до 1 года)</button>
+    </div>
+    <div class="inline-callout caution order-panel" data-order="adult">
+      <ul>
+        <li>Уложить на спину на твёрдое место.</li>
+        <li>Очистить рот, если он забит: уберите то, что видно, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вслепую пальцем не шарьте</span><span class="rst-reveal-body">так можете протолкнуть то, что во рту, глубже в горло</span></span>.</li>
+        <li><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Запрокинуть голову</span><span class="rst-reveal-body">(ладонь одной руки — ему на лоб, отклоните голову назад; двумя пальцами другой руки поднимите подбородок за кость; нос зажмите пальцами той руки, что на лбу)</span></span>, приподнять подбородок, <span class="hl-danger">зажать нос.</span></li>
+        <li><span class="hl-danger">Один раз в начале:</span> <span class="kv-b">5 вдуваний рот-в-рот,</span> каждое около секунды, пока <span class="kv-b">грудная клетка не поднимется</span>, — не сильнее.</li>
+        <li>Грудная клетка не поднимается — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">сильнее не дуйте</span><span class="rst-reveal-body">так воздух уйдёт в желудок, человека может вырвать, а без сознания он может захлебнуться рвотой</span></span>: <span class="kv-b">запрокиньте голову чуть сильнее,</span> плотнее обхватите губами его рот, <span class="kv-b">проверьте, что нос зажат,</span> и вдуйте снова. <span class="kv-b">Всего — 5 вдуваний, неудачные тоже считаются; затем переходите к нажатиям,</span> даже если грудная клетка так и не поднялась.</li>
+        <li>Дальше <span class="kv-b">30 нажатий: двумя руками</span> (одна над другой) основанием ладони на центр грудной клетки, глубина <span class="kv-b">5–6 см</span>, темп <span class="kv-b">примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+        <li>Затем <span class="kv-b">2 вдувания</span> — и по кругу: <span class="kv-b">30 : 2</span>.</li>
+        <li>Пошла вода или рвота — повернуть на бок целиком, убрать изо рта то, что видно, вернуть на спину и продолжать.<span class="why"> Так бывает у большинства, это не значит, что вы делаете что-то не так.</span></li>
+        <li><span class="hl-danger">Не останавливайтесь: пока вас не сменят приехавшие врачи скорой, пока человек не задышит сам или пока вы физически можете.</span> Есть напарник — меняйтесь каждые 2 минуты.</li>
+      </ul>
+    </div>
+    <div class="inline-callout caution order-panel" data-order="child" style="display:none">
+      <ul>
+        <li>Уложить на спину на твёрдое ровное место.</li>
+        <li>Очистить рот, если он забит: уберите то, что видно, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вслепую пальцем не шарьте</span><span class="rst-reveal-body">так можете протолкнуть то, что во рту, глубже в горло</span></span>.</li>
+        <li><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Запрокинуть голову</span><span class="rst-reveal-body">(ладонь одной руки — ему на лоб, мягко отклоните голову назад; двумя пальцами другой руки поднимите подбородок за кость; нос зажмите пальцами той руки, что на лбу)</span></span> <span class="hl-danger">мягче, чем взрослому</span><span class="why"> — дыхательные пути ребёнка легче перекрыть.</span> Приподнять подбородок, <span class="hl-danger">зажать нос.</span></li>
+        <li><span class="hl-danger">Один раз в начале:</span> <span class="kv-b">5 вдуваний рот-в-рот,</span> каждое около секунды, пока <span class="kv-b">грудная клетка не поднимется</span>, — не сильнее.</li>
+        <li>Грудная клетка не поднимается — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">сильнее не дуйте</span><span class="rst-reveal-body">так воздух уйдёт в желудок, человека может вырвать, а без сознания он может захлебнуться рвотой</span></span>: <span class="kv-b">запрокиньте голову чуть сильнее, но всё равно мягче, чем взрослому;</span> плотнее обхватите губами его рот, <span class="kv-b">проверьте, что нос зажат,</span> и вдуйте снова. <span class="kv-b">Всего — 5 вдуваний, неудачные тоже считаются; затем переходите к нажатиям,</span> даже если грудная клетка так и не поднялась.</li>
+        <li>Дальше <span class="kv-b">30 нажатий:</span> одной или двумя руками — смотря по размеру ребёнка, нажимайте в центр грудной клетки, глубина <span class="kv-b">около 5 см</span>, темп — <span class="kv-b">примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+        <li>Затем <span class="kv-b">2 вдувания</span> — и по кругу: <span class="kv-b">30 : 2</span>.</li>
+        <li>Пошла вода или рвота — повернуть на бок целиком, убрать изо рта то, что видно, вернуть на спину и продолжать.</li>
+        <li><span class="hl-danger">Не останавливайтесь: пока вас не сменят приехавшие врачи скорой, пока ребёнок не задышит сам или пока вы физически можете.</span> Есть напарник — меняйтесь каждые 2 минуты.</li>
+      </ul>
+      <p class="footnote"><span class="kv-b" style="display:block;margin-bottom:4px;">Как понять, что это «ребёнок»?</span>Ориентир — до начала полового созревания. Подросток, сложённый уже как взрослый, — действуйте по разделу «Взрослый».</p>
+    </div>
+    <div class="inline-callout caution order-panel" data-order="infant" style="display:none">
+      <ul>
+        <li>Положить на спину на твёрдую поверхность.</li>
+        <li>Очистить рот, если он забит: уберите то, что видно, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вслепую пальцем не шарьте</span><span class="rst-reveal-body">так можете протолкнуть то, что во рту, глубже в горло</span></span>.</li>
+        <li><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')"><span class="hl-danger">Голову НЕ запрокидывать</span></span><span class="rst-reveal-body">(шея у младенца короткая: если запрокинуть голову, как взрослому, дыхательные пути пережмутся и воздух в лёгкие не пройдёт)</span></span> — держать почти прямо, лишь чуть приподняв подбородок.</li>
+        <li><span class="hl-danger">Нос не зажимать</span> — <span class="kv-b">накрыть своим ртом сразу и рот, и нос.</span></li>
+        <li><span class="hl-danger">Один раз в начале:</span> <span class="kv-b">5 лёгких вдуваний</span> — объёмом с ВАШИ надутые щёки, а не полной грудью, до лёгкого подъёма грудной клетки.</li>
+        <li>Грудная клетка не поднимается — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">сильнее не дуйте</span><span class="rst-reveal-body">так воздух уйдёт в желудок, человека может вырвать, а без сознания он может захлебнуться рвотой</span></span>: <span class="kv-b">поправьте голову</span> — держите её ровно, подбородок чуть приподнят, — плотнее накройте ртом его рот и нос и вдуйте снова. <span class="kv-b">Всего — 5 вдуваний, неудачные тоже считаются; затем переходите к нажатиям,</span> даже если грудная клетка так и не поднялась.</li>
+        <li>Дальше <span class="kv-b">30 нажатий:</span> двумя большими пальцами, обхватив грудную клетку кистями рук, — в центр груди чуть ниже линии сосков, глубина <span class="kv-b">около 4 см</span>, темп <span class="kv-b">примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+        <li>Затем <span class="kv-b">2 вдувания</span> — и по кругу: <span class="kv-b">30 : 2</span>.</li>
+        <li>Пошла вода или рвота — повернуть на бок, убрать изо рта то, что видно, вернуть на спину и продолжать.</li>
+        <li><span class="hl-danger">Не останавливайтесь: пока вас не сменят приехавшие врачи скорой, пока ребёнок не задышит сам или пока вы физически можете.</span></li>
+
+      </ul>
+    </div>
+    <div class="inline-callout critical">
+      <strong>Не пытайтесь «вылить воду»</strong>
+      <p>Не переворачивайте вниз головой, не перекидывайте через колено, не давите на живот, не делайте приём Геймлиха.</p>
+      <details class="plain">
+        <summary>почему?</summary>
+        <p>Проглоченная вода почти вся в желудке, а не в лёгких. «Выливание» её не убирает, зато крадёт секунды до первого вдувания и провоцирует рвоту. <span class="hl-danger">Рвотные массы попадают в дыхательные пути и делают только хуже.</span></p>
+      </details>
+      <p><span class="hl-danger">Каждая потраченная секунда — секунда без воздуха.</span></p>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Не можете или не готовы делать вдувания</summary>
+      <div class="callout-body">
+        <p>Тогда делайте <span class="kv-b">только нажатия</span>, без пауз, в том же темпе — примерно 2 нажатия в секунду (100–120 в минуту). При утоплении это заметно хуже, чем с вдуваниями, но неизмеримо лучше, чем ничего.</p>
+        <p><span class="kv-b">Брезгуете касаться губами его рта — вдувайте через платок или загубник для реанимации,</span> но не ищите их дольше нескольких секунд. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Что такое загубник?</span><span class="rst-reveal-body">Пластиковая плёнка с клапаном или маленькая маска. В автомобильной аптечке лежат два таких загубника, на пакете написано «рот — устройство — рот». Медицинская маска из той же аптечки — для вашего лица, через неё не вдувайте.</span></span></p>
+        <p>Мешает вода или рвота во рту — повернуть на бок целиком, убрать то, что видно, вернуть на спину и продолжать.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Вода была <span class="hl-caution">холодная</span> — <span class="hl-danger">реанимируйте дольше</span></summary>
+      <div class="callout-body">
+        <p>Иногда холод успевает защитить мозг: у тех, кто тонул в ледяной воде, <span class="kv-b">описаны случаи полного восстановления после</span> <span class="hl-danger">очень долгой реанимации</span>, чаще у детей.</p>
+        <p>Правило врачей: человека, переохлаждённого и без признаков жизни, не считают погибшим, пока его не согрели. Поэтому здесь имеет смысл упорствовать дольше обычного.</p>
+        <p>Одновременно защищайте от холода — снять мокрое, укрыть, изолировать от земли, см. <a href="Переохлаждение.html">«Переохлаждение»</a>. Переносить и поворачивать — <span class="kv-b">бережно, без рывков:</span> резкие движения у сильно переохлаждённого могут сорвать сердечный ритм.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Рядом есть дефибриллятор (АНД)</summary>
+      <div class="callout-body">
+        <p>Прибор висит в ящике со значком сердца и молнии — в аэропортах, торговых центрах, бассейнах, вокзалах.</p>
+        <p><span class="kv-b">Сначала вдувания и нажатия, АНД — потом.</span> Не прерывайте реанимацию, чтобы за ним сходить: посылайте другого человека. При утоплении сердце почти всегда останавливается не от сбоя ритма, и разряд помогает редко — а воздух нужен сразу.</p>
+        <p>Принесли — <span class="kv-b">вытереть грудь насухо, включить дефибриллятор и делать то, что он говорит голосом</span>: куда клеить электроды, когда нажать кнопку. <span class="kv-b">Пока он проверяет сердце и бьёт разрядом, никто не касается человека.</span></p>
+        <p>Как пользоваться дефибриллятором — по шагам в теме <a href="Остановка_сердца.html#aed">«Остановка сердца»</a>.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Подозрение на травму шеи</summary>
+      <div class="callout-body">
+        <p>Учитывать, только если человек нырнул головой в мелкое место, упал с высоты, был на водном мотоцикле или есть видимая травма головы. <span class="kv-b">Во всех остальных случаях не тратьте на это время</span> — при утоплении травма шеи редка, а нехватка воздуха гарантирована.</p>
+        <p>Если повод есть, доставайте из воды и переворачивайте на спину, лучше вдвоём-втроём, <span class="kv-b">не сгибая и не скручивая шею</span>: голова, шея и туловище — на одной линии. <span class="kv-b">Дыхательные пути всё равно открывайте обычным способом: плавно, без лишней силы запрокиньте голову и поднимите подбородок.</span><span class="why"> Дыхание важнее шеи: без воздуха человек погибнет за минуты.</span></p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Задышал нормально, но без сознания', next:'unconscious', primary:true},
+      {label:'Пришёл в себя', next:'after'}
+    ]
+  },
+
+  /* ===================== БЕЗ СОЗНАНИЯ, НО ДЫШИТ ===================== */
+  unconscious: {
+    type:'choice', sev:'danger', badge:'Без сознания, дышит', callTop:'112',
+    title:'На бок — и не отходить от него',
+    body:`<div class="inline-callout critical">
+      <strong>Главная опасность сейчас — рвота</strong>
+      <p>После утопления рвота бывает очень часто.<span class="why"> У человека без сознания рвотные массы уходят в дыхательные пути, и он гибнет уже на берегу, на глазах у спасших.</span> <span class="hl-danger">Положение на боку от этого защищает.</span></p>
+    </div>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Повернуть на бок.</span> Ближнюю к вам руку отвести вверх, дальнюю — тыльной стороной ладони ему под щёку; дальнюю ногу согнуть в колене и потянуть человека на себя за колено и плечо: человек перекатится на бок, лицом к вам. Голова чуть запрокинута, рот направлен вниз<span class="why">, чтобы вода и рвота вытекали сами.</span></span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Снять мокрое, укутать.</span> Обязательно подстелить что-то под него<span class="why">: земля вытягивает тепло быстрее воздуха. После воды человек замерзает даже в жару.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Следить за дыханием, не отходя.</span> Смотреть на грудь и слушать — не реже раза в минуту<span class="why">: состояние может измениться незаметно.</span></span></div>
+    <div class="inline-callout critical">
+      <strong>Если он перестал дышать нормально</strong>
+      <p>Редкие судорожные всхлипы — <span class="hl-danger">это не дыхание.</span> Сразу переворачивайте на спину и начинайте с 5 вдуваний — жмите кнопку ниже «<span class="kv-b">Перестал дышать нормально</span>».</p>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Если есть подозрение на травму шеи</summary>
+      <div class="callout-body">
+        <p>Нырял головой в мелкое место, падал с высоты, видимая травма головы — тогда <span class="kv-b">оставьте на спине</span>, придерживая голову и шею на одной линии с телом, и держите подбородок приподнятым, чтобы дыхательные пути были открыты.</p>
+        <p>Началась рвота — поворачивать человека на бок <span class="kv-b">целиком, как бревно</span>, лучше вдвоём. Дыхание важнее неподвижности: задохнуться он может прямо сейчас, а от поворота пострадает не обязательно.</p>
+      </div>
+    </details>
+    <div class="inline-callout info">
+      <p>Даже если человек очнётся и будет выглядеть нормально — <span class="kv-b">врач нужен в любом случае.</span><span class="why"> Потеря сознания означает, что мозг какое-то время был без кислорода, а в лёгкие попала вода.</span></p>
+    </div>`,
+    options:[
+      {label:'Перестал дышать нормально', next:'cpr', primary:true},
+      {label:'Пришёл в себя', next:'after'}
+    ]
+  },
+
+  /* ===================== ДЫШИТ САМ ===================== */
+  after: {
+    type:'choice', sev:'caution', badge:'Дышит сам',
+    title:'Спасли — это ещё не конец истории',
+    body:`<div class="inline-callout caution">
+      <strong>Сейчас</strong>
+      <ul>
+        <li><span class="kv-b">Снять мокрое, укутать, изолировать от земли и ветра:</span><span class="why"> после воды человек быстро замерзает даже в тёплую погоду.</span></li>
+        <li><span class="kv-b">Посадить или уложить, дать отдышаться.</span> Тошнит или вялый — на бок.</li>
+        <li><span class="kv-b">Не оставлять одного</span> и не отпускать «отлежаться и пойти домой». Никакого возвращения в воду сегодня и никакого <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">алкоголя «для согрева»</span><span class="rst-reveal-body">от него кажется теплее, а тело теряет тепло быстрее</span></span>.</li>
+      </ul>
+    </div>
+    <div class="inline-callout critical">
+      <strong>Наблюдайте первые 8 часов</strong>
+      <p>Есть хоть что-то из этого: кашель сильный или не стихает за несколько минут, человеку трудно дышать, он вялый или путается. <span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> сейчас, не ждите.</span></p>
+      <p>Если вода попала в лёгкие, ухудшение проявляется в эти часы<span class="why"> — не через сутки и не «внезапно ночью во сне».</span></p>
+      <p><span class="hl-danger">Звоните <a class="brn-tel" href="tel:112">112</a>, если за эти часы появилось хоть что-то из этого:</span> <span class="kv-b">усиливающийся кашель, одышка, частое или трудное дыхание, боль в груди, температура, необычная сонливость, синеватые губы, пена изо рта, человек путается.</span></p>
+    </div>
+    <div class="timeline" style="margin-bottom:14px;">
+      <span class="tl-chip"><b>0–8 ч</b> наблюдение</span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>любой признак</b> из списка — звоните <a class="brn-tel" href="tel:112">112</a></span><span class="tl-arr">→</span>
+      <span class="tl-chip"><b>прошло спокойно</b> — риск позади</span>
+    </div>
+    <details class="inline-callout info accordion">
+      <summary>«Вторичное утопление через сутки» — это миф</summary>
+      <div class="callout-body">
+        <p>Человек, который вышел из воды полностью нормальным и таким остался, — не утонет спустя сутки. Случаев смерти после периода полного благополучия не описано.</p>
+        <p>Настоящее правило простое: <span class="kv-b">опасны симптомы, а не время.</span> Есть кашель, одышка, странное поведение — врач нужен сейчас, независимо от того, сколько прошло. Нет ничего и не было — можно жить дальше.</p>
+      </div>
+    </details>
+    <div class="inline-callout info">
+      <p>Если человеку потребовалось хоть какое-то спасение — вдувания, нажатия, вытаскивание без сознания, — <span class="kv-b">показать врачу нужно в любом случае,</span> даже при отличном самочувствии.</p>
+    </div>
+`,
+    options:[
+      {label:'Стало хуже — не реагирует и не дышит нормально', next:'cpr'}
+    ]
+  },
+
+  /* ===================== ПОД ЛЁД ===================== */
+  ice: {
+    type:'choice', sev:'danger', badge:'Провалился под лёд', callTop:'112',
+    title:'Лежащего лёд держит лучше, чем стоящего',
+    body:`<div class="inline-callout critical">
+      <strong>Провалился человек, вы его видите</strong>
+      <ul>
+        <li><span class="hl-danger">Не подходите к полынье стоя</span><span class="why"> — там лёд уже показал, что не держит.</span></li>
+        <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> сразу,</span> а не после попытки.</li>
+        <li><span class="kv-b">Подавайте предмет:</span><span class="why"> доску, лестницу, шест, верёвку, куртку, связанные ремни.</span> <span class="kv-b">Сами — лёжа, раскинув руки и ноги.</span></li>
+        <li><span class="kv-b">Тянуть — ползком назад,</span> а не вставая. Вытащили — <span class="kv-b">не поднимать на ноги, откатываться вместе по своим следам.</span></li>
+      </ul>
+    </div>
+    <div class="inline-callout critical">
+      <strong>Человек ушёл под воду</strong>
+      <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> и запомните точку.</span> <span class="hl-danger">Не ныряйте.</span> В ледяной воде у вас будет около минуты неконтролируемого дыхания и считанные минуты работающих рук<span class="why"> — этого не хватает, чтобы найти человека подо льдом.</span></p>
+    </div>
+    <p class="lead-warn">Частные случаи</p>` +
+    accList([
+      {sev:'danger', label:'🧍 Провалились вы сами', lead:'Развернуться туда, откуда пришли',
+       body:`<ul>
+         <li><span class="kv-b">Не пытайтесь запрыгнуть на лёд</span><span class="why"> — край обломится.</span> От ледяной воды рефлекторно перехватывает дыхание; это проходит за 1–2 минуты, надо просто удержать голову над водой.</li>
+         <li>Повернитесь <span class="kv-b">назад, откуда шли</span> — там лёд вас уже выдержал.</li>
+         <li>Положите руки и локти на лёд, дайте воде стечь с одежды, работайте ногами как при плавании и <span class="kv-b">выкатывайтесь</span> на живот, а не вылезайте вертикально.</li>
+         <li><span class="kv-b">Выбравшись — не вставайте.</span> Откатитесь и отползите по своим следам на несколько метров.</li>
+         <li>Куртку и обувь в воде не снимайте: пока вы в воде, мокрая одежда почти не тянет вниз и сохраняет тепло, а воздух под курткой поначалу помогает держаться на плаву. Дальше — бегом в тепло, см. <a href="Переохлаждение.html">«Переохлаждение»</a>. Силы уходят быстрее, чем кажется, и могут кончиться уже на берегу.</li>
+       </ul>`},
+      {sev:'caution', label:'🐕 Провалилась собака', lead:'Не идти за ней',
+       body:`<ul>
+         <li><span class="kv-b">Хозяева, полезшие за собакой, тонут каждую зиму.</span><span class="why"> Собака при этом чаще выбирается сама.</span></li>
+         <li><span class="kv-b">Отойдите на прочный лёд или берег</span> и <span class="kv-b">зовите её оттуда</span><span class="why">: собака пойдёт на голос и часто вылезает в вашу сторону.</span></li>
+         <li><span class="kv-b">Помочь можно только тем же способом, что и человеку:</span> лёжа, издалека, подав верёвку с петлёй или поводок.</li>
+       </ul>`},
+      {sev:'info', label:'⏱ Сколько времени есть в ледяной воде', lead:'Ориентир «1 – 10 – 1»',
+       body:`<p>Около <span class="kv-b">1 минуты</span> — справиться с шоком от холода и восстановить дыхание. Около <span class="kv-b">10 минут</span> — осмысленные движения руками, пока они не отказали. Около <span class="kv-b">1 часа</span> — до потери сознания от переохлаждения.</p>
+       <p><span class="hl-danger">Это ориентир, а не гарантия.</span> В по-настоящему ледяной воде или у худого человека руки могут отказать уже через 2–5 минут.<span class="why"> Смысл правила один: выбираться нужно в первые минуты, пока руки слушаются, — потом сил на это не будет.</span></p>`}
+    ]) + `
+    <div class="edge caution" style="margin-top:16px;margin-bottom:0;">Достали человека — дальше он может выглядеть «вроде нормально», но быть глубоко переохлаждённым. Переносите и поворачивайте бережно, резкие движения опасны для сердца.</div>`,
+    options:[
+      {label:'Достали — не реагирует и не дышит нормально', next:'cpr', primary:true},
+      {label:'Достали — без сознания, но дышит нормально', next:'unconscious', primary:true},
+      {label:'Достали — в сознании', next:'after'}
+    ]
+  },
+
+  /* ===================== КАК ПОДГОТОВИТЬСЯ ЗАРАНЕЕ (N-23, Г-12) =====================
+     Содержание не написано заново, а собрано: красный блок и четыре свёрнутых — из
+     «Что решается заранее» карточки «Дышит сам», пятый — из карточки «Машина в воде».
+     Внутри — по Д-8: открыт только красный, остальное свёрнуто. */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Утопление решается до воды, а не в воде',
+    body:`<div class="inline-callout critical">
+      <strong>Спасательный жилет — единственное, что работает без вас</strong>
+      <p>Жилет держит на воде, когда человек уже не может себе помочь. Надувной круг и нарукавники такой защиты не дают и присмотра не заменяют.</p>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Дети — на расстоянии вытянутой руки, и за ними смотрит назначенный взрослый</summary>
+      <div class="callout-body">
+        <p style="margin:0">«Все смотрят» означает, что не смотрит никто.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Дома тонут в ванне и в бочках с водой</summary>
+      <div class="callout-body">
+        <p style="margin:0">Младенца (до 1 года) нельзя оставлять в ванне ни на секунду, даже в сиденье для купания.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Алкоголь — примерно каждое второе взрослое утопление</summary>
+      <div class="callout-body">
+        <p style="margin:0">Пьяный не чувствует холода, переоценивает силы и тонет молча.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Плавать в одиночку и в незнакомом месте — так тонут и хорошие пловцы</summary>
+      <div class="callout-body">
+        <p style="margin:0">В незнакомом месте под мутной водой могут быть яма или обрыв, коряги и камни, течение, а вода — холоднее, чем кажется с берега. Одному, если сведёт ногу или станет плохо, помочь некому. Так нередко и тонут взрослые, которые хорошо плавают. Плавайте вдвоём и там, где знаете дно или есть спасатели.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Молоток в машине — на расстоянии вытянутой руки от водителя</summary>
+      <div class="callout-body">
+        <p style="margin:0">Молоток или кернер держите на связке ключей или подвесьте к зеркалу заднего вида: из бардачка и багажника пристёгнутому водителю их не достать.</p>
+      </div>
+    </details>
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Доступа к врачу нет / не будет</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>`
+  },
+
+  /* ============ ДОСТУПА К ВРАЧУ НЕТ / НЕ БУДЕТ (Г-14) ============
+     Собрано из двух свёрнутых блоков, которые прежде висели по одному в «Не дышит»
+     и в «Дышит сам»: там их читал только тот, кто до них домотал. Текст перенесён
+     дословно, кроме «Признаки те же» — «те же» отсылало к списку соседней карточки,
+     которого здесь нет. Две части разведены подписями: сердце встало и человек дышит.
+     Дополнено 29.10.2026 (перекрёстная проверка): кнопка на реанимацию, первые 8 часов,
+     антибиотики «на всякий случай» не давать и справка со схемой, срок трое суток.
+     Второй круг, 12.11.2026 (решение владельца): в справке первым доксициклин, амоксициллин — только
+     беременной. Бактерии после утопления — чаще аэромонада и золотистый стафилококк, на них амоксициллин
+     почти не действует (Cousin & Pittet 2024). Американской схемы для этой пневмонии нет — выбор свой. */
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Доступа к врачу нет / не будет',
+    title:'Без врача решают упорство и первые трое суток',
+    body:`<div class="inline-callout">
+      <p style="margin:0">Если сердце уже остановилось, а кислородного баллона и больницы нет, шансы низкие. Но утопление — как раз тот случай, где они <span class="hl-calm">выше обычного:</span><span class="why"> остановка вызвана нехваткой воздуха, а не сбоем ритма, и восстановление дыхания иногда запускает сердце само.</span> Здесь имеет смысл упорствовать.</p>
+    </div>
+    <p class="lead-warn">Не реагирует и не дышит нормально</p>
+    <div class="options" style="margin:0 0 12px;"><button class="opt-btn" data-next="cpr">Как делать реанимацию${ARROW_SVG}</button></div>
+    <div class="inline-callout caution">
+      <ul>
+        <li>Продолжайте не меньше <span class="kv-b">30–40 минут</span> и только потом решайте, прекращать ли.</li>
+        <li><span class="kv-b">Вода была холодной — значительно дольше.</span><span class="why"> Описаны возвращения после часа и более.</span></li>
+        <li><span class="kv-b">Есть напарник — меняйтесь каждые 2 минуты</span><span class="why">: качество нажатий падает быстрее, чем кажется.</span></li>
+        <li><span class="kv-b">Вы один и позвать некого</span> — сначала <span class="kv-b">2 минуты реанимации</span>, и только потом бегите за помощью.<span class="why"> При утоплении это правильный порядок, в отличие от обычной остановки сердца.</span></li>
+        <li><span class="kv-b">Задышал сам — история не закончена:</span> опасность смещается на ближайшие трое суток, см. ниже «Человек дышит сам».</li>
+      </ul>
+    </div>
+    <p class="lead-warn">Человек дышит сам</p>
+    <div class="inline-callout caution">
+      <p><span class="kv-b">Первые 8 часов следите за дыханием.</span><span class="why"> Вода повреждает лёгкие, и дышать может стать хуже даже тому, кто вышел из воды бодрым.</span></p>
+      <p>Появилось хоть что-то из этого — одышка, частое дыхание, кашель с пеной, синеватые губы, — <span class="kv-b">усадите полусидя и ищите любую помощь, даже далёкую.</span></p>
+      <p><span class="kv-b">Не оставляйте человека одного: за помощью пусть идёт кто-то другой.</span></p>
+      <p>Перестал реагировать и дышать нормально — жмите кнопку «Как делать реанимацию» выше.</p>
+      <p>Был кашель, одышка или понадобилась реанимация — в ближайшие 1–3 суток может начаться воспаление лёгких. Признаки: нарастающий кашель, одышка, частое дыхание, температура, синеватые губы.</p>
+      <p><span class="why">Тяжёлое воспаление такого типа без кислородного баллона и антибиотиков убивает заметную часть заболевших. </span>Что доступно дома — полный покой, <span class="kv-b">полусидячее положение</span>, тепло, обильное питьё, свежий воздух.</p>
+      <p><span class="kv-b">Антибиотики «на всякий случай» не давайте</span>: от воды в лёгких они не помогают. Они нужны, только если началось воспаление: есть температура и нарастают кашель или одышка. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Врача нет совсем и не найти — какой антибиотик?</span><span class="rst-reveal-body"><span class="hl-danger">Крайняя мера:</span> без врача легко дать не то лекарство, а сам антибиотик может вызвать тяжёлую аллергию. Давайте его, только если есть температура и нарастают кашель или одышка.<br><span class="kv-b">Доксициклин</span> (Юнидокс Солютаб) — всем, кроме беременной. Взрослым и детям тяжелее 45 кг — 100 мг 2 раза в сутки. Детям легче 45 кг — 2,2 мг на кг веса 2 раза в сутки, но не больше 100 мг на приём; ребёнку весом 20 кг (около 6 лет) — около 45 мг, это примерно половина таблетки 100 мг.<br><span class="kv-b">Беременной доксициклин не давайте:</span> он вредит будущему ребёнку. Ей — <span class="kv-b">амоксициллин</span> (Флемоксин Солютаб, Амосин, Оспамокс), 1000 мг 3 раза в сутки. Амоксициллин действует только на часть бактерий из воды, поэтому <span class="kv-b">сразу ищите помощь, даже далёкую</span>. Если раньше от амоксициллина, ампициллина или Аугментина (Флемоклава) была сыпь или отёк — не давайте и амоксициллин.<br><span class="kv-b">Сколько дней пить:</span> не меньше 5. Заканчивайте, когда уже 2 дня нет температуры и дышится легче.<br><span class="kv-b">Прекратите сразу,</span> если вскоре после приёма появились сыпь, отёк губ или лица или внезапно стало трудно дышать: это аллергия, откройте статью <a href="Анафилактический_шок.html">«Анафилактический шок»</a>. За 3 дня не стало лучше — лекарство не помогает, ищите помощь, даже далёкую.</span></span></p>
+      <p>Прошло <span class="kv-b">трое суток</span>, человек дышит ровно и температуры нет — почти наверняка обошлось.</p>
+    </div>`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Ситуация',
+  rescue:'Человек в воде',
+  ice:'Под лёд',
+  car:'Машина в воде',
+  cpr:'Не дышит',
+  unconscious:'Без сознания',
+  after:'Дышит сам',
+  prep:'Заранее',
+  nohelp:'Врача нет'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(item => refreshAccHeight(item, true));
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   T-44: у MediaQueryList метод addEventListener есть только с Safari 14 — в старых
+   айфонах вызов без проверки ронял скрипт до первой отрисовки, карточка оставалась пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, чипы и заголовки details касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccHeight(item, true);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .chip, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с, и читатель это время смотрит на прежний текст. Помощник гасит smooth инлайновым
+   стилем на время одного прыжка и возвращает как было. Строка void root.offsetHeight обязательна:
+   без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior, и на широком экране прыжок остаётся
+   полётом. Имя 'instant' не годится — браузер, который его не знает, молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fade-in с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Переходов из текста
+   (.card-link) и кнопок N-28 в этой статье нет, поэтому селектор в каноне сокращён до одного.
+   Только среди ВИДИМЫХ элементов; двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница встаёт к той кнопке, по которой читатель ушёл,
+   примерно на треть экрана сверху, но не выше верха карточки. Заголовок и красный блок он
+   читал минуту назад, а вернулся за своим прошлым выбором и соседними вариантами. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      /* прыжок по шкале режет маршрут — вместе с ним режется и список опор */
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  if(step.callTop){
+    html += `<a class="btn-call standalone" href="tel:${step.callTop}">${PHONE_SVG}Позвонить ${step.callTop}</a>`;
+  }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    html += '<div class="options">';
+    step.options.forEach((opt) => {
+      const cls = opt.primary ? 'opt-btn btn-primary' : 'opt-btn';
+      html += `<button class="${cls}" data-next="${opt.next}">${opt.label}${ARROW_SVG}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Заворачивается в .body (T-14), иначе до перенесённого по Ж-1 текста не дотягивается
+     ни одно правило вида .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW_SVG}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW_SVG}</button>`;
+  } else if(step.call){
+    html += `<a class="btn-call" href="tel:${step.call}">Позвонить ${step.call}${PHONE_SVG}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* N-34 подставляется ДО привязки кнопок: внутри входа «Доступа к врачу нет» есть своя
+     кнопка выбора («Как делать реанимацию»), и без этого она не нажималась. */
+  bindInlineOpen(panel);
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.chips[data-switch] .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const group = chip.closest('.chips');
+      group.querySelectorAll('.chip').forEach(c => c.classList.remove('is-on'));
+      chip.classList.add('is-on');
+      const target = chip.dataset.order;
+      panel.querySelectorAll('.order-panel').forEach(p => {
+        p.style.display = (p.dataset.order === target) ? '' : 'none';
+      });
+    });
+  });
+  initAccLists(panel);
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка службы, что были в карточке,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом.
+   Номер берётся из callTop карточки — то есть по решению самой карточки, а не по теме статьи:
+   на «Машине в воде» кнопки нет: тот, кто внутри, выбирается, а звонящему с берега номер дан цифрой в тексте; на «Дышит сам» вызова нет. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const tel = step.callTop;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW_SVG}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    (tel ? `<a class="mb-call" href="tel:${tel}">${tel}${PHONE_SVG}</a>`
+         : `<span class="mb-call" hidden aria-hidden="true"></span>`);
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-34 — аккордеон-вход: содержимое карточки подставляется из STEPS, второй копии текста
+   в файле нет. Своей кнопки у .acc-card нет, раскрытием занимается сам <details>, — отсюда
+   селектор по голому [data-pane]. Вызывается ДО привязки .acc-trigger. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`;
+  });
+}
+
+/* Мини-движок аккордеона-списка N-19 (образец — внизу _styleguide.html).
+   Отличие от образца: вешается заново после каждого render(), потому что панель
+   перерисовывается целиком; открыт максимум один пункт. */
+function initAccLists(root){
+  root.querySelectorAll('.acc-list').forEach(list => {
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('.acc-trigger');
+      if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const opening = !item.classList.contains('open');
+      list.querySelectorAll('.acc-item.open').forEach(o => {
+        if(o === item) return;
+        o.classList.remove('open');
+        o.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+        o.querySelector('.acc-panel').style.maxHeight = '0px';
+      });
+      item.classList.toggle('open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      refreshAccHeight(item, opening);
+      /* Раскрытие на месте: экран не меняется и страницу двигать нельзя — кроме одного случая.
+         Пункт аккордеон-списка длиннее экрана, и на телефоне его начало иначе уезжает вверх;
+         подтяжка делается дважды, сразу и по окончании анимации max-height, иначе на короткой
+         странице цели прокрутки ещё не существует. */
+      if(opening && isNarrow()){
+        const pane = item.querySelector('.acc-panel');
+        const goTop = () => jumpTo(Math.max(0, docTop(item) - 8));
+        goTop();
+        pane.addEventListener('transitionend', goTop, {once:true});
+      }
+    });
+    /* Вложенный <details> меняет высоту уже после того, как она зафиксирована — пересчитываем. */
+    list.querySelectorAll('.acc-panel details').forEach(d => {
+      d.addEventListener('toggle', () => {
+        const item = d.closest('.acc-item');
+        if(item && item.classList.contains('open')) refreshAccHeight(item, true);
+      });
+    });
+  });
+}
+
+function refreshAccHeight(item, opening){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = opening ? inner.scrollHeight + 'px' : '0px';
+}
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.acc-item.open').forEach(item => refreshAccHeight(item, true));
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+
+/* T-29 (N-25) — глубокая ссылка: адрес вида Утопление.html#car открывает этот узел. Короткий
+   вариант из «Вёрстки»: после первой отрисовки ключ из хеша, если он есть в STEPS, открывается
+   переходом со стартовой карточки — «Назад» ведёт на старт. Адрес не синхронизируется, поэтому
+   переименовывать history не нужно. */
+(function(){
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch(e) {}
+  if(id && id !== 'start' && Object.prototype.hasOwnProperty.call(STEPS, id)) navigate(id);
+})();
+</script>
+
+</body>
+</html>

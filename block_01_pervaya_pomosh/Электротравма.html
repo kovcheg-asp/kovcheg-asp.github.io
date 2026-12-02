@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Электротравма — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Локальные правила этой статьи. Всё остальное (.acc-*, .kv-b, .src-box, .kv-call,
+     .step-call, .hard-alarm, .edge, details.plain и т.д.) — общие элементы N-01…N-20
+     из style.css, сюда НЕ копируются. Прежние локальные копии .kv-b и
+     «.src-box .tx a» из старой версии файла удалены — правила легализованы глобально. */
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка).
+     Общего класса под это в style.css пока нет — правило живёт здесь,
+     как и в «Укусе потенциально опасного животного». Имя своё, ничего не задевает. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Раскрывашка в строке (Б-14, Д-31): термин сам становится триггером, определение
+     лежит под БЕЛЫМ пунктиром и дочитывается на месте — экран не меняется и не прокручивается.
+     Зелёный пунктир запрещён: он обещает переход, которого не будет. Подложка раскрытой
+     части — та же нейтральная, что у хвоста .why (Д-29). Префикс свой, имя проверено grep-ом. */
+  .panel .body .el-reveal{display:inline;}
+  .panel .body .el-reveal-t{
+    border-bottom:1px dashed var(--ink);cursor:pointer;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .el-reveal-body{display:none;}
+  /* Д-34: после раскрытия слово-триггер подсвечено само и ярче тела справки — .34 против .09. */
+  .panel .body .el-reveal.el-open .el-reveal-t{border-bottom-color:transparent;
+    background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;}
+  .panel .body .el-reveal.el-open .el-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;margin-left:3px;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Правила цветного аккордеона в общем style.css написаны ПОТОМКОМ
+     (.inline-callout.accordion summary), поэтому достают до summary любого вложенного
+     details: внутри раскрытого блока чужой заголовок становится моно-капсом, а его
+     стрелка ▸ уезжает в левый верхний угол и вдобавок поворачивается вместе с родителем,
+     показывая «открыто» у закрытого блока. Возвращаем вложенным заголовкам их вид.
+     Общий файл не тронут — правило локальное и адресное. */
+  .panel .inline-callout.accordion details.expand > summary{
+    font-family:inherit;font-size:13.5px;letter-spacing:normal;text-transform:none;
+    padding:11px 14px;color:var(--ink);}
+  .panel .inline-callout.accordion details.expand > summary::before{
+    position:static;top:auto;left:auto;font-size:11px;transform:none;}
+  .panel .inline-callout.accordion details.expand[open] > summary::before{transform:rotate(90deg);}
+
+  /* N-23 — кнопка-подготовка: постоянный вход в карточку подготовки на стартовой
+     карточке (Г-12, Г-13, Д-16). В общем style.css элемента пока нет — задача T-8.
+     Класс ставится парой, class="opt-btn prep-btn": бордюр, шрифт и флекс от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* N-34 — аккордеон-вход в готовую карточку из STEPS. Селектор от .panel, а не от
+     .panel .body: на стартовой карточке вход лежит в afterOptions, вне .body. Сброс
+     типографики приходит сам — содержимое завёрнуто в .body (T-14), иначе внутри
+     .inline-callout карточка мельчает до 13,5 px и перестаёт быть похожей на себя. */
+  .panel details.acc-host > .acc-card{margin-top:12px;}
+  .panel details.acc-host > .acc-card > .body{max-width:none;}
+  .panel details.acc-host > .acc-card > .body > *:last-child{margin-bottom:0;}
+
+  /* Задача T-13. У .options есть верхний отступ и нет нижнего, поэтому первый блок
+     из afterOptions (здесь — аккордеон-вход N-34) встаёт вплотную к последней кнопке.
+     Отступ ставится хвостовому блоку, а не списку кнопок: .panel .options{margin-bottom}
+     раздвинул бы и те карточки, под которыми лежит только панель действий, — на широком
+     экране это +24 px на четырёх карточках из шести. На телефоне свой отступ уже есть
+     у .options в медиаблоке, поэтому там хвостовой блок своего не добавляет. */
+  .panel .tail-acc{margin-top:24px;}
+
+  /* Замечание владельца 30.09.2026: кнопка «Как подготовиться заранее?» стоит последней
+     на старте — под входом «Врача и скорой не будет», над плашкой источников. Промежутки
+     хвоста те же, что без неё: до входа сверху 24 / 18 px (ПК / телефон), до плашки 38 / 26. */
+  .panel .tail-acc + .prep-slot{margin:10px 0 14px;}
+
+  /* Переход стоит вплотную к своей инструкции (Д-24). У a.art-link есть собственный
+     верхний отступ, и распорка на абзаце складывалась с ним: под третьим шагом выходило
+     24 px против 10 px ритма внутри группы шагов — двойной шаг из T-37. Отступ остаётся
+     один и берётся у самого блока-соседа, кнопка возвращается к своему шагу. */
+  .panel .body p.art-row{margin-top:0;}
+  .panel .body p.art-row > a.art-link{margin-top:0;}
+
+  /* T-19 («Вёрстка»), замечание владельца 29.09.2026: подпись над кнопками выбора
+     («Выберите ситуацию», «Контакт с током прерван — что дальше», «Линию обесточили…»)
+     стоит вплотную к своим кнопкам, а не к тексту над ней. Было: 16 px до текста выше
+     и 24 px (телефон) / 34 px (ПК) до кнопок — подпись читалась хвостом верхнего блока.
+     Стало: 24 px до текста выше и 10 px до кнопок на обеих ширинах. Флаг
+     STEPS[k].optionsTight — только там, где подпись стоит последней в теле карточки. */
+  .panel .body > .section-label:last-child{margin-top:24px;margin-bottom:0;}
+  .panel .options.options-tight{margin-top:10px;}
+
+  /* Блок «Если врача нет и не будет» — тот же модификатор, что в «Укусе»,
+     чтобы блок узнавался в свёрнутом виде по всему сайту. */
+  .panel .body details.expand.offgrid{border-color:var(--caution);}
+  .panel .body details.expand.offgrid > summary{color:var(--caution);}
+  .panel .body details.expand.offgrid > summary::before{color:var(--caution);}
+  .panel .body details.expand.offgrid .expand-body{border-top-color:var(--caution);}
+
+  /* N-21 (задача T-1 из «Вёрстка: дефекты и техдолг»): красная сноска БЕЗ заливки.
+     Нужна там, где стоп-сигналов в карточке больше одного: залитым красным
+     остаётся только самый страшный блок (правило Д-3). В общем style.css
+     правила пока нет — живёт здесь, имя составное, ничего не задевает. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger strong{color:var(--danger);}
+  .panel details.inline-callout.danger > summary{color:var(--danger);}
+
+  /* .subfold — подблок внутри цветной сноски (правило Д-10): главное открыто,
+     подробности под раскрытием, внутри того же блока. Без рамки и заливки:
+     только линия-разделитель и заголовок цветом родительского блока. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Д-13: подблок внутри КРАСНОГО блока — красный текст по красной заливке,
+     строка не читается как кнопка. Контраст добавляется в двух точках:
+     жёлтая стрелка и жёлтое слово-подсказка в конце строки. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* Номер службы в тексте карточки — ссылка tel: по Г-15. Внутри .panel .body
+     ссылки зелёные (уход на другую карточку), а номер никуда не уводит:
+     цвет наследуется от строки, нажимаемость и подчёркивание остаются. */
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* Д-31: ссылка в тексте на другую статью — зелёная, сплошная линия и стрелка ↗
+     (редакция «Пожара», T-17). Кнопки .art-link, номера tel: и плашка источников
+     ([target]) под правило не попадают. */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий
+     style.css не тронут. Идея одна: на узком экране карточка показывает
+     СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки), а «почему» и
+     «подробности» лежат в одно нажатие. На широком экране ни одно правило
+     ниже не действует, кроме плашки источников .src-fold.
+     Копии N-24 (.urgent-exit), N-28 (.io-slot / .io-pane) и N-23 (.prep-slot)
+     здесь НЕТ намеренно: ни срочного выхода, ни слотов, ни карточки подготовки
+     в статье нет — правило без адресата не вставляется.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Селектор БЕЗ .body намеренно: afterOptions в этой статье подставляется голым,
+     и заворачивать его в .body (T-14) значило бы сузить плашку до 58ch, то есть
+     поменять широкий экран. Отступы стоят на summary, а не на блоке (T-38):
+     иначе пунктирная полоса над заголовком нажимается, а блок не открывается. */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:0;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding:14px 0 0 17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:calc(.15em + 14px);font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт со
+     спрятанным хвостом помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Меток
+     больше двух — ни одной на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает
+     СВОЙ хвост: касание по тексту пункта вне метки раскрывает и сворачивает все. Отступы у метки —
+     площадь касания, отрицательные поля возвращают строке прежнюю ширину. Имя .is-on занято (N-36). */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. Хвост :not(.why-mark) — задача T-32:
+     без него это правило гасит левое поле самой метки, и буфер в 3 px исчезает. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана
+     (большой кнопки под заголовком с 12.11.2026 нет вовсе). Номер берётся из поля callTop той же карточки —
+     второго источника номера не заводится, и дубля на одной цифре нет (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .hard-alarm{padding:11px 13px;font-size:14px;}
+    .kv-call{padding:11px 13px;margin-bottom:10px;}
+    .edge{font-size:13.5px;margin-bottom:10px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel .tail-acc + .prep-slot{margin:8px 0 10px;}
+    .panel details.acc-host > .acc-card{margin-top:10px;}
+    .panel .tail-acc{margin-top:0;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel details.src-fold{margin-top:16px;}
+    .panel details.src-fold > summary{padding-top:12px;}
+    .panel details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 — свёрнутая цветная плашка нажимается целиком. Отступы стоят на блоке,
+       а не на summary: палец попадает в плашку, а она не открывается. Переносим их
+       на summary, открытому состоянию нижний отступ возвращаем — высота не меняется.
+       Стрелка ▸ стоит position:absolute от верха summary, поэтому её верх сдвигается
+       на ту же величину: без этого она уезжает выше своей строки (видно только на телефоне). */
+    .panel details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.accordion[open]{padding-bottom:10px;}
+    .panel details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.subfold > summary::before{top:8px;}
+
+    /* Нижняя панель карточки заменена фиксированной .m-bar (.btn-call — страховка: кнопки под заголовком с 12.11.2026 нет) */
+    .panel .btn-call{display:none;}
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+
+  /* Замечание владельца 29.09.2026: на телефоне место касания остаётся «наведением».
+     После перехода под пальцем оказывается пункт нового экрана — и светится, как под
+     курсором («Отключить не получается» зелёный, но закрыт). На сенсорных экранах
+     наведение здесь гасится: пункты списка и кнопки от касания не подсвечиваются.
+     На ПК (hover:hover) не меняется ничего. Правила .acc-trigger:hover, .opt-btn:hover
+     и .rail-reset button:hover — из общего style.css, перекрыты локально: общий файл
+     до 1.0 не правится. Если общий файл когда-нибудь закроет это сам, блок безвреден
+     и снимается при уборке. */
+  @media (hover:none){
+    .panel .acc-item > .acc-trigger:hover{color:var(--ink);}
+    .panel .opt-btn:hover{border-color:var(--line);background:var(--bg);}
+    .panel .prep-slot .prep-btn:hover{border-color:var(--line-bright);background:var(--accent-bg);}
+    .panel .body a.art-link:hover{border-color:var(--line-bright);color:var(--ink);}
+    .panel .body a.art-link.danger:hover{border-color:var(--danger);color:var(--danger);background:transparent;}
+    .rail .rail-reset button:hover{color:var(--ink-soft);}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+
+const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const CHEV_SVG  = '<svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Хелпер аккордеона-списка (N-19). Пишем разметку компактно, а не руками в каждом пункте. */
+function acc(items){
+  return '<div class="acc-list">' + items.map(function(it){
+    return `<div class="acc-item sev-${it.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${it.label}</span>${CHEV_SVG}
+      </button>
+      <div class="acc-panel"><div class="acc-panel-inner">
+        ${it.lead ? `<p class="acc-lead">${it.lead}</p>` : ''}${it.body}
+      </div></div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Электротравма', optionsTight:true,
+    title:'Что перед вами',
+    body:`<div class="inline-callout critical">
+      <strong>Первое правило — не стать вторым пострадавшим</strong>
+      <p><span class="kv-b">Не трогайте пострадавшего руками, пока не отключён ток.</span><span class="why"> Сначала разорвите контакт с током — и только потом помогайте.</span></p>
+      <p><span class="kv-b">Не знаете, что бьёт током, и не можете безопасно отключить питание — не подходите и звоните <a class="brn-tel" href="tel:112">112</a>.</span></p>
+      <details class="subfold">
+        <summary>Почему нельзя просто оттащить руками</summary>
+        <div class="subfold-body">
+          <p>Человек под напряжением сам становится проводником. Схватив его руками, вы попадёте под ток вместе с ним, вас так же сведёт судорогой — а помогать будет уже некому.</p>
+        </div>
+      </details>
+    </div>
+    <p class="section-label">Выберите ситуацию</p>`,
+    options:[
+      {label:'Человек сейчас под током, не может оторваться', next:'live'},
+      {label:'Человек не реагирует — контакт с током прерван', next:'after'},
+      {label:'Человек в сознании — ударило током', next:'mild'},
+      {label:'Оборванный провод на земле или на машине', next:'downed'},
+      {label:'Ударило молнией', next:'lightning'}
+    ],
+    afterOptions:`<details class="inline-callout danger accordion acc-host tail-acc"><summary>Врача и скорой не будет — что это меняет?</summary><div class="acc-card" data-pane="nohelp"></div></details>
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6.2c0 4.3-3 8.1-7 8.8-4-.7-7-4.5-7-8.8V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW_SVG}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сверено в ноябре 2026)</summary>
+    <div class="src-box">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="tx">Реанимация и электротравма — <a href="https://doi.org/10.1161/CIR.0000000000001380" target="_blank" rel="noopener">AHA/AAP 2025 Guidelines for CPR and ECC, Part 10: Special Circumstances of Resuscitation</a>.<br>
+        Первая помощь при ударе током — <a href="https://www.sja.org.uk/first-aid-advice/electrocution/" target="_blank" rel="noopener">St John Ambulance, Electric shock</a> · <a href="https://www.mayoclinic.org/first-aid/first-aid-electrical-shock/basics/art-20056695" target="_blank" rel="noopener">Mayo Clinic, Electrical shock: first aid</a>.<br>
+        Молния, укрытие и правило 30 минут — <a href="https://www.weather.gov/safety/lightning-safety-overview" target="_blank" rel="noopener">NOAA / National Weather Service, Lightning Safety</a> · <a href="https://www.weather.gov/safety/lightning-crouch" target="_blank" rel="noopener">NWS о том, почему «поза на корточках» больше не рекомендуется</a> · <a href="https://www.cdc.gov/lightning/safety/index.html" target="_blank" rel="noopener">CDC, Lightning safety</a>.<br>
+        Оборванный провод и шаговое напряжение — <a href="https://www.bchydro.com/safety-outages/electrical-safety/safe-distance.html" target="_blank" rel="noopener">BC Hydro, Safe distance from downed power lines</a>.<br>
+        Оболочка уличных проводов — не изоляция — <a href="https://nj.pseg.com/safetyandreliability/electricsafety" target="_blank" rel="noopener">PSE&amp;G, Electric Safety</a>.<br>
+        Отсроченные последствия, путь тока, обследование — <a href="https://www.ncbi.nlm.nih.gov/books/NBK448087/" target="_blank" rel="noopener">StatPearls (NIH), Electrical Injuries</a>.<br>
+        Почки без врача: сколько пить, без соли и калия — <a href="https://www.merckmanuals.com/home/kidney-disorders/kidney-failure/acute-kidney-injury" target="_blank" rel="noopener">Merck Manual, Acute Kidney Injury</a>.<br>
+        Что такое диализ — <a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidney-failure/hemodialysis" target="_blank" rel="noopener">NIDDK (NIH), Hemodialysis</a>.<br>
+        Повязка на ожог — свободно, без давления — <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: first aid</a>.<br>
+        УЗО, розетки в ванной и розетки со шторками — <a href="https://www.esfi.org/ground-fault-circuit-interrupters-gfci/" target="_blank" rel="noopener">ESFI, Ground Fault Circuit Interrupters</a> · <a href="https://www.esfi.org/tamper-resistant-receptacles-trr-white-paper/" target="_blank" rel="noopener">ESFI, Tamper Resistant Receptacles: White Paper</a>.<br>
+        Чего УЗО не видит (касание двух проводов сразу) — <a href="https://obis.osha.gov/Publications/3007/3007.html" target="_blank" rel="noopener">OSHA 3007, Ground-Fault Protection on Construction Sites</a>.<br>
+        Приборы и автоматы, побывавшие в воде, — <a href="https://www.cpsc.gov/Newsroom/News-Releases/1993/Warning-to-Flood-Victims-Replace-All-Gas-Control-Valves-Electric-Circuit-Breakers-GFCIs-and-Fuses-That-Have-Been-Under-Water" target="_blank" rel="noopener">CPSC, предупреждение о замене залитых автоматов, УЗО и предохранителей</a>.<br>
+        Влажность 30–50 %, как её измерить и держать — <a href="https://www.epa.gov/mold/mold-course-chapter-2" target="_blank" rel="noopener">US EPA, Mold Course</a> · <a href="https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home" target="_blank" rel="noopener">US EPA, A Brief Guide to Mold, Moisture and Your Home</a> · <a href="https://www.epa.gov/system/files/documents/2022-07/Use+and+Care+of+Home+Humidifiers.pdf" target="_blank" rel="noopener">US EPA, Use and Care of Home Humidifiers</a>.<br>
+        Щипок от корпуса как признак утечки — <a href="https://www.electricalsafety.qld.gov.au/electrical-safety-home/shocks-and-tingles" target="_blank" rel="noopener">Electrical Safety Office (Квинсленд), Shocks and tingles</a>.<br>
+        Гроза в помещении и проверка этих советов — <a href="https://www.cdc.gov/lightning/safety/index.html" target="_blank" rel="noopener">CDC, Lightning safety</a> · <a href="https://www.medrxiv.org/content/10.1101/2023.10.05.23296621v1.full" target="_blank" rel="noopener">систематический обзор доказательной базы этих рекомендаций, 2023 (предварительная публикация)</a>.
+      </div>
+    </div></details>`
+  },
+
+  /* ===================== ПОД ТОКОМ ===================== */
+  live: {
+    type:'choice', sev:'danger', badge:'Человек сейчас под током', callTop:'112', optionsTight:true,
+    title:'Сначала обесточить, только потом трогать',
+    body:`<div class="hard-alarm">Не прикасайтесь к человеку, пока ток не отключён.</div>
+    <p class="edge">Пока идёт ток, мышцы сведены судорогой и человек физически не может разжать руку или отскочить.<span class="why"> Это не значит, что он без сознания, и не значит, что у вас есть время.</span></p>
+    <p class="section-label">Что именно бьёт током</p>
+    ${acc([
+      {sev:'caution', label:'Розетка, прибор, удлинитель',
+       lead:'Выключите автомат в щитке',
+       body:`<p><span class="why">Это быстрее и надёжнее, чем выдёргивать вилку: автомат снимает напряжение со всей линии сразу.</span></p>
+             <p>До щитка не добраться — выдерните вилку, держась <span class="kv-b">за корпус вилки, а не за провод</span>, и стоя на сухой поверхности.</p>`},
+      {sev:'caution', label:'Розетка, прибор, удлинитель — отключить не получается',
+       lead:'Разорвите контакт сухим непроводящим предметом',
+       body:`<p><span class="kv-b">Человек в воде, пол под ним мокрый или провод идёт от столба — звоните <a class="brn-tel" href="tel:112">112</a> и <span class="el-reveal"><span class="el-reveal-t">не подходите.</span><span class="el-reveal-body">Вода разносит ток по всей площади, а ток от провода со столба растекается по земле — вас ударит раньше, чем вы дотянетесь, даже если сам провод вы не трогаете. Палка и сухой коврик защищают только от домашней розетки.</span></span></span></p>
+             <p>Если вокруг сухо и это бытовая сеть, <span class="hl-danger">встаньте на сухую доску, резину или толстую сухую ткань.</span></p>
+             <p>Сухим деревянным черенком, пластиковым стулом, свёрнутой сухой тканью или резиновым ковриком <span class="kv-b">оттолкните человека либо отбросьте провод.</span> Ничего металлического и ничего влажного.</p>
+             <p>Оттолкнуть не выходит — накиньте <span class="kv-b">сухую верёвку</span> под руки или на щиколотки и оттяните. Человека при этом не касайтесь.</p>`},
+      {sev:'danger', label:'Вокруг вода: лужа, ванна, мокрый пол, затопленный подвал',
+       lead:'В воду не входить',
+       body:`<p><span class="why">Вода разносит ток по всей площади — вы попадёте под напряжение раньше, чем дотянетесь.</span></p>
+             <p>Единственное действие — <span class="kv-b">обесточить снаружи</span>: автомат в щитке, вводной рубильник. Щиток сам оказался в затопленном помещении — не идти туда, звонить <a class="brn-tel" href="tel:112">112</a>.</p>
+             <p><span class="kv-b">Затопленный подвал или гараж считайте под напряжением целиком,</span> пока не отключён ввод.</p>`},
+      {sev:'danger', label:'ЛЭП, трансформатор, контактная сеть, промышленное оборудование',
+       lead:'Не подходить вообще',
+       body:`<p>При таком напряжении ток пробивает воздух и растекается по земле. Палка, коврик и резиновые перчатки <span class="hl-danger">не защищают</span> — <span class="why">это бытовые средства для бытового напряжения.</span></p>
+             <p><span class="kv-b">Минимум 10 метров,</span> а если искрит, гудит или дымит — дальше.</p>
+             <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> и ждите энергетиков.</span><span class="why"> Это единственный правильный вариант, каким бы тяжёлым он ни был.</span></p>`}
+    ])}
+    <p></p>
+    <div class="inline-callout info">
+      <p><span class="kv-b">Загорелся прибор или проводка — водой не тушите, пока ток не отключён.</span> До этого тушить можно только огнетушителем с буквой «Е» на корпусе (обычно порошковый или углекислотный).</p>
+      <p><span class="kv-b">Горит одежда на человеке — сначала разорвите контакт с током, как выше,</span> потом сбейте пламя: уложите человека и катайте по полу или накройте плотной тканью.</p>
+      <p><a class="art-link" href="../block_02_chs/Пожар.html">Открыть «Пожар»${ARROW_SVG}</a></p>
+    </div>
+    <p class="section-label">Контакт с током прерван — что дальше</p>`,
+    options:[
+      {label:'Человек не реагирует', next:'after'},
+      {label:'Человек в сознании', next:'mild'}
+    ]
+  },
+
+  /* ===================== БЕЗ СОЗНАНИЯ ===================== */
+  after: {
+    type:'choice', sev:'danger', badge:'Человек не реагирует', callTop:'103',
+    title:'Проверьте дыхание — это главная опасность',
+    body:`<div class="inline-callout critical">
+      <strong>Чаще всего электричество убивает не ожогом</strong>
+      <p>Оно сбивает ритм сердца или останавливает дыхание. Ожог при этом может быть почти незаметным.</p>
+    </div>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="hl-danger">Прежде чем касаться человека, убедитесь, что контакт с током прерван.</span> Громко окликните его и легко <span class="el-reveal"><span class="el-reveal-t">похлопайте</span><span class="el-reveal-body">Лёгкое похлопывание помогает проверить реакцию без встряхивания, которое может усугубить травму шеи. Если человек ещё под током, даже короткое касание может привести к тяжёлому удару током.</span></span> по плечу.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Нет реакции — проверьте дыхание</span> в том положении, в котором нашли человека. Если он лежит на спине, плавно, без лишней силы запрокиньте голову и приподнимите подбородок. Не дольше 10 секунд смотрите, поднимается ли грудь, и слушайте дыхание.<span class="why"> Если шея могла пострадать, лишнее движение может усугубить травму. Но у человека без сознания язык может перекрыть горло, и тогда воздух не попадёт в лёгкие.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx">Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — это остановка сердца. <span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>,</span> включите громкую связь и положите телефон рядом. <span class="kv-b">Уложите человека на спину и сразу начинайте нажатия на грудную клетку (реанимацию).</span> Есть поблизости дефибриллятор — пошлите за ним.</span></div>
+    <p class="art-row"><a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW_SVG}</a></p>
+    <div class="inline-callout calm">
+      <strong>Не бросайте реанимацию рано</strong>
+      <p><span class="why">При электротравме сердце часто здоровое — его просто «сбило с ритма». </span>Описаны случаи <span class="hl-calm">полного восстановления после реанимации, которая шла почти час.</span></p>
+      <p><span class="kv-b">Продолжайте до приезда помощи,</span> до появления явных признаков жизни или до полного истощения сил.</p>
+    </div>
+    <details class="inline-callout caution accordion" open>
+      <summary>Если дышит нормально, но не приходит в себя</summary>
+      <div class="callout-body">
+      <ul>
+        <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>, если ещё не позвонили.</span></li>
+        <li><span class="hl-caution">Если было падение с высоты или сильная судорога, действуйте так.</span><span class="why"> Возможны переломы и травма позвоночника.</span> Если человека рвёт, во рту кровь или он хрипит и булькает при дыхании — <span class="kv-b">поверните на бок <span class="el-reveal"><span class="el-reveal-t">всем корпусом</span><span class="el-reveal-body">Вдвоём: один держит голову на одной линии с туловищем и даёт команду, другой поворачивает человека за плечо и таз. Вы один: встаньте на колени сбоку, одной ладонью держите затылок, другой возьмитесь за одежду на дальнем плече и поверните человека к себе. В обоих случаях голова, плечи и таз поворачиваются вместе, без скручивания.</span></span>, придерживая голову.</span> В остальных случаях оставьте как лежит. Если он на спине и дышит с трудом, <span class="el-reveal"><span class="el-reveal-t">аккуратно запрокиньте голову.</span><span class="el-reveal-body">Встаньте на колени сбоку у его головы. Ладонь одной руки положите ему на лоб, двумя пальцами другой подхватите подбородок за кость — не давите на мягкое под ним. Медленно отклоняйте голову назад ровно настолько, чтобы он задышал свободно, без храпа и хрипа, — сильнее не надо. Голову не поворачивайте и ничего под неё не подкладывайте: голова, шея и тело остаются на одной линии. Захрапел снова — отклоните чуть сильнее. Дыхание важнее шеи: без воздуха он погибнет за минуты.</span></span></li>
+        <li><span class="kv-b">Не было ни падения, ни сильной судороги — поверните набок</span> (устойчивое боковое положение).</li>
+        <li><span class="kv-b">Не отходите и смотрите, дышит ли он нормально.</span> Перестал дышать нормально — уложите на спину и начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</li>
+        <li><span class="kv-b">Накройте, не давайте замёрзнуть.</span></li>
+        <li>Ожоги — <span class="kv-b">прикрыть чистой нелипкой тканью: положить сверху, не прижимать и не обматывать вокруг руки или ноги.</span><span class="why"> Ожог отекает, и тугая обмотка пережмёт руку или ногу.</span> Ничем не мазать.</li>
+      </ul>
+      <p>Подробнее — в статье <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p>
+      </div>
+    </details>
+    <details class="inline-callout danger accordion">
+      <summary>Судорога от тока ломает кости</summary>
+      <div class="callout-body"><p>Сокращение мышц при ударе током бывает такой силы, что вызывает вывих плеча и компрессионные переломы позвонков — без всякого падения. Если человек жалуется на боль в плече или спине, это не «ушиб», это стоит показать врачу.</p>
+      <p><a class="art-link" href="Травма_Перелом.html">Открыть «Травма / Перелом»${ARROW_SVG}</a></p></div>
+    </details>
+    <details class="inline-callout danger accordion acc-host"><summary>Врача и скорой не будет — что это меняет?</summary><div class="acc-card" data-pane="nohelp"></div></details>`,
+    options:[
+      {label:'Человек в сознании — что проверить и когда нужен врач', next:'mild'}
+    ]
+  },
+
+  /* ===================== В СОЗНАНИИ ===================== */
+  mild: {
+    type:'choice', sev:'caution', badge:'Человек в сознании',
+    title:'Что проверить и когда всё-таки к врачу',
+    body:`<div class="inline-callout critical">
+      <strong>К врачу — даже если человек чувствует себя нормально</strong>
+      <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>, если верен хотя бы один пункт:</span></p>
+      <ul>
+        <li>Была потеря сознания, судорога или человек не мог разжать руку.</li>
+        <li>Боль в груди, перебои, трудно дышать, сильная слабость, спутанность, онемение.</li>
+        <li>Ожог больше ладони пострадавшего или <span class="el-reveal"><span class="el-reveal-t">глубокий ожог</span><span class="el-reveal-body">Кожа при глубоком ожоге может быть сухой и плотной. Такой ожог иногда почти не болит.</span></span> — кожа белая, серая, бурая или обугленная.</li>
+        <li>Высокое напряжение, дуга, влажный контакт, удар в воде.</li>
+      </ul>
+      <p>Позвонили <a class="brn-tel" href="tel:103">103</a> и думаете, что до больницы быстрее доехать самим, чем дождаться скорой, — обсудите это с диспетчером. <span class="kv-b">Поедете — только вдвоём:</span> один за рулём, второй рядом с пострадавшим.</p>
+      <p><span class="kv-b">Вы один — оставайтесь с пострадавшим и выполняйте указания диспетчера.</span></p>
+      <p>Если в дороге человек не реагирует и не дышит нормально — остановитесь, звоните <a class="brn-tel" href="tel:103">103</a> ещё раз, включите громкую связь, положите телефон рядом и сразу начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. Не реагирует, но дышит нормально — остановитесь, звоните <a class="brn-tel" href="tel:103">103</a> ещё раз и действуйте по статье <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p>
+      <p><span class="kv-b">Ни один пункт для 103 не подошёл — всё равно везите к врачу, если верен хотя бы один из этих:</span></p>
+      <ul>
+        <li>Ток шёл через грудь или от руки к руке.</li>
+        <li>Любой ожог, кроме крошечной точки, и любой ожог на кисти, лице, стопе, промежности.</li>
+        <li>Ребёнок, беременность, болезнь сердца или кардиостимулятор.</li>
+        <li>Тёмная моча (цвета крепкого чая) или её стало заметно меньше.</li>
+      </ul>
+      <details class="subfold">
+        <summary>Что именно врач будет делать и зачем</summary>
+        <div class="subfold-body">
+          <p>Главное, что делает врач, — <span class="kv-b">ЭКГ и осмотр.</span> Повреждение мышц и сосудов по пути тока снаружи не видно вообще: снаружи две точки, а внутри могут быть повреждены ткани по всей длине пути.</p>
+        </div>
+      </details>
+    </div>
+    <div class="inline-callout caution">
+      <strong>Осмотрите места контакта</strong>
+      <p>Обычно отметин две: где ток вошёл и где ушёл в землю — часто на ступне. <span class="kv-b">Ищите обе</span><span class="why">, вторую легко пропустить.</span></p>
+      <p><span class="el-reveal"><span class="el-reveal-t">Зачем нужен осмотр?</span><span class="el-reveal-body">По двум отметинам видно, как шёл ток. Если одна на руке, а вторая на другой руке или на ноге, ток прошёл через грудь и мог задеть сердце: к врачу и на ЭКГ, даже если человеку хорошо. А каждая отметина — ожог: охладите и закройте её, как сказано ниже.</span></span></p>
+      <p><span class="kv-b">Заодно проверьте, не было ли падения</span><span class="why">: разбитая голова или сломанная рука бывают опаснее самого удара.</span></p>
+    </div>
+    <details class="inline-callout accordion">
+      <summary>Почему маленький ожог обманывает</summary>
+      <div class="callout-body"><p>Кожа сопротивляется току сильнее всего, поэтому на входе и выходе бывает лишь небольшая отметина. А между этими точками ток идёт по мышцам и сосудам и может разрушать их по всей длине. Внешне — две точки, а внутри может быть тяжёлая травма. Именно поэтому «выглядит несерьёзно» здесь не аргумент. Тёмная моча после удара током — признак распада мышечной ткани и повод срочно ехать к врачу.</p></div>
+    </details>
+    <div class="inline-callout caution">
+      <strong>Ожог: что делать</strong>
+      <ul>
+        <li><span class="hl-caution">Охлаждать прохладной проточной водой 20 минут.</span> Не лёд, не снег, не ледяная вода.</li>
+        <li><span class="kv-b">Сразу снять кольца, часы, браслеты и тесную одежду с обожжённой зоны</span><span class="why"> — позже отёк не даст этого сделать.</span></li>
+        <li><span class="kv-b">Прикрыть чистой нелипкой тканью или пищевой плёнкой — положить сверху, не прижимать и не обматывать вокруг руки или ноги.</span><span class="why"> Ожог отекает, и тугая обмотка пережмёт руку или ногу.</span> Ничем не мазать, пузыри не вскрывать.</li>
+        <li><span class="kv-b">Одежду, прилипшую к ожогу, не отдирать.</span></li>
+      </ul>
+      <p><a class="art-link" href="Термический_ожог.html">Открыть «Термический ожог»${ARROW_SVG}</a></p>
+    </div>
+    <details class="inline-callout calm accordion fold-m">
+      <summary>А вот паниковать через сутки не нужно</summary>
+      <div class="callout-body">
+      <p>Распространённый страх «сердце остановится через несколько часов» современными данными не подтверждается: если человека ударило бытовым напряжением, а он сразу чувствует себя нормально и ЭКГ в норме, отсроченные нарушения ритма практически не встречаются.</p>
+      <p>Это не отменяет визита к врачу по списку выше, но означает, что не нужно сидеть всю ночь и щупать пульс.</p>
+      </div>
+    </details>
+    <p class="section-label">Особые случаи</p>
+    ${acc([
+      {sev:'danger', label:'Ожог во рту у ребёнка после удара током',
+       lead:'Сильное кровотечение может начаться через несколько дней.',
+       body:`<p>Ожог в углу рта выглядит маленьким и почти не кровит. Но когда через <span class="kv-b">2–21 день</span> отходит <span class="el-reveal"><span class="el-reveal-t">струп</span><span class="el-reveal-body">корка из омертвевшей обожжённой ткани, которая закрывает рану сверху</span></span>, может открыться сильное кровотечение из губной артерии<span class="why"> — примерно у одного ребёнка из десяти, по некоторым данным чаще.</span></p>
+             <p>Началось сильное кровотечение — <span class="hl-danger">зажмите губу пальцами с двух сторон</span> — снаружи и изнутри — и звоните <a class="brn-tel" href="tel:103">103</a>. Держите губу, не отпуская, до приезда помощи.</p>
+             <p><span class="kv-b">Показать врачу нужно в любом случае и сразу</span><span class="why">: такие ожоги глубже, чем кажутся, и заживают с рубцом, стягивающим рот.</span></p>`},
+      {sev:'caution', label:'Беременность',
+       lead:'Показаться врачу даже после слабого удара',
+       body:`<p>Плод чувствительнее к току, чем мать<span class="why">, а околоплодные воды хорошо проводят.</span> Особенно если ток мог пройти через живот<span class="why"> — например, от руки к ноге.</span></p>
+             <p>Врачу важно послушать сердцебиение плода; после 20 недель беременности обычно наблюдают несколько часов.</p>`},
+      {sev:'danger', label:'Ток прошёл через грудь или от руки к руке',
+       lead:'Самый опасный путь — прямо через сердце',
+       body:`<p><span class="why">Именно этот путь даёт остановку сердца и нарушения ритма. </span><span class="kv-b">ЭКГ обязательна,</span> даже если человек чувствует себя нормально.</p>
+             <p>Путь «рука — нога» тоже проходит рядом с сердцем. Относительно безопасен только контакт в пределах одной конечности.</p>`},
+      {sev:'caution', label:'Человека било долго — не мог отпустить провод',
+       lead:'Чем дольше контакт, тем больше разрушено внутри',
+       body:`<p>Секунды под током дают в разы больше повреждений, чем мгновенный удар<span class="why">: греется и разрушается всё по пути тока.</span></p>
+             <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>, даже если ему сейчас хорошо.</span> <span class="el-reveal"><span class="el-reveal-t">Почему это срочно?</span><span class="el-reveal-body">Разрушенные током мышцы выпускают в кровь вещества, которые в ближайшие часы и сутки могут сбить ритм сердца и вывести из строя почки. Снаружи этого не видно, а человек может чувствовать себя нормально — обнаружить это можно только по анализам крови и мочи и по ЭКГ.</span></span></p>
+             <p>Отпустили из больницы домой — ещё сутки-двое смотрите на мочу: стала тёмной (цвета крепкого чая) или её заметно меньше — сразу снова к врачу.</p>`},
+      {sev:'info', label:'Пострадало домашнее животное',
+       lead:'Правила те же',
+       body:`<p><span class="kv-b">Не хватайте животное, пока не обесточено</span><span class="why"> — оно такой же проводник. Щенки и котята чаще всего грызут провода, и ожог у них тоже в пасти.</span></p>
+             <p><span class="kv-b">Ногой не отпинывайте</span> — ток пройдёт и через вас. <span class="kv-b">Отбросьте животное или провод сухой палкой, как человека.</span></p>
+             <p><span class="kv-b">После удара показать ветеринару</span><span class="why">: у животных бывает отёк лёгких и нарушения ритма с задержкой.</span></p>`}
+    ])}
+    <p class="footnote"><span class="why">Ожог — это ещё и открытая рана. </span>Если прививка от столбняка старше 5 лет или вы не помните, когда её делали, скажите об этом врачу.</p>`,
+    options:[]
+  },
+
+  /* ===================== ОБОРВАННЫЙ ПРОВОД ===================== */
+  downed: {
+    type:'choice', sev:'danger', badge:'Оборванный провод на земле или на машине', callTop:'112', optionsTight:true,
+    title:'Земля вокруг провода тоже под напряжением',
+    body:`<div class="kv-call danger"><span class="big">10 м</span><span class="cap">минимум до любого лежащего провода — это примерно длина автобуса</span></div>
+    <div class="inline-callout critical">
+      <strong>Считайте провод под напряжением всегда</strong>
+      <p>Даже если он не искрит, не гудит и выглядит как обычный кабель.<span class="why"> Видимая изоляция ничего не гарантирует: у многих уличных проводов оболочка защищает только от дождя, не от тока. А настоящая изоляция могла повредиться там, где этого не видно.</span></p>
+      <p><span class="kv-b">Не трогайте ничего, что его касается:</span> машину, забор, ветку, лужу, металлическую ограду. Отгоните людей, детей и животных и звоните <a class="brn-tel" href="tel:112">112</a>.</p>
+    </div>
+    <div class="inline-callout caution">
+      <strong>Шаговое напряжение — почему нельзя просто уйти</strong>
+      <p><span class="why">Вокруг провода ток растекается по земле кругами, и напряжение в разных точках разное. Между широко расставленными ногами возникает разница — и ток пойдёт через вас.</span></p>
+      <p>Уходите от провода <span class="kv-b">мелкими шажками</span>: держите ступни вместе и не отрывайте их от земли. Отойдите так не меньше чем на 10 метров от провода.</p>
+      <p>Не пройти шажками из-за кочек, камней или ступеней — <span class="kv-b">стойте на месте, ноги вместе, и звоните <a class="brn-tel" href="tel:112">112</a>.</span> <span class="el-reveal"><span class="el-reveal-t">Почему не прыгать?</span><span class="el-reveal-body">Можно упасть. Когда руки и ноги касаются земли в разных точках, ток может пройти через тело.</span></span></p>
+    </div>
+    <div class="inline-callout caution">
+      <strong>Если провод упал на вашу машину</strong>
+      <ul>
+        <li>Машина на ходу и провод не мешает — <span class="hl-calm">просто отъезжайте</span> из-под него.</li>
+        <li>Машина не едет или провод мешает — <span class="hl-calm">оставайтесь внутри.</span> <span class="why"> Кузов отводит ток вокруг вас.</span> Звоните <a class="brn-tel" href="tel:112">112</a> и ждите.</li>
+        <li>Пока машина не горит, не открывайте дверь, не высовывайтесь и не касайтесь металлических частей салона.</li>
+        <li>Машина загорелась — <span class="hl-danger">выпрыгните, не касаясь машины и земли одновременно.</span> Приземлитесь на сомкнутые ноги и отойдите мелкими шажками не меньше чем на 10 метров от машины и провода. <span class="el-reveal"><span class="el-reveal-t">Как выпрыгнуть и не упасть?</span><span class="el-reveal-body">Откройте дверь за ручку и встаньте в дверном проёме, пока обе ноги ещё в машине. Прижмите локти к бокам и держите руки у груди. Оттолкнитесь обеими ногами сразу, прыгните от машины и приземлитесь на сомкнутые ноги.</span></span></li>
+      </ul>
+    </div>
+    <div class="inline-callout info">
+      <p><span class="kv-b">Не пытайтесь оттащить пострадавшего от провода ЛЭП палкой или верёвкой</span><span class="why"> — при таком напряжении это не работает и убивает спасающего.</span> <span class="kv-b">Ждите энергетиков</span><span class="why">: только они могут снять напряжение с линии.</span></p>
+      <p><a class="art-link" href="../block_02_chs/Массовое_отключение_электричества.html">Открыть «Массовое отключение электричества»${ARROW_SVG}</a></p>
+    </div>
+    <p class="section-label">Подходите к пострадавшему, только когда энергетики подтвердят, что линия обесточена.</p>`,
+    options:[
+      {label:'Человек не реагирует', next:'after'},
+      {label:'Человек в сознании', next:'mild'}
+    ]
+  },
+
+  /* ===================== МОЛНИЯ ===================== */
+  lightning: {
+    type:'choice', sev:'danger', badge:'Ударило молнией', callTop:'103',
+    title:'Пострадавшего можно трогать сразу',
+    body:`<div class="inline-callout critical">
+      <strong>Позвоните <a class="brn-tel" href="tel:103">103</a> и оцените, безопасно ли подойти.</strong>
+      <p><span class="kv-b">Человек, в которого попала молния, не сохраняет заряд</span> — его можно трогать.</p>
+      <p><span class="kv-b">Гроза продолжается, а человек лежит на открытом месте, у одинокого дерева или у воды — переместите его, если можете сделать это безопасно:</span> вниз с возвышенности, подальше от дерева и воды. Здание или закрытая машина в нескольких шагах — укройтесь там вместе с ним.<span class="why"> Молния бьёт в одно место повторно, и вы сами всё ещё в грозе.</span></p>
+      <p>Окликните человека. Не отвечает — не дольше 10 секунд смотрите, поднимается ли грудь, и слушайте дыхание.</p>
+      <p>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — включите громкую связь, положите телефон рядом <span class="kv-b">и сразу начинайте нажатия на грудную клетку (реанимацию).</span></p>
+      <p>Пострадавший зашевелился или открыл глаза, а дыхание всё ещё ненормальное — <span class="kv-b">сразу скажите об этом диспетчеру <a class="brn-tel" href="tel:103">103</a> и следуйте его указаниям.</span> Как делать вдувания — в «Остановке сердца», по кнопке ниже.</p>
+      <details class="subfold">
+        <summary>Пострадавших несколько. С кого начинать?</summary>
+        <div class="subfold-body">
+          <p>Начинайте с тех, кто не подаёт признаков жизни, а не со стонущих. Это единственная ситуация с обратным порядком: кто кричит, тот уже дышит.</p>
+        </div>
+      </details>
+      <p><a class="art-link danger" href="Остановка_сердца.html">Открыть «Остановка сердца»${ARROW_SVG}</a></p>
+      <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright);"><span class="kv-b">Не реагирует, но дышит нормально.</span> Его отбросило ударом или он упал — оставьте на спине и <span class="el-reveal"><span class="el-reveal-t">аккуратно запрокиньте голову.</span><span class="el-reveal-body">Встаньте на колени сбоку у его головы. Ладонь одной руки положите ему на лоб, двумя пальцами другой подхватите подбородок за кость — не давите на мягкое под ним. Медленно отклоняйте голову назад ровно настолько, чтобы он задышал свободно, без храпа и хрипа, — сильнее не надо. Голову не поворачивайте и ничего под неё не подкладывайте: голова, шея и тело остаются на одной линии. Захрапел снова — отклоните чуть сильнее. Дыхание важнее шеи: без воздуха он погибнет за минуты.</span></span> Иначе — поверните набок. Не отходите. Перестал дышать нормально — уложите на спину и начинайте нажатия на грудную клетку (реанимацию). Подробнее — в статье <a href="Потеря_сознания.html">«Потеря сознания»</a>.</p>
+    </div>
+    <div class="inline-callout caution">
+      <strong>Что сделать в следующие минуты</strong>
+      <p><span class="kv-b">Отведите всех пострадавших к врачу,</span> даже при хорошем самочувствии.</p>
+    </div>
+    <div class="inline-callout info">
+      <p>Почти все, у кого сразу после удара есть дыхание и пульс, выживают.<span class="why"> Большинство смертей — в первый час и именно от остановки сердца и дыхания, поэтому всё решает то, что вы сделаете в первые минуты.</span></p>
+    </div>`,
+    options:[
+      {label:'Человек в сознании — что проверить и когда нужен врач', next:'mild'}
+    ]
+  },
+
+  /* ===================== ПОДГОТОВКА (Г-12, Г-13) =====================
+     Карточка собрана ПЕРЕНОСОМ: обе плашки профилактики лежали в самом низу
+     карточки «Ударило молнией», где их видит только тот, кто домотал ветку
+     до конца. Ни одного нового слова, кроме заголовка карточки. */
+  prep: {
+    type:'choice', sev:'info', badge:'Как подготовиться заранее',
+    title:'Что сделать до того, как ударит',
+    body:`<div class="inline-callout critical">
+      <strong>Главная защита от удара током дома — одно устройство</strong>
+      <p><span class="kv-b">Поставьте <span class="el-reveal"><span class="el-reveal-t">УЗО или дифавтомат</span><span class="el-reveal-body">устройство защитного отключения (дифавтомат — это УЗО и обычный автомат в одном корпусе, от удара током он защищает так же). Оно сравнивает ток, ушедший в прибор, с током, который вернулся: если часть утекла мимо провода — через воду, через корпус, через человека, — линия отключается. В щитке это модуль на рейке шириной примерно с два автомата, с кнопкой «Тест» на лицевой стороне; американский вариант GFCI выглядит как обычная розетка с кнопками TEST и RESET. Порог срабатывания — 4–6 мА по американским нормам и 30 мА по европейским и российским; отключает оно за доли секунды — раньше, чем удар успевает убить. Ставит электрик, отдельными линиями на ванную, кухню и улицу, — сами в щиток не лезьте; розеточный вариант меняется на месте обычной розетки.</span></span>, за рубежом GFCI или RCD.</span><span class="why"> Оно следит, уходит ли ток мимо провода — через воду, через корпус прибора, через человека, — и отключает линию за доли секунды.</span></p>
+      <p><span class="kv-b">Коснулись сразу обоих контактов — обеих дырок розетки или обоих проводов, подведённых к ней, — оно не защитит.</span><span class="why"> Ток проходит через тело из одного провода в другой и весь возвращается в сеть, утечки нет.</span> Поэтому розетки и проводку чините только при выключенном автомате.</p>
+      <p><span class="kv-b">Обязательно на ванную, кухню, стиральную машину, гараж и улицу.</span><span class="why"> Там, где вода и электричество рядом, это главная защита: оно отключает ток раньше, чем ток успеет сбить сердце с ритма.</span></p>
+      <p><span class="kv-b">Раз в месяц и после сильной грозы нажимайте на нём кнопку «Тест».</span> Питание на защищённой линии должно отключиться. Если питание осталось, вызовите электрика для замены устройства.<span class="why"> При неисправном устройстве розетка может работать как обычно. Изнашивается оно со временем и от скачков напряжения.</span></p>
+      <details class="subfold">
+        <summary>Насколько это вообще помогает</summary>
+        <div class="subfold-body">
+          <p>С тех пор как в 1970-х такие устройства пошли в дома, число смертей от тока в жилье США сократилось примерно вдвое. УЗО не делает удар невозможным — оно делает его коротким, а от длительности зависит почти всё.</p>
+        </div>
+      </details>
+    </div>
+    <details class="inline-callout caution accordion">
+      <summary>Ванная: телефон на зарядке — не городская легенда</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Не берите в ванную ничего, что воткнуто в розетку.</span> Ни телефон на зарядке, ни фен, ни удлинитель, ни колонку от сети. Смерти по этому сценарию задокументированы.</p>
+        <p><span class="kv-b">Розетка в ванной допустима, но только с УЗО и вне зоны брызг.</span> В США это прямое требование норм: все розетки в ванной — под защитой УЗО, без исключений.</p>
+        <p><span class="kv-b">Стиральная машина в ванной — это норма,</span> если линия под УЗО, машина заземлена, розетка не под брызгами и шланг не подтекает на кабель. Опасна не машина, а сырость плюс отсутствие защиты.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion">
+      <summary>Прибор упал в воду или намок — что с ним теперь</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Сначала выключите автомат в щитке, потом доставайте прибор.</span> Руки при этом сухие, пол под ногами сухой. Вилку не дёргайте: розетка стоит у самой воды, и тянуться к ней опаснее, чем дойти до щитка.</p>
+        <p><span class="kv-b">Намокший прибор больше не включайте, пока его не посмотрит специалист.</span> Высушить и проверить «а вдруг работает» — самая частая ошибка. Вода в быту не бывает чистой: в ней соли, мыло, ржавчина и грязь из труб. Сама вода испаряется, а они остаются внутри и продолжают проводить ток; изоляция к этому времени уже пробита, и прибор начинает бить не сразу, а через недели.</p>
+        <p><span class="kv-b">Автоматы, УЗО и предохранители, побывавшие под водой, ремонту не подлежат — только замена.</span> Они могут выглядеть исправными и даже включаться, но своей работы уже не делают. Это официальное требование, а не перестраховка.</p>
+        <p>Большинство залитых бытовых приборов в итоге идёт под замену, а не в ремонт.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Влажность: 30–50 % — и это не про удар током</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Держите в доме 30–50 % влажности, выше 60 % — плохо.</span> Это диапазон, который рекомендует EPA, и он же указан для комнат с техникой.</p>
+        <p><span class="kv-b">Но сама по себе влажность воздуха током не бьёт.</span> Бьёт конденсат и лужа. Влажность важна против плесени и коррозии контактов — то есть против медленной порчи, а не против удара.</p>
+        <p><span class="kv-b">Прибор, занесённый с мороза, не включайте сразу.</span> Дайте ему согреться до комнатной температуры: внутри на холодных платах оседает конденсат, и включение по мокрому — это короткое замыкание.</p>
+        <p><span class="kv-b">Гигрометр стоит копейки и полезен,</span> но защиты от удара током он не даёт: следить за влажностью — это про технику, а не про вас. За вас отвечает УЗО.</p>
+        <p><span class="kv-b"><span class="el-reveal"><span class="el-reveal-t">Как измерить влажность и держать её в норме</span><span class="el-reveal-body">Купите гигрометр — комнатный измеритель влажности, его продают в хозяйственных магазинах. Поставьте его в комнате, где проводите больше всего времени, и поглядывайте на него. Выше 50 % — проветривайте, а когда моетесь и готовите, включайте вытяжку; бельё в комнатах не сушите. Не помогает — кондиционер или осушитель воздуха. Ниже 30 % (обычно зимой, когда топят) — увлажнитель: воду в нём меняйте каждый день, лучше дистиллированную, а сам прибор мойте раз в три дня, иначе он разносит по дому микробы и плесень.</span></span></span></p>
+      </div>
+    </details>
+    <details class="inline-callout special accordion">
+      <summary>Дети: заглушки в розетках почти не работают</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Пластиковые заглушки-пробки ребёнок снимает сам.</span> В исследовании, на которое ссылается ESFI, одну модель сняли 47 % четырёхлетних, другую — все дети двух и четырёх лет. Плюс сама заглушка — предмет, которым можно подавиться.</p>
+        <p><span class="kv-b">Работают розетки со шторками</span> (tamper-resistant): внутри пружинные заслонки, которые расходятся только под двумя штырьками вилки сразу. Одна спичка, гвоздь или шпилька их не открывает. Меняются на месте обычной розетки и стоят немногим дороже.</p>
+        <p><span class="kv-b">Сначала преграда, потом разговор.</span> В два-три года ребёнок не удерживает запрет дольше нескольких минут, так что объяснение работает вместе со шторками, а не вместо них.</p>
+        <p><span class="kv-b">Правило для ребёнка всегда одно и то же:</span> «в дырки не суём ничего и никогда, вилку вставляет только взрослый». Страшилки про «дядю с током» работают хуже: ребёнок проверяет то, что звучит как сказка.</p>
+        <p>Отдельно про провод во рту: ожог в углу рта от перекушенного провода — самый частый детский сценарий, и он опасен не сразу, а спустя время — от нескольких дней до трёх недель. Это разобрано в «Особых случаях» карточки «Человек в сознании — ударило током».</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Корпус щиплет током — это не «статика»</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Держаться за металлическую окантовку телевизора при включении — нормально,</span> если прибор исправен и заземлён. Отдельного правила «не касаться техники при включении» не существует: если корпус безопасен, он безопасен всегда, а если бьёт — беда не в моменте включения.</p>
+        <p><span class="kv-b">Щиплет, покалывает или «вибрирует» под пальцами — это утечка, а не статика.</span> Статика бьёт однократно и резко, чаще после ходьбы по ковру; утечка щиплет каждый раз и от одного и того же предмета — корпуса, крана, батареи, трубы.</p>
+        <p><span class="hl-danger">Сила щипка ничего не говорит о размере неисправности.</span> Та же утечка сухими руками в тапках ощущается как щекотка, а мокрыми руками на мокром полу убивает. Меняются условия, а не поломка.</p>
+        <p><span class="kv-b">Что делать: перестать пользоваться, выключить автомат этой линии, вызвать электрика.</span> Проверять «а сильно ли бьёт» повторным касанием нельзя.</p>
+        <p>Тот же признак у щитка: если автомат выбивает каждый раз при включении одного прибора — виноват прибор, и его убирают, а не включают снова.</p>
+      </div>
+    </details>
+    <details class="inline-callout accordion">
+      <summary>Как не попасть под молнию</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Услышали гром — вы уже в зоне поражения.</span> Идите в укрытие сразу, не дожидаясь дождя.</li>
+          <li>Укрытие — капитальное здание или машина с жёсткой металлической крышей и закрытыми окнами (защищает кузов, а не резина колёс). Навес, беседка, палатка, остановка, кабриолет — не защищают.</li>
+          <li>Возвращайтесь не раньше чем через <span class="kv-b">30 минут</span> после последнего раската грома. Многие попадания — в самом начале и в самом конце грозы, когда «уже вроде всё».</li>
+          <li>Прикинуть расстояние: между вспышкой и громом меньше 30 секунд — гроза ближе 10 км.</li>
+          <li>Укрытия рядом нет — <span class="hl-caution">не останавливайтесь, продолжайте идти к нему.</span> Уходите с открытого места, вершины, от одиноких деревьев, воды, металлических оград и вышек. Не будьте самым высоким объектом. В группе разойдитесь, чтобы одна вспышка не поразила всех сразу.</li>
+        </ul>
+        <p style="margin-top:10px;"><span class="hl-danger">Приседать на корточки больше не рекомендуют.</span> Метеослужба США отказалась от этого совета ещё в 2008 году: защиты он не даёт, зато создаёт ложное чувство безопасности и тратит время, которое нужно на дорогу к укрытию. Ложиться тоже нельзя — лёжа вы собираете больше тока, идущего по земле.</p>
+      </div>
+    </details>
+    <details class="inline-callout info accordion">
+      <summary>Гроза, когда вы дома: что правда, а что ритуал</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Дом и есть защита — всё остальное здесь про оставшуюся долю процента.</span> Капитальное здание уводит разряд в землю мимо вас, и уходить из него никуда не надо.</p>
+        <p>CDC приводит цифру: около трети случаев поражения молнией происходит в помещении, — и советует на время грозы не трогать проводной телефон, воду и включённую в розетку технику. Обзор 2023 года (предварительная публикация) нашёл, что смертей в помещении в современных данных почти нет, но травмы — у телефона, у воды и у техники в розетке — описаны. То есть риск в доме очень мал, но не нулевой.</p>
+        <ul>
+          <li><span class="kv-b">Проводным телефоном не пользуйтесь, пока гремит</span> — по нему описано больше всего случаев. Мобильный и радиотрубка безопасны.</li>
+          <li><span class="kv-b">Не мойтесь и не мойте посуду, пока гремит.</span> С металлическими трубами риск выше, чем с пластиковыми.</li>
+          <li><span class="kv-b">Не сидите за компьютером, включённым в розетку,</span> и не держитесь за корпус техники, подключённой к антенне или кабелю.</li>
+          <li><span class="kv-b">Вынуть технику из розеток — это про технику, а не про вас.</span> Так вы спасаете её от скачка напряжения, и делать это имеет смысл до грозы, а не во время. Ваши личные шансы пострадать в доме мизерны в любом случае.</li>
+        </ul>
+      </div>
+    </details>`,
+    options:[]
+  },
+
+  /* ===================== ВРАЧА НЕТ И НЕ БУДЕТ (Г-14) =====================
+     Узел собран ПЕРЕНОСОМ того же блока, что лежал свёрнутой сноской в карточке
+     «Человек не реагирует». Вход — аккордеон N-34 в двух местах, второй копии
+     текста в файле нет: содержимое подставляет fillPanes из этого же узла. */
+  nohelp: {
+    type:'choice', sev:'danger', badge:'Врача и скорой не будет',
+    title:'Если врача нет и не будет',
+    body:`<p>Если человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>. При электротравме нажатия продолжают дольше обычного: описаны случаи полного восстановления после реанимации, которая шла почти час. Прекращайте, только если он задышал нормально сам или сил больше нет, а сменить некому.</p>
+        <p>Если человек жив, главная отложенная угроза — не ожог, а <span class="hl-danger">распад мышц по пути тока и отказ почек</span> в ближайшие дни. Особенно после высокого напряжения и долгого контакта.</p>
+        <ul>
+          <li>Смотрите на мочу. Тёмная, цвета чая или колы, — плохой признак.</li>
+          <li><span class="kv-b">Без сознания, рвёт, клонит в сон или трудно глотать — не поите:</span> человек может захлебнуться. Снова давайте пить глотками, когда рвота прошла, он не сонный и глотает свободно.</li>
+          <li><span class="hl-calm">Давайте ему много пить,</span> столько, чтобы моча была светлой и обильной. Если начать рано, <span class="el-reveal"><span class="el-reveal-t">это снижает риск потерять почки.</span><span class="el-reveal-body">Разрушенные током мышцы выпускают в кровь вещества, которые могут вывести из строя почки. С обильной светлой мочой эти вещества выходят из тела, пока почки ещё справляются, — поэтому в больнице таким людям сразу ставят капельницу.</span></span> <span class="kv-b">Появилась одышка — перестаньте поить и усадите человека.</span></li>
+          <li><span class="kv-b">Пьёт уже несколько часов, а мочи всё равно мало или нет совсем — возможно, отказывают почки, и много пить теперь опасно:</span> лишняя вода остаётся в теле и заливает лёгкие. Ищите любую медицинскую помощь, даже далёкую: может понадобиться <span class="el-reveal"><span class="el-reveal-t">диализ.</span><span class="el-reveal-body">Очистка крови аппаратом вместо почек: кровь идёт через фильтр вне тела и возвращается в тело. Делают в больнице или в диализном центре; сеанс идёт около 4 часов и повторяется несколько раз в неделю.</span></span><br><span class="el-reveal"><span class="el-reveal-t">Врача нет совсем и не найти — как помочь почкам?</span><span class="el-reveal-body">Собирайте мочу за сутки в банку, меряйте кружкой или бутылкой с делениями и за следующие сутки давайте пить столько же и ещё 500 мл (~2 стакана). Мочу не мерили — давайте по жажде, глотками. Еду — без соли; бананов, картошки, сухофруктов и апельсинов не давайте: в них много калия, больные почки его не выводят, а лишний калий останавливает сердце. От боли — только парацетамол; ибупрофен, диклофенак, кеторол и аспирин не давайте. Мочи становится больше — прибавляйте питьё. Отекли лицо или обе ноги — давайте пить меньше. Появилась одышка — перестаньте поить и усадите человека.</span></span></li>
+        </ul>
+        <details class="expand"><summary>Конечность отекла и стала твёрдой</summary><div class="expand-body">
+          <p>Нарастающий отёк, деревянная твёрдость, нестерпимая боль, не соответствующая виду травмы, потеря чувствительности и бледность ниже — это сдавление тканей отёком изнутри. В больнице это лечат разрезом, снимающим давление.</p>
+          <p><span class="hl-danger">Не режьте сами.</span> Без стерильности и умения вы почти наверняка получите заражение вместо спасения. Что можно: снять всё сдавливающее, держать конечность на уровне сердца (не выше — это ухудшает кровоток), обезболить — только парацетамолом, поить. Пьёт уже несколько часов, а мочи всё равно мало или нет совсем — за сутки давать пить столько, сколько её вышло за прошлые сутки, и ещё 500 мл (~2 стакана), не больше; не мерили — по жажде, глотками. Появилась одышка — перестаньте поить и усадите человека.</p>
+          <p>Честно: без операции конечность в такой ситуации обычно теряют, а если начнётся заражение, под угрозой окажется уже жизнь.</p></div></details>`,
+    options:[]
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Ситуация',
+  live:'Под током',
+  after:'Не реагирует',
+  mild:'После удара',
+  downed:'Оборванный провод',
+  lightning:'Молния',
+  prep:'Подготовка',
+  nohelp:'Врача не будет'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(accHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14. В старом браузере
+   вызов бросал ошибку раньше, чем выполнялся render(false), и карточка оставалась пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) accHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .el-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Слотов N-28 и переходов
+   из текста .card-link в статье нет — их части селектора не переносятся. Пункт
+   аккордеон-списка опорой не бывает: он раскрывает карточку на месте, а не уводит на неё. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll('.opt-btn[data-next="' + id + '"]')].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. Заголовок и красный блок он читал минуту
+   назад, а вернулся за своим прошлым выбором и соседними вариантами (T-31). */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   режима и кнопка службы по полю callTop той же карточки. Второго источника номера
+   не заводится (Г-15, Г-16). */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const tel = step.callTop;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${trail.length > 1 ? '' : ' hidden'}>${ARROW_SVG}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:${tel || '103'}"${tel ? '' : ' hidden'}>${tel || '103'}${PHONE_SVG}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Электротравма.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  /* Большая кнопка «Позвонить …» под заголовком снята по слову владельца 12.11.2026 (Г-16,
+     «для версии на ПК»): номер нажимается цифрой в тексте карточки. Поле callTop остаётся —
+     по нему кнопку службы рисует нижняя панель телефона (renderBar). */
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice' && step.options && step.options.length){
+    html += `<div class="options${step.optionsTight ? ' options-tight' : ''}">`;
+    step.options.forEach((opt) => {
+      html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW_SVG}</button>`;
+    });
+    html += '</div>';
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение». */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW_SVG}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW_SVG}</button>`;
+  } else if(step.call){
+    html += `<a class="btn-call" href="tel:${step.call}">Позвонить ${step.call}${PHONE_SVG}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+  fillPanes(panel);
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-34 — аккордеон-вход: содержимое карточки подставляется из STEPS, второй копии текста
+   в файле нет. Обёртка в .body обязательна (T-14): вход на стартовой карточке лежит в
+   afterOptions, то есть вне .body, и без неё до текста не дотягивается ни одно правило
+   .panel .body … — ни типографика, ни цвет ссылок, ни локальные элементы статьи.
+   Подписи-заголовка карточки внутри нет намеренно: её дословно называет summary (Ж-6). */
+function fillPanes(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    pane.innerHTML = `<div class="body">${s.body}</div>`;
+  });
+}
+
+/* ===================== Мини-движок аккордеона-списка N-19 =====================
+   Отличие от образца внизу _styleguide.html: в decision-tree панель полностью
+   перерисовывается на каждом шаге, поэтому обработчик навешивается ОДИН раз
+   на #panel (делегирование), а не на конкретные .acc-list при загрузке.
+   single-режим: открыт максимум один пункт списка. */
+const panelEl = document.getElementById('panel');
+
+function accHeight(item){
+  const pane = item.querySelector('.acc-panel');
+  pane.style.maxHeight = pane.scrollHeight + 'px';
+}
+
+panelEl.addEventListener('click', function(e){
+  const btn = e.target.closest('.acc-trigger');
+  if(!btn) return;
+  const item = btn.closest('.acc-item');
+  const list = item.closest('.acc-list');
+  const opening = !item.classList.contains('open');
+  list.querySelectorAll('.acc-item.open').forEach(function(o){
+    o.classList.remove('open');
+    o.querySelector('.acc-trigger').setAttribute('aria-expanded','false');
+    o.querySelector('.acc-panel').style.maxHeight = '0px';
+  });
+  item.classList.toggle('open', opening);
+  btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  if(opening) accHeight(item); else item.querySelector('.acc-panel').style.maxHeight = '0px';
+  /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+     Высота .acc-panel анимируется, поэтому прыжок повторяется по transitionend: одиночный
+     вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+  if(opening && isNarrow()){
+    const pane = item.querySelector('.acc-panel');
+    const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+    toTop();
+    pane.addEventListener('transitionend', toTop, {once:true});
+  }
+});
+
+/* Вложенный <details> внутри пункта меняет высоту уже после того, как она зафиксирована.
+   Событие toggle не всплывает — слушаем на фазе перехвата. */
+panelEl.addEventListener('toggle', function(e){
+  if(!(e.target instanceof HTMLDetailsElement)) return;
+  const item = e.target.closest('.acc-item');
+  if(item && item.classList.contains('open')) accHeight(item);
+}, true);
+
+/* Раскрывашка в строке: определение раскрывается на месте, страницу не двигает.
+   Делегирование на #panel — панель перерисовывается на каждом шаге. */
+panelEl.addEventListener('click', function(e){
+  const t = e.target.closest('.el-reveal-t');
+  if(!t) return;
+  t.closest('.el-reveal').classList.toggle('el-open');
+  /* Раскрывашка внутри открытого пункта аккордеон-списка меняет его высоту («струп»). */
+  const item = t.closest('.acc-item.open');
+  if(item) accHeight(item);
+});
+
+window.addEventListener('resize', function(){
+  document.querySelectorAll('.acc-item.open').forEach(accHeight);
+});
+
+bindWhy(panelEl);
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

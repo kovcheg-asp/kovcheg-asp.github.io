@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фильтрация и обеззараживание воды — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент —
+     общего класса под это в style.css пока нет. Селектор узкий, на собственном
+     имени .art-link, ничего в проекте не задевает. Скопирован из «Укуса…». */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;margin-right:8px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold
+     и возврата красного цвета заголовку бесцветной сноски-аккордеона.
+     N-24 (срочный выход) и N-28 (раскрытие на месте) в статье не заведены —
+     копии их правил не вставлены: правило без адресата не переносится.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Селектор от .panel, а не от .panel .body: afterOptions в этой статье
+     намеренно не завёрнут в .body — иначе плашка сузилась бы до 58ch. */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* Сноска БЕЗ модификатора: её заголовок красный по общему правилу .inline-callout strong.
+     В форме details заголовок живёт в summary, у которого такого правила нет, — цвет
+     возвращается локально, чтобы вид на широком экране остался прежним. */
+  .panel .body details.inline-callout.accordion:not(.critical):not(.caution):not(.calm):not(.info):not(.special) > summary{color:var(--danger);}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p).
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* T-38 — свёрнутая плашка нажимается целиком, а не одной строкой заголовка:
+     у закрытого блока вертикальные поля переезжают из контейнера в summary. Видно
+     ровно то же самое, но палец попадает в любую точку плашки, а не в её середину. */
+  .panel .body details.inline-callout.accordion:not([open]){padding:0;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+  .panel details.src-fold:not([open]){padding-top:0;}
+  .panel details.src-fold:not([open]) > summary{padding-top:14px;}
+  .panel details.src-fold:not([open]) > summary::before{top:calc(14px + .15em);}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад» и переключатель режима
+     ВМЕСТО нижней .panel-actions, которая на телефоне спрятана. Кнопки службы в панели
+     нет: своего номера у статьи нет ни на одной карточке. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    /* номер в полосе срочности не разрывается: прежний номер через дробь вставал в три строки и поднимал карточку */
+    .emergency-strip .bar strong{white-space:nowrap;}
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     номер стоит и в красной сноске, и в шапке, и в сером подвале, и берёт цвет соседнего
+     текста. Нажимаемость показывает подчёркивание. Перенесено из «Термического ожога». */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .panel .body .section-label{margin:13px 0 7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .inline-callout.accordion .callout-body{margin-top:8px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel details.src-fold{margin-top:16px;padding-top:12px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    .panel details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (07.09.2026): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Кнопки службы в этой статье нет, и место под
+       неё не держится: держать его не подо что (запись «Воды в дикой природе»). */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+  }
+
+  /* T-24: на узкой трубке панель выходила за правый край — поля кнопок ужимаются
+     вместе с полями самой панели (канон 16.09.2026). */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+  }
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+
+  /* ======================================================================
+     ПОРЯДОК В БЛОКАХ (просьба владельца 23.10.2026: «текст на подложке без кнопок», «лишний белый»).
+     Голый текст карточек обрамлён (Д-33, дополнение 15.09.2026): раздел с подписью — открытая цветная
+     рамка, подпись стала её заголовком; одиночный абзац или список без подписи — рамка без заголовка.
+     Чёрные блоки и блоки без цвета покрашены по Д-1. .callout-light не ставится: белым — только
+     зачин (решения владельца 15–23.10.2026). Текст и порядок блоков не менялись.
+     ====================================================================== */
+
+  /* Последний абзац внутри блока — без нижнего поля. Общее .panel .body p:last-child оставляет ему
+     10 px, и у раскрытого блока снизу выходило 22 px пустоты против 12 сверху.
+     Пустой <p></p> — распорка между абзацами красного блока — не задевается. */
+  .panel .body .inline-callout p:last-child:not(:empty){margin-bottom:0;}
+
+  /* Рамка без заголовка, которая начинается списком: список встаёт к верхнему краю так же,
+     как текст к нижнему (иначе на телефоне сверху 17 px против 10 снизу). */
+  .panel .body .inline-callout > ul:first-child{margin-top:0;}
+
+  /* Подпись-вопрос над списком-аккордеоном — вплотную к нему, как подпись над кнопками выбора
+     (правка владельца 23.10.2026): зазор как между самими пунктами — 10 px, на телефоне 8.
+     Браузер без :has() оставит прежние 16 px — без поломки. */
+  .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:0;}
+  @media (max-width:600px){ .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:-2px;} }
+
+  /* ======================================================================
+     СВОРАЧИВАНИЕ (вторая правка владельца 23.10.2026: «почти все блоки можно свернуть, на телефоне
+     большая часть свёрнута»). Цветные рамки с заголовком получили fold-m: на ПК и в «Подробно» открыты,
+     в «Кратко» на телефоне свёрнуты — карточка читается как оглавление, нужный раздел открывается касанием.
+     Открытыми везде остаются красные блоки, рамки без заголовка (вводные абзацы и главный список
+     карточки) и рамки-запреты и меры безопасности — они сворачиваются только рукой.
+     Это расходится с Д-33 («список действий не сворачивается») — решение владельца для блока 05.
+     ====================================================================== */
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Фильтрация воды</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Рвота или понос не прекращаются, мочи почти нет или человек не понимает, где он, — это обезвоживание.</span>
+    <strong><a class="brn-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Кнопка «Как хранить обработанную воду» для шагов, которые показывают варианты
+   аккордеоном: в режиме accordion обычные options заняты пунктами списка, поэтому
+   переход кладётся в afterOptions. Движок вешает обработчик на любой .opt-btn
+   внутри панели, где бы он ни лежал. */
+const STORAGE_BTN = '<div class="options" style="margin-top:14px;"><button class="opt-btn" data-next="storage">Как хранить обработанную воду' + ARROW + '</button></div>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Фильтрация воды',
+    title:'Как сделать воду безопасной',
+    body:`<div class="inline-callout critical"><strong>Есть хоть что-то из этого — способы ниже не помогут:</strong>
+      <p>вода пахнет топливом, растворителем или химикатами · есть подозрение на радиоактивное заражение · рядом был разлив, авария, промышленный объект · <span class="kv-b">вода «цветёт»: зелёная плёнка, хлопья или разводы, похожие на краску</span>.</p>
+      <p>Нужен другой источник — <span class="kv-b">и вам, и животным</span>: бутилированная вода или другой водоём.<span class="why"> Ни кипячение, ни хлорка, ни фильтр не убирают топливо, тяжёлые металлы, растворённые химикаты, радиоактивные вещества и яд водорослей — а кипячение их даже концентрирует. Яд «цветущей» воды может убить собаку за несколько часов.</span></p>
+      <p><span class="kv-b">Другой воды нет — эту всё равно не пейте: ищите дождь, росу, снег.</span></p></div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Как понять, что вода загрязнена химически</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Радужная плёнка или маслянистые пятна на поверхности</span> — почти всегда топливо или нефтепродукты.</li>
+          <li><span class="kv-b">Резкий запах бензина</span>, солярки, растворителя или другой химии.</li>
+          <li><span class="kv-b">Пена или пузыри</span>, которые не оседают со временем.</li>
+          <li><span class="kv-b">Неестественный цвет</span> — ярко-жёлтый, зелёный, оранжевый. Не путайте с обычной мутью от ила и глины:<span class="why"> та выглядит просто «грязной», без запаха.</span></li>
+          <li><span class="kv-b">Источник рядом с заправкой</span>, промышленным объектом, свалкой, местом разлива, полем после обработки пестицидами, военным объектом.</li>
+          <li><span class="kv-b">Мёртвая рыба</span>, голый берег без растительности, животные не пьют отсюда.</li>
+          <li><span class="kv-b">Жжение или раздражение кожи</span> при контакте с водой.</li>
+        </ul>
+        <p class="footnote">Отсутствие всех этих признаков ничего не гарантирует:<span class="why"> часть тяжёлых металлов, пестициды и многие растворённые химикаты не имеют ни цвета, ни запаха, ни вкуса.</span> Признаки — повод насторожиться, а не способ проверить.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m">
+      <summary>Если вода мутная — сначала осветлите её</summary>
+      <div class="callout-body">
+        <p>Взвесь, частицы, ил. Муть мешает всем способам сразу: она «съедает» хлорку, закрывает микробов от ультрафиолета и за считанные литры забивает фильтр. Осветление — не обеззараживание, но без него остальное работает плохо.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Как осветлить мутную воду</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Отстоять.</span> Дайте постоять несколько часов, затем аккуратно слейте верхний прозрачный слой, не взбалтывая осадок.</li>
+          <li><span class="kv-b">Процедить</span> через несколько слоёв чистой плотной ткани, бумажное полотенце, бумажный или кофейный фильтр.</li>
+          <li><span class="kv-b">Квасцы (алюмокалиевые).</span> Если есть — четверть чайной ложки порошка на 1 литр мутной воды. Помешивайте несколько минут, при необходимости добавьте ещё, пока не начнут собираться хлопья. Дайте им осесть или всплыть, затем слейте воду через ткань или кофейный фильтр. Хлопья утягивают с собой часть микробов, но <span class="hl-caution">это всё ещё не обеззараживание</span> — обязательно нужен второй шаг.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout special"><p>Домашним животным подходит та же обработанная вода. Не давайте им необработанную воду из сомнительного источника<span class="why"> — они болеют от того же, от чего и люди, и разносят заразу по дому.</span></p></div>
+
+    <p class="footnote opts-q"><span class="hl-caution">Чем вы можете обработать воду прямо сейчас?</span></p>`,
+    options:[
+      {label:'Кипячение — самый надёжный способ. Есть огонь, плита или костёр', next:'boil'},
+      {label:'Химия. Есть хлорка, таблетки или йод', next:'chem'},
+      {label:'Есть фильтр или УФ-стерилизатор', next:'gear'},
+      {label:'Только солнце и прозрачные бутылки', next:'sodis'},
+      {label:'Совсем ничего нет', next:'lastresort'},
+      {label:'Вода солёная или морская — не просто грязная', next:'saltwater'},
+      {label:'Вода уже обработана — как её хранить', next:'storage'},
+      {label:'Что воду НЕ обеззараживает — частые ошибки', next:'myths'}
+    ],
+    afterOptions:`<details class="src-fold fold-m"><summary>Проверено по официальным источникам (ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Кипячение, хлорка, таблетки, фильтры, SODIS — <a href="https://www.cdc.gov/water-emergency/about/index.html" target="_blank" rel="noopener">CDC, How to Make Water Safe in an Emergency</a>.<br>
+          Дозировки хлорки, гипохлорит кальция, йод — <a href="https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water" target="_blank" rel="noopener">US EPA, Emergency Disinfection of Drinking Water</a>.<br>
+          Гипохлорит кальция в России, марки и доля хлора — <a href="https://meganorm.ru/mega_doc/norm/gost_gosudarstvennyj-standart/5/gost_25263-82_kaltsiya_gipokhlorit_neytralnyy_tekhnicheskie.html" target="_blank" rel="noopener">ГОСТ 25263-82, Кальция гипохлорит нейтральный</a>.<br>
+          Пастеризация, поры фильтров, квасцы, УФ — <a href="https://www.ncbi.nlm.nih.gov/books/NBK620923/" target="_blank" rel="noopener">CDC Yellow Book 2026, Water Disinfection for Travelers</a>.<br>
+          Кипячение как метод — <a href="https://www.who.int/publications/i/item/WHO-FWC-WSH-15.02" target="_blank" rel="noopener">WHO, Boil Water Technical Brief</a>.<br>
+          Солнечное обеззараживание — <a href="https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/publikationen/SWP/SODIS_manual_2016.pdf" target="_blank" rel="noopener">Eawag, SODIS Manual (2016)</a>.<br>
+          Хранение и запас воды — <a href="https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html" target="_blank" rel="noopener">CDC, How to Create an Emergency Water Supply</a>.<br>
+          Цветение воды — <a href="https://www.cdc.gov/harmful-algal-blooms/prevention/index.html" target="_blank" rel="noopener">CDC, Preventing Illnesses Caused by Harmful Algal Blooms</a>.<br>
+          Фильтры-кувшины — <a href="https://www.cdc.gov/drinking-water/prevention/preventing-waterborne-germs-at-home.html" target="_blank" rel="noopener">CDC, Preventing Waterborne Germs at Home</a>.<br>
+          Обзор всех методов, выдержка хлора и йода против лямблий — <a href="https://pubmed.ncbi.nlm.nih.gov/38379474/" target="_blank" rel="noopener">Wilderness Medical Society, Water Treatment Guidelines (2024)</a>.<br>
+          Обратный осмос и электричество — сведения производителя: <a href="https://aquaphor.com/ru-md/intrebari-frecvente" target="_blank" rel="noopener">Аквафор, частые вопросы</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== КИПЯЧЕНИЕ ===================== */
+  boil: {type:'choice', sev:'action', badge:'Кипячение — самый надёжный способ',
+    title:'Бурное кипение — 1 минута',
+    body:`<div class="inline-callout calm"><ul>
+      <li><span class="kv-b">Мутную воду сначала осветлите</span> — дайте отстояться и процедите через ткань или кофейный фильтр.</li>
+      <li><span class="kv-b">Доведите до бурного кипения</span> (крупные пузыри идут от дна до поверхности) и кипятите <span class="kv-b">1 минуту</span>.</li>
+      <li><span class="hl-caution">Выше 2000 м над уровнем моря — 3 минуты.</span> Если высоту не знаете точно, а место похоже на горы — кипятите 3 минуты, это ничего не стоит.</li>
+      <li><span class="kv-b">Дайте воде остыть самой</span> и перелейте в чистую ёмкость с крышкой.</li>
+      <li>Кипячение надёжно убивает и бактерии, и вирусы, и простейших, включая лямблий и криптоспоридий. <span class="why">Оно работает даже в мутной воде и на высоте.</span></li>
+    </ul></div>
+
+    <details class="inline-callout info accordion">
+      <summary>Кипячёная вода на вкус «плоская» — как исправить</summary>
+      <div class="callout-body">
+        <p>Несколько раз перелейте её из одной чистой ёмкости в другую с высоты и дайте постоять пару часов — вода снова насытится воздухом. Щепотка соли на литр тоже помогает.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Если топлива в обрез — кипятить минуту не обязательно</summary>
+      <div class="callout-body">
+        <p>Кишечные микробы гибнут задолго до 100 °C: при 60 °C достаточно получаса. Кипение — просто единственный признак, который видно без термометра.</p>
+        <p><span class="kv-b">Экономный вариант:</span> доведите воду до бурного кипения (крупные пузыри идут от дна до поверхности) и <span class="kv-b">сразу снимите с огня</span>. Плотно накройте крышкой и не открывайте, пока вода остывает; ёмкость лучше укутать. Этого хватает: пока вода нагревается и потом остывает под крышкой, микробы продолжают гибнуть.</p>
+        <p class="footnote">Минута кипения — запас надёжности. Если топлива хватает или воду пьёт ребёнок — держите кипение полную минуту (выше 2000 м — 3 минуты).</p>
+      </div>
+    </details>
+
+    <div class="inline-callout critical"><strong>Кипячение не убирает химию и соль</strong>Топливо, тяжёлые металлы, соль, нитраты никуда не денутся. Наоборот: часть воды уходит паром, и их концентрация в оставшейся воде растёт.</div>`,
+    options:[
+      {label:'Как хранить обработанную воду', next:'storage'}
+    ]},
+
+  /* ===================== ХИМИЯ ===================== */
+  chem: {type:'choice', sev:'info', badge:'Химическое обеззараживание',
+    title:'Работает против бактерий и вирусов — но не против всего',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Общее для любой химии</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Мутную воду обязательно осветлите заранее</span><span class="why"> — иначе взвесь нейтрализует часть реагента, и дозы не хватит.</span></li>
+      <li><span class="hl-caution">Очень холодная вода</span> (из проруби, ледника, ледяного родника) — реакция идёт заметно медленнее. <span class="kv-b">Жидкую хлорку, гранулы и настойку йода берите двойной дозой</span>, как для мутной, <span class="kv-b">и ждите дольше: хлорку и гранулы — не меньше часа, йод — 2 часа</span>; таблетки — по упаковке. Ещё лучше — дайте воде согреться.</li>
+      <li>Химия не убирает ни соль, ни топливо, ни тяжёлые металлы.</li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Криптоспоридий хлор не берёт</strong><p>Криптоспоридия — микроскопический паразит, от которого бывает тяжёлая кишечная инфекция.<span class="why"> Попадает в воду с фекалиями людей и животных. Хлорка, хлорные и йодные таблетки почти не действуют на неё даже при долгой выдержке.</span></p><p>Вода из открытого водоёма рядом со скотом, дикими животными или жильём — сначала пропустите её через походный фильтр, потом обработайте химией. Или просто кипятите.<span class="why"> С криптоспоридией справляются только кипячение, походный фильтр, ультрафиолет и таблетки на диоксиде хлора.</span></p><p>Нет ни фильтра, ни огня — всё равно обработайте химией: от бактерий и вирусов она защитит.</p></div>
+
+    <p class="lead-warn">Что именно у вас есть?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🧴 Жидкая хлорка — белизна, отбеливатель', next:'ch_bleach'},
+      {label:'💊 Таблетки для обеззараживания воды', next:'ch_tablets'},
+      {label:'⚗️ Гранулы или порошок — гипохлорит кальция', next:'ch_granules'},
+      {label:'🟤 Йод — аптечная настойка или таблетки', next:'ch_iodine'}
+    ],
+    afterOptions: STORAGE_BTN},
+
+  ch_bleach: {sev:'action',
+    title:'2 капли на 1 литр прозрачной воды',
+    body:`<ul>
+      <li>Подходит <span class="kv-b">только хлорка без отдушки и без добавок</span> — без геля, пометки «color safe», без добавленных чистящих компонентов. <span class="why">Действующее вещество на этикетке — гипохлорит натрия.</span></li>
+      <li><span class="kv-b">5–9%</span> — почти вся бытовая белизна и отбеливатель. <span class="hl-calm">2 капли на 1 литр</span> прозрачной воды. <span class="hl-caution">4 капли</span> — если вода мутная, цветная или очень холодная.</li>
+      <li><span class="kv-b">На этикетке «≥5%, но &lt;15%» или процента нет</span> — тоже 2 капли на литр, а после выдержки проверьте воду по запаху.</li>
+      <li><span class="kv-b">Чем отмерять, если пипетки нет:</span> 0,1 мл на литр шприцем без иглы (0,2 мл на мутную). Ложкой — чуть меньше 1/8 чайной ложки на 4 литра прозрачной воды, 1/4 чайной ложки на 4 литра мутной.</li>
+      <li><span class="kv-b">Около 1%</span> — слабые растворы и часть импортных средств: 10 капель на 1 литр, 20 капель на мутную или очень холодную.</li>
+      <li><span class="kv-b">Больше 9%</span> — это уже технический концентрат, каплями его не дозируют<span class="why">: слишком легко ошибиться в разы.</span> Разведите его чистой водой: <span class="kv-b">на 1 часть концентрата — столько частей воды, сколько процентов на этикетке</span> (одной и той же меркой — крышкой или ложкой; 12% — 12 частей воды, 19% — 19). Получится около 1%: 10 капель на литр, 20 — на мутную или очень холодную.</li>
+      <li>Хорошо размешайте и подождите <span class="kv-b">минимум 30 минут, а в очень холодной воде — час</span>.<span class="why"> В очень холодной воде хлор убивает лямблий — паразитов, из-за которых понос длится неделями, — в 2–3 раза медленнее.</span></li>
+      <li><span class="kv-b">После выдержки понюхайте воду.</span> Должен быть едва уловимый запах хлора. <span class="kv-b">Запаха нет совсем — добавьте ту же дозу ещё раз</span> и подождите ещё 15 минут.<span class="why"> Это лучшая проверка на месте, даже когда вы не уверены в проценте или свежести хлорки.</span> Запаха нет и после второго раза — хлорка, скорее всего, выдохлась: возьмите свежую или выберите другой способ.</li>
+    </ul>
+    <details class="inline-callout info accordion fold-m">
+      <summary>Если хлором пахнет слишком сильно</summary>
+      <div class="callout-body">
+        <p>Перелейте воду несколько раз из одной чистой ёмкости в другую и дайте постоять пару часов. Щепотка аскорбиновой кислоты (витамин C) убирает вкус хлора почти полностью — добавляйте только после того, как закончится выдержка, <span class="kv-b">и только в ту воду, которую выпьете сразу</span>.<span class="why"> Витамин C убирает весь хлор, и вода в запасе остаётся без защиты от новых микробов.</span></p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion fold-m">
+      <summary>Хлорка стареет прямо в бутылке</summary>
+      <div class="callout-body">
+        <p>Активный хлор распадается сам по себе. Надёжна свежая хлорка или та, что хранилась при комнатной температуре меньше года; за несколько лет реальная концентрация может оказаться в разы ниже заявленной. Если бутылка старая или дата неизвестна — в первую очередь ориентируйтесь на запах после обработки, а не на цифру с этикетки.</p>
+      </div>
+    </details>`},
+
+  ch_tablets: {sev:'action',
+    title:'Строго по инструкции на упаковке',
+    body:`<ul>
+      <li><span class="kv-b">Таблетки бывают на хлоре, на диоксиде хлора и на йоде.</span> Доза и время выдержки у каждого производителя свои и указаны на этикетке — следуйте именно ей, а не общим цифрам.</li>
+      <li><span class="kv-b">Таблетки на диоксиде хлора</span> — единственные, которые справляются с криптоспоридиями. Но для этого нужна максимальная выдержка, указанная на упаковке для «худшей» воды: она заметно дольше обычных 30 минут. <span class="why">Если торопиться — эффекта против паразита не будет.</span></li>
+      <li><span class="kv-b">Хлорные и йодные</span> таблетки на криптоспоридий почти не действуют, даже при долгой выдержке.</li>
+      <li><span class="kv-b">Комбинированные пакетики «коагулянт + хлор»</span> сначала собирают муть в хлопья, потом обеззараживают. <span class="why">Для мутной воды это лучший вариант из всех таблеток.</span></li>
+      <li>Мутную воду перед обычными таблетками осветлите отдельно.</li>
+    </ul>
+    <div class="inline-callout critical"><strong>Йодные таблетки — не для всех</strong>Нельзя беременным, людям с заболеваниями щитовидной железы и при аллергии на йод. Никому — дольше нескольких недель подряд. Если есть выбор, диоксид хлора безопаснее для длительного использования.</div>`},
+
+  ch_granules: {sev:'caution',
+    title:'Сначала слабый раствор — не сыпьте порошок в питьевую воду',
+    body:`<p>Гранулы (гипохлорит кальция, НГК, HTH) во много раз концентрированнее жидкой хлорки. <span class="kv-b">Годятся только те, где на этикетке одно вещество — гипохлорит кальция, не меньше 50% активного хлора.</span><span class="why"> Рецепт ниже рассчитан именно на такие гранулы. У средств для бассейна с другим составом другая сила, а добавки от водорослей и для прозрачности воды пить нельзя.</span> Если состав другой, процента на этикетке нет или он меньше 50% — выберите другой способ. Сыпать гранулы прямо в воду «на глаз» опасно. Работайте в два шага.</p>
+    <span class="section-label">Шаг 1 — маточный раствор</span>
+    <ul>
+      <li>Перчатки, защита глаз, на свежем воздухе или у открытого окна — порошок едкий.</li>
+      <li><span class="kv-b">Растворите чайную ложку гранул с горкой (около 7 г)</span> в <span class="kv-b">7,5 литра воды</span>, размешайте до полного растворения. Это маточный раствор, пить его нельзя.</li>
+    </ul>
+    <span class="section-label">Шаг 2 — обеззараживание</span>
+    <ul>
+      <li>На каждый <span class="kv-b">1 литр</span> воды добавьте <span class="kv-b">10 мл</span> (2 чайные ложки) маточного раствора<span class="why"> — то есть 1 часть раствора на 100 частей воды.</span></li>
+      <li><span class="kv-b">Вода мутная, цветная или очень холодная — 20 мл (4 чайные ложки) на литр.</span></li>
+      <li><span class="kv-b">Перемешайте</span> и подождите минимум 30 минут, <span class="kv-b">в очень холодной воде — час</span>.</li>
+      <li><span class="kv-b">После выдержки понюхайте воду.</span> Должен быть едва уловимый запах хлора. <span class="kv-b">Запаха нет совсем — добавьте ту же дозу раствора ещё раз</span> и подождите ещё 15 минут. Запаха нет и после второго раза — гранулы, скорее всего, выдохлись: возьмите свежие или выберите другой способ.</li>
+      <li><span class="kv-b">Слишком сильный запах хлора</span> — перелейте воду несколько раз между чистыми ёмкостями.</li>
+    </ul>
+    <div class="inline-callout critical"><strong>Это сильный окислитель</strong>Храните гранулы отдельно от других химикатов, в сухом прохладном месте, в плотно закрытой заводской таре. Контакт с некоторыми веществами (в том числе с органикой и кислотами) даёт опасную реакцию.</div>`},
+
+  ch_iodine: {sev:'caution',
+    title:'Настойка йода: 2 капли пятипроцентной на литр',
+    body:`<ul>
+      <li><span class="kv-b">Аптечная настойка 5%</span> — та, что чаще всего встречается в аптечке: <span class="hl-calm">2 капли на 1 литр</span> прозрачной воды, 4 капли на мутную или очень холодную.</li>
+      <li><span class="kv-b">Настойка 2%</span> — 5 капель на 1 литр, 10 капель на мутную или очень холодную.</li>
+      <li><span class="kv-b">Размешайте и подождите минимум 1 час.</span> Очень холодная вода — ждите вдвое дольше.<span class="why"> За 30 минут гибнут бактерии и вирусы, лямблиям нужен час.</span></li>
+      <li>Йод справляется с бактериями, вирусами и лямблиями. С криптоспоридиями — нет.</li>
+      <li>Вкус убирается щепоткой аскорбиновой кислоты. <span class="hl-danger">Добавляйте только после того, как закончится выдержка</span>, и только в ту воду, которую выпьете сразу.<span class="why"> Витамин C нейтрализует йод. Добавите витамин до конца выдержки — вода останется необработанной; добавите в воду для запаса — она останется без защиты от новых микробов.</span></li>
+    </ul>
+    <div class="inline-callout critical"><strong>Кому йод нельзя</strong>Беременным, людям с заболеваниями щитовидной железы, при аллергии на йод. И никому — дольше нескольких недель подряд. В этих случаях выберите другой способ: кипячение, хлорку, фильтр.</div>
+    <p class="footnote">Спиртовой раствор бриллиантового зелёного («зелёнка»), перекись водорода и марганцовка для обеззараживания питьевой воды не годятся<span class="why"> — надёжных дозировок для этого нет.</span></p>`},
+  /* ===================== ТЕХНИКА ===================== */
+  gear: {type:'choice', sev:'info', badge:'Фильтр или УФ',
+    title:'Не всякий фильтр обеззараживает воду',
+    body:`<div class="inline-callout info"><p>Фильтр задерживает микробов по размеру:<span class="why"> что мельче поры — проходит насквозь.</span> Ультрафиолет убивает всё, но только в прозрачной воде и только пока горит лампа. Ни то, ни другое не убирает соль и почти не убирает химию.</p></div>
+    <p class="lead-warn">Что именно у вас есть?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🥾 Походный фильтр — Sawyer, LifeStraw, керамика', next:'g_filter'},
+      {label:'🔦 УФ-стерилизатор — SteriPEN и аналоги', next:'g_uv'},
+      {label:'🚰 Фильтр-кувшин или фильтр под мойку', next:'g_home'}
+    ],
+    afterOptions: STORAGE_BTN},
+
+  g_filter: {sev:'action',
+    title:'Задержит бактерии и простейших, но не вирусы',
+    body:`<ul>
+      <li><span class="kv-b">Большинство походных фильтров</span> — микрофильтры с порой 0,1–0,4 микрона. <span class="kv-b">На упаковке проверьте:</span> у размера поры стоит absolute (абсолютный), а не nominal или mean, — или прямо написано, что фильтр задерживает бактерии и простейших (bacteria, protozoa).<span class="why"> Nominal и mean — средний размер: часть пор крупнее, и микробы через них проходят.</span> Фильтры с такой отметкой надёжно убирают бактерии и простейших, включая лямблий и криптоспоридий.</li>
+      <li><span class="kv-b">Отметки нет или упаковки не осталось — после фильтра всё равно прокипятите воду или добавьте хлорку или таблетки.</span></li>
+      <li><span class="hl-danger">Вирусы проходят насквозь.</span><span class="why"> Кишечный вирус — около 0,03 микрона, он мельче поры любого походного фильтра.</span></li>
+      <li>Если вода могла быть загрязнена фекалиями людей — канализация, сток, паводок, стоянка или жильё выше по течению — <span class="kv-b">после фильтра обязательно добавьте хлорку, таблетки или прокипятите</span>.</li>
+      <li><span class="kv-b">Задерживают и вирусы</span> только ультрафильтры с порой около 0,01 микрона и обратный осмос. На упаковке такие обычно называются purifier, а не filter.</li>
+      <li><span class="kv-b">Мутную воду осветлите заранее</span><span class="why">, иначе фильтр забьётся за считанные литры.</span></li>
+      <li><span class="kv-b">Следуйте инструкции к фильтру:</span> направление потока, обратная промывка, ресурс картриджа.</li>
+    </ul>
+    <div class="inline-callout critical"><strong>Не давайте фильтру замёрзнуть</strong><p>Лёд разрывает волокна и керамику изнутри. Снаружи это никак не видно, вода продолжает течь — но фильтр уже ничего не задерживает. Зимой держите его в тепле, при перевозке — во внутреннем кармане одежды, а не в наружном кармане рюкзака.</p><p>Фильтр мог замёрзнуть — после него всё равно прокипятите воду либо добавьте хлорку или таблетки, а фильтр замените.</p></div>
+    <p class="footnote">Угольная вставка внутри фильтра улучшает вкус, убирает хлор, часть органики и часть тяжёлых металлов — но микробов она не задерживает и химически загрязнённую воду безопасной не делает.</p>`},
+
+  g_uv: {sev:'action',
+    title:'Убивает всё — но только в прозрачной воде',
+    body:`<ul>
+      <li>Ультрафиолет убивает бактерии, вирусы и простейших, включая криптоспоридий. <span class="why">По охвату это лучший вариант после кипячения.</span></li>
+      <li><span class="hl-danger">Работает только в прозрачной воде.</span><span class="why"> Взвесь закрывает микробов от света, и часть из них выживает.</span> Мутную воду сначала осветлите.</li>
+      <li><span class="kv-b">Обрабатывайте по 1–2 литра за раз</span>, по инструкции устройства. Нужен заряд батареи — держите запасные.</li>
+      <li><span class="kv-b">От нового заражения ультрафиолет не защищает:</span> обработанную воду сразу перелейте в чистую закрытую ёмкость и выпейте в ближайшее время.</li>
+      <li><span class="kv-b">Обработайте заодно и горлышко бутылки</span>, если пьёте из неё:<span class="why"> капли необработанной воды на резьбе сводят всё на нет.</span></li>
+    </ul>`},
+
+  g_home: {sev:'danger',
+    title:'Это не обеззараживание',
+    body:`<ul>
+      <li><span class="kv-b">Бытовые кувшины и картриджи под мойку</span> рассчитаны на воду, которая <span class="kv-b">уже безопасна</span>. Они улучшают вкус, убирают хлор, часть органики и часть металлов — и всё.</li>
+      <li><span class="kv-b">Микробов они не убивают</span>, а влажный уголь внутри картриджа — сам по себе хорошая среда для размножения бактерий, особенно если фильтр стоял без дела.</li>
+      <li><span class="kv-b">Порядок действий:</span> сначала кипячение или химия, и только потом кувшин — если хочется улучшить вкус.</li>
+      <li><span class="kv-b">Срок картриджа вышел, неизвестен или через него уже пропускали необработанную воду — обработанную воду через него не пропускайте.</span><span class="why"> Бактерии из такого картриджа снова попадут в воду.</span></li>
+      <li><span class="kv-b">Воду после кувшина пейте сразу, в запас не ставьте.</span><span class="why"> Из влажного угля в воду попадают бактерии, а хлора, который сдержал бы их, после угля уже нет.</span></li>
+    </ul>
+    <p class="footnote">Исключение — бытовые системы обратного осмоса: они задерживают и микробов, и соль. Им нужно давление в водопроводе: отключили воду — не работают. Электричество требуется только моделям с насосом — у них есть вилка или блок питания.</p>`},
+
+  /* ===================== SODIS ===================== */
+  sodis: {type:'choice', sev:'caution', badge:'Солнечное обеззараживание (SODIS)',
+    title:'Прозрачные бутылки на солнце — 6 часов',
+    body:`<div class="inline-callout critical"><strong>Медленно и не для всего</strong><p style="margin:0">SODIS надёжно убивает бактерии и вирусы, но с простейшими справляется хуже и медленнее, а с химией и солью не делает ничего. Это способ на случай, когда огня, химии и фильтра действительно нет.</p><p style="margin:8px 0 0"><span class="kv-b">Только в тёплое время года.</span> Сроки в 6 часов и 2 дня рассчитаны на солнце жарких стран. В России 6 часов хватает примерно с мая по август, на юге — с апреля по сентябрь, <span class="kv-b">а севернее Петербурга — только в июне и июле</span>.<span class="why"> Это Карелия, Архангельская и Мурманская области, Коми, Якутия, север Сибири: в мае и августе солнце там слабее, чем нужно.</span> В остальные месяцы так воду не обеззаразить — что делать тогда, сказано под кнопкой «Совсем ничего нет» на первом экране.</p></div>
+    <details class="inline-callout info accordion fold-m" open><summary>Что нужно</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Прозрачные пластиковые (ПЭТ) бутылки на 1–2 литра</span>, без глубоких царапин и помутнения. Этикетки снимите. Толщина слоя воды не больше 10 см<span class="why"> — обычная полторашка, положенная набок, как раз подходит.</span></li>
+      <li><span class="kv-b">Оконное стекло не годится:</span> оно не пропускает ультрафиолет. Цветные и мутные бутылки — тоже.</li>
+      <li><span class="kv-b">Вода должна быть прозрачной.</span> <span class="kv-b">Проверка:</span> поставьте полную бутылку на газетный заголовок и посмотрите сверху вниз через воду. Буквы читаются — прозрачности хватает. Не читаются — сначала осветлите.</li>
+    </ul></div></details>
+    <details class="inline-callout calm accordion fold-m" open><summary>Что делать</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Наполните бутылку на три четверти, закройте и встряхните 20 секунд</span> — вода насытится кислородом, так метод работает заметно лучше. Затем долейте доверху и плотно закройте.</li>
+      <li><span class="kv-b">Положите горизонтально</span> на открытом солнце — лучше на тёмную или металлическую поверхность, вода прогреется сильнее. Тени быть не должно: бутылка лежит на солнце всё время.</li>
+      <li><span class="kv-b">Ясно или облачность до половины неба:</span> минимум 6 часов, обязательно включая полуденные.</li>
+      <li><span class="kv-b">Облачность больше половины неба:</span> 2 полных дня подряд.</li>
+      <li><span class="kv-b">Непрерывный дождь:</span> способ не работает совсем. Собирайте дождевую воду в чистую ёмкость: если обработать воду нечем, дождевая безопаснее воды из водоёма.</li>
+      <li><span class="kv-b">Выпейте в течение суток.</span> Храните в тех же закрытых бутылках, в тени.</li>
+    </ul></div></details>`,
+    options:[
+      {label:'Как хранить обработанную воду', next:'storage'}
+    ]},
+
+  /* ===================== СОЛЁНАЯ ВОДА ===================== */
+  saltwater: {type:'choice', sev:'danger', badge:'Солёная / морская вода',
+    title:'Соль не убирают ни кипячение, ни хлорка, ни обычный фильтр',
+    body:`<div class="inline-callout critical"><strong>Не пейте её, чтобы продержаться</strong><p style="margin:0"><span class="why">Морская вода не станет безопаснее ни от кипячения, ни от хлорки, ни от походного фильтра — соль никуда не денется. Чтобы вывести лишнюю соль, почкам нужно больше пресной воды, чем вы получили с солёной: обезвоживание идёт быстрее, а не медленнее.</span></p><p style="margin:8px 0 0">То же касается солоноватой воды — например, в устье реки рядом с морем. Если не уверены, относитесь к ней как к солёной.</p></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Что реально помогает — опреснение</summary><div class="callout-body"><p><span class="kv-b">Ручной опреснитель обратного осмоса.</span> Бывает в морских спасательных наборах. Самый быстрый и надёжный вариант из всех — используйте по инструкции.</p>
+    <p><span class="kv-b">Дистилляция на огне.</span> Вскипятите солёную воду в кастрюле. Переверните крышку выпуклой стороной вниз и положите на неё что-нибудь холодное — лёд, снег, пакет с холодной водой. Пар оседает на внутренней стороне крышки и стекает каплями к центру. Поставьте под центр крышки, прямо в кастрюлю, чистую миску или кружку: пусть плавает или стоит на камне так, чтобы солёная вода в неё не попадала. Периодически меняйте воду в кастрюле<span class="why"> — соль в ней накапливается.</span></p>
+    <p><span class="kv-b">Солнечный опреснитель.</span> Выкопайте яму на солнце — около 50 см в диаметре, 30–40 см глубиной. В центр поставьте чистую ёмкость. Вокруг неё, не заливая саму ёмкость, налейте солёную воду прямо в яму. Накройте яму плёнкой, края прижмите землёй или камнями по кругу, а в центре положите небольшой груз, чтобы получился конус точно над ёмкостью.<span class="why"> Солнце нагревает яму, пар конденсируется на плёнке и стекает в ёмкость.</span></p></div></details>
+
+    <details class="inline-callout info accordion fold-m">
+      <summary>Не ждите многого по объёму</summary>
+      <div class="callout-body">
+        <p>Солнечный опреснитель даёт меньше 0,6 литра в сутки, и результат сильно зависит от солнца; у дистилляции на огне — от топлива. Это не замена источнику воды, но может отсрочить обезвоживание — особенно если сделать сразу несколько опреснителей или заходов.</p>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion" open><summary>Чего нельзя пить никогда</summary><div class="callout-body">Морская вода · моча · кровь · алкоголь. Все они ускоряют обезвоживание. Пить мочу «по кругу» — распространённый и опасный миф: с каждым разом концентрация солей и продуктов обмена в ней растёт.</div></details>`,
+    options:[
+      {label:'Как хранить обработанную воду', next:'storage'}
+    ]},
+
+  /* ===================== КРАЙНЯЯ МЕРА ===================== */
+  lastresort: {type:'choice', sev:'danger', badge:'Совсем ничего нет',
+    title:'Подручная фильтрация снижает риск, но не обеззараживает',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Сначала — выберите источник получше</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Проточная вода лучше стоячей.</span> Выше по течению от жилья, скота, дорог и полей — лучше, чем ниже.</li>
+      <li>Родник лучше ручья, ручей лучше пруда.<span class="why"> Вода из-под земли обычно чище поверхностной.</span></li>
+      <li><span class="kv-b">Если обработать воду нечем, лучше всего пить дождевую, собранную в чистую ёмкость.</span> Воду первых минут дождя — она смывает грязь с крыши или тента — лучше слить.</li>
+      <li>Роса и снег тоже безопаснее открытого водоёма. Снег обязательно растопите — есть снег на морозе нельзя.<span class="why"> Это отбирает тепло у организма.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Затем — осветлите чем есть</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Дайте воде отстояться несколько часов</span> и аккуратно слейте верхний слой, не взбалтывая осадок.</li>
+      <li>Процедите через несколько слоёв чистой ткани.</li>
+      <li><span class="kv-b">Самодельная колонка в перевёрнутой бутылке</span> со срезанным дном, слоями сверху вниз: ткань → мелкий песок → толчёный древесный уголь из костра → крупный песок → мелкий гравий → ткань. Уголь берите только от чистой древесины, не от крашеных или пропитанных досок.</li>
+      <li>Это уберёт муть, часть запаха и часть органики. <span class="hl-danger">Микробы пройдут насквозь.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Самодельный фильтр не заменяет обеззараживание</strong>Ни ткань, ни песок, ни уголь не убивают болезнетворных микробов. Как только появится возможность вскипятить или обработать воду химией — сделайте это, даже если уже начали пить необработанную.</div>
+
+    <details class="inline-callout caution accordion fold-m" open>
+      <summary>Если выбора действительно нет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Воду с зелёной плёнкой, хлопьями или разводами, похожими на краску, воду с запахом топлива или химии и воду рядом с местом разлива, аварии, промышленным объектом не пейте, даже если другой воды нет</span> — ищите дождь, росу, снег или другой водоём.<span class="why"> Ни ткань, ни песок, ни уголь не делают такую воду безопасной.</span></p>
+        <p>Обезвоживание убивает быстрее, чем большинство кишечных инфекций, и выводит из строя задолго до этого. Когда ни огня, ни химии, ни фильтра, ни солнца по-настоящему нет — пить осветлённую воду из лучшего доступного источника разумнее, чем не пить. Но продолжайте искать способ её обработать.</p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Как хранить обработанную воду', next:'storage'}
+    ]},
+
+  /* ===================== МИФЫ ===================== */
+  myths: {type:'terminal', sev:'caution', badge:'Частые ошибки',
+    title:'Что воду НЕ обеззараживает',
+    body:`<div class="inline-callout caution"><ul>
+      <li><span class="kv-b">Отстаивание.</span> Убирает муть и часть хлора из водопроводной воды. Микробов не убирает вообще.</li>
+      <li><span class="kv-b">Замораживание.</span> Бактерии, вирусы и цисты паразитов переживают заморозку — часть из них месяцами. Лёд из грязной воды остаётся грязной водой.</li>
+      <li><span class="kv-b">Водка, спирт, вино, добавленные в воду.</span> В количествах, которые можно выпить, они не обеззараживают ничего.</li>
+      <li><span class="kv-b">Серебряная монета или ложка.</span> Серебро в правильной дозе тормозит размножение бактерий в уже чистой воде — поэтому его кладут в запас на хранение. Сделать безопасной воду из ненадёжного источника оно не может.</li>
+      <li><span class="kv-b">Марганцовка.</span> Цвет есть, надёжного обеззараживания нет.<span class="why"> Точной дозировки для питьевой воды не существует, а передозировка обжигает слизистые.</span></li>
+      <li><span class="kv-b">Тряпка, марля, мох как фильтр.</span> Убирают мусор и муть. Микробы проходят свободно.</li>
+      <li><span class="kv-b">Кипячение против химического загрязнения.</span> Не помогает, а вредит:<span class="why"> часть воды уходит паром, и концентрация солей, нитратов и тяжёлых металлов в оставшейся растёт.</span></li>
+      <li><span class="kv-b">Бытовой фильтр-кувшин.</span> Рассчитан на уже безопасную воду, микробов не задерживает.</li>
+    </ul></div>
+    <div class="inline-callout critical"><strong>Главное заблуждение</strong>«Вода прозрачная, ничем не пахнет и нормальная на вкус — значит, чистая». Ни цвет, ни запах, ни вкус ничего не говорят о микробах: кристально прозрачный горный ручей ниже по течению от пастбища — классический источник лямблиоза. И наоборот, мутная вода после осветления и кипячения безопасна.</div>`},
+
+  /* ===================== ХРАНЕНИЕ ===================== */
+  storage: {type:'terminal', sev:'action', badge:'Хранение воды',
+    title:'Как хранить обработанную воду',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Тара</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Чистая пищевая тара с плотной крышкой.</span> Узкое горло удобнее<span class="why"> — из него наливают, а не черпают.</span></li>
+      <li><span class="hl-danger">Никогда</span> — тара из-под топлива, растворителей, бытовой химии, пестицидов.<span class="why"> Пластик впитывает эти вещества и потом отдаёт их воде.</span></li>
+      <li>Стекло — плохой выбор для запаса: бьётся.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Дезинфекция тары перед первым использованием</summary><div class="callout-body"><ul>
+      <li>Помойте с мылом и ополосните.</li>
+      <li><span class="kv-b">Разведите 1 чайную ложку хлорки без отдушки (5–9%) на 1 литр воды</span>.</li>
+      <li><span class="kv-b">Закройте и взболтайте</span> так, чтобы раствор коснулся всех стенок изнутри. Подождите минимум 30 секунд.</li>
+      <li><span class="kv-b">Вылейте этот раствор</span> — он не для питья. Дайте таре высохнуть на воздухе.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Хранение и использование</summary><div class="callout-body"><ul>
+      <li><span class="kv-b">Прохладное тёмное место</span>, примерно от +10 до +21 °C, не на прямом солнце. Подальше от бензина и химии<span class="why"> — пластик пропускает пары.</span></li>
+      <li>Подпишите: «питьевая вода» и дата.</li>
+      <li>Не окунайте в общую ёмкость руки и грязную посуду. Наливайте через носик или используйте каждый раз чистый черпак.</li>
+      <li><span class="kv-b">Воду, набранную и обработанную самостоятельно, обновляйте каждые 6 месяцев, если тару не открывали.</span> Заводская бутилированная — по сроку на этикетке.</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion fold-m">
+      <summary>Сколько запасать</summary>
+      <div class="callout-body">
+        <p>Не меньше 4 литров на человека в сутки — это и питьё, и приготовление еды, и минимальная гигиена. Запас минимум на 3 дня, лучше на 2 недели. Больше — беременным, больным, в жару и на домашних животных.</p>
+      </div>
+    </details>
+    <div class="inline-callout critical"><strong>Обработанная вода не защищена навсегда</strong>Кипячение и фильтр не оставляют в воде ничего, что мешало бы ей заразиться повторно. Грязные руки, кружка или открытая ёмкость снова заражают её за считанные часы. Хлорированная вода держится дольше — именно за счёт остаточного хлора.</div>`}
+};
+
+/* Подписи для шкалы слева. Пункты аккордеона (ch_*, g_*) сюда не входят намеренно:
+   аккордеон разворачивается внутри карточки и в историю шагов не попадает. */
+const RAIL_LABELS = {
+  start:'Чем обработать',
+  boil:'Кипячение',
+  chem:'Химия', gear:'Фильтр / УФ', sodis:'SODIS',
+  lastresort:'Ничего нет', saltwater:'Солёная вода',
+  myths:'Частые ошибки', storage:'Хранение воды'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   Проверка на addEventListener — T-44: у MediaQueryList этот метод есть только с Safari 14,
+   а на старом айфоне голый вызов роняет скрипт раньше первой отрисовки. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, по которой ушли на карточку id. Только среди ВИДИМЫХ
+   элементов. Двух опор на один адрес (кнопка в списке и кнопка «Как хранить…» под ним)
+   разводит near — позиция той опоры, по которой уходили. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки (T-31). */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      /* шкала режет маршрут — вместе с ним режется и параллельный список опор */
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение».
+     В .body не заворачивается намеренно: плашка источников стоит во всю ширину панели,
+     а .panel .body режет колонку до 58ch — правила слоя для .src-fold написаны от .panel. */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный аккордеон details.expand внутри пункта списка меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, плюс переключатель
+   «кратко / подробно». Кнопки службы в панели нет: своего номера у статьи нет ни на одной
+   карточке — цифра стоит только в полосе срочности и в подвале, за пределами карточки.
+   На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Аккордеон-список — глобальные имена N-19 (.acc-*) из style.css.
+   Локальные имена .accordion-* из «Укуса…» здесь намеренно не используются. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+/* Высота раскрытого пункта берётся по ВНУТРЕННЕЙ обёртке (.acc-panel-inner.offsetHeight),
+   а не по scrollHeight самой .acc-panel: у панели с max-height scrollHeight не бывает меньше
+   её текущей высоты, и после сворачивания хвостов под пунктом оставалась бы пустая полоса.
+   offsetHeight вместо scrollHeight — ещё и верхняя граница .acc-panel-inner в 1 px. */
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.offsetHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

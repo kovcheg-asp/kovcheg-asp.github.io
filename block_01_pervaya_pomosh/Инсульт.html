@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инсульт — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Правка от 04.08.2026 — только для этого файла, общий style.css не трогаем.
+     У .hard-alarm в общем style.css нет своих отступов — блок вплотную упирался
+     в соседние элементы, добавляем margin здесь же, локально. */
+  .panel .body .hard-alarm{margin:16px 0;}
+  .panel .body .hard-alarm:first-child{margin-top:0;}
+  .panel .body .hard-alarm:last-child{margin-bottom:0;}
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент:
+     общего класса под это в style.css пока нет (как и в «Укусе»).
+     Селектор узкий и на собственном имени .art-link — ничего в проекте не задевает. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* N-23 — кнопка-подготовка (Г-12, Г-13, Д-16), копия из «Пожара»: в общем style.css элемента
+     нет (задача T-8). Класс ставится парой, class="opt-btn prep-btn": бордюр, шрифт и флекс —
+     от .opt-btn. Правила телефона для .prep-slot уже стоят в медиаблоке ниже. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый блок (дополнение к Д-11 от 03.09.2026,
+     решение владельца 23.09.2026, финальный прогон). Прежний жёлтый вид снят вместе с четырьмя
+     правилами — не восстанавливать. N-21 в редакции «Растяжения»: рамка без заливки (Д-3),
+     цвет заголовка прямым потомком (T-1, T-40); префикс .panel — профилактика T-1. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  /* Воздух над входом — тот же, что был у прежнего раскрывающегося блока (12 px на ПК, 10 на телефоне):
+     под списком-аккордеоном у .inline-callout своего верхнего поля нет. */
+  .panel .body details.inline-callout.danger.accordion{margin-top:12px;}
+  /* Абзацы внутри сносок (канон «Укуса»): у последнего нет нижнего поля — иначе под текстом
+     красного блока карточки подготовки и блока «Самая частая ошибка» лишние 10 px. 26.09.2026. */
+  .panel .body .inline-callout > p{margin:0 0 9px;}
+  .panel .body .inline-callout > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .callout-body > p{margin:0 0 9px;}
+  .panel .body .inline-callout .callout-body > p:last-child{margin-bottom:0;}
+  /* T-38 на ПК: свёрнутая плашка нажимается целиком, как прежний блок; на телефоне — в медиаблоке. */
+  .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме N-24 и .src-fold.
+     Перенесено из «Пожара» по документу «Ковчег — слой для телефона: инструкция для модели».
+     ====================================================================== */
+
+  /* N-24 — срочный выход (.urgent-exit), копия из «Справочника», редакция 04.09.2026:
+     капс-подпись, строка признака .ue-lead, кнопка. Подстрочника .ue-sub здесь нет —
+     второго адреса у ветки нет. */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body .urgent-exit .ue-cap{
+    display:flex;align-items:center;gap:8px;margin-bottom:9px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1;color:var(--danger);}
+  .panel .body .urgent-exit .ue-cap::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);}
+  .panel .body .urgent-exit .ue-lead{margin:0 0 11px;font-size:15px;line-height:1.55;color:var(--ink-soft);}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+
+  /* Г-15 (задача T-11) — номер службы в статье один и по цифре можно нажать.
+     Своё имя элемента не заводится: взяты готовые селекторы из реестра «Вёрстки»
+     (шапка с подвалом плюс правило на атрибут), как в «Инфаркте». Цвет не задаётся —
+     номер стоит и в красном заголовке карточки, и в сером подвале страницы.
+     .btn-call исключена: это кнопка, а не цифра в строке. .tel-link исключена:
+     у неё свой красный по правке владельца. */
+  .emergency-strip a,
+  footer.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel a[href^="tel:"]:not(.btn-call):not(.tel-link){
+    color:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:3px;}
+  /* Номер в сноске стартовой карточки (.tel-link) — красный с пунктиром по решению владельца 07.09.2026.
+     Правило .panel .body a{color:var(--accent)} общего файла перебивало красный .tel-link по
+     специфичности, и цифра была зелёной; 26.09.2026 красный возвращён. */
+  .panel .body a.tel-link{color:var(--danger);}
+  .panel .body a.tel-link:hover{color:var(--accent);}
+
+  /* Д-31 — сплошная линия и стрелка ↗ значат «уйдёшь отсюда»; пунктир зарезервирован
+     за раскрывашкой в строке. text-decoration:none гасит пунктир, который прилетает
+     к .card-link из общего style.css (задача T-17). Правило распространено и на ссылки
+     к другим статьям: для читателя уход на статью и уход на карточку — одно событие.
+     .art-link исключена, у неё свой вид кнопки; плашка источников не попадает по [target]. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+  /* Ссылка на статью внутри залитого красного блока (.hard-alarm): зелёный по красному не читается —
+     цвет берётся от текста блока, сплошная линия и стрелка ↗ остаются (Д-31). 26.09.2026. */
+  .panel .body .hard-alarm a[href$=".html"]:not([target]):not(.art-link),
+  .panel .body .hard-alarm a[href$=".html"]:not([target]):not(.art-link):hover{color:inherit;}
+
+  /* Раскрывашка в строке — канон «Укуса» (Б-5, Б-14, Д-29, Д-31, Д-34): белый пунктир, после
+     нажатия триггер подсвечен ярче (.34), тело справки — нейтральной подложкой (.09) за ним в той же
+     строке. Заведена 25.10.2026 (перекрёстная проверка): «дышит ли он?» на «Без сознания»,
+     «таблетки, разжижающие кровь» и «ТИА» в блоках «Если врача нет и не будет». Наведение — только
+     для мыши (T-52); на касании сброс стоит в конце style.css. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* N-28 — кнопка, раскрывающая карточку на месте, а не уводящая на другой экран.
+     Копия из «Пожара» по справочнику 5.6. Ловушка 2: width:100% обязателен, иначе
+     <button> ужимается по содержимому и оказывается уже своей панели. Ловушка 4:
+     заливка кнопки светлее обычной (--panel-2), чтобы раскрывающая кнопка отличалась
+     от уводящей. Ловушка 5: кнопки звонка внутри панели нет (Г-16) — номер в тексте
+     карточки остаётся нажимаемым по правилу выше. */
+  .panel .body .io-slot{margin:14px 0;}
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+
+  /* Ловушка 3: блок для срочного выхода объявляется ПОСЛЕ общего — специфичность
+     у них одинаковая, и решает порядок в файле, иначе фосфорная рамка перебьёт красную.
+     Собственных отступов у слота внутри .urgent-exit нет: их держит сам блок. */
+  .panel .body .urgent-exit .io-slot{margin:0;}
+  .panel .body .urgent-exit .io-btn.is-open{
+    border-color:var(--danger);border-bottom:1px solid var(--line);}
+  .panel .body .urgent-exit .io-pane.is-open{
+    border:1.5px solid var(--danger);border-top:none;padding:15px 18px 16px;}
+  .panel .body .urgent-exit .io-btn.is-open:hover{
+    border-color:var(--danger);border-bottom-color:var(--line);
+    background:var(--panel-2);color:var(--ink);}
+  .panel .body .urgent-exit .io-btn.is-open:hover svg{color:var(--danger);}
+
+  /* N-28 внутри списка вариантов: слот лежит в .options, а не в теле карточки. */
+  .panel .options .io-slot{margin:0;}
+  .panel .options .io-slot + .io-slot{margin-top:0;}
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт с
+     спрятанным хвостом помечен многоточием на месте КАЖДОГО спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе. Меток
+     больше двух — ни одной на месте, одна в конце пункта (data-wg="*"). Каждая метка раскрывает
+     СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне метки раскрывает и сворачивает
+     все. Отступы у метки — площадь касания, отрицательные поля возвращают строке прежнюю ширину.
+     Имя .is-on занято (N-36) — состояние хвоста и метки живёт на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка звонка ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка звонка появляется по тому же условию (поле call), что и .btn-call.standalone
+     под заголовком; сама .standalone на узком экране спрятана — дубля на одной цифре нет (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* T-38 — у свёрнутого цветного аккордеона нажимается вся плашка: поля блока сверху и снизу
+       переезжают на summary, высота прежняя; стрелка — на строку заголовка. */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding-top:10px;padding-bottom:12px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(10px + .15em);}
+    .panel .body details.inline-callout.danger.accordion{margin-top:10px;}
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26 — обязательный вид шкалы на телефоне (решение владельца 28.09.2026; в «Инсульте» —
+       29.09.2026, замечание владельца): лента шагов переносится на строки, «Начать заново» прижата
+       к правому краю и не рвётся на две строки. */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;white-space:nowrap;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body .urgent-exit .ue-lead{font-size:14px;margin-bottom:9px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    .panel .body .io-pane.is-open{padding:12px 12px 13px;}
+    /* T-38: поле плашки источников переезжает на summary — нажимается вся плашка, высота прежняя
+       (канон «Укуса», 26.09.2026). */
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24, решение 07.09.2026): переключатель у левого края, «Назад» по центру,
+       кнопка службы справа — через order, разметка и движок прежние. Середина нижнего края —
+       единственное место, куда одинаково достают оба больших пальца, а «Назад» здесь самая частая
+       кнопка. Пара «Кратко / Подробно» не разрывается: это один переключатель с двумя положениями. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display), чтобы
+       «Назад» стояла на одном месте на всех карточках. В этой статье номер один и кнопка есть
+       везде (Г-15), поэтому правило вхолостую, — оно стоит для единообразия с остальными статьями.
+       На старте, где спрятаны обе, место не держится: переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+
+    /* --- своё для этой статьи, не из инструкции --- */
+    /* Кнопка звонка под заголовком (.btn-call.standalone) на телефоне спрятана: её место
+       занимает .mb-call в панели, две кнопки на одну цифру запрещены (Г-16), справочник 5.24. */
+    .panel > .btn-call.standalone{display:none;}
+    /* Правило .emergency-strip .bar strong{white-space:nowrap} снято: оно лечило перенос
+       «103 /» и «112» на две строки, а номер в полосе теперь один и не переносится. */
+    .hard-alarm{padding:11px 12px;font-size:13.5px;border-radius:10px;}
+    .kv-call{padding:10px 12px;gap:10px;}
+    .kv-call > .big{font-size:26px;}
+  }
+
+  /* Панель N-39 на 360 px переливалась за правый край на 4 px: три элемента с зазором 8 и
+     боковыми отступами 10 в такую ширину не встают. Правило из слоя (08.09.2026). */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+
+  /* Правка после проверки 29.09.2026 (замечание владельца).
+     1) «Первым делом — дышит ли он?» на экране «Без сознания» сливалась с абзацем над ней —
+        отделена линией и отступом сверху. Строка одна на статью (и её копия в панели срочного
+        выхода на ПК), поэтому правило на её класс ничего другого не задевает.
+     2) Кнопки «Человек в сознании» и «Признаки были, но за минуты прошли сами» подтянуты к вопросу
+        «Каково состояние человека сейчас?»: зазор между вопросом и первой кнопкой равен зазору
+        между кнопками. Кнопки выбора в статье есть только на стартовой карточке. */
+  .panel .body .lead-warn{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);}
+  .panel .body > .callout-caution:last-child{margin-bottom:0;}
+  .panel .body + .options{margin-top:10px;}
+  @media (max-width:600px){
+    .panel .body .lead-warn{margin-top:16px;padding-top:12px;}
+    .panel .body + .options{margin-top:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Каждая минута на счету — не ждите, что пройдёт само.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Справки в строке (.rst-reveal, Б-14) — канон «Укуса»: определение живёт в самом слове, текст —
+   в одном словаре на статью, чтобы одно слово звучало одинаково во всех карточках. Объявлены
+   ДО NODOC: константа собирается сразу и вызывает rv. Текст справки без точки в конце — точку
+   ставит фраза; справка к вопросу — с заглавной и с точкой. &#8203; — между словом и справкой:
+   без него слово у края строки переезжает на строку вниз. Заведено 25.10.2026 (перекрёстная
+   проверка, п. 4 и 6). */
+const REVEAL = {
+  breath: 'Редкий храп, хрип или бульканье с долгими паузами тоже могут быть судорожными вдохами. Сомневаетесь — считайте, что нормального дыхания нет.',
+  noAid: 'Увлажняйте губы снаружи. Для ухода за ртом слегка смочите мягкую щётку. Воду в рот не лейте и не давайте полоскать. Следите за дыханием и за тем, как часто человек мочится.',
+  hydrationRisk: 'Если мочи стало мало и она потемнела, это может быть признаком обезвоживания. Тяжёлое обезвоживание может привести к шоку. Еда и питьё могут попасть в лёгкие даже без кашля и вызвать воспаление лёгких.',
+  swallowOutlook: 'У одних глотание улучшается за несколько дней, у других на это уходят недели. Предсказать безопасный срок ожидания дома нельзя. Если человек так и не может пить, для восполнения жидкости может понадобиться капельница или зонд.',
+  /* Заведено 09.11.2026 (вторая перекрёстная проверка, п. 4 Sol): блок «Запомните время» на «Без сознания». */
+  lkw: 'вспомните конкретную привязку — последний разговор или сообщение от него — и спросите тех, кто был рядом'
+};
+function rv(text, key, cls){
+  return `<span class="rst-reveal"><span class="rst-reveal-t${cls ? ' ' + cls : ''}" onclick="this.parentNode.classList.toggle('is-open')">${text}</span>&#8203;<span class="rst-reveal-body">${REVEAL[key]}</span></span>`;
+}
+
+/* Блок «Если врача нет и не будет» написан один раз и вставляется в карточки
+   «в сознании» и «без сознания» и последним элементом в карточку подготовки (Г-14) —
+   содержание общее, а дублировать сорок строк HTML в трёх местах значит гарантированно
+   рассинхронить их при первой же правке. */
+const NODOC = `<details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+  <div class="callout-body">
+    <p><span class="kv-b">Сразу честно: того, что лечит инсульт, дома нет.</span> Растворить тромб или достать его можно только в больнице. Всё ниже — не лечение, а уход. Но именно уход решает исход: там, где до медицины не добраться, люди после инсульта чаще умирают не от самого инсульта, а от воспаления лёгких из-за попавшей в них еды и от обезвоживания.</p>
+
+    <p><span class="kv-b">Первые сутки — ничего внутрь.</span> Ни воды, ни еды, ни таблеток. <span class="why">Глотание при инсульте нарушается очень часто, и человек сам этого не чувствует — он уверен, что глотает нормально, а жидкость идёт в дыхательные пути.</span></p>
+
+    <p><span class="kv-b">Как проверить глотание.</span> Посмотрите, может ли человек сглатывать слюну. Если он поперхивается слюной, не может её проглотить или после глотка голос становится булькающим — ничего не давайте в рот. Водой глотание не проверяйте. По глотку слюны нельзя понять, безопасно ли поить или кормить человека. <span class="why">После инсульта вода может попасть в дыхательные пути без кашля.</span></p>
+
+
+
+    <p><span class="kv-b">Обезвоживание.</span> Если человек не может пить или поперхивается едой либо питьём, прекратите давать еду, питьё и таблетки. Ищите способ довезти его до больницы, даже далёкой.<br>${rv('Совсем нет помощи?','noAid')} · ${rv('Чем это грозит?','hydrationRisk')} · ${rv('Чего ждать?','swallowOutlook')}</p>
+
+    <p><span class="kv-b">Чистите ему рот 2 раза в день:</span> мягкой щёткой — зубы, дёсны и язык. Не может сплёвывать — щётку только смочите, воду в рот не лейте и полоскать не давайте. <span class="why">Микробы из налёта со слюной попадают в лёгкие — так и начинается воспаление.</span></p>
+
+    <p><span class="kv-b">Положение и пролежни.</span> Спит и лежит — на боку. Переворачивать каждые 2 часа, ночью тоже. Проверять крестец, пятки, лопатки, бёдра. Покрасневший участок, который не белеет при нажатии, — начинающийся пролежень: на нём больше не лежать. <span class="why">Пролежень у обездвиженного человека появляется за сутки, а заживает месяцами.</span></p>
+
+    <p><span class="kv-b">Давление не сбивать.</span> <span class="why">Высокое давление в первые сутки после инсульта чаще всего компенсация: организм так проталкивает кровь мимо закупорки. Резко сбить его — особенно нифедипином или каптоприлом под язык — значит уронить давление неуправляемо и ухудшить исход.</span> Через 2–3 суток, если человек стабилен и глотает, привычные таблетки от давления возвращают.</p>
+
+    <p><span class="kv-b">Аспирин самостоятельно не начинайте.</span> Если он уже назначен на каждый день, при первой возможности уточните у врача, когда принять следующую дозу. <span class="why">Инсульт может быть вызван кровоизлиянием. Аспирин мешает крови сворачиваться и может усилить кровотечение.</span></p>
+
+    <p><span class="kv-b">Кислород — только если не хватает воздуха:</span> губы синеют, человек дышит часто и тяжело или пульсоксиметр, если он есть, показывает меньше 94%. Кислород назначил врач ещё до инсульта — продолжайте, как назначено. <span class="why">Если воздуха хватает, кислород при инсульте исход не улучшает.</span></p>
+
+    <p><span class="kv-b">Со 2–3 суток — движения.</span> Несколько раз в день пассивно сгибайте и разгибайте парализованные руку и ногу. Парализованную руку <span class="kv-b">не тянуть за кисть</span> и не давать ей свисать с кровати<span class="why"> — плечо в таком состоянии вывихивается очень легко.</span></p>
+
+    <p><span class="kv-b">Стало хуже.</span> Человека всё сильнее клонит в сон, его снова рвёт, начались судороги, дыхание стало неровным или зрачки стали разного размера — срочно ищите медицинскую помощь. Перестал реагировать — проверьте дыхание. Не реагирует и не дышит нормально — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</p>
+
+    <p><span class="kv-b">И честный прогноз.</span> Часть людей после инсульта восстанавливается сама, вообще без лечения — это не редкость. Восстановление идёт неделями и месяцами, а не днями. Хороший уход в первые две недели влияет на итог сильнее, чем любые таблетки, которые найдутся дома.</p>
+
+    <a class="art-link" href="../block_05_avtonomnaya_zhizn/Аптечка.html">Что стоит держать в аптечке заранее${ARROW}</a>
+  </div>
+</details>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'caution', badge:'Инсульт — проверка признаков',
+    /* Заголовка у карточки нет намеренно: строка «Проверьте три вещи — это 30 секунд»
+       перенесена в тело и стоит непосредственно над самими тремя проверками. Первым
+       на экране остаётся срочный выход (Ж-1, Ж-2). */
+    title:'',
+    body:`<div class="urgent-exit">
+      <div class="ue-cap">Счёт идёт на секунды</div>
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="unconscious" aria-expanded="false">Без сознания или не реагирует${ARROW}</button>
+        <div class="io-pane" data-pane="unconscious"></div>
+      </div>
+    </div>
+
+    <p><span class="kv-b">Подозреваете инсульт — сразу звоните <a class="tel-link" href="tel:103">103</a>, даже если сомневаетесь.</span> Не ждите, что «само пройдёт», и не укладывайте человека «отлежаться». <span class="why">При инсульте мозг теряет клетки с каждой минутой.</span></p>
+
+    <p class="lead-big">Проверьте три вещи — это 30 секунд</p>
+
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Лицо.</span> Попросите улыбнуться. Один уголок рта опущен или половина лица не двигается?</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Руки.</span> Попросите поднять обе руки перед собой и подержать. Одна опускается или не поднимается?</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Речь.</span> Попросите повторить простую фразу. Речь смазанная, слова путаются? Или человек не понимает, что ему говорят, и отвечает невпопад?</span></div>
+
+    <div class="inline-callout info"><strong>Инсульт бывает и без этих трёх</strong>
+      <ul>
+        <li>Внезапно отнялась или онемела рука, нога, половина лица — <span class="kv-b">с одной стороны.</span></li>
+        <li>Внезапно повело, шатает, заваливает набок, «пол уходит».</li>
+        <li>Внезапно пропало зрение на один или оба глаза либо начало двоиться в глазах.</li>
+        <li>Внезапная <span class="hl-danger">очень сильная головная боль</span> без причины, «как удар»<span class="why"> — это может быть кровоизлияние.</span></li>
+      </ul>
+      <p><span class="kv-b">Хватит одного признака.</span></p>
+    </div>
+
+    <p class="callout-caution">Каково состояние человека сейчас?</p>`,
+    options:[
+      {label:'Человек в сознании, признаки ещё есть', next:'conscious'},
+      {label:'Признаки были, но прошли сами', next:'tia'}
+    ],
+    /* Кнопка подготовки N-23 — внизу карточки, над плашкой источников: входа «Врача и скорой не будет»
+       на старте нет (правило владельца 30.09.2026). */
+    afterOptions:`<div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx"><b>Проверено по официальным источникам (сентябрь 2026).</b><br>
+          Первая помощь и распознавание — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a>.<br>
+          Признаки, B.E. F.A.S.T. — <a href="https://www.cdc.gov/stroke/signs-symptoms/index.html" target="_blank" rel="noopener">CDC, Signs and Symptoms of Stroke</a>; низкий сахар — <a href="https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html" target="_blank" rel="noopener">CDC, Treatment of Low Blood Sugar (Hypoglycemia)</a>.<br>
+          Сроки лечения, окна тромболизиса и тромбэктомии — <a href="https://www.ahajournals.org/doi/10.1161/STR.0000000000000513" target="_blank" rel="noopener">AHA / ASA, Early Management of Acute Ischemic Stroke, 2026</a>.<br>
+          ТИА («микроинсульт») — <a href="https://www.ahajournals.org/doi/10.1161/STR.0000000000000418" target="_blank" rel="noopener">AHA, Diagnosis, Workup, Risk Reduction of TIA in the ED, 2023</a>; <a href="https://www.nhs.uk/conditions/transient-ischaemic-attack-tia/" target="_blank" rel="noopener">NHS, Transient ischaemic attack (TIA)</a>.<br>
+          Давление — <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings" target="_blank" rel="noopener">AHA, Understanding Blood Pressure Readings</a>; <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home" target="_blank" rel="noopener">AHA, Home Blood Pressure Monitoring</a>; <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure" target="_blank" rel="noopener">AHA, When to Call 911 for High Blood Pressure</a>.<br>
+          Профилактика — <a href="https://www.ahajournals.org/doi/10.1161/STR.0000000000000475" target="_blank" rel="noopener">AHA / ASA, 2024 Guideline for the Primary Prevention of Stroke</a>; <a href="https://www.cdc.gov/stroke/risk-factors/index.html" target="_blank" rel="noopener">CDC, Stroke Risk Factors</a>; <a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/aspirin-to-prevent-cardiovascular-disease-preventive-medication" target="_blank" rel="noopener">USPSTF, Aspirin Use to Prevent Cardiovascular Disease, 2022</a>; профосмотр и диспансеризация — <a href="https://www.garant.ru/products/ipo/prime/doc/401314440/" target="_blank" rel="noopener">приказ Минздрава России от 27.04.2021 № 404н</a>.<br>
+          Уход без доступа к медицине — <a href="https://www.ahajournals.org/doi/10.1161/STROKEAHA.121.037297" target="_blank" rel="noopener">Stroke (AHA), Inpatient Management of Acute Stroke of Unknown Type in Resource-Limited Settings, 2022</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== В СОЗНАНИИ ===================== */
+  conscious: {
+    type:'terminal', sev:'danger', badge:'Человек в сознании', call:'103',
+    title:'<span class="flag">📞 Звоните в скорую — <a href="tel:103">103</a></span>',
+    body:`<p>Скажите первой фразой: <span class="kv-b">«Подозрение на инсульт»</span>. <span class="why">Эти слова переключают диспетчера на другой протокол — бригаду отправят быстрее и повезут не в ближайшую больницу, а в ту, где есть томограф и дежурит нужная служба.</span></p>
+
+    <div class="hard-alarm">
+      <p>🚫 Три вещи, которые делают чаще всего — и все три вредны</p>
+      <ul>
+        <li>Не давайте ничего внутрь: ни воды, ни еды, ни таблеток, ни аспирина. Глотание часто нарушено, а инсульт может оказаться кровоизлиянием. Человеку с диабетом можно дать сладкое, только если глюкометр показал низкий сахар и человек в сознании и уверенно глотает.</li>
+        <li>Не сбивайте давление. Сейчас оно чаще всего удерживает кровоток в мозге, а нифедипин или каптоприл под язык резко и неуправляемо снижают давление — это ухудшает исход.</li>
+        <li>Не везите человека сами, если скорая доступна. По дороге ему не окажут помощи, а вы за рулём в панике — отдельный риск. Скорая не может приехать — уточните у диспетчера, какая больница принимает с инсультом. Везите туда вдвоём: один за рулём, второй рядом с человеком. Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — остановитесь и начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="Остановка_сердца.html">«Остановка сердца»</a>.</li>
+      </ul>
+    </div>
+
+    <div class="acc-list">
+      <div class="acc-item sev-caution">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>🕐 Запомните время — это меняет лечение</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p>Видели начало — <span class="kv-b">запишите, во сколько появились признаки.</span> Не видели — запишите, <span class="kv-b">когда человек в последний раз был в своём обычном состоянии</span>. <span class="why">От него зависит, какое лечение вообще можно применить.</span></p>
+            <p>Вспомните конкретную привязку: последнее сообщение в телефоне, разговор, ужин, программа по телевизору. Запишите<span class="why"> — через двадцать минут в суете вы это забудете.</span></p>
+            <p class="note">Если человек проснулся уже с симптомами — время отсчитывают от того, когда человек в последний раз был в своём обычном состоянии: от вечера перед сном, а если ночью он вставал и был в порядке, — от этого ночного подъёма.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item sev-action">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>🛏️ Что делать, пока едет скорая</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <ul>
+              <li><span class="kv-b">Дайте занять то положение, в котором ему удобно</span>, — обычно это полусидя. <span class="why">Специально укладывать плашмя не нужно.</span></li>
+              <li>Стало клонить в сон, начал заваливаться или тошнит — <span class="kv-b">переверните на бок</span>. <span class="why">Так рвота не попадёт в дыхательные пути.</span></li>
+              <li><span class="kv-b">Расстегните воротник и ремень, снимите тесную одежду.</span></li>
+              <li><span class="kv-b">Не оставляйте одного и говорите спокойно,</span> даже если он не может говорить. <span class="why">Слух и понимание при инсульте часто сохранны — человек всё слышит и пугается.</span></li>
+              <li><span class="kv-b">Откройте входную дверь заранее</span> или отправьте кого-то встретить бригаду у подъезда. <span class="why">На поиски адреса и домофон уходят лишние минуты.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item sev-info">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>📋 Что приготовить к приезду бригады</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <ul>
+              <li><span class="kv-b">Время появления признаков.</span> Начало не видели — запишите, когда человек в последний раз был в своём обычном состоянии.</li>
+              <li><span class="kv-b">Лекарства</span>, которые он принимает, — соберите упаковки в пакет и отдайте как есть. Отдельно назовите разжижающие кровь: варфарин, ривароксабан, апиксабан, дабигатран, клопидогрел, аспирин. <span class="why">Это прямо влияет на выбор лечения.</span></li>
+              <li><span class="kv-b">Хронические болезни,</span> аллергии, недавние операции и травмы головы.</li>
+              <li><span class="kv-b">Документы</span> и телефон родственника.</li>
+            </ul>
+            <p class="note">Пока человек может говорить — спросите это у него самого. <span class="why">Через час он может уже не ответить.</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item sev-caution">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>🍬 Если человек диабетик — проверьте сахар</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p>Низкий сахар даёт картину, неотличимую от инсульта: перекошенное лицо, слабость с одной стороны, спутанная речь. <span class="why">Это «двойник» инсульта, и он лечится за минуты.</span></p>
+            <p>Есть глюкометр — измерьте, <span class="hl-danger">но только если это не задерживает вызов скорой.</span></p>
+            <ul>
+              <li>Сахар ниже 3,9 ммоль/л, человек в сознании и уверенно глотает — <span class="kv-b">дайте 15 г быстрых углеводов.</span> Выберите одно: таблетки глюкозы на 15 г в сумме (количество смотрите на упаковке), столовую ложку сахара или около 120 мл сока. Через 15 минут снова измерьте сахар. Он всё ещё ниже 3,9 ммоль/л, а человек по-прежнему в сознании и уверенно глотает — дайте такую же порцию. Снова измерьте сахар через 15 минут.</li>
+              <li><span class="hl-danger">Человек сонный, путается в происходящем или не глотает — не давайте ничего в рот.</span> Захлебнётся. Ждите скорую.</li>
+              <li>Симптомы прошли после сахара — <span class="kv-b">скорую всё равно не отменяйте</span>: эпизод нужно разобрать.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="expand"><summary>«Уже поздно» наступает не так быстро, как принято думать</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">Если скорую ещё не вызвали, звоните <a class="tel-link" href="tel:103">103</a>, даже если признаки заметили после сна или прошло много времени.</span></p>
+        <div class="timeline">
+          <span class="tl-chip"><b>до 4,5 ч</b> · лекарство, растворяющее тромб</span>
+          <span class="tl-arr">→</span>
+          <span class="tl-chip"><b>до 9 ч</b> · то же, но по снимкам</span>
+          <span class="tl-arr">→</span>
+          <span class="tl-chip"><b>до 24 ч</b> · извлечение тромба через сосуд</span>
+        </div>
+        <p style="margin-top:14px;">Врачи учитывают время и снимки мозга. Лекарство, растворяющее тромб, обычно применяют в первые 4,5 часа. Некоторым оно подходит позже — до 9 часов. В отдельных случаях тромб можно удалить через сосуд в течение суток.</p>
+        <p>Назовите время появления признаков. Начало не видели — скажите бригаде, когда человек в последний раз был в своём обычном состоянии. <span class="why">От этого времени врачи отсчитывают, сколько прошло, и по снимкам мозга решают, какое лечение ещё возможно.</span></p>
+        <p class="note">Раньше — всегда лучше. Эти цифры не повод не спешить, а повод не сдаваться, если время уже потеряно.</p>
+      </div>
+    </details>
+
+    <div class="footnote">
+      <p>Человек перестал реагировать на голос и прикосновение — <span class="card-link" data-card="unconscious">переходите к карточке «Без сознания»</span>.</p>
+      <p>Начались судороги, всё тело трясёт — <a href="Судороги.html">Судороги</a>. Сильно давит в груди — <a href="Инфаркт.html">Инфаркт</a>.</p>
+    </div>
+
+    ${NODOC}`
+  },
+
+  /* ===================== БЕЗ СОЗНАНИЯ ===================== */
+  unconscious: {
+    type:'terminal', sev:'danger', badge:'Без сознания', call:'103',
+    title:'<span class="flag">📞 Звоните в скорую — <a href="tel:103">103</a></span>',
+    body:`<p>Скажите: <span class="kv-b">«Человек без сознания, подозрение на инсульт»</span>. Включите громкую связь и положите телефон рядом<span class="why"> — диспетчер будет вести вас по шагам, и руки останутся свободными.</span></p>
+
+    <p class="lead-warn">Проверьте ${rv('дыхание','breath')}. Не дольше 10 секунд смотрите, ровно ли поднимается грудь. Редкие судорожные всхлипы не считаются нормальным дыханием.</p>
+
+    <div class="acc-list">
+      <div class="acc-item sev-danger">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>🆘 Не реагирует и не дышит нормально — начинайте нажатия на грудную клетку</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Это остановка сердца.</p>
+            <a class="art-link danger" href="Остановка_сердца.html">Остановка сердца${ARROW}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item sev-action">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>😮‍💨 Не реагирует, но дышит нормально — поверните на бок</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p class="acc-lead">Положите на бок — восстановительное положение.</p>
+            <ul>
+              <li><span class="kv-b">Поверните на бок,</span> голову слегка запрокиньте назад, лицо чуть вниз. Нижнюю руку вытяните вперёд, верхнюю подложите под щёку, верхнюю ногу согните в колене<span class="why"> — так тело не завалится обратно.</span></li>
+              <li><span class="kv-b">Смысл один:</span> дыхательные пути остаются свободными, даже если начнётся рвота. <span class="why">При инсульте рвота бывает часто.</span></li>
+              <li><span class="kv-b">Ничего не подкладывайте под голову.</span> <span class="why">Подушка может согнуть шею и затруднить дыхание.</span></li>
+              <li><span class="hl-danger">Следите за дыханием всё время. Перестал дышать нормально — сразу к пункту выше.</span></li>
+              <li><span class="kv-b">Не оставляйте одного.</span> Укройте<span class="why">: обездвиженный человек быстро остывает даже в тёплой комнате.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p></p>
+    <div class="inline-callout critical"><strong>Ничего в рот</strong>
+      Ни воды, ни таблеток, ни нашатыря под нос, ни ложки между зубами. Человек без сознания не глотает — всё это попадёт в лёгкие. Не пытайтесь усадить или «привести в чувство» тряской и пощёчинами.</div>
+
+    <div class="inline-callout caution"><strong>Запомните время — это меняет лечение</strong>
+      <p><span class="kv-b">Запишите и скажите бригаде время,</span> когда человек ${rv('в последний раз был в своём обычном состоянии','lkw')}.<span class="why"> От этого времени зависит, какое лечение ещё можно применить.</span> Не знаете точно — так и скажите, не угадывайте.</p>
+      <p><span class="kv-b">Нашли его уже без сознания —</span> назовите бригаде оба времени, например: «нашли в 14:20, а в обычном состоянии видели вчера около 23:00, перед сном».<span class="why"> Время, когда нашли, — не начало инсульта: он мог начаться намного раньше. Если назвать началом время, когда нашли, врачи могут выбрать лечение, которое помогает только в первые часы, а позже опасно.</span></p></div>
+
+    <div class="footnote">
+      <p>Тело бьётся в судорогах — <a href="Судороги.html">Судороги</a>.</p>
+      <p>Человек пришёл в себя — вернитесь к карточке <span class="card-link" data-card="conscious">«Человек в сознании»</span>.</p>
+    </div>
+
+    ${NODOC}`
+  },
+
+  /* ===================== ТИА ===================== */
+  tia: {
+    type:'terminal', sev:'danger', badge:'Признаки прошли сами', call:'103',
+    title:'Это не «обошлось». Это предупреждение',
+    body:`<p><span class="kv-b">Вызывайте скорую сейчас, даже если всё прошло.</span></p>
+    <p>Перекосило лицо, отнялась рука, пропала речь — и через десять минут всё как было. Это может быть транзиторная ишемическая атака, или ТИА. <span class="why">В быту — «микроинсульт», и слово это опасно тем, что звучит успокаивающе.</span></p>
+
+    <div class="kv-call danger"><span class="big">48 часов</span><span class="cap">самое опасное время после ТИА</span></div>
+
+    <p><span class="why">При ТИА сосуд в мозге ненадолго перекрывается — чаще всего тромбом — и кровоток восстанавливается сам. Причина закупорки никуда не делась.</span> В исследованиях <span class="kv-b">до 18 из 100 человек</span> переносили инсульт в первые три месяца после ТИА. Почти половина этих инсультов приходилась на первые двое суток.</p>
+
+    <div class="inline-callout critical"><strong>Самая частая ошибка</strong>
+      <p>Записаться к врачу «на неделе» или ждать планового приёма. Обследование, которое реально предотвращает следующий инсульт, — снимок мозга, проверка сосудов шеи, суточная запись ритма сердца, — делают по срочному направлению, а не в порядке живой очереди.</p>
+    </div>
+
+    <div class="acc-list">
+      <div class="acc-item sev-danger">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>🚑 Что делать прямо сейчас</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <ul>
+              <li><span class="kv-b">Скорая не может приехать — уточните у диспетчера, какая больница принимает с инсультом.</span> Везите туда сегодня же. Один за рулём, второй рядом с человеком.</li>
+              <li><span class="kv-b">Скажите словами:</span> «были признаки инсульта, прошли за столько-то минут». <span class="why">Не «закружилась голова» — от формулировки зависит, куда вас направят.</span></li>
+              <li><span class="kv-b">Запишите:</span> во сколько началось, во сколько прошло, что именно было — какая рука, какая сторона лица, речь или понимание.</li>
+              <li><span class="kv-b">Аспирин до осмотра врача не принимайте и не давайте.</span> <span class="why">Отличить ТИА от небольшого кровоизлияния можно только по снимку, а решение принимает и дозу назначает врач в тот же день.</span></li>
+              <li>Если приступ был у вас — <span class="kv-b">за руль не садитесь.</span> <span class="why">Приступ может повториться, и уже не на десять минут.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item sev-caution">
+        <button type="button" class="acc-trigger" aria-expanded="false"><span class="acc-label"><span class="acc-dot"></span>⚠️ Признаки вернулись</span><svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p>Сразу звоните <a class="tel-link" href="tel:103">103</a>.</p>
+            <p>Пока симптомы держатся, отличить ТИА от настоящего инсульта невозможно — <span class="hl-danger">никак, ни по одному признаку.</span> <span class="why">«Само пройдёт, как в прошлый раз» — на это рассчитывать нельзя: в первые часы ТИА и инсульт выглядят одинаково.</span></p>
+            <p>Если человек в сознании, откройте карточку <span class="card-link" data-card="conscious">«Человек в сознании»</span>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <p>Похожую картину дают приступ <a href="Мигрень.html">мигрени с аурой</a>, <a href="Судороги.html">эпилептический припадок</a> и низкий сахар у диабетика. Отличить их без обследования нельзя — поэтому исходят из худшего.</p>
+    </div>
+
+    <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p>Обследование, ради которого и нужен врач, дома невозможно. Остаётся уменьшать вероятность следующего эпизода<span class="why"> — и понимать, что гарантий это не даёт.</span></p>
+        <p><span class="kv-b">Что реально влияет.</span> Принимать свои таблетки от давления каждый день, если они есть, — самое сильное, что доступно вне больницы. Отказ от курения. Достаточно питья. Покой первые дни.</p>
+        <p><span class="kv-b">Аспирин самостоятельно не начинайте.</span> Если он уже назначен на каждый день, при первой возможности уточните у врача, когда принять следующую дозу. <span class="why">Инсульт может быть вызван кровоизлиянием. Аспирин мешает крови сворачиваться и может усилить кровотечение.</span></p>
+        <p><span class="kv-b">Ближайшие двое суток.</span> Человек не должен оставаться один и не должен быть далеко от того, кто заметит. <span class="why">Если случится настоящий инсульт, счёт пойдёт на минуты, а рядом никого может не оказаться.</span></p>
+        <p><span class="kv-b">Если до медицины два дня пути — идти всё равно стоит.</span> Здесь, в отличие от инсульта, ценно не «успеть за 4,5 часа», а вообще добраться: главная польза от врача при ТИА — не экстренная, а профилактика следующего удара, и она не обесценивается за сутки.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  /* Узел заведён 26.09.2026 по решению владельца 23.09.2026 (итоговый чат прогона): вход — кнопка
+     N-23 внизу стартовой карточки, над плашкой источников (Г-12, Г-13; правило владельца 30.09.2026). Красный блок открыт, остальное
+     свёрнуто всегда, без fold-m (Д-8 и исключение 25.08.2026). Последним — вход «Если врача нет
+     и не будет» (Г-14, Д-11): та же константа NODOC, второй копии текста нет. */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Исход решает и то, что сделано до инсульта',
+    body:`<div class="inline-callout critical"><strong>Признаки знают все в доме — и звонят сразу</strong>
+      <p><span class="kv-b">Научите всех, кто живёт с вами, трём проверкам:</span> попросить человека улыбнуться, поднять обе руки и повторить простую фразу.</p>
+      <p><span class="kv-b">Договоритесь: есть хоть один признак — сразу звоните <a href="tel:103">103</a>,</span> даже ночью и даже если всё прошло за минуты. Не ждите, что пройдёт: признак может пройти, но это не значит, что инсульт миновал.</p></div>
+
+    <details class="inline-callout caution accordion"><summary>Список лекарств — на листке у телефона</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Запишите всё, что человек принимает, с дозами.</span> Первыми — таблетки, разжижающие кровь: варфарин, ривароксабан, апиксабан, дабигатран, клопидогрел, аспирин.<span class="why"> От них прямо зависит, какое лечение можно начать в больнице.</span></p>
+        <p><span class="kv-b">Допишите болезни и аллергии,</span> недавние операции и травмы головы, телефон родственника, который всё это знает.</p>
+        <p><span class="kv-b">Держите лист у телефона или на холодильнике,</span> копию — в кошельке, фото — в телефоне. Сменились лекарства — перепишите.<span class="why"> При инсульте человек часто не может говорить, и спросить врачам будет не у кого.</span></p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Пожилой человек живёт один</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Договоритесь о звонке каждый день в одно и то же время.</span> Не ответил — приезжайте или попросите соседа зайти.<span class="why"> Инсульт может отнять речь и силы, и позвонить сам человек уже не сможет.</span></p>
+        <p><span class="kv-b">Пусть телефон всегда будет при нём,</span> а не на зарядке в другой комнате.</p>
+        <p><span class="kv-b">Оставьте запасной ключ соседу или родным,</span> чтобы бригаде не пришлось ждать, пока вскроют дверь.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Что мерить дома: давление, пульс, сахар</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Купите автоматический тонометр с манжетой на плечо</span> — на запястье и на палец не советуют.<span class="why"> Высокое давление — одна из главных причин инсульта, и его можно держать в норме.</span></p>
+        <p><span class="kv-b">Мерьте сидя, после 5 минут покоя,</span> рука лежит на столе на уровне сердца. Дважды, с перерывом в минуту. За 30 минут до замера не курите, не пейте кофе и крепкий чай, не занимайтесь спортом. Все цифры ниже — для такого замера, в покое.</p>
+        <p><span class="kv-b">Норма — верхнее ниже 120 и нижнее ниже 80.</span> Верхнее 120–129 при нижнем ниже 80 — давление повышенное. Это ещё не болезнь: вернуть его в норму обычно помогают меньше соли и больше движения.</p>
+        <p><span class="kv-b">Верхнее 130 и выше или нижнее 80 и выше</span> в нескольких замерах в разные дни — покажитесь врачу. Таблетки от давления не бросайте и дозу сами не меняйте, даже когда цифры пришли в норму.</p>
+        <p><span class="kv-b">Внезапно онемели или ослабли лицо, рука либо нога, нарушились речь или зрение — звоните <a href="tel:103">103</a> сразу, каким бы ни было давление.</span></p>
+        <p><span class="kv-b">Верхнее выше 180 или нижнее выше 120.</span> Если при этом болит в груди, болит в спине или не хватает воздуха — сразу звоните <a class="tel-link" href="tel:103">103</a>.</p>
+        <p>Если этих жалоб нет, посидите спокойно и перемерьте через минуту. Верхнее снова выше 180 или нижнее выше 120 — обратитесь к врачу как можно скорее.</p>
+        <p><span class="kv-b">Неровный пульс — тоже к врачу.</span> У многих тонометров для этого есть значок.<span class="why"> Мерцательная аритмия (сердце бьётся неровно) повышает риск инсульта до 5 раз, а лечение снижает риск.</span></p>
+        <p><span class="kv-b">В доме лечат диабет — покажите домашним, где лежит глюкометр и как измерить сахар.</span> Низкий сахар выглядит как инсульт, а лечится за минуты.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Профилактика: какие анализы и с какого возраста</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">До 80% инсультов можно предотвратить.</span><span class="why"> Главные причины — высокие давление, холестерин и сахар в крови и мерцательная аритмия (сердце бьётся неровно). Годами они часто ничем себя не выдают, и узнать о них можно только проверкой.</span></p>
+        <p><span class="kv-b">С 18 лет каждый год проходите профилактический осмотр в своей поликлинике</span> — бесплатно, по медицинскому полису. Там измерят давление и проверят кровь на холестерин и сахар, а с 35 лет сделают и ЭКГ (запись работы сердца: по ней видно, ровно ли оно бьётся). Позвали на диспансеризацию — сходите: эти проверки в неё входят, и отдельный осмотр в тот год не нужен.</p>
+        <p><span class="kv-b">Норма давления и с каких цифр идти к врачу — в соседнем блоке «Что мерить дома».</span> Что значат цифры холестерина и сахара, объяснит врач на осмотре.</p>
+        <p><span class="kv-b">Врач нашёл высокое давление, холестерин или сахар, неровный пульс — встаньте на учёт в поликлинике.</span> После инсульта или «микроинсульта» — тоже. Там скажут, как часто приходить и какие анализы сдавать. Таблетки пейте так, как назначили, и не бросайте, даже когда цифры пришли в норму.</p>
+        <p><span class="kv-b">Бросьте курить, ешьте меньше соли, двигайтесь</span> — хотя бы по полчаса быстрым шагом пять дней в неделю. Есть лишний вес — худейте.<span class="why"> Курение, лишний вес и малоподвижность повышают риск инсульта. Если у ваших родных были инсульты, риск у вас тоже выше. А после 55 лет он у всех примерно удваивается каждые 10 лет.</span></p>
+        <p><span class="kv-b">Аспирин «для сосудов» сами не пейте, а если его назначил врач — не бросайте.</span><span class="why"> Тому, у кого не было инсульта или инфаркта, он может навредить больше, чем помочь: растёт риск кровотечений, в том числе кровоизлияния в мозг.</span></p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Куда везут с инсультом — узнать заранее</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Узнайте в поликлинике, какая больница рядом принимает с инсультом:</span> в ней есть отделение для больных с инсультом (первичное сосудистое отделение или сосудистый центр). Больных с инсультом скорая везёт туда.</p>
+        <p><span class="kv-b">Скорая не едет и везёте сами — везите туда же,</span> а не в ближайшую больницу.<span class="why"> Там круглосуточно дежурит невролог и в первые 40 минут делают снимок мозга — без него растворять тромб нельзя.</span></p>
+      </div>
+    </details>
+
+    ${NODOC}`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Проверка признаков',
+  conscious:'В сознании',
+  unconscious:'Без сознания',
+  tia:'Признаки прошли',
+  prep:'Подготовка'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). Патч перенесён из «Пожара» по функциям, имена
+   существующих функций этой статьи (refreshAccHeight, обработчик .acc-list) сохранены. */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Многоточие ставится НА МЕСТЕ хвоста,
+     а не в конце пункта: читатель дочитывает видимую фразу, нажимает метку сразу за ней и
+     получает продолжение именно этой фразы, а не вставку в середину. Хвосты, стоящие подряд
+     через один пробел, — одна группа и одна метка; групп больше двух — ни одной метки на месте,
+     одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка
+     раскрывает СВОЙ хвост. В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: в Safari до 14-й версии у MediaQueryList нет addEventListener — без проверки скрипт падал
+   до render(false), и карточка оставалась пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, переходы из текста (.card-link) и заголовки
+   details касание не перехватывают. Вешается на #panel ОДИН раз при старте, не в renderPanel:
+   панель не пересоздаётся, только её innerHTML, и обработчики копились бы. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    /* .rst-reveal — контейнер раскрывашки в строке (канон «Укуса»): клик по её слову или по уже
+       раскрытому телу справки не считается касанием пункта. */
+    if(e.target.closest('a, button, summary, .card-link, .acc-trigger, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Инсульт.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Для каждой карточки маршрута — где на предыдущей карточке стояла опора, по которой сюда ушли.
+   Нужна только для выбора между одинаковыми опорами, если их в карточке несколько. */
+let backAnchor = deepId ? [null, null] : [null];
+/* Слепок карточки на момент ухода — что было раскрыто и где на экране стояла нажатая кнопка
+   (snapState ниже). По нему «Назад» возвращает карточку такой, какой её оставили. */
+let backState = deepId ? [null, null] : [null];
+
+/* Прокрутка движка — только мгновенная. В общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo({behavior:'auto'}) наследует именно его: страница не переставляется, а
+   ЛЕТИТ к новой карточке ~0,4 с, и всё это время читатель видит текст прежней карточки.
+   Значение 'instant' не годится: браузер, который этого имени не знает, вызов не роняет —
+   он молча читает его как 'auto' и возвращает ту же плавную прокрутку, то есть дефект
+   оживает незаметно и только на части устройств. Поэтому smooth глушится инлайновым стилем
+   на время одного прыжка и возвращается на место: это работает везде, где scroll-behavior
+   вообще есть, и безвредно там, где его нет.
+   Строка void root.offsetHeight обязательна и не является украшением. Браузер держит пересчёт
+   стилей отложенным и на момент вызова scrollTo читает ПРЕЖНЕЕ значение scroll-behavior —
+   то есть smooth, который мы только что сняли. Чтение offsetHeight заставляет пересчёт
+   произойти сразу. Без этой строки прокрутка на широком экране оставалась плавной
+   (замер: движок звал прыжок к нулю, а страница в этот момент стояла на 621 px и доезжала
+   до цели ещё 0,6 с), а на узком срабатывала — то есть дефект был бы виден не везде. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа. Считается по цепочке offsetTop, а не по
+   getBoundingClientRect: карточка в момент прокрутки ещё в анимации fadeIn с translateY(4px),
+   и прямоугольник врёт на эти 4 px, а offsetTop про transform ничего не знает. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+/* Куда ставить страницу, когда карточка открывается заново: на телефоне — к верху карточки,
+   на широком экране — к верху страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* scroll:true — переход по нажатию: и по кнопкам выбора, и по шагам шкалы. Страница ставится
+   к верху карточки, иначе новая карточка открывалась бы с середины, там, где стояла прокрутка
+   прежней. Возврат «Назад» прокручивается иначе — своей функцией goBack. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  const st = snapState(from);
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  backState.push(st);
+  render(true);
+}
+
+/* Слепок карточки перед уходом (решение владельца 29.09.2026): режим чтения, прокрутка, высота
+   нажатой кнопки на экране и что раскрыто — свёрнутые блоки, пункты аккордеон-списка, панель
+   срочного выхода на ПК, хвосты «…». Элементы запоминаются по порядковому номеру: карточка при
+   возврате собирается из того же шаблона, порядок тот же. */
+function snapState(from){
+  const panel = document.getElementById('panel');
+  const on = (sel, test) => [...panel.querySelectorAll(sel)].reduce((a, el, i) => test(el) ? a.concat(i) : a, []);
+  return {
+    mode: currentMode(),
+    y: window.scrollY,
+    shift: from ? docTop(from) - window.scrollY : null,
+    details: [...panel.querySelectorAll('details')].map(d => d.open),
+    acc: on('.acc-item', el => el.classList.contains('open')),
+    io: on('.io-pane', el => el.classList.contains('is-open')),
+    why: on('.why', el => el.classList.contains('why-on'))
+  };
+}
+
+/* Раскрыть на заново собранной карточке то, что было раскрыто при уходе. Анимация высоты пунктов
+   аккордеон-списка на это время гасится: пункт должен встать сразу во всю высоту, иначе страница
+   под ним доезжала бы уже после прыжка. Режим чтения сменили на другой карточке — блоки, которые
+   телефон сворачивает (fold-m), и хвосты «…» берутся по новому режиму. */
+function restoreState(st){
+  const panel = document.getElementById('panel');
+  const same = st.mode === currentMode();
+  const panes = [...panel.querySelectorAll('.io-pane')];
+  st.io.forEach(i => {
+    const pane = panes[i]; if(!pane) return;
+    const slot = pane.closest('.io-slot');
+    const btn = slot ? slot.querySelector('.io-btn') : null;
+    pane.classList.add('is-open');
+    if(slot) slot.classList.add('is-open');
+    if(btn){ btn.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+  });
+  const dets = [...panel.querySelectorAll('details')];
+  if(dets.length === st.details.length){
+    dets.forEach((d, i) => { if(same || !d.classList.contains('fold-m')) d.open = st.details[i]; });
+  }
+  const items = [...panel.querySelectorAll('.acc-item')];
+  const opened = st.acc.map(i => items[i]).filter(Boolean);
+  opened.forEach(item => {
+    item.classList.add('open');
+    item.querySelector('.acc-trigger').setAttribute('aria-expanded', 'true');
+    item.querySelector('.acc-panel').style.transition = 'none';
+  });
+  if(same){
+    const whys = [...panel.querySelectorAll('.why')];
+    st.why.forEach(i => { const w = whys[i]; if(w && !w.classList.contains('why-on')) setWhy(w.parentElement, w.dataset.wg, true); });
+  }
+  opened.forEach(refreshAccHeight);
+  void document.documentElement.offsetHeight;
+  opened.forEach(item => { item.querySelector('.acc-panel').style.transition = ''; });
+}
+
+/* Опора перехода на карточку id: кнопка выбора, слот N-28 или ссылка в тексте, по которой
+   читатель ушёл. Опоры внутри закрытой панели N-28 отсеиваются по видимости: панель подставляет
+   тело соседней карточки целиком, и ссылка из неё в разметке есть, а на экране её нет. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: читатель возвращается туда, откуда ушёл, и карточка встаёт
+   такой, какой он её оставил. Решение владельца 29.09.2026 (правка после проверки): прежний возврат
+   ставил опору — кнопку или ссылку, по которой ушли, — на треть экрана сверху, а всё раскрытое
+   схлопывалось («возвращает не к тому месту, что было, а к какому-то шаблонному»). Теперь карточка
+   собирается заново, раскрытое раскрывается обратно по слепку (restoreState), и опора встаёт на ту
+   же высоту экрана, на которой её нажали. Опору не нашли — прежняя прокрутка страницы. Слепка нет —
+   прежнее поведение: опора на треть экрана, без опоры — верх карточки. Обе кнопки «Назад» — в нижней
+   панели телефона и в действиях карточки на ПК — зовут эту функцию. Остальные статьи сайта пока
+   возвращают по-старому; перенос — отдельной сессией по решению владельца. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  const st = backState.pop();
+  render(false);
+  const top = cardTopPos();
+  if(st){
+    restoreState(st);
+    const el = anchorFor(from, near);
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const y = (el && st.shift != null) ? docTop(el) - st.shift : st.y;
+    jumpTo(Math.max(0, Math.min(y, max)));
+    return;
+  }
+  const el = anchorFor(from, near);
+  /* опора встаёт на треть экрана сверху: над ней остаётся вопрос-подпись, под ней — соседние варианты */
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); backState = backState.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; backState = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  /* Заголовок необязателен: на стартовой карточке его нет, и пустой <h2> оставил бы
+     над срочным выходом лишний отступ. */
+  if(step.title){ html += `<h2>${step.title}</h2>`; }
+  if(step.call){
+    html += `<a class="btn-call standalone" href="tel:${step.call}">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      Позвонить ${step.call}
+    </a>`;
+  }
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение».
+     Заворачивается в .body (T-14): иначе до него не дотягиваются правила .panel .body …,
+     в том числе плашка источников .src-fold. */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* N-28 — вызывается ВЫШЕ остальных обработчиков: подставленная карточка приносит с собой
+     аккордеон-список и вложенные details, и они должны получить своих слушателей ниже. */
+  bindInlineOpen(panel);
+
+  /* Переход только по кнопкам с data-next (T-16): срочный выход N-24 лежит в теле карточки,
+     обработчик ловит и его. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  /* Переход между карточками прямо из текста (.card-link) — без кнопки «Назад»
+     и повторного выбора на стартовом экране. */
+  panel.querySelectorAll('.card-link[data-card]').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.card, el));
+  });
+
+  /* Аккордеон-список N-19 */
+  panel.querySelectorAll('.acc-list').forEach(list => {
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.acc-trigger'); if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const accPanel = item.querySelector('.acc-panel');
+      const opening = !item.classList.contains('open');
+      item.classList.toggle('open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      accPanel.style.maxHeight = opening ? accPanel.scrollHeight + 'px' : '0px';
+      /* на телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+         Высота панели анимируется (max-height .3s в общем style.css), и пока она не выросла,
+         страница бывает короче цели прокрутки — после анимации пункт подводится ещё раз. */
+      if(opening && isNarrow()){
+        const toTop = () => {
+          jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8));
+        };
+        toTop();
+        accPanel.addEventListener('transitionend', toTop, {once:true});
+      }
+    });
+  });
+
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после
+     того, как высота панели зафиксирована — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccHeight(item);
+    });
+  });
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка звонка. Условие кнопки — поле call, то же, каким рисуется
+   .btn-call.standalone под заголовком (справочник 5.24); та кнопка на узком экране спрятана CSS-ом,
+   так что на экране одна кнопка на одну цифру (Г-16). На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  /* Номер службы в статье один (Г-15), поэтому кнопка звонка есть на КАЖДОЙ карточке,
+     включая стартовую, где своего поля call нет. Место — справа от переключателя. */
+  const tel = step.call || SERVICE_TEL;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:${tel}">${tel}${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Номер экстренной службы в статье один и выбран по теме — медицина, 103 (Г-15). */
+const SERVICE_TEL = '103';
+
+/* N-28 — кнопка, раскрывающая карточку на месте. Содержимое панели подставляется
+   из STEPS, второй копии текста в файле нет. Кнопки звонка внутри панели нет намеренно:
+   панель делит экран со стартовой карточкой, и две кнопки на одну цифру запрещены (Г-16);
+   номер в заголовке подставленной карточки при этом остаётся нажимаемым.
+   На телефоне та же кнопка уводит на карточку отдельным экраном — раскрытие на месте
+   удлиняло бы и без того длинную страницу. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('.io-pane[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`;
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = (slot || panel).querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      if(slot) slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      applyMode();
+    });
+  });
+}
+
+/* Режим optionsMode:'accordion' — кнопки-переходы шага рисуются аккордеоном-списком
+   (как «Кто конкретно укусил?» в «Укусе»). Сейчас ни один шаг этой статьи его не
+   использует, но функция держится в движке: без неё ветка выше молча падала бы,
+   если такой шаг когда-нибудь появится. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:${s.call}">Позвонить ${s.call}${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccHeight(item){
+  const p = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  p.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.acc-item.open').forEach(refreshAccHeight);
+});
+
+bindWhy(document.getElementById('panel'));
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  backState = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пандемия — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ============ ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ СТАТЬИ «ПАНДЕМИЯ» (сборка 15.09.2026) ============
+     Общий style.css не трогается. Всё ниже — копии канонических локальных элементов
+     из реестра базы, новых имён статья не заводит. Слой для телефона (N-37…N-39)
+     поставлен отдельной сессией 16.09.2026 — блок в конце. T-14 выполнена в движке —
+     afterOptions лежит внутри .body, поэтому префикс .panel .body доходит и туда. */
+
+  /* N-21 (T-1) · красная сноска БЕЗ заливки: заливка по Д-3 одна на экран.
+     Префикс .panel; вторая и третья строка — через прямого ребёнка (T-40, форма третья):
+     через пробел они красили бы красным чужие заголовки внутри раскрытого входа N-34. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* a.brn-tel (Г-15) · номер службы, нажимаемый. Цвет не задаётся — берётся от соседнего текста. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  /* Номер в тексте карточки — красный (правка владельца 15.10.2026). Полоса срочности и подвал — цвета строки. */
+  .panel .body a.brn-tel{color:var(--danger);}
+
+  /* N-22 · .subfold — канон «Вёрстки», раздел 4б (не урезанная копия из «Укуса»),
+     плюс строка цвета для .danger и наводящие знаки Д-13 для .critical. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* .art-link · кнопка-переход в другую статью сайта (копия из «Пожара» с фиксом иконки). */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;}
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+  .panel .body a.art-link + p{margin-top:12px;}
+
+  /* Д-31 · T-17 · ссылка на другую статью: сплошная линия и стрелка ↗.
+     tel: отсекается по [href$=".html"], плашка источников — по [target], .art-link — явно.
+     Вторая половина — .card-link (переход на карточку этой статьи), правка владельца 15.10.2026:
+     вид тот же — зелёный, сплошная линия, стрелка ↗; наведение — только для мыши (T-52). */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+  .panel .body .card-link{
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body .card-link::after{content:"\2197";margin-left:3px;}
+  @media (hover:hover){ .panel .body .card-link:hover{color:var(--ink);} }
+
+  /* N-23 · кнопка-подготовка (T-8). Вариант .prep-stock не вставлен — адресата нет. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);}
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* N-24 · срочный выход БЕЗ капс-подписи: срочна одна ветка из шести, а не тема
+     (оговорка Ж-2 от 13.09.2026). Правила .ue-cap и .ue-lead по Ж-2 не восстанавливать. */
+  .panel .body .urgent-exit{margin:0 0 6px;}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+
+  /* N-34 · аккордеон-вход в узел nohelp (Д-11). Текст узла один, входов пять —
+     разметка входа в константе NOHELP_ENTRY. Подставляемая карточка заворачивается
+     в собственный .body; сброс кегля и цвета обязателен. */
+  .panel details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel details.acc-host > .acc-card > .body > *:last-child{margin-bottom:0;}
+
+  /* T-40 · сброс протечки из общего файла во вложенные раскрывашки внутри входа:
+     правила цветного аккордеона там написаны потомком. .subfold не сбрасывается —
+     его моно-капс свой; ему нужна только пара поворота стрелки (хозяин всегда раскрыт). */
+  .panel .acc-card details.expand > summary{
+    font-family:inherit;text-transform:none;letter-spacing:normal;
+    display:flex;align-items:center;gap:8px;padding:11px 14px;
+    font-size:13.5px;font-weight:600;color:var(--ink);}
+  .panel .acc-card details.expand > summary::before{
+    position:static;left:auto;top:auto;flex:none;color:var(--accent);font-size:11px;transform:none;}
+  .panel .acc-card details.expand[open] > summary::before{transform:rotate(90deg);}
+  .panel .acc-card details.subfold > summary::before{transform:none;}
+  .panel .acc-card details.subfold[open] > summary::before{transform:rotate(90deg);}
+
+  /* T-13 и T-42 · у .options и .acc-list в общем файле нет нижнего отступа,
+     а у .acc-list верхний всего 6 px против 14 между блоками. Сёстры .body — префикс .panel. */
+  .panel .options{margin-bottom:24px;}
+  /* Старт (правка владельца 15.10.2026, вторая): «Что у вас происходит?» стоит вплотную к кнопкам,
+     а блоки под кнопками отделены пунктиром. Кнопки и нижние блоки есть только у стартовой карточки. */
+  .panel > .body + .options{margin-top:4px;}
+  .panel > .options + .body{border-top:1px dashed var(--line);padding-top:18px;}
+  .panel .acc-list{margin-top:14px;margin-bottom:24px;}
+
+  /* Абзацы и списки внутри сносок (симптомы T и A2 «Вёрстки»). */
+  .panel .body .inline-callout > p{margin:0 0 9px;}
+  .panel .body .inline-callout > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout > ul{margin-top:9px;}
+  .panel .body .inline-callout .callout-body > p{margin:0 0 9px;}
+  .panel .body .inline-callout .callout-body > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .callout-body ul + p{margin-top:12px;}
+
+  /* Кнопок «Позвонить 103» в красных блоках нет — правка владельца 15.10.2026: на ПК номер нажимается
+     в тексте, на телефоне — в нижней панели. Переход «Все опасные признаки…» — ссылкой на карточку. */
+
+  /* Кнопка «Открыть «Остановка сердца»» подтянута к строке над ней (правка владельца 15.10.2026). */
+  .panel .body .inline-callout > p + a.art-link,
+  .panel .body .inline-callout .callout-body > p + a.art-link{margin-top:0;}
+
+  /* N-17 · чипы «Взрослый / Ребёнок / Я один» в одном блоке (второй адрес — «Тепловой удар»).
+     .chips и .chip — в style.css; здесь только панели. Переключение — bindChips. */
+  .panel .body .varbox > .chips{margin:8px 0 12px;}
+  .panel .body .varpane{display:none;}
+  .panel .body .varpane.is-on{display:block;}
+  .panel .body .varpane > :last-child{margin-bottom:0;}
+
+  /* Воздух вокруг плашки-цифры и хвостового абзаца раскрывашки (семья T-3, T-41). */
+  .panel .body .kv-call{margin-top:4px;}
+  .panel .body .kv-call + p{margin-top:12px;}
+  .panel .body details.expand .expand-body ul + p{margin-top:12px;}
+
+  /* Раскрывашка в строке — нейтральная редакция Д-31, подсветка триггера Д-34 (.34 против .09). */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39) · 16.09.2026. Всё ниже — локально, style.css не тронут.
+     На узком экране карточка показывает СКЕЛЕТ — команду, красное, жёлтое, цифры, ссылки, —
+     а «почему» и подробности лежат в одно касание. На широком экране из правил ниже действует
+     только .src-fold. Родные задачи: T-24, T-26, T-28, T-30, T-31, T-32, T-38.
+     Не вставлено за отсутствием адресата: копия N-24 (свой срочный выход стоит выше, без .ue-cap
+     и .ue-lead по Ж-2), правила N-28 (.io-slot, .io-pane), .step-call, .acc-call.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок: на широком
+     экране открыта, на телефоне свёрнута (N-38). afterOptions лежит внутри .body (T-14),
+     поэтому префикс .panel .body до плашки дотягивается. */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране класс ничего
+     не делает. На телефоне в режиме «кратко» хвост спрятан, на его месте — метка «…»
+     (.why-mark), которую вписывает движок и только в режиме «кратко». Метка раскрывает СВОЙ
+     хвост, касание по тексту пункта вне метки — все хвосты пункта. Раскрытое получает
+     нейтральную подложку (Д-29). Имя .is-on занято в style.css — состояние на .why-on. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Хвост в начале абзаца не оставляет пустого отступа перед видимым текстом. Метка — сосед
+     хвоста, её поле этим правилом не гасится (T-32). */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: открыт на широком экране, свёрнут на телефоне; open ставит движок.
+     Адресат в статье один — плашка источников. Пять открытых рамок Д-33 («Пока едет скорая»,
+     «Как лечиться дома», «Как устроить уход», «Что делать каждый день», «В первые сутки»)
+     модификатор НЕ получают: на телефоне сворачивается сноска, а не список действий.
+     «Как лечиться дома» и «Когда снова можно…» свёрнуты на любой ширине — правка владельца 15.10.2026.
+     Плоские цветные сноски в details не переводились — это сменило бы вид на ПК. */
+
+  /* N-39 — панель действий на телефоне (.m-bar) вместо нижней .panel-actions:
+     переключатель «Кратко / Подробно», «Назад» и кнопка 103 по полю tel:true карточки. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;white-space:nowrap;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    /* T-26 — шкала переносится на строки, «Начать заново» не уезжает за край экрана */
+    .rail{flex-wrap:wrap;overflow:visible;row-gap:6px;}
+    .rail-reset{margin-top:0;margin-left:auto;font-size:12px;white-space:nowrap;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    /* отступ заголовка и верх стрелки — одной парой: стрелка стоит на top:10px в пикселях */
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    /* срочный выход — первый блок карточки: верхнего отступа нет и здесь */
+    .panel .body .urgent-exit{margin:0 0 4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    /* T-33: обход T-13 в статье стоит со специфичностью (0,2,0) — строки пишутся от .panel */
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* T-38 — свёрнутая плашка нажимается во всю высоту, а не одной строкой заголовка:
+       вертикальные отступы переезжают с блока на summary, раскрытому нижний возвращается,
+       стрелка ▸ опускается на ту же величину. От .panel и через прямого ребёнка — достаёт
+       до входа N-34 и не протекает во вложенные details (T-40). */
+    .panel details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    /* у .src-fold мёртвая полоса своя — padding-top над заголовком; тройка строк */
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте. На старте, где спрятаны обе, место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px пара «Назад» + 103 не помещается с полями канона: панель выходила за край
+     на 6 px (замер 16.09.2026). Сужаются поля панели и сами кнопки — редакция «Химической угрозы». */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_03_Критические_угрозы.html">блок 03</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Трудно дышать, давит в груди, синеют губы — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют врача и действий официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ===================== ОБЩИЕ БЛОКИ (объявлены ДО STEPS — иначе шаблонные строки упадут) ===================== */
+
+/* Кнопки «Позвонить 103» в блоках нет — правка владельца 15.10.2026. Номер один на статью — 103,
+   нажимается в тексте и в нижней панели телефона. */
+
+/* Переход на карточку этой статьи из текста (Д-31, .card-link). Обработчик — в renderPanel. */
+function cardLink(id, label){
+  return `<span class="card-link" role="link" tabindex="0" data-goto="${id}">${label}</span>`;
+}
+
+/* Вход в сценарий «врача нет» (N-34, Д-11). Пять мест вставки, текст узла один — nohelp. */
+const NOHELP_ENTRY = `<details class="inline-callout danger accordion acc-host"><summary>Врача и скорой не будет — что это меняет?</summary><div class="acc-card" data-pane="nohelp"></div></details>`;
+
+/* Признаки для немедленного вызова (CDC, Signs and Symptoms of Flu). Одна формулировка
+   на две карточки: короткий блок WHEN_103 и полный список на карточке danger. */
+const RED_SIGNS = `<li>Трудно дышать или одышка в покое.</li>
+      <li>Давит или болит в груди, и это не проходит.</li>
+      <li>Синеют или сереют губы, лицо, ногти.</li>
+      <li>Не понимает, где он; не удаётся разбудить; судороги.</li>
+      <li>Стало лучше, а затем — снова температура и кашель, сильнее прежнего.</li>`;
+
+const WHEN_103 = `<div class="inline-callout critical"><strong>Есть хотя бы один признак ниже — звоните <a class="brn-tel" href="tel:103">103</a> немедленно, не дожидаясь утра</strong>
+    <ul>
+      ${RED_SIGNS}
+    </ul>
+    <p>${cardLink('danger', 'Все опасные признаки и что делать до приезда скорой')}</p></div>`;
+
+/* Признаки опасности у ребёнка (CDC). Два места: чип «Ребёнок» на карточке danger и пункт «Ребёнок»
+   (там — красный блок без заливки, правка владельца 15.10.2026). */
+const CHILD_SIGN_ITEMS = `<li>Дышит часто или с трудом, при вдохе втягиваются промежутки между рёбрами.</li>
+      <li>Синеют губы или лицо.</li>
+      <li>Нет мочи 8 часов, сухой рот, плачет без слёз.</li>
+      <li>Вялый, не играет и не реагирует, когда не спит; судороги.</li>
+      <li>Жалуется на боль в груди или не может ходить от боли в мышцах.</li>
+      <li>Температура выше 40 °C. Если младенец младше 3 месяцев — любая температура от 38 °C.</li>
+      <li>Стало лучше, а затем — снова температура и кашель, сильнее прежнего.</li>`;
+const CHILD_SIGNS = `<div class="inline-callout danger"><strong>Ребёнок: есть хотя бы один признак ниже — звоните <a class="brn-tel" href="tel:103">103</a> сразу</strong>
+    <ul>
+      ${CHILD_SIGN_ITEMS}
+    </ul></div>`;
+
+/* Кнопка подготовки стоит в самом низу стартовой карточки: под входом «Врача и скорой не будет…»,
+   над плашкой источников (правило владельца 15.10.2026). */
+const PREP_BTN = `<div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3.2l7 2.8v5.6c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6l7-2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.1 4-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="prep-tx">Как подготовиться заранее?</span>${ARROW}</button>
+    </div>`;
+
+/* Определения, зашитые в слово (Б-14). Одна формулировка на все места вставки. */
+const RESP_BODY = 'Респиратор — плотная фильтрующая маска: прилегает к лицу по краям, поэтому воздух проходит через фильтр, а не мимо него. Класс FFP2 задерживает не меньше 94% мелких частиц, N95 — не меньше 95%; класс напечатан на самом респираторе. Медицинская маска сидит свободно и защищает хуже.';
+const HEPA_BODY = 'Воздухоочиститель — прибор, который прогоняет воздух комнаты через фильтр. HEPA — фильтр тонкой очистки: задерживает не меньше 99,97% частиц размером 0,3 микрометра, в том числе те, в которых переносится вирус. Слово HEPA напечатано на коробке.';
+const BURIAL_LAW = 'Смерть подтверждает врач, и по его документу ЗАГС выдаёт свидетельство о смерти — закон «Об актах гражданского состояния», статья 64. Хоронят в отведённых для этого местах, на кладбищах, — закон «О погребении и похоронном деле», статья 4.';
+/* Перекрёстная проверка 02.11.2026 (Sol), решения владельца: питьё при норме врача и при отказе почек,
+   запреты ибупрофена, антибиотик не помогает, больные почки и амоксициллин с клавулановой кислотой. */
+const FLUID_LIMIT_WHY = 'Так велят при тяжёлой болезни сердца или почек: лишняя вода копится в теле, появляются отёки и одышка. Дальше вода собирается в лёгких — человек задыхается, и это опасно для жизни.';
+const NO_URINE_WHY = 'Так бывает, когда отказывают почки: вода не выходит, и без врача это не вылечить. Чаще причина — обезвоживание, его исправит питьё, но дома одно от другого не отличить.';
+const KIDNEY_FAIL_WHY = 'Отёки, когда мочи нет, — признак, что почки не справляются: вода копится в теле, а потом в лёгких — человек начнёт задыхаться. Соль из раствора для регидратации удерживает воду ещё сильнее.';
+const BLOOD_THIN_BODY = 'Варфарин, ривароксабан («Ксарелто»), апиксабан («Эликвис»), дабигатран («Прадакса») — их назначают после инсульта, при мерцательной аритмии и тромбах. Вместе с ибупрофеном выше риск кровотечения.';
+const ABX_FAIL_WHY = 'От подходящего антибиотика обычно легчает за 2–3 суток. Если не легчает, то либо микроб к этому антибиотику нечувствителен, либо воспаление слишком сильное для лечения дома. Пока ищете помощь, антибиотик не бросайте.';
+const KIDNEY_AMOX_WHY = 'Больные почки медленно выводят амоксициллин, и от большой дозы он копится в крови.';
+/* Перекрёстная проверка 2, 13.11.2026 (Sol), решения владельца: доза при больных почках по СКФ и диализу — FDA / DailyMed
+   (Amoxicillin 2.5, Amoxicillin-Clavulanate 2.4), слова «давайте меньше… (не две по 250/125)» — из «Переохлаждения»; «мочи нет совсем» не взято — здесь это и обезвоживание;
+   домой после болезни — «или позже, если врач или власти…»; на карантине в магазин не ходят; мыло и хлорка на продуктах — FDA. */
+const CKD_STAGE_BODY = 'врачи делят болезнь почек на 5 стадий по СКФ: 4-я — СКФ от 15 до 29, 5-я, последняя, — ниже 15; в диагнозе их пишут «ХБП С4» и «ХБП С5»';
+const KIDNEY_THIRD_BODY = `Посмотрите последний анализ крови: в нём есть СКФ — скорость, с которой почки очищают кровь, она стоит рядом с креатинином. Меньше чем на треть — это СКФ ниже 30 или ${reveal('4-я или 5-я стадия болезни почек', CKD_STAGE_BODY)}, если врач называл стадию. Врач говорил о почечной недостаточности, а СКФ и стадии вы не знаете, — тоже давайте меньше. Если СКФ 30 и выше — давайте дозу из строки «Хроническая болезнь сердца, лёгких, почек…».`;
+const SKF10_BODY = 'СКФ — скорость, с которой почки очищают кровь; это строка в анализе крови рядом с креатинином, единицы — мл/мин (часто с припиской /1,73 м²). У здорового взрослого она 90 и выше. 5-я, последняя, стадия болезни почек — это СКФ ниже 15, а ниже 10 — почки очищают кровь примерно в десять раз медленнее нормы и почти не работают';
+const PRODUCE_WASH_BODY = 'Это не нужно: грязь и микробы с овощей и фруктов смывает проточная вода. А мыло и хлорка впитываются в них, и часть остаётся даже после полоскания: съев её, можно отравиться.';
+/* Антибиотики: определения и другие названия — «матрёшка» раскрывашек (правка владельца 15.10.2026).
+   Названия — по справочнику «Видаль»; как принимать доксициклин — MedlinePlus. */
+const AMOX_BODY = `Антибиотик из группы пенициллинов. Ищите это слово на упаковке — оно напечатано мелко под крупным названием на коробке. ${reveal('Другие названия', 'Флемоксин Солютаб, Амосин, Хиконцил — это тот же амоксициллин')}.`;
+const PEN_ALLERGY_BODY = 'Если после пенициллина, ампициллина или амоксициллина была сыпь, крапивница, отёк лица или становилось трудно дышать, амоксициллин и амоксициллин с клавулановой кислотой не давайте.';
+const DOXY_BODY = `Антибиотик другой группы, подходит тем, кому нельзя пенициллины. Капсулы и таблетки по 100 мг. Глотают его ${reveal('с полным стаканом воды', '(не меньше 200 мл)')}, сидя или стоя, и полчаса после этого не ложатся, иначе лекарство может обжечь пищевод. ${reveal('Другие названия', 'Юнидокс Солютаб, Доксициклин Экспресс — это тот же доксициклин')}.`;
+const AMOXCLAV_BODY = `Тот же амоксициллин с добавкой, которая не даёт части микробов его разрушить. На упаковке два числа: 875/125 мг — это 875 мг амоксициллина и 125 мг клавулановой кислоты в одной таблетке. ${reveal('Другие названия', 'Амоксиклав, Аугментин, Флемоклав Солютаб, Экоклав — это то же сочетание')}.`;
+const AMOX_CHILD_EXAMPLE = 'Ребёнок весит 12 кг: 12 × 90 = 1080 мг в сутки, по 540 мг утром и вечером. Если в детской суспензии 250 мг в 5 мл, это примерно 11 мл на приём. Сколько миллиграммов в 5 мл, написано на флаконе.';
+const VACCINE_FEAR_BODY = 'Тяжёлая аллергия на прививку бывает примерно один раз на миллион уколов и чаще всего начинается в первые полчаса. Поэтому после укола 30 минут посидите у кабинета — в России так положено: если реакция начнётся, помощь рядом. Прививайтесь в поликлинике или клинике с лицензией. Не покупайте вакцину с рук или в интернете и не везите её сами: перегретую или поддельную на глаз не отличить. Если тяжёлое осложнение из утверждённого списка — например, анафилактический шок — всё же случилось, в России государство выплачивает пособие (закон «Об иммунопрофилактике инфекционных болезней», статьи 18–20), в США — государственные программы VICP и CICP (вторая — для прививок от COVID-19).';
+const FOOD_BODY = 'Протирать упаковку не обязательно: при COVID-19 заражений через продукты и упаковку не нашли. Разложите продукты, пакеты выбросьте и вымойте руки с мылом — этого достаточно.';
+const PET_WHY_BODY = 'Некоторые вирусы переходят от больного человека к животному при близком контакте: COVID-19 так заражал кошек и собак. Чаще всего животные болели легко, но болели.';
+const MEET_WHY_BODY = 'Бригаде не придётся искать подъезд и квартиру и ждать у кодового замка: встречающий откроет дверь, проведёт и придержит лифт.';
+const EPI_BODY = 'Эпидемия — это когда болезнь за короткое время заражает много людей в одном городе или стране. Пандемия — то же самое, но сразу во многих странах. Так чаще всего расходятся грипп и коронавирус: от человека к человеку, по воздуху.';
+
+/* Третья проверка 30.11.2026: «почему» у запретов и пределов (FDA Drug Facts; ВОЗ, The treatment of diarrhoea, 2005). */
+const IBU_WHY_BODY = 'Ибупрофен может открыть кровотечение из язвы. Больным почкам он урезает приток крови, а при больном сердце задерживает в теле воду и повышает риск инфаркта. У беременной он может навредить будущему ребёнку.';
+const PARA_MAX_BODY = 'Если больше — можно повредить печень: парацетамол в большой дозе её разрушает, а плохо становится только через сутки-двое.';
+const SALT_WHY_BODY = 'Лишняя соль тянет воду в кишечник: понос усиливается, и обезвоживание растёт. У ребёнка избыток соли может вызвать судороги.';
+
+function reveal(label, body, bold){
+  return `<span class="rst-reveal"><span class="rst-reveal-t${bold ? ' kv-b' : ''}" onclick="this.parentNode.classList.toggle('is-open')">${label}</span><span class="rst-reveal-body">${body}</span></span>`;
+}
+function resp(label, bold){ return reveal(label, RESP_BODY, bold); }
+function hepa(label, bold){ return reveal(label, HEPA_BODY, bold); }
+
+/* Цветной свёрнутый блок на старте, над входом «врача нет» (правка владельца 15.09.2026). */
+const MASK_WHY = `<details class="inline-callout info accordion"><summary>Почему респиратор защищает, а маска — хуже, и как их носить</summary>
+      <div class="callout-body">
+        <p><span class="hl-danger">Маску не надевают ребёнку младше 2 лет, человеку, которому трудно дышать, и тому, кто не может снять её сам:</span> она может мешать дышать, а освободиться от неё сам человек не сможет.</p>
+        <p><span class="kv-b">Как заражаются.</span> Больной выдыхает вирус в каплях и мельчайших частицах — при кашле, разговоре и просто дыхании. Мелкие частицы держатся в воздухе закрытой комнаты от минут до часов, поэтому заражаются и те, кто не стоял рядом.</p>
+        <p><span class="kv-b">Как работает респиратор.</span> Он плотно прилегает к лицу, и при вдохе воздух проходит через фильтр, а не мимо него. Фильтр задерживает даже мелкие частицы: класс FFP2 — не меньше 94%, N95 — не меньше 95%. Класс напечатан на самом респираторе.</p>
+        <p><span class="kv-b">Почему маска хуже.</span> Медицинская и тканевая маски сидят свободно: часть воздуха при вдохе идёт через щели по краям, мимо ткани. Зато на больном любая маска задерживает часть того, что он выдыхает, — это защищает окружающих.</p>
+        <p><span class="kv-b">Как носить, чтобы работало:</span></p>
+        <ul>
+          <li>Закройте нос и рот, прижмите металлическую полоску по переносице.</li>
+          <li>Проверьте посадку: при резком вдохе респиратор слегка втягивается, воздух не идёт по краям, очки не запотевают.</li>
+          <li>Снимайте за резинки, не трогая переднюю часть, и сразу мойте руки.</li>
+          <li>Меняйте, когда он намок, испачкался, порвался или через него стало трудно дышать.</li>
+        </ul>
+        <p><span class="kv-b">Борода и щетина</span> не дают респиратору плотно прилегать: воздух идёт мимо фильтра. <span class="kv-b">Респиратор с клапаном выдоха</span> защищает того, кто его носит, но не окружающих — заболевшему он не подходит.</p>
+      </div>
+    </details>`;
+
+/* Блок «что меняется» — один текст на две карточки (sick_me, sick_other). */
+const GROUPS_BLOCK = `<div class="inline-callout caution fill"><p><span class="kv-b">Детям до 5 лет, беременным, людям старше 65 и с хроническими болезнями врач нужен раньше, чем остальным</span><span class="why">: осложнения у них бывают чаще.</span></p></div>
+    <div data-acc="groups"></div>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'caution', badge:'Пандемия',
+    title:'',
+    body:`<div class="inline-callout info"><strong>Это ваша тема, если</strong>
+      <ul>
+        <li><span class="kv-b">Объявили ${reveal('эпидемию или пандемию', EPI_BODY)},</span> карантин в школах или масочный режим.</li>
+        <li><span class="kv-b">Вокруг разом заболели многие</span> — в семье, на работе, в классе: температура, кашель, ломота.</li>
+        <li><span class="kv-b">В аптеках раскупили жаропонижающие и маски,</span> скорая едет дольше обычного.</li>
+      </ul>
+      <p>Официально о вспышке могут сказать поздно или назвать её «сезонным ростом ОРВИ». <span class="kv-b">Ориентируйтесь на то, что видите вокруг:</span> меры ниже не навредят, даже если тревога окажется ложной.</p></div>
+
+    <div class="urgent-exit">
+      <button class="opt-btn" data-next="danger">Трудно дышать, синеют губы, путается сознание${ARROW}</button>
+    </div>
+
+    <p class="lead-warn">Что у вас происходит?</p>`,
+    options:[
+      {label:'Я заболел/а — как лечиться дома и когда звать врача?', next:'sick_me'},
+      {label:'Заболел близкий — как ухаживать, чтобы не заразиться?', next:'sick_other'},
+      {label:'Объявили эпидемию — как не заразиться?', next:'protect'},
+      {label:'Карантин или самоизоляция — как прожить недели дома?', next:'lockdown'}
+    ],
+    afterOptions:`<details class="inline-callout info accordion"><summary>Распыляли, нашли порошок — это другая тема</summary>
+      <div class="callout-body"><p>Люди заболели, побывав в один день в одном месте, или рядом что-то распыляли, или пришёл конверт с порошком — откройте <a href="Биологическая_опасность.html">«Биологическая опасность»</a>: там сначала смывают с себя и ждут выдачи лекарств.</p></div></details>
+
+    <details class="inline-callout caution accordion"><summary>Как передаётся и почему решают первые 2 суток</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Заражают ещё до симптомов.</span> При гриппе — примерно за 1 день до первых признаков и 5–7 дней после их начала. Поэтому рядом с чужими людьми, даже здоровыми на вид, нужны расстояние и ${resp('респиратор.')}</li>
+          <li><span class="kv-b">Главный путь — общий воздух в помещении.</span> В тесной комнате без проветривания вирус накапливается, на улице — рассеивается. Руки и дверные ручки тоже важны, но меньше.</li>
+          <li><span class="kv-b">Противовирусное от гриппа лучше всего работает в первые 2 суток.</span> Поэтому пожилым, беременным, детям до 5 лет и людям с хроническими болезнями звонить врачу нужно сразу, не надеясь на авось.</li>
+        </ul>
+      </div>
+    </details>
+
+    ${MASK_WHY}
+
+    ${NOHELP_ENTRY}
+
+    ${PREP_BTN}
+
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (октябрь — ноябрь 2026)</summary>
+    <div class="src-box">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="tx">
+        Когда сидеть дома и когда возвращаться к людям — <a href="https://www.cdc.gov/respiratory-viruses/prevention/precautions-when-sick.html" target="_blank" rel="noopener">CDC, Preventing Spread of Respiratory Viruses When You're Sick</a>.<br>
+        Воздух, маски, руки — <a href="https://www.cdc.gov/respiratory-viruses/prevention/index.html" target="_blank" rel="noopener">CDC, Preventing Respiratory Illnesses</a> · <a href="https://www.cdc.gov/respiratory-viruses/prevention/air-quality.html" target="_blank" rel="noopener">CDC, Taking Steps for Cleaner Air</a> · <a href="https://www.cdc.gov/flu/prevention/actions-prevent-flu.html" target="_blank" rel="noopener">CDC, Healthy Habits to Prevent Flu</a>.<br>
+        Опасные признаки у взрослых и детей — <a href="https://www.cdc.gov/flu/signs-symptoms/index.html" target="_blank" rel="noopener">CDC, Signs and Symptoms of Flu</a>.<br>
+        Противовирусные, группы риска, беременность — <a href="https://www.cdc.gov/flu/treatment/index.html" target="_blank" rel="noopener">CDC, Treatment of Flu</a>.<br>
+        Респиратор и маска — <a href="https://www.cdc.gov/respiratory-viruses/prevention/masks.html" target="_blank" rel="noopener">CDC, Masks and Respiratory Virus Prevention</a> · <a href="https://www.cdc.gov/niosh/ppe/php/community-respirators-masks/index.html" target="_blank" rel="noopener">CDC NIOSH, Community Respirators and Masks</a> · <a href="https://www.fda.gov/medical-devices/personal-protective-equipment-infection-control/n95-respirators-surgical-masks-face-masks-and-barrier-face-coverings" target="_blank" rel="noopener">FDA, N95 Respirators and Masks</a>.<br>
+        Кормление грудью при болезни мамы — <a href="https://www.cdc.gov/breastfeeding-special-circumstances/hcp/illnesses-conditions/flu.html" target="_blank" rel="noopener">CDC, Influenza and Breastfeeding</a> · <a href="https://www.cdc.gov/breastfeeding-special-circumstances/hcp/illnesses-conditions/covid-19.html" target="_blank" rel="noopener">CDC, COVID-19 and Breastfeeding</a>.<br>
+        Прививки — <a href="https://www.cdc.gov/covid/hcp/vaccine-considerations/routine-guidance.html" target="_blank" rel="noopener">CDC, 2026–2027 COVID-19 Vaccination Guidance</a> · <a href="https://www.cdc.gov/rsv/media/pdfs/2025/12/RSV-in-Adults-HCP-Flyer_July-2025.pdf" target="_blank" rel="noopener">CDC, RSV Vaccines for Adults, 2025</a>.<br>
+        Птичий грипп H5N1 — <a href="https://www.cdc.gov/bird-flu/situation-summary/index.html" target="_blank" rel="noopener">CDC, A(H5) Bird Flu: Current Situation</a> · <a href="https://www.cdc.gov/bird-flu/hcp/clinicians-evaluating-patients/interim-guidance-post-exposure.html" target="_blank" rel="noopener">CDC, Antiviral Post-exposure Prophylaxis for Novel Influenza A</a>.<br>
+        Подготовка и карантин — <a href="https://www.ready.gov/pandemic" target="_blank" rel="noopener">Ready.gov, Pandemics</a>.<br>
+        Посуда, туалет и уборка при больном дома — <a href="https://extranet.who.int/sph/sites/default/files/document-library/document/20200120-ncov-home-care-infected-patients.pdf" target="_blank" rel="noopener">WHO, Home care for patients with suspected novel coronavirus, 2020</a> · <a href="https://cdc.gov/flu-resources/media/pdfs/2024/07/cleaning_disinfecting_schools.pdf" target="_blank" rel="noopener">CDC, How to Clean and Disinfect to Slow the Spread of Flu</a>.<br>
+        Домашние животные — <a href="https://www.cdc.gov/coronavirus/2019-ncov/animals/pets.html" target="_blank" rel="noopener">CDC, What You Should Know about COVID-19 and Pets</a>.<br>
+        Мошенники в эпидемию — <a href="https://www.interfax.ru/russia/706361" target="_blank" rel="noopener">Роспотребнадзор: уловки мошенников, связанные с коронавирусом (Интерфакс)</a>.<br>
+        Ультрафиолетовые лампы — <a href="https://www.fda.gov/consumers/consumer-updates/beware-ultraviolet-wands-give-unsafe-levels-uv-radiation" target="_blank" rel="noopener">FDA, Beware of Ultraviolet (UV) Wands That Give Off Unsafe Levels of UV Radiation</a>.<br>
+        Мыть ли продукты мылом и хлоркой — <a href="https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely" target="_blank" rel="noopener">FDA, Selecting and Serving Produce Safely</a> · <a href="https://www.foodsafety.gov/blog/safe-ways-handle-and-clean-produce" target="_blank" rel="noopener">FoodSafety.gov, Safe Ways to Handle and Clean Produce</a>.<br>
+        Как принимать доксициклин — <a href="https://medlineplus.gov/druginfo/meds/a682063.html" target="_blank" rel="noopener">MedlinePlus, Doxycycline</a>.<br>
+        Кому нельзя ибупрофен — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89" target="_blank" rel="noopener">DailyMed (NIH), Advil — Drug Facts</a>.<br>
+        Амоксициллин и амоксициллин с клавулановой кислотой при больных почках — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61a9829b-4792-4caa-b75a-b84812f28d4a" target="_blank" rel="noopener">FDA / DailyMed, Amoxicillin, раздел 2.5</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7cba82f0-9886-46e9-8dbd-43a448aade29" target="_blank" rel="noopener">FDA / DailyMed, Amoxicillin and Clavulanate Potassium, раздел 2.4</a>.<br>
+        Питьё, если врач ограничил его, — <a href="https://medlineplus.gov/ency/patientinstructions/000112.htm" target="_blank" rel="noopener">MedlinePlus, Heart failure — fluids and diuretics</a>.<br>
+        Справка для детского сада и школы — <a href="https://www.kontur-extern.ru/info/normativ/document/9/500155-postanovlenie-glavnogo-gosudarstvennogo-sanitarnogo-vracha-rf-ot-02-06-2026-n-19" target="_blank" rel="noopener">санитарные правила 2026 года (постановление Главного государственного санитарного врача РФ от 02.06.2026 № 19), пункт 21</a>.<br>
+        Другие названия антибиотиков — <a href="https://www.vidal.ru/drugs/flemoxin_solutab__3945/analogs" target="_blank" rel="noopener">«Видаль»: амоксициллин</a> · <a href="https://www.vidal.ru/drugs/flemoclav_solutab__3960/analogs" target="_blank" rel="noopener">амоксициллин + клавулановая кислота</a> · <a href="https://www.vidal.ru/drugs/doxycycline/analogs" target="_blank" rel="noopener">доксициклин</a>.<br>
+        Обезболивающие при беременности — <a href="https://www.fda.gov/drugs/drug-safety-and-availability/fda-recommends-avoiding-use-nsaids-pregnancy-20-weeks-or-later-because-they-can-result-low-amniotic" target="_blank" rel="noopener">FDA, NSAIDs in Pregnancy at 20 Weeks or Later</a>.<br>
+        Пневмония и антибиотики — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/" target="_blank" rel="noopener">ATS / IDSA, Community-acquired Pneumonia, 2019</a> · <a href="https://doi.org/10.1093/cid/cir531" target="_blank" rel="noopener">PIDS / IDSA, Pneumonia in Children, 2011</a>.<br>
+        Раствор для регидратации дома — <a href="https://www.who.int/news-room/questions-and-answers/item/cholera-outbreaks" target="_blank" rel="noopener">WHO, Cholera outbreaks: questions and answers</a>.<br>
+        Похороны и закон — <a href="https://www.consultant.ru/document/cons_doc_LAW_8919/78b6eacce8d1207662802c35e5169cbf30bbddd6/" target="_blank" rel="noopener">закон «О погребении и похоронном деле», статья 4</a> · <a href="https://www.consultant.ru/document/cons_doc_LAW_16758/80d548396deecc0cffc8f12c8b7ce8a4ae732345/" target="_blank" rel="noopener">закон «Об актах гражданского состояния», статья 64</a> · <a href="https://www.icrc.org/sites/default/files/topic/file_plus_list/0880_002_management-of-dead-bodies.pdf" target="_blank" rel="noopener">ICRC, Management of Dead Bodies after Disasters</a> · <a href="https://www.who.int/news-room/questions-and-answers/item/emergencies-management-of-dead-bodies" target="_blank" rel="noopener">WHO, Emergencies: Management of dead bodies</a>.
+      </div>
+    </div>
+    </details>`
+  },
+
+  /* ===================== СРОЧНЫЙ ВЫХОД ===================== */
+  danger: {
+    type:'terminal', sev:'danger', tel:true, badge:'Опасные признаки: трудно дышать, синеют губы, путается сознание',
+    title:'Звоните в скорую сейчас, не дожидаясь утра',
+    body:`<details class="inline-callout critical accordion" open><summary>Перестал отвечать — проверьте дыхание</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию):</p>
+      <a class="art-link danger" href="../block_01_pervaya_pomosh/Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a>
+      <p><span class="kv-b">Не реагирует, но дышит нормально</span> — откройте <a href="../block_01_pervaya_pomosh/Потеря_сознания.html">«Потеря сознания»</a>.</p></div></details>
+
+    <div class="inline-callout danger varbox"><strong>Сомневаетесь, звонить ли? Проверьте признаки</strong>
+      <div class="chips" role="group" aria-label="Кому плохо">
+        <button type="button" class="chip is-on" data-var="adult">Взрослый</button>
+        <button type="button" class="chip" data-var="child">Ребёнок</button>
+        <button type="button" class="chip" data-var="alone">Я один / одна</button>
+      </div>
+      <div class="varpane is-on" data-var="adult">
+        <p><span class="kv-b">Есть хотя бы один признак ниже — звоните <a class="brn-tel" href="tel:103">103</a> сразу.</span></p>
+        <ul>
+          ${RED_SIGNS}
+          <li>Не мочился 8 часов или такая слабость, что не может стоять.</li>
+          <li>Резко обострилась хроническая болезнь: сердце, лёгкие, диабет.</li>
+        </ul></div>
+      <div class="varpane" data-var="child">
+        <p><span class="kv-b">Есть хотя бы один признак ниже — звоните <a class="brn-tel" href="tel:103">103</a> сразу.</span></p>
+        <ul>
+          ${CHILD_SIGN_ITEMS}
+        </ul></div>
+      <div class="varpane" data-var="alone">
+        <p><span class="kv-b">Плохо вам, и рядом никого — звоните <a class="brn-tel" href="tel:103">103</a>, пока можете говорить:</span> адрес называйте первым.</p>
+        <p><span class="kv-b">Отоприте входную дверь</span> и сядьте рядом с ней с телефоном в руке<span class="why">: бригаде не придётся её ломать.</span></p></div>
+    </div>
+
+    <details class="inline-callout caution accordion" open><summary>Пока едет скорая</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Если человек в сознании, усадите его</span> или уложите с высоко поднятыми головой и плечами: так легче дышать. <span class="kv-b">Расстегните тесную одежду, откройте окно.</span></li>
+          <li><span class="hl-danger">Маску на больного не надевайте:</span><span class="why"> тому, кому трудно дышать, она может мешать, а снять её сам он может не успеть. Нужна ли маска, решит бригада.</span></li>
+          <li><span class="kv-b">Приготовьте для бригады</span> список лекарств, которые принимает больной, день начала болезни, температуру по дням и документы.</li>
+          <li><span class="kv-b">Отправьте кого-нибудь встретить бригаду</span> у подъезда, если есть кого. ${reveal('Зачем?', MEET_WHY_BODY)}</li>
+        </ul>
+      </div>
+    </details>
+
+    ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== Я ЗАБОЛЕЛ ===================== */
+  sick_me: {
+    type:'terminal', sev:'caution', tel:true, badge:'Я заболел/а — как лечиться дома и когда звать врача?',
+    title:'Сидите дома, пока не пройдут сутки без температуры и не станет лучше',
+    body:`${WHEN_103}
+
+    <details class="inline-callout info accordion"><summary>Старше 65, беременность, хроническая болезнь — врач в первые 2 суток</summary>
+      <div class="callout-body"><p>Позвоните врачу в первый же день болезни. <span class="kv-b">Противовирусное от гриппа лучше всего работает в первые 2 суток</span> после начала болезни<span class="why">; формально оно продаётся только по рецепту.</span> Если человеку уже тяжело, его назначают и позже.</p></div></details>
+
+    <details class="inline-callout calm accordion"><summary>Как лечиться дома</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Оставайтесь дома и отдельно от своих:</span> в комнате с закрытой дверью. Такой комнаты нет — маска, когда рядом люди, и расстояние в 2 больших шага (около 2 метров).</li>
+          <li><span class="kv-b">Ешьте и пейте из своей посуды</span> и не давайте её другим, пока она не вымыта. Мыть её отдельно не нужно: мойте в общей раковине горячей водой с обычным средством или в посудомоечной машине. После — вымойте руки.</li>
+          <li>Если врач велел вам пить ${reveal('не больше определённой нормы, держитесь её и сейчас.', FLUID_LIMIT_WHY)} Врач нормы не ставил — <span class="kv-b">пейте больше обычного:</span> воду, чай, бульон, маленькими глотками. <span class="hl-caution">Моча должна оставаться светлой</span>: тёмная или редкая — пейте больше.</li>
+          <li><span class="kv-b">Сбивайте температуру, если она мешает спать или пить:</span> парацетамол по 500 мг каждые 4–6 часов или по 1000 мг каждые 6 часов, ${reveal('не больше 3000 мг в сутки без врача.', PARA_MAX_BODY)} Дозы — для взрослых и детей с 12 лет.</li>
+          <li><span class="kv-b">Вместо парацетамола можно ибупрофен, но</span> ${reveal('не всем.', IBU_WHY_BODY, true)} Без врача его не принимают: беременные; те, у кого есть язва или было кровотечение из желудка; у кого больные почки или больное сердце; у кого была аллергия на аспирин или другое обезболивающее; и те, кто пьёт ${reveal('лекарства, разжижающие кровь.', BLOOD_THIN_BODY)} Остальным взрослым и детям с 12 лет — по 200–400 мг каждые 4–6 часов, не больше 1200 мг в сутки.</li>
+          <li><span class="kv-b">Проверьте состав порошков от простуды:</span> <span class="hl-caution">в них часто уже есть парацетамол</span><span class="why">, и вместе с таблеткой получается двойная доза.</span></li>
+          <li><span class="hl-danger">Аспирин младше 19 лет не принимают:</span><span class="why"> он может вызвать синдром Рея — редкое поражение печени и мозга, которое часто заканчивается смертью.</span></li>
+          <li><span class="kv-b">Антибиотики «на всякий случай» не пейте:</span><span class="why"> вирус они не лечат. Нужны они, только если присоединилась бактериальная пневмония, и назначает их врач.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Когда снова можно на работу, в школу и по делам</summary>
+      <div class="callout-body">
+        <div class="kv-call"><span class="big">24 часа</span><span class="cap">без температуры и без жаропонижающих, и стало лучше</span></div>
+        <p><span class="kv-b">Возвращайтесь к обычным делам только после этого — или позже, если врач или власти велели сидеть дома дольше.</span> Следующие 5 дней вы ещё можете заражать: <span class="kv-b">носите маску среди людей,</span> проветривайте, держитесь подальше от пожилых и больных. <span class="kv-b">Температура вернулась или стало хуже — снова оставайтесь дома.</span></p>
+        <p><span class="kv-b">Ребёнку для детского сада и школы этого мало: туда после болезни пускают только со справкой от врача.</span></p>
+      </div>
+    </details>
+
+
+    ${GROUPS_BLOCK}
+
+    ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ЗАБОЛЕЛ БЛИЗКИЙ ===================== */
+  sick_other: {
+    type:'terminal', sev:'caution', tel:true, badge:'Заболел близкий — как ухаживать, чтобы не заразиться?',
+    title:'Отдельная комната, один ухаживающий, свежий воздух',
+    body:`${WHEN_103}
+
+    <details class="inline-callout calm accordion" open><summary>Как устроить уход</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Поселите больного в отдельную комнату</span> с закрытой дверью, по возможности с отдельным туалетом. Ест он там же.</li>
+          <li><span class="kv-b">Туалет общий —</span> больной ходит туда со своим полотенцем для рук и своим рулоном бумаги, а если ему не трудно дышать — в маске. После больного включите вытяжку. Сиденье, кнопку слива, ручки, выключатель и кран протирайте средством с хлором или спиртовой салфеткой, как написано на этикетке, — лучше после каждого раза, но не реже раза в день.</li>
+          <li><span class="kv-b">Назначьте одного ухаживающего</span> — <span class="hl-caution">не пожилого, не беременную и не человека с хронической болезнью</span>.</li>
+          <li><span class="kv-b">Проветривайте:</span> в комнате больного окно приоткрыто постоянно, в остальной квартире — несколько раз в день, вытяжка в ванной включена. Если есть, поставьте к больному ${hepa('воздухоочиститель с HEPA-фильтром.')}</li>
+          <li><span class="kv-b">Заходите к больному, плотно прижав к лицу</span> ${resp('респиратор FFP2 или N95.', true)} Больному — маска, когда кто-то рядом, если дышать ему не трудно и снять её он может сам.</li>
+          <li><span class="kv-b">Мойте руки с мылом 20 секунд</span> после каждого захода к нему и после того, как трогали его посуду, бельё или его самого.</li>
+          <li><span class="kv-b">Выделите ему посуду, полотенце и постель.</span> Бельё не встряхивайте, стирайте обычным порошком при самой высокой температуре, какую выдерживает ткань.</li>
+          <li><span class="kv-b">Протирайте раз в день то, что трогают все:</span> ручки, выключатели, кран, телефон — обычным моющим средством.</li>
+          <li><span class="kv-b">Записывайте утром и вечером</span> температуру, как больной дышит и сколько выпил<span class="why">: так видно, когда ему становится хуже.</span></li>
+        </ul>
+        <p>Чем лечить и когда больному можно вернуться к обычным делам:</p>
+      </div>
+    </details>
+    <div class="options"><button class="opt-btn" data-next="sick_me">Как лечиться дома: питьё, жаропонижающие, когда выходить${ARROW}</button></div>
+
+    ${GROUPS_BLOCK}
+
+    ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ОСОБЫЕ СЛУЧАИ (пункты списка N-19) =====================
+     Своей карточки у списка нет с 15.10.2026 (правка владельца): блок GROUPS_BLOCK стоит
+     в карточках sick_me и sick_other, пункты рисует движок из GROUP_OPTIONS. */
+  g_child: {type:'terminal', sev:'caution', tel:true, badge:'Ребёнок',
+    title:'Ребёнку до 5 лет — врач в первые 2 суток',
+    body:`${CHILD_SIGNS}
+    <ul>
+      <li><span class="kv-b">Позвоните врачу в первые 2 суток болезни,</span> если ребёнку меньше 5 лет или у него хроническая болезнь<span class="why">: противовирусное лучше всего работает рано.</span></li>
+      <li><span class="kv-b">Давайте только детское жаропонижающее,</span> дозу берите <span class="hl-caution">по весу, а не по возрасту</span> — из таблицы на упаковке. Ибупрофен — с 6 месяцев. Младенцу младше 3 месяцев любое лекарство — только по назначению врача.</li>
+      <li><span class="hl-danger">Аспирин младше 19 лет не давайте:</span><span class="why"> он может вызвать синдром Рея — редкое поражение печени и мозга, которое часто заканчивается смертью.</span></li>
+      <li><span class="kv-b">Поите чаще и понемногу:</span> грудное молоко или смесь — чаще обычного, ребёнку постарше — воду или аптечный раствор для регидратации (восполнения воды и солей).</li>
+      <li><span class="kv-b">Не надевайте маску ребёнку младше 2 лет</span><span class="why"> — если станет трудно дышать, он не снимет её сам.</span></li>
+    </ul>`},
+
+  g_preg: {type:'terminal', sev:'caution', tel:true, badge:'Беременная, недавно родившая или кормящая',
+    title:'Беременной — врач в тот же день, при первых симптомах',
+    body:`<ul>
+      <li><span class="kv-b">Позвоните врачу в день, когда появились симптомы.</span> <span class="why">Беременные тяжелее болеют гриппом и COVID-19, противовирусное им назначают, и лучше всего оно работает в первые 2 суток.</span></li>
+      <li><span class="kv-b">Снижайте температуру парацетамолом:</span> высокая температура сама вредна для будущего ребёнка. Принимайте наименьшую дозу, которая помогает, и не дольше, чем нужно.</li>
+      <li><span class="hl-danger">Ибупрофен и аспирин без врача не принимайте:</span><span class="why"> после 20 недель беременности они могут навредить почкам ребёнка и уменьшить количество околоплодных вод.</span></li>
+      <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>,</span> если ребёнок в животе стал шевелиться меньше или перестал, температура не снижается от парацетамола, трудно дышать или болит в груди.</li>
+      <li><span class="kv-b">Заболели — не прекращайте кормить грудью:</span> вирус гриппа с молоком не передаётся, а молоко помогает защитить ребёнка. Наденьте маску на время кормления и мойте руки, прежде чем брать ребёнка и его вещи. Нет сил кормить — регулярно сцеживайте молоко, и пусть ребёнка кормит им здоровый член семьи. Так советуют при гриппе и COVID-19; при новом возбудителе следите за официальными сообщениями.</li>
+    </ul>`},
+
+  g_old: {type:'terminal', sev:'caution', badge:'Человек старше 65 лет',
+    title:'Старше 65 — врач в первые 2 суток, даже без высокой температуры',
+    body:`<ul>
+      <li><span class="kv-b">Позвоните врачу в первые 2 суток болезни:</span><span class="why"> после 65 лет осложнения бывают чаще, а противовирусное лучше всего работает рано.</span></li>
+      <li><span class="kv-b">Не ждите высокой температуры:</span> у пожилых опасная болезнь может идти без неё. <span class="hl-caution">Перестал понимать, где он, ослаб, отказывается от еды и питья, падает</span> — такие же поводы звонить, как температура.</li>
+      <li><span class="kv-b">Сами предлагайте пить,</span> не дожидаясь просьбы<span class="why">: жажда с возрастом слабеет.</span> Если врач велел пожилому пить ${reveal('не больше определённой нормы, держитесь её.', FLUID_LIMIT_WHY)}</li>
+      <li><span class="kv-b">Договоритесь с одиноким пожилым о звонке</span> утром и вечером. Не ответил — к нему идёт сосед или родственник.</li>
+    </ul>`},
+
+  g_chronic: {type:'terminal', sev:'caution', badge:'Хроническая болезнь или ослабленный иммунитет',
+    title:'Хроническая болезнь — врач в первые 2 суток, лечение не бросать',
+    body:`<p>Сюда относятся астма и другие болезни лёгких, болезни сердца, диабет, болезни почек и печени, сильное ожирение, ослабленный иммунитет — химиотерапия, пересадка органа, ВИЧ, долгий приём гормонов-стероидов.</p>
+    <ul>
+      <li><span class="kv-b">Позвоните врачу в первые 2 суток болезни:</span><span class="why"> противовирусное лучше всего работает рано.</span></li>
+      <li><span class="kv-b">Не бросайте постоянные лекарства:</span> ингалятор, инсулин, таблетки — по обычной схеме.</li>
+      <li><span class="kv-b">Почти не едите и не пьёте, рвота или понос — позвоните врачу:</span><span class="why"> некоторые постоянные лекарства (мочегонные, от давления, от диабета) в такие дни становятся опасными.</span></li>
+      <li><span class="kv-b">При диабете</span> <span class="hl-caution">не отменяйте инсулин, даже если почти не едите</span>. Сахар проверяйте каждые 4 часа. Сахар 13 ммоль/л и выше, а тест-полоски на кетоны есть — сделайте тест. Кетоны есть — звоните врачу.</li>
+    </ul>`},
+
+  g_pet: {type:'terminal', sev:'info', badge:'Домашнее животное',
+    title:'Животное — подальше от заболевшего',
+    body:`<ul>
+      <li><span class="kv-b">Заболевший не гладит животное, не целует и не спит с ним.</span> ${reveal('Почему так?', PET_WHY_BODY)} Кормит животное и убирает за ним здоровый член семьи; если некому — маска и мытьё рук до и после.</li>
+      <li><span class="hl-danger">Не давайте животным свои лекарства:</span><span class="why"> парацетамол для кошки смертелен даже в маленькой дозе, ибупрофен и аспирин ядовиты для собак и кошек.</span></li>
+      <li><span class="kv-b">Не надевайте на животное маску и не протирайте его дезинфектантом</span><span class="why">: маска мешает ему дышать, а средство животное слижет с шерсти и отравится.</span></li>
+      <li><span class="kv-b"><span class="hl-danger">Не</span> кормите кошку сырым мясом, сырой птицей и сырым молоком:</span><span class="why"> птичьим гриппом H5N1 кошки заражались в том числе так, и для них он часто смертелен.</span></li>
+      <li><span class="kv-b">Не трогайте голыми руками больную или мёртвую птицу.</span> Животное заболело — к ветеринару.</li>
+    </ul>`},
+
+  /* ===================== КАК НЕ ЗАРАЗИТЬСЯ ===================== */
+  protect: {
+    type:'terminal', sev:'info', badge:'Объявили эпидемию — как не заразиться?',
+    title:'Меньше общего воздуха с чужими — меньше риск',
+    body:`<details class="inline-callout calm accordion" open><summary>Что делать каждый день</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Проветривайте:</span> открывайте окна, включайте вытяжку. Если есть, держите в комнате, где проводите больше всего времени, ${hepa('воздухоочиститель с HEPA-фильтром.')}</li>
+          <li><span class="kv-b">Встречайтесь на улице, а не в помещении:</span><span class="why"> на воздухе вирус рассеивается.</span></li>
+          <li><span class="kv-b">Там, где людно и закрыто, надевайте</span> ${resp('респиратор FFP2 или N95.', true)} <span class="hl-caution">Плотно прижмите его к лицу, закрыв нос.</span> Медицинская маска защищает хуже, тканевая — ещё хуже, но лучше, чем ничего.</li>
+          <li><span class="kv-b">Держитесь от чужих дальше 2 больших шагов</span> (около 2 метров).</li>
+          <li><span class="kv-b">Мойте руки с мылом 20 секунд</span> после улицы, перед едой и после того, как высморкались или прикрыли кашель ладонью<span class="why">: вы можете заражать других ещё до первых признаков, а вирус с рук попадает на ручки и посуду.</span> Нет воды — спиртовой антисептик, в котором не меньше 60% спирта. Не трогайте немытыми руками глаза, нос и рот.</li>
+          <li><span class="kv-b">Кашляйте и чихайте в салфетку</span> или в сгиб локтя; салфетку — сразу в мусор.</li>
+          <li><span class="kv-b">Сделайте прививку,</span> как только её объявят для вашей группы; от гриппа — каждый год. ${reveal('Боюсь последствий прививки', VACCINE_FEAR_BODY)}</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout caution"><strong>Что не защищает</strong>
+      <ul>
+        <li><span class="kv-b">Антибиотики «для профилактики».</span> <span class="why">На вирус антибиотики не действуют — они убивают только бактерии. А вот понос, сыпь и аллергию вызвать могут, и микробы в организме привыкают к лекарству: когда антибиотик понадобится по-настоящему, он может не помочь.</span></li>
+        <li><span class="kv-b">Противовирусные «на всякий случай».</span> <span class="why">Это рецептурные лекарства, и после контакта с больным их назначает врач. При обычном гриппе, который ходит каждую зиму, их назначают тем, кому грипп опаснее: детям до 5 лет, беременным, людям старше 65 лет и с хроническими болезнями. При новом гриппе, например птичьем, их назначают всем, кто был рядом с заболевшим.</span></li>
+        <li><span class="kv-b">Маска на подбородке, с открытым носом или поверх бороды.</span> <span class="why">Воздух идёт мимо неё.</span></li>
+        <li><span class="kv-b">Хлорка или дезинфектант на кожу, в нос или внутрь.</span> <span class="hl-danger">Это отравление</span><span class="why">; такие средства — только для поверхностей.</span></li>
+      </ul></div>
+
+    <div class="inline-callout special"><strong>Пожилые и больные родственники</strong>
+      <p><span class="kv-b">По возможности навещайте их на улице или в респираторе</span>, продукты оставляйте у двери. В магазин и аптеку в разгар эпидемии ходите вместо них.</p></div>`
+  },
+
+  /* ===================== КАРАНТИН ===================== */
+  lockdown: {
+    type:'terminal', sev:'info', badge:'Карантин или самоизоляция — как прожить недели дома?',
+    title:'Запасы, связь и распорядок — на недели вперёд',
+    body:`<details class="inline-callout info accordion" open><summary>Изоляция и карантин</summary>
+      <div class="callout-body"><p><span class="kv-b">Сроки и правила называют власти — следите за официальными сообщениями.</span> Сроки разные для <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">изоляции и карантина.</span><span class="rst-reveal-body">Изоляция — для того, кто заболел: он живёт отдельно даже от своих. Карантин — для здорового, который был рядом с больным: он не выходит к чужим людям, пока не пройдёт названный срок.</span></span></p></div>
+    </details>
+
+    <details class="inline-callout calm accordion" open><summary>В первые сутки</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Проверьте запас на 2 недели:</span> вода, еда, постоянные лекарства, жаропонижающие, раствор для регидратации (восполнения воды и солей). Что и сколько — в статьях <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a> и <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</li>
+          <li><span class="kv-b">Докупайте постепенно,</span> не сметая полки<span class="why">: иначе лекарств не хватит тем, кто уже болеет.</span> <span class="kv-b">Заболели или на карантине после контакта с больным — в магазин не ходите:</span> по возможности закажите доставку, а если её нет — попросите соседей и родных.</li>
+          <li><span class="kv-b">Продлите рецепты на постоянные лекарства</span> и узнайте, как у вас работают доставка, аптека и консультация врача по телефону.</li>
+          <li><span class="kv-b">Договоритесь с соседями и родными,</span> кто за кем присматривает и как передавать продукты — у двери, не заходя внутрь. ${reveal('Как обработать полученные продукты', FOOD_BODY)}</li>
+          <li><span class="kv-b">Сфотографируйте или распечатайте документы,</span> список лекарств и аллергий каждого члена семьи.</li>
+          <li><span class="kv-b">Запасите животным корм на те же 2 недели</span> и решите, кто их накормит, если вы попадёте в больницу.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout caution"><strong>Пришли без вызова или позвонили и предлагают «лекарство от вируса», «тест на дому» или «дезинфекцию квартиры» — не пускайте и не платите</strong>
+      <p><span class="why">Роспотребнадзор предупреждал: под видом бесплатного теста или прививки на дому приходят воры.</span> <span class="kv-b">Врач или медсестра из поликлиники приходят по вызову</span> или по договорённости с поликлиникой. Сомневаетесь — не открывайте и перезвоните в поликлинику по номеру с её сайта или с Госуслуг. <span class="kv-b">Лекарства покупайте только в аптеке</span>, новости берите из официальных источников.</p></div>
+
+    <details class="inline-callout info accordion"><summary>Магазин и доставка — без лишнего контакта</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Вы заболели или вы на карантине после контакта с больным — в магазин не ходите:</span> по возможности закажите доставку, а если её нет — попросите соседей и родных оставить продукты у двери.</li>
+          <li><span class="kv-b">В остальных случаях в магазин ходит кто-то один,</span> в ${resp('респираторе')}, когда людей мало: обычно утром в будни, сразу после открытия, и поздно вечером.</li>
+          <li><span class="kv-b">Просите оставлять доставку у двери;</span> после разбора пакетов вымойте руки.</li>
+          <li><span class="kv-b">Не мойте продукты</span> ${reveal('мылом, хлоркой или спиртом.', PRODUCE_WASH_BODY, true)} Ультрафиолетовую лампу для продуктов тоже не включайте: её прямые лучи могут обжечь кожу и глаза. Овощи и фрукты мойте проточной питьевой водой.</li>
+        </ul>
+      </div>
+    </details>
+`
+  },
+
+  /* ===================== ЗАРАНЕЕ ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Исход решает то, что сделано до вспышки',
+    body:`<div class="inline-callout critical"><strong>Респираторы и постоянные лекарства покупают до вспышки</strong>
+      <p>После объявления эпидемии их разбирают за несколько дней, и докупить уже не получится. <span class="kv-b">Держите дома запас постоянных лекарств на 2–4 недели</span> и ${resp('респираторы FFP2 или N95.')}</p>
+      <details class="subfold"><summary>Сколько респираторов и как проверить посадку</summary>
+        <div class="subfold-body">
+          <p>Ориентир — <span class="kv-b">20 штук на человека</span>: это примерно месяц выходов из дома через день. Класс напечатан на самом респираторе; тканевая маска его не заменяет.</p>
+          <p>Детям покупайте детский размер: взрослый респиратор на детском лице не прилегает. Детям младше 2 лет маску не надевают. Проверьте посадку заранее: при вдохе респиратор слегка втягивается, воздух не идёт по краям. Если есть борода, респиратор плотно не прилегает.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout calm accordion"><summary>Аптечка на время болезни</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Купите электронный термометр,</span> парацетамол и ибупрофен, для детей — детские формы и шприц-дозатор.</p>
+        <p><span class="kv-b">Добавьте пакетики раствора для регидратации</span> (восполнения воды и солей), медицинские маски для заболевшего, перчатки, мыло и спиртовой антисептик, в котором не меньше 60% спирта.</p>
+        <p>Что ещё держать дома — в статье <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Прививки: от гриппа — всем, от COVID-19 — взрослым, остальные — с врачом</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Делайте прививку от гриппа каждый год</span> — всем с 6 месяцев, лучше до конца октября.</p>
+        <p><span class="kv-b">Спросите врача о прививке от пневмококка</span> (микроба, который чаще всего даёт пневмонию после гриппа): её рекомендуют всем с 50 лет, а тем, кто младше, — при хронических болезнях.</p>
+        <p><span class="kv-b">Сделайте прививку</span> от ${reveal('COVID-19', 'COVID-19 — коронавирусная инфекция, с которой началась пандемия 2020 года. Передаётся по воздуху, как грипп; тяжелее всего болеют пожилые и люди с хроническими болезнями.')}: с осени 2026 года её рекомендуют всем взрослым с 18 лет. Больше всего пользы от неё после 65 лет и при хронических болезнях. Ребёнку — решите с врачом.</p>
+        <p><span class="kv-b">Решите с врачом, делать ли прививку</span> от ${reveal('RSV', 'RSV — респираторно-синцитиальный вирус. Обычно он вызывает простуду, но у младенцев (до 1 года), у людей старше 75 лет и с болезнями сердца и лёгких может дать тяжёлое воспаление лёгких.')}. Прививаются один раз: с 75 лет — все, с 50 лет — люди с хроническими болезнями.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Комната для заболевшего и чистый воздух</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Выберите заранее комнату с окном и дверью,</span> где заболевший сможет жить отдельно, — лучше ближе к туалету.</p>
+        <p><span class="kv-b">Проверьте, работают ли вытяжки</span> в ванной и на кухне.</p>
+        <p><span class="kv-b">Подберите воздухоочиститель под площадь комнаты</span> — на какую площадь он рассчитан, написано на коробке. Берите только ${hepa('воздухоочиститель с HEPA-фильтром.')}</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Вода и еда на 2 недели</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Запасите воду и еду на 2 недели</span> — на столько обычно рассчитывают сидеть дома, если болеет или на карантине вся семья. Что и сколько — в статьях <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a> и <a href="../block_05_avtonomnaya_zhizn/Вода.html">«Вода»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Кто ухаживает и список семьи на бумаге</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Решите, кто будет ухаживать за заболевшим</span> — не пожилой, не беременная, не человек с хронической болезнью, — и кто заберёт детей и животных, если заболеют оба взрослых.</p>
+        <p><span class="kv-b">Запишите на один лист</span> вес каждого ребёнка, аллергии, хронические болезни и постоянные лекарства всех членов семьи, телефон врача. Детскую дозу жаропонижающего считают по весу.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, животные</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Купите детям</span> детские формы жаропонижающих и респираторы детского размера.</p>
+        <p><span class="kv-b">Договоритесь с пожилыми родственниками</span> о ежедневном звонке и помогите им сделать запас лекарств.</p>
+        <p><span class="kv-b">Запасите животным корм на 2 недели</span> и найдите человека, который накормит их, если вы попадёте в больницу.</p>
+      </div>
+    </details>
+
+    ${NOHELP_ENTRY}`
+  },
+
+  /* ===================== ВРАЧА НЕТ ===================== */
+  /* Узел открывается внутри входа N-34 на карточках с залитым красным блоком,
+     поэтому своё красное здесь только .danger, без заливки (Д-32). */
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Врача и скорой не будет — что это меняет?',
+    title:'Выхаживают питьём, наблюдением и вовремя начатым антибиотиком',
+    body:`<p><span class="why">Большинство заболевших гриппом и COVID-19 выздоравливают дома.</span> Без медицины опаснее всего три вещи: <span class="kv-b">обезвоживание, пневмония после гриппа и нехватка кислорода.</span> <span class="why">С первыми двумя можно справиться своими силами.</span></p>
+
+    <div class="inline-callout danger"><strong>Поите по расписанию, а не по просьбе</strong>
+      <p>Если врач раньше велел больному пить ${reveal('не больше определённой нормы, держитесь её и сейчас.', FLUID_LIMIT_WHY)} Врач нормы не ставил, больной в сознании и глотает свободно — <span class="kv-b">давайте пить маленькими глотками, постоянно.</span> Цель — светлая моча.</p>
+      <p><span class="kv-b">Не мочился 8 часов — ищите любую медицинскую помощь, даже далёкую.</span> ${reveal('Почему так срочно?', NO_URINE_WHY)} Пока ищете помощь: ноги и лицо не отекают — <span class="kv-b">поите чаще.</span> Отекают — <span class="kv-b">не поите больше обычного: давайте только воду, без раствора, и только когда просит пить.</span> ${reveal('Почему?', KIDNEY_FAIL_WHY)}</p>
+      <p><span class="kv-b">Раствор для регидратации</span> (восполнения воды и солей) — аптечный пакетик. Нет его — 1 литр чистой кипячёной воды, 6 ровных чайных ложек сахара и ½ ровной чайной ложки соли, не больше: пересоленный раствор ${reveal('опасен.', SALT_WHY_BODY)} Готовьте новый каждые сутки.</p>
+      <details class="subfold"><summary>Рвота, ребёнок, человек не может глотать</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">При рвоте</span> подождите 10 минут и продолжайте медленнее — по чайной ложке каждые 1–2 минуты.</p>
+          <p><span class="kv-b">Ребёнка</span> поите так же, по чайной ложке; грудное кормление не прекращайте.</p>
+          <p><span class="kv-b">Не может глотать или не в сознании</span> — в рот ничего не вливайте, он захлебнётся. Дышит нормально — уложите его на бок.</p>
+          <p><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Пневмония после гриппа — когда нужен антибиотик</strong>
+      <p><span class="kv-b">Признаки:</span> стало лучше, а потом снова высокая температура; кашель с жёлтой, зелёной или ржавой мокротой; боль в боку при вдохе; одышка нарастает.</p>
+      <p>Если антибиотик есть, взрослому: <span class="kv-b">${reveal('амоксициллин', AMOX_BODY)} ${reveal('1&nbsp;г', '(это 1000 мг: одна таблетка по 1000 мг или две по 500 мг)')} 3 раза в сутки</span>, при ${reveal('аллергии на пенициллин', PEN_ALLERGY_BODY)} — <span class="kv-b">${reveal('доксициклин', DOXY_BODY)} 100 мг 2 раза в сутки</span>. Давайте антибиотик <span class="kv-b">не меньше 5 дней</span> и заканчивайте, когда уже 2–3 суток нет температуры, одышка в покое прошла, больной снова ест и понимает, где находится.</p>
+      <p><span class="kv-b">Стало хуже — сразу ищите любую медицинскую помощь, даже далёкую.</span> Прошло 2–3 суток с первой таблетки, а лучше не стало, — тоже ищите. ${reveal('Почему?', ABX_FAIL_WHY)}</p>
+      <details class="subfold"><summary>Хроническая болезнь, ребёнок, беременная; когда антибиотик бесполезен</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Хроническая болезнь сердца, лёгких, почек, печени или диабет:</span> ${reveal('амоксициллин с клавулановой кислотой', AMOXCLAV_BODY)} 875/125 мг 2 раза в сутки вместе с доксициклином 100 мг 2 раза в сутки.</p>
+          <p><span class="kv-b">Человек на диализе или у него ${reveal('СКФ ниже 10', SKF10_BODY, true)} — давайте 500 мг амоксициллина или одну таблетку 500/125 мг (не две по 250/125) 1 раз в сутки,</span> а в день диализа — ещё по такой же дозе во время процедуры и сразу после неё. <span class="kv-b">Остальным, у кого почки работают меньше чем на треть, давайте меньше обычного:</span> те же 500 мг амоксициллина или одну таблетку 500/125 мг 2 раза в сутки, а не 1 г и не 875/125. ${reveal('Как понять, что почки работают меньше чем на треть?', KIDNEY_THIRD_BODY)} Доксициклин — как обычно, 100 мг 2 раза в сутки. ${reveal('Почему?', KIDNEY_AMOX_WHY)}</p>
+          <p><span class="kv-b">Ребёнку:</span> амоксициллин 90 мг на килограмм веса в сутки, разделить на 2 приёма, но не больше 4 г в сутки. ${reveal('Пример расчёта', AMOX_CHILD_EXAMPLE)} При аллергии на пенициллин — доксициклин 2,2 мг на килограмм 2 раза в сутки, не больше 100 мг на приём.</p>
+          <p><span class="kv-b">Беременной</span> подходит амоксициллин; доксициклин при беременности без врача не принимают.</p>
+          <p><span class="kv-b">Когда бесполезен.</span> На сам вирус антибиотик не действует: без признаков выше он только тратит запас и даёт побочные эффекты. По одной таблетке в день, чтобы растянуть упаковку, — не лечит.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Нехватка кислорода — дома её не восполнить</strong>
+      <p>Признаки: одышка в покое, не может договорить фразу, синеют губы. <span class="kv-b">Усадите человека</span> или уложите с высоко поднятыми головой и плечами, откройте окно, не оставляйте одного. Есть хоть какая-то возможность добраться до больницы — это тот случай, когда ехать нужно.</p>
+      <p><span class="kv-b">Везёте сами — вдвоём:</span> один за рулём, второй рядом с больным. <span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — остановитесь и начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</p></div>
+
+    <details class="expand"><summary>Лежачий больной: положение, рот, кожа</summary>
+      <div class="expand-body">
+        <ul>
+          <li><span class="kv-b">Меняйте положение каждые 2 часа:</span> на спине с приподнятой головой, на одном боку, на другом. Так не появятся пролежни, а в лёгких будет меньше застоя.</li>
+          <li><span class="kv-b">Смачивайте рот и губы</span> влажной тканью, если больной сам пить не может.</li>
+          <li><span class="kv-b">Осматривайте кожу</span> на крестце, пятках и лопатках: покраснение, которое не проходит, — начало пролежня.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Если человек умер</summary>
+      <div class="expand-body">
+        <p>Трогайте тело только в перчатках и ${resp('респираторе;')} не обмывайте, не переодевайте и не целуйте. Заверните тело в плотную ткань или плёнку, после — вымойте руки с мылом. Сообщите властям, как только появится связь. Связи нет, а тело держать негде, — хороните сами, не ближе 30 метров от колодца, родника или другого источника питьевой воды (по закону хоронят только на кладбище, а смерть сначала ${reveal('оформляют', BURIAL_LAW)}). Отметьте могилу и запишите, кто похоронен, когда и где: по этой записи тело потом найдут и смерть оформят.</p>
+      </div>
+    </details>
+
+    <div class="inline-callout info"><strong>Одно решение остаётся за вами</strong>
+      <p>Везти ли тяжёлого больного далеко в больницу, оставив остальных, — выбор, который нельзя сделать за вас заранее. <span class="why">Здесь только факты: что помогает дома и чего ждать.</span></p></div>`
+  }
+};
+
+/* Список «кому болезнь опаснее» (N-19) — в карточках sick_me и sick_other, правка владельца 15.10.2026.
+   Слот [data-acc] движок заменяет списком при отрисовке: пункты берут тексты узлов g_*. */
+const GROUP_OPTIONS = [
+  {label:'👶 Ребёнок', next:'g_child'},
+  {label:'🤰 Беременная, недавно родившая или кормящая', next:'g_preg'},
+  {label:'🧓 Человек старше 65 лет', next:'g_old'},
+  {label:'🫀 Хроническая болезнь или ослабленный иммунитет', next:'g_chronic'},
+  {label:'🐾 Домашнее животное', next:'g_pet'}
+];
+const ACC_SETS = {groups: GROUP_OPTIONS};
+
+/* Подписи шкалы — короткие (Г-8). Пункты аккордеон-списка сюда не входят: в историю они не попадают. */
+const RAIL_LABELS = {
+  start:'Что происходит', danger:'Опасные признаки',
+  sick_me:'Болею дома', sick_other:'Уход за больным',
+  protect:'Не заразиться', lockdown:'Карантин', prep:'Заранее', nohelp:'Без врача'
+};
+
+/* ===================== ДВИЖОК (редакция «Биологической опасности») + СЛОЙ ДЛЯ ТЕЛЕФОНА ===================== */
+
+/* ---------- РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) ----------
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   плашка источников (details.fold-m) свёрнута. Широкий экран всегда «подробно» — там всё как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Трубка — только в кнопке панели N-39: у кнопки в красном блоке её не было, и вид на ПК не меняется. */
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении.
+   Хвосты, стоящие подряд через пробел, — одна группа и одна метка; групп больше двух — ни одной
+   метки на месте, одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост, и в метку.
+   В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке (.rst-reveal) в счёт не идут. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* плашка источников: открыта на широком экране, свёрнута на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: режим начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   addListener — для Safari до 14-й версии: там у MediaQueryList нет addEventListener,
+   и вызов без проверки ронял бы скрипт до первой отрисовки — страница осталась бы пустой. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и раскрывашки в строке касание
+   не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер, — иначе
+   клик по уже раскрытому телу справки считался бы касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, меняется только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .acc-trigger, .card-link')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* T-30 · прыжок вместо полёта: общий style.css включает плавную прокрутку, на время прыжка она гасится. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция от верха документа по offsetTop: карточка в момент расчёта ещё в анимации появления. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+/* Переход вперёд: на телефоне — к верху карточки, на широком экране — к верху страницы. */
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Пандемия.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* T-31 · параллельно маршруту: где стояла опора, по которой ушли на карточку. */
+let backAnchor = deepId ? [null, null] : [null];
+
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Видимость по всей цепочке родителей: закрытый details и свёрнутый пункт аккордеон-списка
+   прячут содержимое так, что offsetParent об этом не знает. */
+function shown(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    const cs = getComputedStyle(n);
+    if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    if(n.classList.contains('acc-panel') && !n.closest('.acc-item.open')) return false;
+  }
+  return true;
+}
+
+/* Опора возврата — кнопка .opt-btn[data-next] или ссылка .card-link[data-goto], по которой ушли.
+   Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"], .card-link[data-goto="${id}"]`)].filter(shown);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* Опора внутри свёрнутого блока подменяется ближайшим видимым предком. */
+function anchorTarget(el){
+  let t = el;
+  while(t && !shown(t)){
+    const d = t.closest('details:not([open])');
+    const item = t.closest('.acc-panel');
+    t = d ? d.querySelector('summary') : (item ? item.closest('.acc-item').querySelector('.acc-trigger') : null);
+  }
+  return t;
+}
+
+/* «Назад» — это возврат: страница встаёт к опоре примерно на треть экрана сверху. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near) || anchorTarget(document.getElementById('panel').querySelector(`.opt-btn[data-next="${from}"], .card-link[data-goto="${from}"]`));
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor = 'pointer';
+      div.title = 'Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach(opt => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* T-14 · afterOptions заворачивается в .body, иначе до него не доходят правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  /* Кнопки звонка внизу нет ни у одной карточки: она стоит в блоке, где принято решение (Г-16). */
+  html += '<div class="panel-actions">';
+  html += trail.length > 1 ? `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>` : '<span></span>';
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* Слоты [data-acc] — список N-19 внутри тела карточки (sick_me, sick_other). До bindInlineOpen и привязки кнопок. */
+  panel.querySelectorAll('[data-acc]').forEach(slot => { slot.outerHTML = buildAccordionHTML(ACC_SETS[slot.dataset.acc]); });
+
+  /* N-34 заполняется ДО привязки кнопок и аккордеонов: панель перерисовывается целиком. */
+  bindInlineOpen(panel);
+  /* T-16 · переход только у кнопки с адресом. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  /* Д-31 · ссылка на карточку этой статьи: переход вперёд, опора возврата — сама ссылка. */
+  panel.querySelectorAll('.card-link[data-goto]').forEach(l => {
+    l.addEventListener('click', () => navigate(l.dataset.goto, l));
+    l.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); navigate(l.dataset.goto, l); } });
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенные раскрывашки внутри пункта аккордеон-списка меняют высоту после её фиксации. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const item = tr.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  /* Сначала панель N-39, потом разметка режима: applyMode подсвечивает переключатель уже готовой панели. */
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка 103 по полю tel:true — там, где статья сама говорит «звоните 103».
+   Номер тот же, что во всей статье (Г-15). На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-34 · заполнение входов по голому [data-pane]; тело заворачивается в собственный .body. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p><div class="body">${s.body}</div>`;
+  });
+}
+
+/* N-19 · аккордеон-список на общих именах acc-*. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подтягивается к верху экрана — единственное движение страницы
+       при раскрытии на месте. Повтор по transitionend: высота анимируется. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+/* N-17 · чипы в блоке .varbox: показывают свою панель .varpane. Вешается один раз на #panel.
+   Раскрытие на месте — страница не двигается; если браузер сдвинул чип, сдвиг возвращается одним прыжком. */
+function bindChips(panel){
+  panel.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip[data-var]');
+    if(!chip || !panel.contains(chip)) return;
+    const box = chip.closest('.varbox');
+    if(!box) return;
+    const top0 = chip.getBoundingClientRect().top;
+    box.querySelectorAll(':scope > .chips .chip[data-var]').forEach(c => c.classList.toggle('is-on', c === chip));
+    box.querySelectorAll(':scope > .varpane').forEach(p => p.classList.toggle('is-on', p.dataset.var === chip.dataset.var));
+    const item = box.closest('.acc-item.open');
+    if(item) refreshAccordionHeight(item);
+    const d = chip.getBoundingClientRect().top - top0;
+    if(Math.abs(d) > 1) jumpTo(window.scrollY + d);
+  });
+}
+
+bindWhy(document.getElementById('panel'));
+bindChips(document.getElementById('panel'));
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

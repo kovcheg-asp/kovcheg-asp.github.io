@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спазм — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ------------------------------------------------------------------
+     Локальные элементы. Общий style.css не трогается.
+     Состав блока держался одинаковым с парной статьёй «Судороги»;
+     с 07.09.2026 у «Спазма» сверх того слой для телефона (конец блока).
+     ------------------------------------------------------------------ */
+
+  /* T-11 · нажимаемый номер в полосе срочности и в подвале (Г-15). */
+  .emergency-strip a, footer.site-footer a{
+    color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* T-13 · асимметрия отступов у списка кнопок и аккордеон-списка */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* N-19 · аккордеон-список внутри тела карточки: снятие лишних полей */
+  .panel .body .acc-list{margin-bottom:0;}
+  .panel .body .acc-panel-inner > :first-child{margin-top:0;}
+  .panel .body .acc-panel-inner > :last-child{margin-bottom:0;}
+
+  /* N-23 · кнопка-подготовка (Г-12, Д-16) */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);}
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* N-24 · срочный выход (Ж-2). Заливки нет намеренно (Д-3).
+     Подпись «Счёт идёт на секунды» и строка признака над кнопкой сняты правкой
+     пользователя 07.09.2026: ветка «свело в воде» срочная, но узкая, а общий
+     призыв на старте темы, которая в целом не срочная, читателя путал.
+     Поэтому правил .ue-cap и .ue-lead здесь нет — по Ж-2 не восстанавливать. */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;
+    color:var(--ink);text-decoration:none;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{
+    background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+  /* Нажимаемый номер в строке текста: цвет наследуется от соседнего текста,
+     нажимаемость показывает подчёркивание. Без этого правила общий
+     .panel .body a красит номер зелёным и внутри красного блока, и внутри белого. */
+  .panel .body a.tel-link{
+    color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* N-28 · кнопка, раскрывающая карточку на месте (Г-18).
+     Блок объявлен ПОСЛЕ .urgent-exit: специфичность равная, решает порядок. */
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+  .panel .body .urgent-exit .io-btn.is-open{
+    border-color:var(--danger);border-bottom:1px solid var(--line);}
+  .panel .body .urgent-exit .io-pane.is-open{
+    border:1.5px solid var(--danger);border-top:none;padding:15px 18px 16px;}
+  .panel .body .urgent-exit .io-btn.is-open:hover{
+    border-color:var(--danger);border-bottom-color:var(--line);
+    background:var(--panel-2);color:var(--ink);}
+  .panel .body .urgent-exit .io-btn.is-open:hover svg{color:var(--danger);}
+  /* Г-16 · раскрытая на месте карточка делит экран с карточкой-хозяйкой,
+     у которой своя кнопка звонка. Две кнопки на одну цифру в одной прокрутке
+     читаются как два разных вызова, поэтому внутри панели кнопка гасится.
+     Доступ к вызову не теряется: нажимаемая цифра в тексте остаётся (Г-15). */
+  .panel .body .io-pane .btn-call{display:none;}
+
+  /* N-34 · аккордеон-вход в готовую карточку из STEPS */
+  .panel .body details.acc-host > .acc-card{
+    margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > :last-child{margin-bottom:0;}
+
+  /* Раскрывающаяся справка прямо в строке (Б-5, Д-20), нейтральная редакция Д-31 */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  /* Д-34 · слово-триггер после раскрытия подсвечивается сам. Без этого видно
+     появившуюся справку, но не видно, к чему она привязана и куда нажать, чтобы
+     свернуть обратно. Подложка заметнее, чем у тела справки (.34 против .09),
+     тон тот же нейтральный — роль слова цветом не меняется (Д-1).
+     Боковых отступов нет: на переносе строки они рвут левый край. */
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+    border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Д-31 + T-17 · ссылка уводит с экрана: сплошная линия и стрелка */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.opt-btn):not(.btn-line){
+    color:var(--accent);font-weight:600;text-decoration:none;
+    border-bottom:1px solid currentColor;cursor:pointer;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):not(.opt-btn):not(.btn-line)::after{
+    content:"\2197";margin-left:2px;font-weight:400;}
+  /* N-16 · контурная цветная кнопка. Общий .panel .body a красит её зелёным
+     и подчёркивает — гасится здесь, как и у остальных кнопок статьи. */
+  .panel .body a.btn-line{color:var(--danger);text-decoration:none;}
+  /* размер значка внутри N-16 в общем файле не задан — svg без него
+     растягивается на всю высоту строки */
+  .panel .body a.btn-line > svg{width:14px;height:14px;flex:none;}
+
+  /* Подблок внутри цветной сноски (Д-10) + наводящие знаки (Д-13) */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  /* Модификатора .danger в общем style.css нет: цветные бывают только .critical,
+     .caution, .calm, .info, .special. У обычной сноски заголовок <strong> и так
+     приходит красным, а вот у аккордеона цвет summary не задан вовсе — и красный
+     свёрнутый блок выходит серым. Из-за этого вход «врача нет» (Д-11) читался
+     как нейтральный. Достраивается локально (N-21, T-1): рамка красная, без заливки —
+     заливка остаётся привилегией одного блока на статью (Д-3); заголовок — прямым потомком.
+     Префикс .panel, а не .panel .body: правило дотягивается и до afterOptions (26.09.2026,
+     финальный прогон — до этого рамка всех .danger была нейтральной, заголовки простых сносок белыми). */
+  .panel .inline-callout.danger{border-color:var(--danger);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  .panel details.inline-callout.danger > summary,
+  .panel details.inline-callout.danger > summary::before{color:var(--danger);}
+
+  .panel .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* Кнопка-переход в другую статью сайта */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;}
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css
+     не тронут. Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда,
+     красное, жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно
+     нажатие. На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Копия N-24 (.urgent-exit) из инструкции по слою не вставлена: свой срочный
+     выход у статьи уже есть выше, вместе с N-28 внутри него (тот же .panel .body).
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p). Раскрытая часть получает
+     нейтральную подложку (Д-29), ту же, что у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36) — состояние живёт на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Порядок в панели (07.09.2026, через order, движок не трогается): переключатель
+     режима слева, «Назад» по центру, служба справа. «Назад» — самая частая кнопка,
+     и центр низа экрана достаёт любой большой палец, правый и левый; переключатель
+     нажимают раз за чтение, ему место у края. Пара «Кратко / Подробно» не разрывается:
+     это один переключатель с двумя положениями, а не два разных действия.
+     Кнопка службы стоит не на каждой карточке, а только там, где статья решает
+     звонить (поле tel:true — «Свело в жару» и «Прострел в спине или шее»): тема
+     в целом не срочная, и на стартовой карточке кнопка вызова мешала.
+     Кнопки звонка внутри красных блоков (.call-row) на узком экране гасятся —
+     на экране одна кнопка на одну цифру (Г-16), сама цифра в тексте нажимаема (Г-15). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    .panel .body details.acc-host > .acc-card{font-size:13.5px;line-height:1.5;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    /* T-38: у свёрнутой плашки нажимается вся высота, а не одна строка заголовка — отступы
+       блока переезжают на summary (форма 17.09.2026, от .panel); открытый блок не меняется,
+       высота закрытого прежняя. 26.09.2026, финальный прогон. */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding-top:10px;padding-bottom:12px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar; кнопка звонка внутри
+       красного блока (heat, back) на телефоне дублировала бы кнопку панели (Г-16) */
+    .panel-actions{display:none;}
+    .panel .body .call-row{display:none;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны
+       обе, место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px три кнопки в прежних отступах переливаются за правый край на 4 px
+     (замер в Chromium на карточках с кнопкой службы). Уже панель не делаем —
+     сдвигаем зазор и боковые поля. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* Правка после проверки 30.09.2026 (замечание владельца).
+     Старт без заголовка: подпись «Что у вас за ситуация?» стоит над кнопками, первая из них —
+     срочный выход «Свело в воде — как не утонуть»; «Как подготовиться заранее?» — под входом
+     «Врача не будет — что это меняет?» (решение владельца 30.09.2026).
+     T-19: подпись ближе к своим кнопкам, чем к тексту над ней — 24 px сверху, 10 до кнопки.
+     От срочного выхода до первой кнопки списка — тот же зазор, что между кнопками списка
+     (10 px на ПК, 8 на телефоне): флаг optionsTight у start, класс options-tight в renderPanel. */
+  .panel .body > .inline-callout.critical + .lead-warn{margin:24px 0 10px;}
+  .panel .body > .lead-warn + .urgent-exit{margin-top:0;}
+  .panel .body > .urgent-exit:last-child,
+  .panel .body > .urgent-exit:last-child > .io-slot{margin-bottom:0;}
+  .panel .options.options-tight{margin-top:10px;}
+  /* Кнопка «Открыть «Судороги»» держится за строку над ней: без обёртки-абзаца, без своего
+     верхнего отступа — как в «Потере сознания» (30.09.2026). */
+  .panel .body .inline-callout > p + a.art-link{margin-top:0;}
+  @media (max-width:600px){
+    .panel .options.options-tight{margin-top:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите шагов ниже.</span>
+    <strong><a href="tel:103">103</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+const SHIELD = '<svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ------------------------------------------------------------------
+   ОБЩИЕ БЛОКИ. Собираются функцией, а не переписываются в карточках:
+   расхождению между карточками неоткуда взяться (В-12).
+   ------------------------------------------------------------------ */
+
+/* Признаки, при которых это уже не обычный спазм. Свёрнуто (Д-12):
+   нужно всем читателям, но не в первую минуту. */
+const RED_FLAGS = `<details class="inline-callout danger accordion">
+      <summary>Когда это уже не обычный спазм — признаки, при которых нужен врач</summary>
+      <div class="callout-body">
+        <p><span class="hl-danger">Достаточно одного пункта из списка ниже.</span></p>
+        <ul>
+          <li><span class="kv-b">Одна нога отекла, покраснела или стала горячей на ощупь</span> — особенно после долгой неподвижности: перелёта, поездки, постельного режима, гипса.<span class="why"> Так выглядит тромб в глубокой вене.</span> <span class="hl-danger">Не грейте и не массируйте такую ногу</span><span class="why"> — оторвавшийся сгусток уходит в лёгкие.</span> Ищите врача сегодня. Если на этом фоне вдруг стало трудно дышать или заболело в груди — звоните <a class="tel-link" href="tel:103">103</a>.</li>
+          <li>Моча цвета крепкого чая или колы после тяжёлой нагрузки, спазма или долгого сдавливания мышцы — <span class="kv-b">сразу обращайтесь за медицинской помощью. По пути пейте воду.</span><span class="why"> При распаде мышц в кровь попадают вещества, которые могут повредить почки.</span></li>
+          <li><span class="kv-b">Мышца после спазма осталась слабой</span> и не набирает силу за сутки-двое, или мышцы со временем заметно «худеют».</li>
+          <li><span class="kv-b">Икры схватывает при ходьбе и отпускает, стоит постоять,</span> — раз за разом на одной и той же дистанции.<span class="why"> Это не спазм, а признак того, что мышце не хватает притока крови.</span></li>
+          <li><span class="kv-b">Спазмы начались вскоре после нового лекарства.</span> Сами его не отменяйте — скажите врачу, вам подберут замену.</li>
+          <li><span class="kv-b">Спазмы на фоне рвоты, поноса, сильного потоотделения или голодания.</span> Здесь спазм — только верхушка: восполнять надо воду и соли.</li>
+          <li><span class="kv-b">Спазмы сильные, частые и будят каждую ночь.</span><span class="why"> Это повод разбираться с причиной, а не терпеть годами.</span></li>
+        </ul>
+      </div>
+    </details>`;
+
+/* Как растягивать. Один текст на статью: он нужен и в «прямо сейчас»,
+   и в «за рулём», и в «по ночам». */
+const HOW_TO_STRETCH = `<details class="inline-callout caution accordion" open>
+      <summary>Как растягивать, чтобы отпустило</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Тяните плавно и держите 20–30 секунд,</span> без рывков. <span class="hl-caution">Рывком мышцу в спазме рвут</span><span class="why"> — она и так сокращена до предела.</span></li>
+          <li><span class="kv-b">Повторите, если отпустило и схватило снова.</span><span class="why"> Двух-трёх подходов обычно хватает.</span></li>
+          <li><span class="kv-b">Прошло 10 минут, а мышцу так и не отпустило — покажитесь врачу.</span></li>
+          <li><span class="kv-b">Разомните мышцу руками после растяжки</span> — разминайте, а не давите изо всех сил.</li>
+          <li><span class="kv-b">Согрейте это место, когда отпустило:</span> тёплый душ, грелка, просто укрыть. Если мышца потом ещё ноет, можно приложить и холод через ткань<span class="why">: тепло расслабляет сведённую мышцу, а холод снимает боль, которая остаётся после.</span></li>
+          <li><span class="kv-b">Походите осторожно,</span> если свело ногу.<span class="why"> Полностью нагружать эту мышцу сразу не стоит.</span></li>
+        </ul>
+      </div>
+    </details>`;
+
+/* Справка к строке «нога отекла» (ночная карточка и «За рулём»): почему врач сегодня,
+   хотя статья про спазм. Решение владельца 13.11.2026, вторая перекрёстная проверка. */
+const WHY_TODAY = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему сегодня, если это спазм?</span><span class="rst-reveal-body">&#8203;От спазма нога не отекает, не краснеет и не становится горячей. Так бывает при тромбе в вене ноги, а боль от него похожа на спазм. Сгусток может оторваться и уйти в лёгкие — это опасно для жизни. Найти тромб и лечить его может только врач.</span></span>`;
+
+/* Справка к строке «шея не гнётся и температура» («Шея» и «Прострел»), CDC, Meningitis. */
+const WHY_MENINGITIS = `<span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему это срочно?</span><span class="rst-reveal-body">&#8203;Так бывает при менингите — воспалении оболочек мозга. От него могут умереть за несколько часов; спасает только больница, и чем раньше, тем лучше. Даже если кажется, что это обычный спазм шеи и голова сильно разболелась от него, — всё равно звоните: дома спазм от менингита не отличить, а лишний вызов ничем не навредит.</span></span>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Свело мышцу',
+    /* Заголовка нет (решение владельца 30.09.2026): «Что у вас за ситуация?» — подпись над кнопками. */
+    title:'', optionsTight:true,
+    body:`<div class="inline-callout critical"><strong>Сначала убедитесь, что это спазм</strong>
+      <p><span class="kv-b">Мышца затвердела, болит и не дёргается, а человек всё понимает и может ответить? Это похоже на спазм.</span></p>
+      <p><span class="hl-danger">Не отвечает, не понимает, что происходит, или его бьёт всем телом?</span> Откройте «Судороги»<span class="why"> — это судорожный приступ, и делают там совсем другое.</span></p>
+      <p><span class="hl-danger">Рука, нога или лицо сами ритмично дёргаются, и остановить это человек не может, даже если всё понимает? Это тоже судорожный приступ.</span></p>
+      <a class="art-link danger" href="Судороги.html">Открыть «Судороги»${ARROW}</a>
+      <details class="subfold">
+        <summary>Почему здесь всё называется спазмом, а не судорогой</summary>
+        <div class="subfold-body">
+          <p>По-русски «судорога» называет и то, и другое: и сведённую мышцу в икре, и судорожный приступ. Состояния при этом настолько разные, что общего между ними только слово.</p>
+          <p>Поэтому в этой статье сведённая мышца везде называется спазмом, а слово «судорога» оставлено приступу — соседней теме. У врача, в справочниках и на упаковках то же самое состояние вы встретите как «мышечную судорогу»: это одно и то же, разница только в названии.</p>
+          <p>Различить их можно за пару секунд. При спазме <span class="kv-b">мышца затвердела и болит, но не дёргается</span>, а человек всё понимает и жалуется на боль. При приступе человек чаще всего не отвечает, а если отвечает — у него <span class="kv-b">сама ритмично дёргается рука, нога или лицо</span>.</p>
+        </div>
+      </details>
+    </div>
+    <p class="lead-warn">Что у вас за ситуация?</p>
+    <div class="urgent-exit">
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="water" aria-expanded="false">Свело в воде — как не утонуть${ARROW}</button>
+        <div class="io-pane" data-pane="water"></div>
+      </div>
+    </div>`,
+    options:[
+      {label:'Свело прямо сейчас — что делать в эту минуту', next:'now'},
+      {label:'Свело за рулём', next:'driving'},
+      {label:'Свело в жару или на тяжёлой работе', next:'heat'},
+      {label:'Сводит регулярно, особенно по ночам', next:'night'},
+      {label:'Прострел в спине или шее — не могу разогнуться', next:'back'}
+    ],
+    afterOptions:`<details class="inline-callout danger accordion acc-host">
+      <summary>Врача не будет — что это меняет?</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        ${SHIELD}<span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (октябрь 2026)</summary>
+    <div class="src-box">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="tx">
+        Приступ, при котором человек в сознании и дёргается одна часть тела — <a href="https://www.cdc.gov/epilepsy/about/types-of-seizures.html" target="_blank" rel="noopener">CDC, Types of Seizures</a>.<br>
+        Тромб в вене: признаки и боль, похожая на спазм — <a href="https://www.mayoclinic.org/diseases-conditions/deep-vein-thrombosis/symptoms-causes/syc-20352557" target="_blank" rel="noopener">Mayo Clinic, Deep vein thrombosis</a>.<br>
+        Боль в груди и в животе: когда звонить — <a href="https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack" target="_blank" rel="noopener">AHA, Warning Signs of a Heart Attack</a> · <a href="https://medlineplus.gov/ency/article/003120.htm" target="_blank" rel="noopener">MedlinePlus, Abdominal pain</a>.<br>
+        Держаться на воде и звать на помощь — <a href="https://www.nhc.noaa.gov/mobile/rip-currents/survive.html" target="_blank" rel="noopener">NOAA, Rip Currents: How to Survive</a>.<br>
+        Когда звать и махать рукой, а когда только лежать на воде — <a href="https://www6.kaiho.mlit.go.jp/watersafety/swimming_eng/03_help/" target="_blank" rel="noopener">Japan Coast Guard, What to Do When You Feel in Danger</a>.<br>
+        Травма спины и шеи: не двигаться, звонить — <a href="https://www.mayoclinic.org/first-aid/first-aid-spinal-injury/basics/art-20056677" target="_blank" rel="noopener">Mayo Clinic, Spinal injury: First aid</a>.<br>
+        Шея не гнётся, температура, головная боль: когда звонить — <a href="https://www.cdc.gov/meningitis/about/index.html" target="_blank" rel="noopener">CDC, About Meningitis</a> · <a href="https://www.cdc.gov/meningitis/about/bacterial-meningitis.html" target="_blank" rel="noopener">CDC, About Bacterial Meningitis</a>.<br>
+        Ночные и обычные спазмы мышц, лечение и хинин — <a href="https://www.aafp.org/afp/2012/0815/p350" target="_blank" rel="noopener">AFP, Nocturnal Leg Cramps</a> · <a href="https://www.aafp.org/afp/2017/1001/od3" target="_blank" rel="noopener">AAFP, Treatments for Nocturnal Leg Cramps</a>.<br>
+        Спазмы от жары и работы, первая помощь и пороги — <a href="https://www.cdc.gov/niosh/heat-stress/about/illnesses.html" target="_blank" rel="noopener">CDC NIOSH, Heat-related Illnesses</a> · <a href="https://www.cdc.gov/niosh/docs/2010-114/pdfs/2010-114.pdf" target="_blank" rel="noopener">NIOSH, Heat Stress First Aid</a>.<br>
+        Питьё с солью, домашний рецепт — <a href="https://www.who.int/news-room/questions-and-answers/item/cholera-outbreaks" target="_blank" rel="noopener">WHO, Cholera outbreaks: Q&amp;A</a>.<br>
+        Спина, отдача в ногу, тепло и холод при спазме — <a href="https://medlineplus.gov/ency/article/007425.htm" target="_blank" rel="noopener">MedlinePlus, Low back pain – acute</a> · <a href="https://medlineplus.gov/ency/article/000686.htm" target="_blank" rel="noopener">MedlinePlus, Sciatica</a> · <a href="https://medlineplus.gov/ency/article/003193.htm" target="_blank" rel="noopener">MedlinePlus, Muscle cramps</a>.<br>
+        Тёмная моча: почему отказывают почки, чем это лечат и почему не ждать — <a href="https://medlineplus.gov/ency/article/000473.htm" target="_blank" rel="noopener">MedlinePlus, Rhabdomyolysis</a> · <a href="https://www.cdc.gov/niosh/rhabdo/signs-symptoms/index.html" target="_blank" rel="noopener">CDC NIOSH, Rhabdomyolysis: Signs and Symptoms</a>.<br>
+        Сколько пить, когда мочи стало меньше — <a href="https://www.merckmanuals.com/professional/nephrology/acute-kidney-injury/acute-kidney-injury-aki" target="_blank" rel="noopener">Merck Manual, Acute Kidney Injury</a>.<br>
+        Онемение в паху, задержка мочи и недержание: что делает операция и почему важно время — <a href="https://www.aans.org/patients/conditions-treatments/cauda-equina-syndrome/" target="_blank" rel="noopener">AANS, Cauda Equina Syndrome</a>.<br>
+        Хинин: для чего одобрен и чем опасен от спазмов; хинин в тонике — <a href="https://www.fda.gov/files/about%20fda/published/Serious-risks-associated-with-using-Quinine-to-prevent-or-treat-nocturnal-leg-cramps.pdf" target="_blank" rel="noopener">FDA, Quinine and nocturnal leg cramps (2012)</a> · <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-172/subpart-F/section-172.575" target="_blank" rel="noopener">eCFR, 21 CFR 172.575</a>.<br>
+        Магний: чем опасен при больных почках — <a href="https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/" target="_blank" rel="noopener">NIH ODS, Magnesium</a>.<br>
+        Первая помощь в целом — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a>.
+      </div>
+    </div></details>`
+  },
+
+  /* ===================== ПРЯМО СЕЙЧАС ===================== */
+  now: {
+    type:'choice', optionsMode:'accordion', sev:'action', badge:'Свело прямо сейчас',
+    title:'Растяните мышцу в обратную сторону',
+    body:`<div class="inline-callout danger"><strong>Одна нога отекла, покраснела или стала горячей — не разминайте</strong>
+      <p>Одна нога отекла, покраснела или стала горячей на ощупь? <span class="kv-b">Не разминайте, не массируйте и не грейте её</span><span class="why">: это может быть тромб в вене, а от разминания сгусток отрывается и уходит в лёгкие.</span></p>
+      <p><span class="kv-b">Ищите врача сегодня.</span></p>
+      <p>Стало трудно дышать или заболело в груди — <span class="kv-b">звоните <a class="tel-link" href="tel:103">103</a></span>.</p>
+    </div>
+    <p><span class="kv-b">Если ничего из перечисленного нет, начните с растяжки</span><span class="why">: растяжка помогает мышце расслабиться.</span></p>
+    <p class="lead-warn">Какую мышцу свело?</p>`,
+    options:[
+      {label:'Икра — задняя часть голени', next:'m_calf'},
+      {label:'Стопа, пальцы ног, свод', next:'m_foot'},
+      {label:'Задняя поверхность бедра', next:'m_ham'},
+      {label:'Передняя поверхность бедра', next:'m_quad'},
+      {label:'Кисть и пальцы рук', next:'m_hand'},
+      {label:'Бок, живот, между рёбрами', next:'m_trunk'},
+      {label:'Шея', next:'m_neck'}
+    ],
+    /* «Как растягивать» — под списком мышц: запреты пунктов «Бок, живот…» и «Шея» читаются раньше
+       общего совета тянуть, разминать и греть (решение владельца 13.11.2026). */
+    afterOptions:`${HOW_TO_STRETCH}
+    <details class="inline-callout info accordion fold-m"><summary>Про воду и соли — без иллюзий</summary>
+      <div class="callout-body">
+      <p>Попить воды разумно, особенно если вы потели.<span class="why"> Но обычный спазм далеко не всегда бывает от обезвоживания: чаще это сбой в управлении мышцей со стороны нервов, поэтому вода сама по себе спазм не снимает, а растяжка снимает.</span></p>
+      <p>Другое дело, если вы много потели, работали в жару или переболели с рвотой и поносом.<span class="why"> Тогда воду с солью восполнять нужно, и это отдельный разговор.</span></p>
+      <p><span class="card-link" data-card="heat" onclick="goToCard('heat', this)">Открыть «Свело в жару или на тяжёлой работе»</span></p>
+      </div>
+    </details>
+    <details class="inline-callout accordion fold-m"><summary>Чего ждать дальше</summary>
+      <div class="callout-body">
+      <p><span class="kv-b">Мышца может ныть ещё несколько часов, иногда до пары дней — это нормально, и обращаться никуда не нужно.</span></p>
+      <p>Если сводит одно и то же место снова и снова каждую ночь — там своя история и свои меры.</p>
+      <p><span class="card-link" data-card="night" onclick="goToCard('night', this)">Открыть «Сводит регулярно, особенно по ночам»</span></p>
+      </div>
+    </details>
+    ${RED_FLAGS}`
+  },
+
+  /* --------------------- мышцы: короткие карточки --------------------- */
+  m_calf: {type:'terminal', sev:'action', badge:'Икра', title:'Икра — задняя часть голени',
+    body:`<ul>
+      <li><span class="kv-b">Выпрямите ногу в колене и потяните носок на себя.</span> Дотянитесь руками до носка и тяните за него — так сильнее, чем одной стопой.</li>
+      <li><span class="kv-b">Или встаньте и сделайте выпад вперёд здоровой ногой,</span> больную оставьте сзади прямой, пятку прижмите к полу.</li>
+      <li>Или, если можете встать, <span class="kv-b">перенесите вес на ногу, которую свело, и постойте.</span></li>
+    </ul>`},
+
+  m_foot: {type:'terminal', sev:'action', badge:'Стопа, пальцы ног, свод', title:'Стопа, пальцы ног, свод',
+    body:`<ul>
+      <li><span class="kv-b">Возьмитесь за пальцы и потяните их вверх, к голени,</span> одновременно разгибая стопу.</li>
+      <li><span class="kv-b">Или встаньте и перенесите вес на эту стопу,</span> прижав её к полу целиком.</li>
+      <li><span class="kv-b">Разомните свод большим пальцем руки от пятки к пальцам,</span> когда отпустит.</li>
+    </ul>`},
+
+  m_ham: {type:'terminal', sev:'action', badge:'Задняя поверхность бедра', title:'Задняя поверхность бедра',
+    body:`<ul>
+      <li><span class="kv-b">Сядьте и выпрямите ногу перед собой,</span> носок на себя.</li>
+      <li><span class="kv-b">Медленно тянитесь корпусом к стопе,</span> не сгибая колено. Спину при этом не округляйте.</li>
+      <li><span class="kv-b">Стоя: поставьте пятку на ступеньку или стул и наклонитесь к ней.</span></li>
+    </ul>`},
+
+  m_quad: {type:'terminal', sev:'action', badge:'Передняя поверхность бедра', title:'Передняя поверхность бедра',
+    body:`<ul>
+      <li><span class="kv-b">Встаньте, держась за опору, согните ногу и потяните пятку к ягодице.</span></li>
+      <li><span class="kv-b">Если стоять не получается — лягте на живот</span> и подтяните пятку к ягодице рукой или петлёй из полотенца.</li>
+    </ul>`},
+
+  m_hand: {type:'terminal', sev:'action', badge:'Кисть и пальцы рук', title:'Кисть и пальцы рук',
+    body:`<ul>
+      <li><span class="kv-b">Другой рукой отогните пальцы и кисть назад,</span> к тыльной стороне предплечья.</li>
+      <li><span class="kv-b">Или упритесь ладонью в стол или стену пальцами к себе</span> и перенесите вес на ладонь.</li>
+      <li>Если сводит обе кисти сразу, вместе с онемением вокруг рта и головокружением, — вы, скорее всего, часто и глубоко дышите от волнения. <span class="kv-b">Дышите медленнее и реже.</span> Если такое с вами впервые — сразу покажитесь врачу<span class="why">: частое дыхание бывает и признаком болезни.</span></li>
+    </ul>`},
+
+  m_trunk: {type:'terminal', sev:'action', badge:'Бок, живот, между рёбрами', title:'Бок, живот, между рёбрами',
+    body:`<ul>
+      <li><span class="kv-b">Давит, сжимает или жжёт в груди</span> — особенно с одышкой, холодным потом или тошнотой? <span class="hl-danger">Ничего не растягивайте и звоните <a class="tel-link" href="tel:103">103</a></span>: это может быть сердце. Подробнее — в статье <a href="Инфаркт.html">«Инфаркт»</a>.</li>
+      <li><span class="kv-b">Живот твёрдый, как доска, рвёт кровью или стул чёрный и липкий? Достаточно одного признака.</span> <span class="hl-danger">Не растягивайте и не мните живот</span> — звоните <a class="tel-link" href="tel:103">103</a>: это может быть <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">болезнь, которую лечат операцией</span><span class="rst-reveal-body">&#8203;Например, кровотечение внутри живота, прорвавшаяся язва желудка, аппендицит или непроходимость кишечника. Из-за растяжки и массажа вы потеряете время</span></span>.</li>
+      <li><span class="kv-b">Поднимите руку со стороны спазма над головой</span> и на выдохе медленно наклонитесь в другую сторону.</li>
+      <li><span class="kv-b">Дышите глубоко и ровно,</span> не задерживая дыхание — задержка усиливает спазм.</li>
+    </ul>`},
+
+  m_neck: {type:'terminal', sev:'action', badge:'Шея', title:'Шея',
+    body:`<ul>
+      <li><span class="kv-b">Шею свело после сильного удара, падения с высоты или аварии?</span> <span class="hl-danger">Не растягивайте шею и не двигайте головой</span> — звоните <a class="tel-link" href="tel:103">103</a><span class="why">: может быть повреждён позвоночник, и неосторожное движение грозит параличом.</span></li>
+      <li><span class="kv-b">Шею свело, и при этом поднялась температура, сильно болит голова или больно смотреть на свет?</span> <span class="hl-danger">Не растягивайте шею</span> — звоните <a class="tel-link" href="tel:103">103</a>. ${WHY_MENINGITIS}</li>
+      <li><span class="kv-b">Медленно наклоните голову к плечу на той стороне, где шея не болит</span>, и подержите. Плечо не поднимайте.</li>
+      <li><span class="kv-b">Помогите рукой,</span> положив ладонь на голову, — но только весом руки, без нажима.</li>
+      <li><span class="kv-b">Согрейте шею</span> — шарф, тёплый душ, грелка.</li>
+      <li><span class="hl-danger">Не «вправляйте» шею рывком и не крутите головой с хрустом.</span> В шее рядом идут артерии, питающие мозг, и резкий разворот может их повредить.</li>
+    </ul>`},
+
+  /* ===================== В ВОДЕ ===================== */
+  water: {
+    type:'terminal', sev:'danger', badge:'Свело в воде — как не утонуть',
+    title:'Сначала не утонуть, потом мышца',
+    body:`<p class="lead-warn">Спазм в воде опасен не болью, а паникой: тонут, пытаясь плыть через сведённую мышцу.</p>
+    <details class="inline-callout caution accordion" open>
+      <summary>Порядок именно такой</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Прекратить плыть.</span> <span class="hl-caution">Не пытаться дотерпеть до берега на одной ноге</span><span class="why"> — именно на этом и тонут.</span></li>
+          <li><span class="kv-b">Если опора под рукой, ухватитесь за неё</span><span class="why"> — бортик, буй, круг, лодка, доска.</span></li>
+          <li><span class="kv-b">Если не за что ухватиться и не на что встать, лягте на спину, раскиньте руки и откиньте голову.</span> Уши в воде, рот и нос над водой. Дышите ровно. Если ноги тянет вниз, подгребайте руками и здоровой ногой, чтобы держать лицо над водой.</li>
+          <li><span class="kv-b">Если вода заливает рот и нос,</span> <span class="hl-danger">не кричите и не поднимайте руку</span><span class="why">: с криком из лёгких выходит воздух, и тело уходит под воду, а поднятая рука тянет голову под воду.</span></li>
+          <li><span class="kv-b">Если лицо над водой и дышится свободно, сразу зовите на помощь.</span> Держась за опору, стоя на дне или лёжа на спине, поднимите одну руку, широко машите <span class="kv-b">всей рукой</span> из стороны в сторону и кричите «Помогите!». <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему и махать, и кричать?</span><span class="rst-reveal-body">&#8203;Машущего с воды могут принять за того, кто машет знакомым. Крик «Помогите!» вместе со взмахами объясняет, что вам нужна помощь.</span></span></li>
+          <li><span class="kv-b">Тянуть носок на себя — только держась за опору или стоя на дне,</span> и разминать мышцу свободной рукой.</li>
+          <li><span class="kv-b">Выбраться из воды при первой возможности,</span> даже если отпустило<span class="why">: в тот же день сводит повторно чаще обычного.</span></li>
+        </ul>
+      </div>
+    </details>
+    <div class="inline-callout danger"><strong>Если сводит того, кто рядом в воде</strong>
+      <p><span class="kv-b">Подавайте предмет, а не руку</span> — доску, круг, весло, конец верёвки, свою куртку. <span class="hl-danger">Не давайте схватить себя</span><span class="why">: человек в панике топит спасателя вместе с собой.</span></p>
+      <p><a class="art-link danger" href="Утопление.html">Открыть «Утопление»${ARROW}</a></p>
+    </div>
+    <details class="inline-callout caution accordion" open>
+      <summary>После выхода на берег</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Согрейтесь и обсохните.</span><span class="why"> Холодная вода сама провоцирует спазмы, а замёрзшая мышца сводится охотнее.</span></li>
+          <li><span class="kv-b">Дорастяните мышцу на суше</span><span class="why"> — стоя можно опереться и тянуть её весом тела.</span></li>
+          <li><span class="kv-b">Не заплывайте больше в этот день.</span></li>
+        </ul>
+      </div>
+    </details>
+    <div class="inline-callout danger"><strong>Если наглотался воды или чуть не утонул</strong>
+      <p><span class="hl-danger">Покажите человека врачу, даже если он пришёл в себя и выглядит нормально.</span><span class="why"> Вода, попавшая в лёгкие, даёт ухудшение через несколько часов.</span></p>
+      <p><a class="art-link danger" href="Утопление.html">Открыть «Утопление»${ARROW}</a></p>
+    </div>
+    ${RED_FLAGS}`
+  },
+
+  /* ===================== ЗА РУЛЁМ ===================== */
+  driving: {
+    type:'terminal', sev:'caution', badge:'Свело за рулём',
+    title:'Сначала безопасно остановиться',
+    body:`<details class="inline-callout caution accordion" open>
+      <summary>Пока машина ещё едет</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Включите аварийную сигнализацию.</span></li>
+          <li><span class="kv-b">Плавно снижайте скорость и уходите вправо</span><span class="why"> — на обочину, в карман, на любую площадку.</span> <span class="hl-caution">Не дёргайте руль</span><span class="why">: резкий уход в сторону опаснее самого спазма.</span></li>
+          <li><span class="kv-b">Тормозите левой ногой, если свело правую.</span> На механике при сведённой левой не пытайтесь выжать сцепление — просто тормозите и дайте двигателю заглохнуть<span class="why">, это не поломка.</span></li>
+          <li><span class="kv-b">Не растягивайте мышцу на ходу.</span><span class="why"> Пока вы тянете мышцу, машиной никто не управляет.</span></li>
+        </ul>
+      </div>
+    </details>
+    <details class="inline-callout caution accordion" open>
+      <summary>После полной остановки</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Поставьте машину на ручник</span> и выйдите, если это безопасно<span class="why">: стоя мышцу растянуть проще.</span></li>
+          <li>Одна нога отекла, покраснела или стала горячей на ощупь — <span class="hl-danger">не разминайте, не массируйте и не грейте её</span>. Ищите врача сегодня. ${WHY_TODAY} Стало трудно дышать или заболело в груди — звоните <a class="tel-link" href="tel:103">103</a>.</li>
+          <li><span class="kv-b">Если этих признаков нет:</span><br>
+            Свело икру — обопритесь руками о кузов.<br>
+            Отставьте больную ногу назад, выпрямите её и прижмите пятку к земле.<br>
+            Затем разомните мышцу и походите 2–3 минуты.</li>
+          <li><span class="kv-b">Возвращайтесь за руль, только когда нога уверенно слушается.</span><span class="why"> Спазм на педали — это отказ управления, а не дискомфорт.</span></li>
+        </ul>
+      </div>
+    </details>
+    <details class="inline-callout accordion fold-m"><summary>Если сводит именно в дороге и повторяется</summary>
+      <div class="callout-body">
+      <p><span class="why">Почти всегда дело в долгой неподвижности и одной и той же позе.</span> <span class="kv-b">Останавливайтесь размяться каждые 2 часа</span><span class="why"> — это же снижает риск тромба в длинной поездке.</span></p>
+      </div>
+    </details>
+    ${RED_FLAGS}`
+  },
+
+  /* ===================== ЖАРА И НАГРУЗКА ===================== */
+  heat: {
+    type:'terminal', sev:'caution', tel:true, badge:'Свело в жару или на тяжёлой работе',
+    title:'Уйдите в прохладу и восполните воду с солью',
+    body:`<div class="inline-callout critical"><strong>Проверьте, не тепловой ли это удар</strong>
+      <p><span class="hl-danger">Если есть хотя бы один признак из списка ниже:<br>Звоните <a class="tel-link" href="tel:103">103</a>.<br>Сразу перенесите человека в тень и намочите кожу прохладной водой.</span></p>
+      <ul>
+        <li>Спутанность сознания, странное поведение, невнятная речь.</li>
+        <li>Кожа горячая на ощупь — сухая или мокрая от пота.</li>
+        <li>Рвота, сильная головная боль, обморок.</li>
+      </ul>
+      <p><a class="art-link danger" href="Тепловой_удар.html">Открыть «Тепловой удар»${ARROW}</a></p>
+      <details class="subfold">
+        <summary>Почему спазмы здесь считают ранним сигналом</summary>
+        <div class="subfold-body">
+          <p>Спазмы в крупных мышцах у человека, который долго работает в жару и обильно потеет, — обычно первый видимый признак того, что телу не хватает воды и соли. Это тот случай, когда связь спазма с обезвоживанием действительно есть.</p>
+          <p>Дальше по той же дороге идут тепловое истощение и тепловой удар. Поэтому спазмы в жару лечат не только растяжкой: важнее уйти из жары и восполнить потерянное.</p>
+        </div>
+      </details>
+    </div>
+    <details class="inline-callout caution accordion" open>
+      <summary>Что делать, если ничего из этого нет</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Прекратите работу и уйдите в тень или в прохладу.</span> <span class="hl-caution">Не дорабатывайте через спазм</span><span class="why"> — так доходят до теплового удара.</span></li>
+          <li><span class="kv-b">Сядьте и растяните сведённую мышцу.</span></li>
+          <li><span class="kv-b">Если у вас больное сердце или врач велел есть меньше соли, пейте только простую воду и сразу обратитесь к врачу.</span></li>
+          <li>В остальных случаях <span class="kv-b">пейте воду и каждые 15–20 минут съедайте что-нибудь солёное</span> — или пейте готовый <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">изотоник</span><span class="rst-reveal-body">спортивное питьё, в котором соли и сахара примерно столько же, сколько в поте и в крови. Продаётся в бутылках рядом с водой; на этикетке пишут «изотонический напиток».</span></span><span class="why">: с потом уходит и соль, а вернуть её может солёная еда или изотоник.</span></li>
+          <li><span class="kv-b">Отдыхайте несколько часов</span> и не возвращайтесь к тяжёлой работе в этот день<span class="why">: иначе сведёт снова.</span></li>
+          <li><span class="kv-b">Ищите врача, если спазмы не прошли за 1 час</span> (у ребёнка, пожилого человека или беременной — за 30 минут).</li>
+        </ul>
+      </div>
+    </details>
+    <div class="inline-callout calm"><strong>Питьё с солью, если готового изотоника нет</strong>
+      <p>Рецепт ВОЗ, тот же, что при поносе и рвоте: на <span class="kv-b">1 литр чистой воды — 6 чайных ложек сахара без горки и половина чайной ложки соли без горки.</span> Размешайте до полного растворения и пейте небольшими глотками.</p>
+      <p><span class="hl-danger">Соль на глаз и щепотками не сыпьте</span><span class="why"> — избыток соли опаснее её нехватки, особенно для детей.</span> Готовая смесь должна быть чуть солоноватой на вкус; если она явно солёная, вылейте и сделайте новую.</p>
+      <p>Сахар здесь не для вкуса<span class="why">: без него соль и вода усваиваются заметно хуже.</span> Храните смесь не дольше суток. Аптечный порошок для регидратации — ещё лучше.</p>
+      <p><span class="hl-danger">Солевые таблетки не глотайте</span><span class="why"> — от них тошнит и они раздражают желудок, а соли в них больше, чем нужно.</span></p>
+    </div>
+    <div class="inline-callout danger"><strong>Если моча стала тёмной</strong>
+      <p>Моча цвета крепкого чая или колы после тяжёлой нагрузки, спазма или долгого сдавливания мышцы — <span class="kv-b">сразу обращайтесь за медицинской помощью. По пути пейте воду.</span><span class="why"> При распаде мышц в кровь попадают вещества, которые могут повредить почки.</span></p>
+    </div>
+    ${RED_FLAGS}`
+  },
+
+  /* ===================== ПО НОЧАМ И РЕГУЛЯРНО ===================== */
+  night: {
+    type:'terminal', sev:'info', badge:'Сводит регулярно, особенно по ночам',
+    title:'Что реально снижает частоту',
+    body:`<p>Ночные спазмы икр — очень распространённая вещь<span class="why">: с ними сталкивалось больше половины взрослых, и с возрастом чаще</span>. Сами по себе они, как правило, безобидны<span class="why">, хотя будят и пугают</span>.<span class="why"> Точная причина обычно так и остаётся неизвестной — судя по всему, дело в усталости мышцы и в работе нервов, а не в нехватке чего-то в крови.</span></p>
+    <div class="inline-callout"><strong>Когда свело</strong>
+      <p>Одна нога отекла, покраснела или стала горячей на ощупь — <span class="hl-danger">не разминайте, не массируйте и не грейте её</span>. Ищите врача сегодня. ${WHY_TODAY} Стало трудно дышать или заболело в груди — звоните <a class="tel-link" href="tel:103">103</a>.</p>
+      <p><span class="kv-b">Если этих признаков нет:</span><br>
+        Потяните носок на себя.<br>
+        Встаньте и перенесите вес на ногу, которую свело.<br>
+        Затем разомните и согрейте мышцу.</p>
+      <p><span class="card-link" data-card="now" onclick="goToCard('now', this)">Открыть «Свело прямо сейчас»</span></p>
+    </div>
+    <details class="inline-callout caution accordion" open>
+      <summary>Что может уменьшить частоту</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Растягивайте икры и заднюю поверхность бедра перед сном</span> — по 30 секунд на каждую ногу.<span class="why"> Помогает не всем, и исследования дают разные результаты, но вреда от растяжки нет — поэтому начинать стоит с неё.</span></li>
+          <li><span class="kv-b">Не подтыкайте одеяло плотно в ногах.</span><span class="why"> Стопа всю ночь вытянута носком вниз, а из этого положения икру сводит легче.</span></li>
+          <li><span class="kv-b">Двигайтесь днём.</span><span class="why"> От долгого сидения и полной неподвижности сводит чаще.</span></li>
+          <li><span class="kv-b">Пейте достаточно днём и не злоупотребляйте алкоголем.</span></li>
+          <li><span class="kv-b">Носите обувь с нормальной поддержкой стопы,</span> если много ходите или стоите.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="inline-callout danger"><strong>Чего делать не нужно</strong>
+      <p><span class="hl-danger">Не принимайте хинин и не пейте тоник от ночных спазмов.</span><span class="why"> Хинин действительно ослабляет ночные спазмы — и именно поэтому его когда-то назначали. Сейчас от спазмов его не применяют: он нарушает свёртывание крови, повреждает почки и слух, описаны смертельные исходы. Выигрыш этого не стоит.</span></p>
+      <p><span class="kv-b">Магний, кальций, витамины от спазмов</span> — убедительных доказательств пользы нет.<span class="why"> Даже при беременности, когда у магния результаты чуть лучше, исследования противоречат друг другу.</span> <span class="kv-b">Хотите попробовать — сначала проконсультируйтесь с врачом</span><span class="why">: при больных почках магний копится в крови и опасен.</span> Не подменяйте добавками разбор причины, если спазмы мучают всерьёз.</p>
+    </div>
+    <div class="inline-callout special"><strong>Отдельно — беременность, дети, пожилые</strong>
+      <p><span class="kv-b">Беременность.</span><span class="why"> Спазмы икр во второй половине — обычное дело и не признак болезни.</span> Помогает та же растяжка. <span class="hl-danger">Но отёк и боль в одной ноге — к врачу</span><span class="why">: при беременности риск тромба выше обычного.</span></p>
+      <p><span class="kv-b">Ребёнок.</span> Ночные боли в ногах у детей 3–12 лет чаще всего безобидны: помогают тепло, растирание и растяжка. К врачу — если болит одна и та же нога, есть отёк, покраснение, хромота днём или температура.</p>
+      <p><span class="kv-b">Пожилой человек.</span> С возрастом спазмов становится больше, и чаще их вызывают лекарства: если спазмы появились вскоре после нового лекарства, скажите об этом врачу.</p>
+    </div>
+    ${RED_FLAGS}`
+  },
+
+  /* ===================== СПИНА И ШЕЯ ===================== */
+  back: {
+    type:'terminal', sev:'caution', tel:true, badge:'Прострел в спине или шее',
+    title:'Найдите положение полегче и не ложитесь надолго',
+    body:`<div class="inline-callout critical"><strong>Признаки, при которых домашнее лечение не годится</strong>
+      <p><span class="hl-danger">Звоните <a class="tel-link" href="tel:103">103</a> при любом признаке из списка ниже.</span></p>
+      <ul>
+        <li><span class="kv-b">Достаточно одной из этих жалоб:</span><br>
+          — не получается помочиться или давно не мочились и позыва так и нет<br>
+          — не удаётся удержать мочу или кал<br>
+          — онемело в паху и между ног.<br>
+          <span class="hl-danger">Здесь счёт идёт на часы:</span> чем позже начнётся лечение, тем выше риск, что нервы не восстановятся.</li>
+        <li>Появилась слабость или онемение в ногах, особенно в обеих сразу, или в руках.</li>
+        <li>Спину или шею прихватило после сильного удара: падения с высоты, аварии, удара по спине или шее. <span class="kv-b">Не двигайтесь без нужды и не двигайте головой</span> — ждите скорую.</li>
+        <li>Шею свело, и при этом поднялась температура, сильно болит голова или больно смотреть на свет. <span class="kv-b">Не растягивайте шею.</span> ${WHY_MENINGITIS}</li>
+      </ul>
+      <p>Если боль очень сильная, не стихает и особенно усиливается ночью или если есть температура и озноб, <span class="kv-b">сразу ищите врача</span>.</p>
+    </div>
+    <p>Если ничего из этого нет, «прострел» в пояснице или шее, после которого невозможно разогнуться, — это чаще всего спазм мышц, а не «сместился позвонок».<span class="why"> Мышца зажалась и не отпускает, защищая больное место.</span></p>
+    <details class="inline-callout caution accordion" open>
+      <summary>Что делать</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Найдите положение, в котором боль меньше,</span> и полежите в нём несколько минут. <span class="hl-caution">Не распрямляйтесь силой через боль</span><span class="why"> — так добавляют к спазму настоящий надрыв.</span></li>
+          <li><span class="kv-b">Согрейте это место</span> — грелка, тёплый душ, шерсть на пояснице.<span class="why"> Тепло облегчает мышечный спазм лучше холода.</span></li>
+          <li><span class="kv-b">Начинайте двигаться, как только сможете.</span> Полный постельный режим не нужен и мешает: вставайте, ходите понемногу, двигайтесь настолько, насколько позволяет боль.</li>
+          <li><span class="kv-b">Примите безрецептурное обезболивающее по инструкции</span> первые дни, если боль мешает двигаться.<span class="why"> Заживлению это не мешает.</span></li>
+          <li><span class="kv-b">Рассчитывайте на недели,</span> а не на часы. Обычно легче становится уже через неделю, а совсем проходит за 4–6 недель, часто раньше.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="inline-callout accordion fold-m"><summary>Если боль отдаёт в ногу</summary>
+      <div class="callout-body">
+      <p>Тянет ниже колена, отдаёт в стопу, идёт «полоской» с онемением<span class="why"> — похоже, зажат нерв.</span> Домашние меры те же, но <span class="kv-b">покажитесь врачу, не откладывая.</span></p>
+      </div>
+    </details>
+    ${RED_FLAGS}`
+  },
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Что решается до того, как свело',
+    body:`<div class="inline-callout critical"><strong>Одно правило, которое стоит запомнить до воды</strong>
+      <p><span class="kv-b">Не заплывайте в одиночку и не заплывайте далеко в холодной воде.</span> Вдали от берега без напарника из-за спазма можно утонуть.</p>
+      <details class="subfold">
+        <summary>Что снижает риск спазма в воде</summary>
+        <div class="subfold-body">
+          <p>Разомнитесь и разотрите икры перед заплывом. Заходите в холодную воду постепенно, а не прыжком. Не плавайте после тяжёлой работы, на голодный желудок и с похмелья — во всех трёх случаях сводит чаще.</p>
+          <p>Договоритесь с тем, кто плывёт рядом, о сигнале «мне плохо»: перестать плыть, лечь на спину и, если лицо над водой и дышится свободно, поднять одну руку вверх, широко махать всей рукой из стороны в сторону и кричать «Помогите!». Вода заливает рот и нос — руку не поднимайте: она тянет голову под воду.</p>
+        </div>
+      </details>
+    </div>
+    <details class="inline-callout accordion">
+      <summary>Что делать в обычные дни, если сводит часто</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Растягивайте икры и заднюю поверхность бедра перед сном</span> — по 30 секунд на ногу.</li>
+          <li><span class="kv-b">Не сидите неподвижно часами:</span> вставайте и проходитесь хотя бы раз в час.</li>
+          <li><span class="kv-b">В дальней дороге останавливайтесь размяться каждые 2 часа.</span></li>
+          <li><span class="kv-b">Разминайтесь перед тяжёлой работой</span> и наращивайте нагрузку постепенно, а не рывком после зимы.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="inline-callout accordion">
+      <summary>Что держать дома и в рюкзаке</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Соль и сахар в отдельной сухой упаковке</span> — на случай, если сведёт в жару или на тяжёлой работе. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Рецепт домашнего питья</span><span class="rst-reveal-body">&#8203;на 1 литр чистой воды — 6 чайных ложек сахара и половина чайной ложки соли, всё без горки; размешайте до полного растворения, соль на глаз не сыпьте, готовое храните не дольше суток</span></span>.</li>
+          <li><span class="kv-b">Грелка или обычная бутылка под горячую воду.</span></li>
+          <li><span class="kv-b">Безрецептурное обезболивающее</span> — для прострела в спине.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="inline-callout special accordion">
+      <summary>Дети, беременные, пожилые</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Беременность.</span> Спазмы икр во второй половине — обычное дело. Заранее стоит договориться с врачом только об одном: что делать, если появится отёк и боль в одной ноге.</p>
+        <p><span class="kv-b">Ребёнок.</span> Научите его самому <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">тянуть носок на себя</span><span class="rst-reveal-body">&#8203;выпрямить ногу в колене, взяться рукой за пальцы стопы и плавно тянуть их к себе 20–30 секунд, пока мышца не расслабится</span></span> — это получается уже в пять лет.</p>
+        <p><span class="kv-b">Пожилой человек.</span> Держите список принимаемых лекарств на бумаге. Если спазмы начались вскоре после нового лекарства, врач увидит это по списку за секунду.</p>
+      </div>
+    </details>
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Врача не будет — что это меняет?</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>`
+  },
+
+  /* ===================== ВРАЧА НЕ БУДЕТ ===================== */
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Врача не будет — что это меняет?',
+    title:'Что реально можно сделать своими силами',
+    body:`<p>Сам по себе мышечный спазм врача не требует почти никогда<span class="why">: растяжка, тепло и время помогают одинаково, есть врач или нет.</span> Меняется другое — то, что делать с признаками, при которых в обычной жизни отправили бы в больницу.</p>
+    <div class="inline-callout danger"><strong>Одна нога отекла, покраснела или стала горячей</strong>
+      <p>Возможен тромб в вене ноги. <span class="kv-b">Ищите, как добраться до врача сегодня, даже если он далеко.</span></p>
+      <p><span class="hl-danger">Не разминайте, не массируйте и не грейте ногу.</span><span class="why"> Сгусток может оторваться и попасть в лёгкие. Это опасно для жизни.</span></p>
+      <p><span class="hl-danger">Внезапно стало трудно дышать или заболело в груди — срочно ищите помощь.</span></p>
+    </div>
+    <div class="inline-callout danger"><strong>Тёмная моча после нагрузки, спазма или сдавливания мышцы</strong>
+      <p><span class="kv-b">Сразу ищите помощь, даже далёкую, — но не пешком:</span> езжайте или пошлите за помощью другого. Не ждите, посветлеет ли моча. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="rst-reveal-body">&#8203;Тёмная моча означает, что разрушаются мышцы, а то, что из них выходит, губит почки. Лёгкий случай проходит и сам, но лёгкий он или тяжёлый, по виду не понять — это показывает только анализ крови. Чем позже начато лечение, тем выше риск, что почки уже не восстановятся. В тяжёлом случае спасти почки может только капельница, иногда — аппарат «искусственная почка». Без этого в крови копится калий из мышц, а он может остановить сердце.</span></span></p>
+      <p><span class="kv-b">Прекратите любую нагрузку. Пока мочи выходит как обычно, пейте воду понемногу, но постоянно</span><span class="why">: без капельницы это единственное, что помогает почкам.</span> <span class="kv-b">Собирайте мочу в банку и измеряйте её объём</span> — пригодится, если мочи станет меньше.</p>
+      <p><span class="kv-b">Появилась одышка — перестаньте пить и сядьте,</span> даже если мочи выходит как обычно. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Чем опасна одышка?</span><span class="rst-reveal-body">&#8203;Почки, скорее всего, не выводят воду, и она собирается в лёгких — человек задыхается, это опасно для жизни. Сидя дышать легче.</span></span></p>
+      <p><span class="kv-b">Если одышки нет, но после нескольких часов питья мочи всё равно мало:</span><br>Измерили объём — за сутки пейте не больше, чем вышло мочи за прошлые сутки, плюс 500 мл.<br><span class="kv-b">Не измеряли объём — пейте только по жажде, глотками.</span><span class="why"> Если почки выводят мало воды, она может скопиться в лёгких и затруднить дыхание.</span></p>
+    </div>
+    <div class="inline-callout danger"><strong>Онемело в паху, не получается помочиться или не держится моча или кал</strong>
+      <p><span class="kv-b">Сразу ищите транспорт до ближайшей больницы. Вам нужен хирург.</span></p>
+      <p><span class="kv-b">Пока ждёте транспорт, лежите и не нагружайте спину. Счёт идёт на часы.</span><span class="why"> Внизу позвоночника могут быть сдавлены нервы. Чем позже хирург их освободит, тем выше риск, что они не восстановятся.</span></p>
+      <p>Без операции недержание мочи и кала, онемение в паху и слабость в ногах могут остаться на всю жизнь, а ноги может парализовать.</p>
+    </div>
+    <details class="inline-callout caution accordion" open>
+      <summary>Что действительно решается своими силами</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Восполнение воды и солей.</span><span class="why"> Домашнее питьё с солью и сахаром заменяет аптечный порошок, когда его нет, — рецепт в карточке про жару.</span></li>
+          <li><span class="kv-b">Растяжка перед сном и днём.</span><span class="why"> Помогает не всем, но она бесплатна и вреда от неё нет.</span></li>
+          <li><span class="kv-b">Разгрузка спины при простреле:</span> движение по чуть-чуть, тепло, обезболивающее.</li>
+          <li><span class="kv-b">Отказ от <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">хинина</span><span class="rst-reveal-body">&#8203;лекарство от малярии; раньше им лечили и такие спазмы</span></span> и <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">тоника</span><span class="rst-reveal-body">&#8203;горькая газировка, в составе — хинин (quinine)</span></span> от ночных спазмов.</span><span class="why"> Когда медицины нет, соблазн лечиться чем попало сильнее всего — а это ровно тот случай, где домашнее средство калечит.</span></li>
+        </ul>
+      </div>
+    </details>`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Что за ситуация', now:'Прямо сейчас', water:'В воде', driving:'За рулём',
+  heat:'Жара и нагрузка', night:'Ночные и частые', back:'Спина и шея',
+  prep:'Подготовка', nohelp:'Врача не будет',
+  m_calf:'Икра', m_foot:'Стопа', m_ham:'Задняя часть бедра', m_quad:'Передняя часть бедра',
+  m_hand:'Кисть', m_trunk:'Бок и живот', m_neck:'Шея'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопка N-28 в срочном выходе уводит на отдельный экран.
+   Широкий экран всегда «подробно» — там всё выглядит как раньше. Переключатель живёт
+   в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+const SERVICE_TEL = '103';                 /* номер статьи один (Г-15); кнопка панели рисуется по нему там, где карточка решает звонить (tel:true) */
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14; старше — addListener */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, переходы в тексте (.card-link), раскрывашка
+   в строке и заголовки details касание не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки
+   (.rst-reveal), а не её триггер, — иначе клик по уже раскрытому телу справки считается касанием
+   пункта. Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только её
+   innerHTML, и обработчик иначе копился бы. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .card-link, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прокрутка движка — только мгновенная. В общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo({behavior:'auto'}) по спецификации CSSOM берёт значение из CSS, то есть
+   анимацию на ~0,4 с: страница не переставляется, а летит, и всё это время читатель смотрит на
+   текст прежней карточки. Гасим smooth инлайновым стилем на время одного прыжка и возвращаем как
+   было. Строка void root.offsetHeight обязательна: браузер держит пересчёт стилей отложенным и на
+   момент scrollTo прочитал бы ПРЕЖНЕЕ значение — только что снятый smooth. Значение 'instant' не
+   годится: браузер, который его не знает, вызов не роняет, а читает как 'auto' — и плавная
+   прокрутка возвращается молча. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция от верха документа по цепочке offsetTop. getBoundingClientRect в момент отрисовки
+   врёт на 4 px: карточка ещё в анимации fade-in с translateY. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* параллельный маршруту список: где стояла опора, по которой ушли на эту карточку */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* переход между карточками прямо из текста, без возврата к списку.
+   Второй аргумент — сам элемент перехода: он же опора возврата (T-31). */
+function goToCard(id, el){ navigate(id, el || null); }
+
+/* Опора возврата — кнопка выбора, кнопка N-28 или переход из текста, по которому ушли.
+   Ищется только среди ВИДИМЫХ элементов: панель N-28 держит тело соседней карточки
+   в разметке и в закрытом виде. Двух опор на один адрес в этой статье нет, но near
+   оставлен: он выбирает ближайшую к прежнему месту, если они появятся. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница ставится не к верху карточки, а к той опоре,
+   по которой читатель ушёл, примерно на треть экрана сверху. Заголовок и красный блок он
+   читал минуту назад, а вернулся за своим прошлым выбором и соседними вариантами.
+   Math.max не даёт подняться выше верха карточки; опоры нет — ведём себя как раньше. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  /* Карточка без заголовка (start, правка 30.09.2026) — без пустого <h2>. */
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += `<div class="options${step.optionsTight ? ' options-tight' : ''}">`;
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* afterOptions оборачивается в .body (T-14): иначе до перенесённого
+     под кнопки текста не дотягивается ни одно правило .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* bindInlineOpen вызывается ДО остальных обработчиков: иначе вложенные
+     <details> подставленной карточки останутся без слушателя toggle. */
+  bindInlineOpen(panel);
+
+  /* Только .opt-btn[data-next] (T-16): у кнопки раскрытия data-next нет,
+     и без фильтра движок уходит на STEPS[undefined]. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Любой элемент, меняющий высоту внутри .acc-panel, требует пересчёта:
+     maxHeight панели зафиксирован в момент раскрытия. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(t => {
+    t.addEventListener('click', () => {
+      const item = t.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы. На широком экране панель скрыта CSS-ом.
+   Кнопка службы стоит только на карточках с полем tel:true — там, где статья сама
+   принимает решение звонить (Г-16): «Свело в жару» и «Прострел в спине или шее».
+   На остальных карточках вызова нет, тема не срочная, и кнопка занимала бы место
+   в панели, ничего не решая. Доступ к номеру не теряется: он стоит в полосе
+   срочности над карточкой и в подвале страницы, обе цифры нажимаемы (Г-15). */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:${SERVICE_TEL}"${canCall ? '' : ' hidden'}>${SERVICE_TEL}${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-28 и N-34: карточка из STEPS раскрывается на месте, второй копии текста нет.
+   Панель ищется внутри своего слота — одинаковых data-pane бывает больше одного.
+   На телефоне кнопка N-28 уводит на карточку отдельным экраном: раскрытие на месте
+   удлиняло бы и без того длинную страницу; аккордеон-вход N-34 раскрывается как прежде. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`;
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = (slot || panel).querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      if(slot) slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  });
+}
+
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* на телефоне раскрытый пункт подводится к верху экрана — дважды: сразу и по
+       transitionend панели, потому что max-height анимируется и в момент касания
+       страница ещё короче цели прокрутки */
+    if(isNarrow()){
+      const toItem = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toItem();
+      item.querySelector('.acc-panel').addEventListener('transitionend', toItem, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+/* Глубокая ссылка поиска по карточкам (N-25) */
+const deep = decodeURIComponent(location.hash.replace('#',''));
+if(deep && STEPS[deep] && deep !== 'start'){ history = ['start', deep]; backAnchor = [null, null]; }
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

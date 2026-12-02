@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Консервация — как сохранить еду и не отравиться</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ.
+     Общий style.css не трогается — см. «Ковчег — что случилось со style.css».
+     Аккордеон-список используется ГЛОБАЛЬНЫЙ (N-19, имена .acc-*), своего CSS не требует. */
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка).
+     Общего класса под это в style.css пока нет — правило живёт здесь.
+     Селектор узкий и на собственном имени .art-link. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* N-21 (задача T-1 техдолга) — сноска «опасно»: красная рамка БЕЗ заливки.
+     Нужна потому, что стоп-сигналов в статье много, а залитый красным блок
+     по правилу Д-3 может быть только один на карточку. */
+  .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .inline-callout.danger strong{color:var(--danger);}
+  .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* .subfold — подблок внутри цветной сноски (правило Д-10):
+     главное открыто, подробности под раскрытием, без второй рамки. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Наводящие знаки (правило Д-13) — только у подблока внутри КРАСНОГО ЗАЛИТОГО блока:
+     красный заголовок на красной заливке не читается как кнопка. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый (Д-11), финальный прогон 1.0,
+     решение владельца 26.09.2026. Цвет — от .inline-callout.danger выше, T-38 — общим
+     правилом свёрнутых .accordion ниже. Воздух над входом — как у прежнего раскрывающегося
+     блока: 12 px на ПК, 10 на телефоне. Прежние жёлтые правила не восстанавливать. */
+  .panel .body details.inline-callout.danger.accordion{margin-top:12px;}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     берёт цвет соседнего текста — в красной сноске, в теле карточки, в сером подвале.
+     Нажимаемость показывает подчёркивание. Копия из «Пожара», финальный прогон 1.0. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  /* Правка 23.10.2026: в тексте карточки цифра красная — решение владельца 06.10.2026 («Пожар»,
+     «Для других статей»): цифра в тексте красная. В подвале — цвет текста, как прежде. */
+  .panel .body a.brn-tel{color:var(--danger);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39, N-43). Всё ниже — локально,
+     общий style.css не тронут. Идея одна: на узком экране карточка
+     показывает СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки), а «почему»
+     и «подробности» лежат в одно нажатие. На широком экране из правил ниже
+     действуют только .src-fold, заголовок N-43 и T-38 у закрытых плашек.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Селектор от .panel, а не от .panel .body: afterOptions движок в .body не
+     заворачивает (T-14 не применялась — обёртка сузила бы плашку и изменила ПК). */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-43 — плоская цветная сноска, свёрнутая на телефоне: на ПК прежний вид
+     (заголовок повторяет правило .inline-callout strong), на телефоне аккордеон
+     со стрелкой. Класс .accordion намеренно не ставится (T-40). */
+  .panel .inline-callout.fold-flat > summary{
+    display:block;list-style:none;cursor:auto;margin-bottom:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:bolder;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--danger);}
+  .panel .inline-callout.fold-flat > summary::-webkit-details-marker{display:none;}
+  .panel .inline-callout.caution.fold-flat > summary{color:var(--caution);}
+  .panel .inline-callout.info.fold-flat > summary{color:var(--info);}
+  .panel .inline-callout.calm.fold-flat > summary{color:var(--action);}
+  .panel .inline-callout.special.fold-flat > summary{color:var(--special);}
+
+  /* T-38 — у свёрнутой цветной плашки нажимается только строка заголовка.
+     Отступы переезжают на summary ТОЛЬКО у закрытого блока; длинная форма
+     записи обязательна, сокращённая сбрасывает отступ под стрелку. Парная
+     строка ::before пишется обоим носителям сразу (урок «Фильтрации воды»). */
+  .panel details.inline-callout.accordion:not([open]){padding:0;}
+  .panel details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+  .panel details.src-fold:not([open]){padding-top:0;}
+  .panel details.src-fold:not([open]) > summary{padding-top:14px;padding-bottom:2px;}
+  .panel details.src-fold:not([open]) > summary::before{top:calc(14px + .15em);}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу
+     за своим .why и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе.
+     Имя .is-on занято (N-36) — состояние живёт на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Хвост в самом начале пункта не оставляет пустого пробела перед видимым текстом.
+     :not(.why-mark) в хвосте — T-32: без него правило гасит левое поле самой метки. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     Своего CSS у него нет: атрибут open ставит и снимает applyMode по режиму. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     место под кнопку звонка ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Большие красные кнопки «Позвонить 103» убраны правкой владельца 23.10.2026: поля call
+     нет ни у одной карточки, номер нажимается прямо в тексте (a.brn-tel). Место под кнопку
+     держится пустым, чтобы «Назад» стояла там же, где раньше. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .panel .body .section-label{margin:13px 0 7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    /* .options и .acc-list без нижнего поля (T-37, как в «Еде»): у флекс-карточки поля не схлопываются,
+       и 18 px складывались с полем плашки источников (34 px) и с полем карточки внизу «Какой способ». */
+    .options{gap:8px;margin-top:14px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel details.src-fold{margin-top:16px;padding-top:12px;}
+    .panel details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel details.src-fold:not([open]) > summary::before{top:calc(12px + .15em);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    /* .duo и .check-call — самые высокие блоки статьи на 390 px (урок «Воды») */
+    .panel .body .duo{gap:8px;}
+    .panel .body .duo > div{padding:9px 10px;font-size:12.5px;}
+    .panel .body .check-call{padding:10px 11px;}
+    .panel .body .check-call label{font-size:13px;padding:4px 0;}
+    /* T-38 на телефоне: поля закрытого блока переезжают на summary */
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 11px 12px 28px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    .panel .body details.inline-callout.danger.accordion{margin-top:10px;}
+    /* N-43: на телефоне заголовок становится кнопкой со стрелкой */
+    .panel .inline-callout.fold-flat > summary{position:relative;padding-left:17px;cursor:pointer;margin-bottom:4px;}
+    .panel .inline-callout.fold-flat > summary::before{
+      content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+      display:inline-block;transition:transform .15s ease;}
+    .panel .inline-callout.fold-flat[open] > summary::before{transform:rotate(90deg);}
+    .panel details.inline-callout.fold-flat:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary{margin-bottom:0;padding-top:10px;padding-bottom:10px;}
+    .panel details.inline-callout.fold-flat:not([open]) > summary::before{top:calc(10px + .15em);}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа. */
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте. На старте, где спрятаны обе, место не держится. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px пара «Назад» + номер службы переливалась за правый край. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+  /* ======================================================================
+     ПОРЯДОК В ВЁРСТКЕ 23.10.2026 (замечание владельца: текст лежит «на подложке», лишний белый).
+     Голый текст карточек и пунктов списка стоит в рамках (Д-33, дополнение 15.09.2026; образец —
+     «Пожар»): подпись раздела — заголовок открытой цветной рамки, абзац без подписи — цветная
+     рамка без заголовка, цветная первая фраза абзаца — заголовок рамки. Цвет — по Д-1.
+     .callout-light не ставится: решение владельца «перебор белого» (15.10.2026).
+     ====================================================================== */
+  /* Внутри рамки: абзац под списком — со своим полем (Е-2); у последнего абзаца рамки и подблока
+     нет хвостового поля 10 px — иначе низ рамки 22 px против 12 у соседних. */
+  .panel .body .callout-body > ul + p{margin-top:12px;}
+  .panel .body .inline-callout > p:last-child,
+  .panel .body .callout-body > p:last-child,
+  .panel .body .subfold-body > p:last-child{margin-bottom:0;}
+  .panel .body .inline-callout .timeline{margin:10px 0;}
+  /* Е-2: рамка под парой «да / нет» не прилипает к ней (вместо прежнего style="margin-top:14px"). */
+  .panel .body .duo{margin-bottom:14px;}
+  .panel .body .duo:last-child{margin-bottom:0;}
+  @media (max-width:600px){
+    .panel .body .duo{margin-bottom:10px;}
+  }
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Консервация</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Домашние заготовки убивают редко, но убивают. Если после консервов двоится в глазах или трудно глотать — звоните <a class="brn-tel" href="tel:103">103</a> немедленно.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Консервация',
+    title:'Сохранить еду надолго — и не отравиться',
+    body:`<div class="inline-callout critical"><strong>Ботулизм — главное, что здесь убивает</strong>
+      <p>Ботулизм — смертельно опасное отравление ядом, который вырабатывается <span class="kv-b">внутри герметично закрытой банки с некислым продуктом.</span> Некислое — это грибы, мясо, птица, рыба, а также любые овощи, залитые без уксуса или лимонной кислоты.</p>
+      <p>Такое можно закатывать <span class="kv-b">только в автоклаве</span> (толстостенной кастрюле под давлением, которая держит 116 °C). Кипящая вода — это 100 °C, и споры ботулизма она за разумное время не убивает.</p>
+      <details class="subfold"><summary>Почему кипяток не спасает и почему банку нельзя проверить на вкус</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Споры и яд — это разные вещи, и уничтожаются они по-разному.</span> <span class="why">Спора — «семечко» бактерии.</span> При 100 °C на уничтожение спор уходит от 7 до 11 часов — столько никто не кипятит, да и еда превратилась бы в кашу. При 116 °C, которые даёт автоклав, хватает десятков минут. <span class="why">Сам яд (токсин) переносит жар гораздо хуже, чем споры и разрушается кипячением за 10 минут — отсюда правило «прокипятить домашние заготовки перед едой».</span></p>
+          <p><span class="kv-b">Яд не имеет ни вкуса, ни цвета, ни запаха.</span> <span class="why">Банка может выглядеть, пахнуть и быть на вкус совершенно обычной.</span> Поэтому «попробую чуть-чуть, если что — выплюну» здесь не работает: смертельная доза меньше той, что остаётся на языке.</p>
+          <p><span class="kv-b">Домашние консервированные овощи — самая частая причина вспышек ботулизма в США.</span> Так пишет CDC (центр по контролю заболеваний США): люди брали неподходящий рецепт, не использовали автоклав или не обращали внимания на признаки порчи.</p>
+          <p><span class="kv-b">Грибы — отдельная история.</span> <span class="why">Они растут в земле, где споры ботулизма живут постоянно, и сами по себе не кислые.</span> Герметичная банка грибов без уксуса и без автоклава — самая опасная заготовка из всех, что делают дома.</p>
+        </div>
+      </details>
+      <p></p>
+      <a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a></div>
+
+      <details class="inline-callout info accordion fold-m" open><summary>Одно правило решает почти всё: кислотность</summary><div class="callout-body"><div class="duo">
+        <div class="yes"><span class="h">Хватит кастрюли с кипящей водой</span>Фрукты и ягоды, варенье и джемы из них (кроме дыни и арбуза), помидоры и инжир <span class="kv-b">с добавленной кислотой</span>, всё, что залито уксусом по проверенному рецепту, уже заквашенные капуста и огурцы.</div>
+        <div class="no"><span class="h">Только автоклав</span>Грибы, мясо, птица, рыба, бульоны, супы, тушёнка, паштеты, а также кукуруза, зелёный горошек, фасоль, свёкла, морковь, кабачковая икра — <span class="kv-b">любые овощи без уксуса.</span></div>
+      </div></div></details>
+
+      <details class="inline-callout calm accordion fold-m" open><summary>Без автоклава: сушка, квашение, уксус, погреб</summary><div class="callout-body"><p>Если автоклава нет — это не тупик. Сушка, квашение, маринование с уксусом и холодный погреб сохраняют еду месяцами и защищают от ботулизма, если соблюдать их правила: сушить досуха, квасить с нужной солью при 18–24 °C, мариновать с полной нормой уксуса, в погреб класть только целое.</p></div></details>
+
+      <details class="inline-callout caution accordion"><summary>Помидоры и кабачковая икра — где здесь ловушка</summary>
+        <div class="callout-body">
+          <p><span class="why">Помидоры кажутся кислыми, но по кислотности стоят ровно на границе, а современные сорта и перезревшие плоды часто уходят в некислую сторону.</span> <span class="kv-b">В помидоры кислоту добавляют всегда</span>, даже если рецепт бабушки этого не требовал.</p>
+          <p>Норма на литровую банку: <span class="kv-b">2 столовые ложки (30 мл) бутилированного лимонного сока</span>, либо <span class="kv-b">½ чайной ложки (2,5 мл) лимонной кислоты</span>, либо <span class="kv-b">4 столовые ложки (60 мл) уксуса 5%.</span> На пол-литровую — половина от этого. Кислоту кладут прямо в банку, до того как влить содержимое.</p>
+          <p><span class="hl-caution">Не путайте бутилированный лимонный сок со свежевыжатым.</span> <span class="why">У свежего лимона кислотность гуляет от плода к плоду, у покупного сока она стандартизована.</span> Для безопасности берут покупной.</p>
+          <p><span class="kv-b">Кабачковая икра, лечо, аджика и салаты «на зиму» — самая частая ошибка.</span> <span class="why">Помидоры и перец в составе создают ощущение кислого продукта, но других овощей там больше, и итоговая смесь получается некислой.</span> Такие заготовки идут либо в автоклав, либо с полной, неурезанной нормой уксуса по проверенному рецепту.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>Что купить заранее, пока магазины работают</summary>
+        <div class="callout-body">
+          <ul>
+            <li><span class="kv-b">Новые крышки на каждую закатку</span> — плоские, винтовые (твист-офф) или закаточные (СКО) под ваши банки: уплотнитель рассчитан на один раз. <span class="why">Кольца к плоским крышкам и сами банки служат годами.</span></li>
+            <li><span class="kv-b">Соль без йода и без антислёживателя</span> («каменная», «для консервирования»). <span class="why">Йод и добавки мутят рассол и мешают закваске.</span></li>
+            <li><span class="kv-b">Уксус 9% или 5%,</span> лимонная кислота — с запасом, они не портятся.</li>
+            <li><span class="kv-b">Кухонные весы с точностью 1 г,</span> а если будете вялить мясо — с точностью 0,1 г.</li>
+            <li><span class="kv-b">Термометр со щупом</span> — без него нельзя безопасно сушить мясо и рыбу.</li>
+            <li><span class="kv-b">Автоклав,</span> если планируете закатывать грибы, мясо или овощи без уксуса. Обычная скороварка для этого не годится<span class="why">: у неё не проверяется давление и нет режима для банок.</span></li>
+          </ul>
+          <p style="margin-top:14px;">Какую еду и сколько запасать — в статье <a href="Запасы.html">«Запасы»</a>.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout special accordion"><summary>Дети до года, беременные и пожилые</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Детям до 1 года нельзя мёд</span> — ни ложкой, ни в выпечке, ни на соску. <span class="why">В мёде бывают споры ботулизма; взрослому кишечнику они не опасны, а у младенца прорастают и дают ботулизм младенцев.</span> После года — можно.</p>
+          <p>Домашние заготовки детям до года <span class="kv-b">лучше не давать вообще.</span> <span class="why">Прикорм безопаснее готовить из свежего и сразу, чем из банки, простоявшей год.</span></p>
+          <p><span class="kv-b">Сомнительное не пробует никто,</span> а беременным, пожилым и людям со сниженным иммунитетом его <span class="kv-b">тем более не дают «на проверку».</span> <span class="why">Роль дегустатора в семье обычно достаётся тому, кому меньше всех можно.</span></p>
+        </div>
+      </details>
+
+      <p class="lead-warn opts-q">С чего начнём?</p>`,
+    options:[
+      {label:'Поел/а домашних консервов, и стало плохо — это ботулизм?', next:'sick'},
+      {label:'Банка уже стоит в подвале — можно ли это есть?', next:'check'},
+      {label:'Как правильно закатать банку — по шагам?', next:'jars'},
+      {label:'Отключили электричество — как спасти продукты прямо сейчас?', next:'power'},
+      {label:'Какой способ мне подходит — сушка, квашение, погреб?', next:'methods'}
+    ],
+    afterOptions:`<details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь — ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Домашнее консервирование в целом — <a href="https://nchfp.uga.edu/resources/entry/about-the-usda-guide-to-home-canning-2015-revision" target="_blank" rel="noopener">USDA Complete Guide to Home Canning, ред. 2015</a>.<br>
+          Ботулизм и кипячение 10 минут — <a href="https://nchfp.uga.edu/how/can/general-information/for-safetys-sake/" target="_blank" rel="noopener">NCHFP, For Safety's Sake</a>.<br>
+          Методы, которые не работают — <a href="https://nchfp.uga.edu/how/can/general-information/equipment-and-methods-not-recommended/" target="_blank" rel="noopener">NCHFP, Equipment and Methods Not Recommended</a>.<br>
+          Признаки и симптомы ботулизма — <a href="https://www.cdc.gov/botulism/signs-symptoms/index.html" target="_blank" rel="noopener">CDC, Symptoms of Botulism</a> · <a href="https://pravo.ppt.ru/klinicheskie-rekomendatsii/313775" target="_blank" rel="noopener">Минздрав России, клинические рекомендации «Ботулизм у взрослых», 2025</a>.<br>
+          Домашние консервы как причина ботулизма — <a href="https://www.cdc.gov/botulism/prevention/home-canned-foods.html" target="_blank" rel="noopener">CDC, Home-Canned Foods</a>.<br>
+          Хранение готовых банок — <a href="https://nchfp.uga.edu/how/can/general-information/ensuring-high-quality-canned-foods/" target="_blank" rel="noopener">NCHFP, Ensuring High-Quality Canned Foods</a>.<br>
+          Испорченные банки и разлитое — <a href="https://nchfp.uga.edu/how/can/general-information/identifying-and-handling-spoiled-canned-food/" target="_blank" rel="noopener">NCHFP, Identifying and Handling Spoiled Canned Food</a>.<br>
+          Поправка на высоту — <a href="https://nchfp.uga.edu/how/can/general-information/selecting-the-correct-processing-time" target="_blank" rel="noopener">NCHFP, Selecting the Correct Processing Time</a>.<br>
+          Квашение и соль — <a href="https://nchfp.uga.edu/how/ferment/recipes/sauerkraut/" target="_blank" rel="noopener">NCHFP, Sauerkraut</a> · <a href="https://hgic.clemson.edu/making-sauerkraut/" target="_blank" rel="noopener">Clemson HGIC, Making Sauerkraut</a>.<br>
+          Сушка и вяление мяса, трихинеллы — <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky" target="_blank" rel="noopener">USDA FSIS, Jerky and Food Safety</a> · <a href="https://www.cdc.gov/trichinellosis/prevention/index.html" target="_blank" rel="noopener">CDC, How to Prevent Trichinellosis</a>. Срок хранения сушёного мяса — <a href="https://nchfp.uga.edu/how/dry/recipes/jerky" target="_blank" rel="noopener">NCHFP, Jerky</a>.<br>
+          Плесень на варенье и квашеном — <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/molds-food-are-they-dangerous" target="_blank" rel="noopener">USDA FSIS, Molds on Food</a>.<br>
+          Продукты при отключении света — <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" target="_blank" rel="noopener">FoodSafety.gov, Food Safety During Power Outage</a> · <a href="https://www.fda.gov/food/buy-store-serve-safe-food/food-and-water-safety-during-power-outages-and-floods" target="_blank" rel="noopener">FDA, Food and Water Safety During Power Outages</a>.<br>
+          Погреб и холодное хранение — <a href="https://www.uaf.edu/ces/publications/database/food/vegetable-storage.php" target="_blank" rel="noopener">University of Alaska Fairbanks Extension, Vegetable Storage in Root Cellars</a>.<br>
+          Автоклав: отсчёт времени и падение давления — <a href="https://nchfp.uga.edu/how/can/general-information/using-pressure-canners/" target="_blank" rel="noopener">NCHFP, Using Pressure Canners</a>. Крышки — <a href="https://nchfp.uga.edu/how/can/general-information/recommended-jars-and-lids/" target="_blank" rel="noopener">NCHFP, Recommended Jars and Lids</a>.<br>
+          Инжир и кислота — <a href="https://nchfp.uga.edu/how/can/canning-fruits-and-fruit-products/figs/" target="_blank" rel="noopener">NCHFP, Figs</a> · <a href="https://nchfp.uga.edu/how/make-jam-jelly/jams/fig-jam-without-pectin/" target="_blank" rel="noopener">NCHFP, Fig Jam without Pectin</a>. Квашеные огурцы — <a href="https://nchfp.uga.edu/how/ferment/recipes/dill-pickles/" target="_blank" rel="noopener">NCHFP, Dill Pickles</a>.<br>
+          Сушка на солнце и готовность сушёного — <a href="https://nchfp.uga.edu/how/dry/drying-general/sun-drying/" target="_blank" rel="noopener">NCHFP, Sun Drying</a> · <a href="https://nchfp.uga.edu/how/dry/drying-general/packaging-and-storing-dried-foods/" target="_blank" rel="noopener">NCHFP, Packaging and Storing Dried Foods</a>.<br>
+          Зелёный картофель — <a href="https://www.canr.msu.edu/news/is_it_safe_to_eat_a_green_potato" target="_blank" rel="noopener">MSU Extension, Are green potatoes safe to eat?</a> Готовое мясо в холодильнике — <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noopener">FoodSafety.gov, Cold Food Storage Chart</a>.<br>
+          Паразиты в рыбе — <a href="https://www.cdc.gov/anisakiasis/about/" target="_blank" rel="noopener">CDC, About Anisakiasis</a> · <a href="https://cgon.rospotrebnadzor.ru/naseleniyu/infektsionnye-i-parazitarnye-zabolevaniya/chto-eshche-nuzhno-znat/ryba-mozet-byt-opasna/" target="_blank" rel="noopener">Роспотребнадзор (Центр гигиенического образования населения), «Рыба может быть опасна?»</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== СТАЛО ПЛОХО ===================== */
+  sick: {
+    type:'terminal', sev:'danger',
+    badge:'Поел/а домашних консервов, и стало плохо',
+    title:'Проверьте глаза, речь и глотание — счёт идёт на часы',
+    body:`<div class="inline-callout critical"><strong>Звоните <a class="brn-tel" href="tel:103">103</a>, если есть хоть один из этих признаков</strong>
+      <p>Двоится или расплывается в глазах · опустились веки · речь стала невнятной · трудно глотать · сухость во рту · слабость, которая идёт сверху вниз (сначала плечи, потом руки, потом ноги) · тяжело дышать.</p>
+      <p><span class="kv-b">Пока только рвота, понос или боль в животе — тоже звоните</span> <a class="brn-tel" href="tel:103">103</a>. <span class="why">Почти у половины больных ботулизм начинается как обычное отравление, а глаза, речь и глотание отказывают позже. До этого ботулизм от обычного отравления дома не отличить.</span></p>
+      <p><span class="kv-b">Скажите диспетчеру прямо: «Подозрение на ботулизм, ел домашние консервы».</span> <span class="why">Это меняет и бригаду, и больницу, и лечение. Антитоксин работает тем лучше, чем раньше введён, и ждать подтверждения анализами не будут.</span></p>
+      <details class="subfold"><summary>Как отличить от обычного отравления и что взять с собой</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Обычное пищевое отравление</span> — это рвота, понос, боль в животе, часто температура. Оно неприятно, но зрение, речь и глотание не трогает.</p>
+          <p><span class="kv-b">Ботулизм</span> бьёт по нервам. Рвота и понос могут быть, а могут и не быть вовсе; температуры обычно нет, зато страдает нервная система: глаза, речь, глотание. <span class="why">Сознание при этом остаётся ясным — человек всё понимает и слышит, даже когда почти не может двигаться.</span></p>
+          <p><span class="kv-b">Сроки.</span> Обычно признаки появляются через 12–36 часов после еды, но бывает и через 6 часов, и через 10 дней. <span class="why">Поэтому «ел вчера, а плохо стало только сегодня» — это не довод против ботулизма, а типичная картина.</span></p>
+          <p><span class="kv-b">Возьмите с собой банку</span> — остатки еды, крышку, всё. <span class="why">Её можно исследовать.</span> Если ели всей семьёй, предупредите остальных: у них признаки могут появиться позже, и им тоже нужен врач, даже если они пока чувствуют себя нормально.</p>
+        </div>
+      </details></div>
+
+      <div class="inline-callout danger"><strong>Трудно глотать — усадите полусидя и ничего не давайте через рот</strong><p style="margin:0"><span class="why">Когда глотание нарушено, вода, еда и таблетки уходят в лёгкие, а не в желудок. Это ещё одна угроза жизни — помимо самого яда.</span> Усадите человека полусидя, поверните голову набок. Не вызывайте рвоту и не поите его — даже если очень просит.</p></div>
+
+      <details class="inline-callout calm accordion" open><summary>Что делать, пока едет скорая</summary>
+      <div class="callout-body"><ul>
+        <li><span class="hl-danger">Не ждите ухудшения и не давайте человеку «отлежаться».</span> <span class="why">Паралич идёт сверху вниз и за несколько часов или суток может дойти до дыхательных мышц. Остановить это без больницы нечем.</span></li>
+        <li><span class="kv-b">Усадите человека полусидя;</span> не может сидеть — уложите на бок <span class="why">— так меньше шансов, что он захлебнётся слюной, которую перестал глотать.</span></li>
+        <li><span class="kv-b">Не оставляйте его одного и следите за дыханием:</span> считайте вдохи, смотрите на грудную клетку.</li>
+        <li>Дышит, но вдохи всё реже и слабее — <span class="kv-b">снова звоните</span> <a class="brn-tel" href="tel:103">103</a> и скажите диспетчеру: «Дыхание слабеет». <span class="why">Паралич дошёл до мышц дыхания — бригаде надо спешить.</span></li>
+        <li><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</li>
+        <li><span class="kv-b">Уберите со стола и подпишите всё,</span> что ели из этой банки<span class="why">, чтобы остальные не доели «пока не испортилось».</span></li>
+      </ul></div></details>
+
+      <details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Антитоксин есть только в больнице — дома его нечем заменить.</span> Ни уголь, ни промывание, ни антибиотики яд не нейтрализуют. Всё, что остаётся, — это поддержать дыхание и не дать человеку захлебнуться, пока нервы восстанавливаются сами.</p>
+
+          <p><span class="kv-b">От чего на самом деле зависит исход.</span> Ботулизм убивает не сам по себе, а через остановку дыхания. Если дыхание удаётся поддерживать, человек выживает — восстановление занимает недели и месяцы, но оно происходит. <span class="why">Поэтому в больнице главное лечение — аппарат вентиляции лёгких, а не лекарство.</span></p>
+
+          <p><span class="kv-b">Что можно без всякого оборудования.</span> Положение полусидя, а если человек не может сидеть — на боку. Ничего не давать через рот, пока глотание нарушено. Вытирать слюну изо рта чистой тканью. Не укрывать грудь тяжёлым. Держать человека в тепле и не оставлять одного ни на минуту — момент, когда дыхание начнёт слабеть, надо не проспать.</p>
+
+          <p><span class="kv-b">Если человек не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами)</span> — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>. Чтобы хватило сил, меняйтесь с другими людьми. <span class="why">Реанимация — единственное, что может дать время, и оно измеряется часами работы нескольких человек.</span></p>
+
+          <p><span class="kv-b">Разговаривайте с человеком.</span> <span class="why">Он в сознании, всё слышит и понимает, но не может ответить и не может показать даже глазами, что слышит, потому что веки тоже парализованы.</span> Молчание рядом он воспринимает как «меня бросили».</p>
+
+          <p><span class="kv-b">Что решается заранее.</span> Не закатывать некислое без автоклава и кипятить некислые заготовки и помидоры 10 минут перед едой. <span class="why">Лечения дома нет, есть только профилактика.</span></p>
+        </div>
+      </details>`
+  },
+
+  /* ===================== ПРОВЕРКА БАНКИ ===================== */
+  check: {
+    type:'terminal', sev:'danger',
+    badge:'Банка уже стоит в подвале — можно ли это есть?',
+    title:'Осмотрите банку до того, как открыть',
+    body:`<div class="inline-callout critical"><strong>Увидели любой из этих признаков — выбрасывайте, не открывая</strong>
+      <p>Вздутая или выпуклая крышка · крышка щёлкает при нажатии (значит, вакуума нет) · подтёки из-под крышки · плесень любого цвета · помутневший рассол (кроме квашеного: у него муть — норма) · пузырьки, поднимающиеся со дна · непривычный цвет.</p>
+      <p>Уже открыли, а банка зашипела, брызнула или пахнет непривычно — <span class="kv-b">не пробуйте и выбросьте.</span></p>
+      <p><span class="kv-b">Выбрасывайте целиком, не открывая.</span> Не пробуйте «капельку на язык», не давайте животным и не отдавайте на корм скоту<span class="why">: смертельная доза меньше той, что остаётся на языке.</span></p>
+      <p><span class="kv-b">Не знаете, как готовили банку с некислым</span> (грибы, мясо, рыба, овощи без уксуса), <span class="kv-b">или знаете, что её закатали без автоклава, — тоже выбросьте,</span> даже если она выглядит идеально. <span class="why">Кипячение перед едой — запасная мера для правильно сделанных банок, а не способ спасти неправильные.</span></p>
+      <details class="subfold"><summary>Почему нормальный вид банки ничего не гарантирует</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Признаки порчи ловят только часть опасных банок.</span> <span class="why">Яд ботулизма не имеет вкуса, цвета и запаха, а бактерия, которая его вырабатывает, не всегда даёт газ и муть.</span> Банка может выглядеть идеально и быть смертельной.</p>
+          <p><span class="kv-b">Даже правильно приготовленную</span> домашнюю заготовку из некислого продукта (грибы, мясо, рыба, овощи без уксуса) и помидоры домашней закатки перед едой кипятят 10 минут. <span class="why">Сам яд — вещество хрупкое, и кипячение его разрушает, даже когда споры выживают.</span></p>
+          <p><span class="kv-b">Кипячение не «чинит» неправильную заготовку</span> и не даёт права закатывать грибы в кипящей воде. <span class="why">Это последний рубеж на случай, если что-то пошло не так, а не замена автоклаву (кастрюле под давлением, которая держит 116 °C).</span></p>
+        </div>
+      </details></div>
+
+      <div class="kv-call danger"><span class="big">10 минут</span><span class="cap">кипятить перед едой в кастрюле, а не в банке, всё некислое из автоклава и помидоры домашней закатки</span></div>
+
+      <details class="inline-callout info accordion fold-m" open><summary>Как кипятить</summary><div class="callout-body"><p>Кипение должно быть настоящим: крупные пузыри лопаются по всей поверхности, а не «вот-вот закипит». Помешивайте, чтобы прогрелась вся масса, а не только края.</p></div></details>
+
+      <details class="inline-callout caution accordion"><summary>Сколько кипятить, если вы живёте в горах</summary>
+        <div class="callout-body">
+          <p><span class="why">Чем выше над уровнем моря, тем ниже температура кипения, и те же 10 минут прогревают еду слабее.</span></p>
+          <p>До 300 м — <span class="kv-b">10 минут</span>. Выше 300 м — прибавляйте <span class="kv-b">по 1 минуте</span> на каждые следующие 300 м. <span class="why">Например, на 1500 м кипятить надо 14 минут.</span></p>
+          <p><span class="hl-caution">Не путайте высоту над уровнем моря с этажом дома.</span> <span class="why">Речь про высоту местности: Москва — около 150 м, Екатеринбург — около 250 м, а горные посёлки Кавказа и Алтая нередко стоят на высоте 1000–2000 м.</span></p>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>Где и при какой температуре держать банки</summary>
+        <div class="callout-body">
+          <ul>
+            <li><span class="kv-b">10–21 °C, темно, сухо.</span> Кладовка, подпол, шкаф у северной стены. <span class="why">Свет разрушает цвет и витамины, сырость ржавит крышки и срывает вакуум.</span></li>
+            <li><span class="kv-b">Выше 35 °C не хранить вообще.</span> Чердак, место у батареи, у плиты, у дымохода, на солнце — оттуда банки надо убрать.</li>
+            <li><span class="kv-b">Снимите с плоских крышек кольца, если они есть,</span> перед тем как ставить банки на полку. <span class="why">Под кольцом не видно, что крышка отошла, а сама она и так держится вакуумом.</span></li>
+            <li><span class="kv-b">Подпишите дату</span> прямо на крышке. Заготавливайте столько, сколько съедите за год<span class="why">: дальше банка остаётся безопасной, но вкус, цвет и витамины уходят.</span></li>
+            <li>Открытую банку держат только в холоде и доедают за несколько дней <span class="why">— комнатной температуры она больше не выдерживает.</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="inline-callout caution accordion"><summary>Как выбросить подозрительную банку, чтобы никто не пострадал</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Закрытую банку не открывайте.</span> Заверните её в два плотных пакета, завяжите и вынесите в мусорный бак, недоступный детям и животным. <span class="why">Открывать «чтобы вылить» — значит разбрызгать яд по кухне.</span></p>
+          <p><span class="kv-b">Если банка уже открыта или содержимое разлилось,</span> наденьте резиновые перчатки и залейте пятно раствором: 1 стакан бытового отбеливателя без запаха (5–6% гипохлорита натрия — это написано на этикетке) на 5 стаканов воды. Через 30 минут соберите всё бумажными полотенцами, полотенца — в пакет и в мусор.</p>
+          <p><span class="kv-b">Обработайте всё, чего касалось содержимое банки,</span> — стол, открывалку, посуду, одежду — тем же раствором ещё раз. Дайте постоять 30 минут, потом смойте водой и вымойте. Руки после снятия перчаток — с мылом.</p>
+          <p>Отбеливатель — едкое вещество: не смешивайте его ни с чем, кроме воды, и проветривайте помещение.</p>
+        </div>
+      </details>
+
+      <div class="inline-callout danger"><strong>Если вы уже поели из этой банки</strong>
+        <p>Следите за глазами, речью и глотанием 10 дней, из них внимательнее всего — первые двое суток. Двоение в глазах, опустившиеся веки, невнятная речь, трудно глотать, сухость во рту, слабость сверху вниз — при любом из этих признаков сразу звоните <a class="brn-tel" href="tel:103">103</a>. Рвота, понос или боль в животе — тоже звоните <a class="brn-tel" href="tel:103">103</a>, даже если глаза, речь и глотание в порядке. <span class="why">Почти у половины больных ботулизм начинается именно с рвоты, поноса или боли в животе.</span></p>
+        <p>Признаки ботулизма обычно появляются через 12–36 часов, иногда позже — так что «прошло полдня и всё нормально» ничего не доказывает. <span class="kv-b">Банку, из которой ели, не выбрасывайте:</span> заверните в два плотных пакета и отдайте бригаде скорой — банку можно исследовать.</p>
+        <p>Что делать дальше — <span class="card-link" data-goto="sick">«Поел/а домашних консервов, и стало плохо»</span>.</p>
+      </div>`
+  },
+
+  /* ===================== ЗАКАТКА ПО ШАГАМ ===================== */
+  jars: {
+    type:'terminal', sev:'caution',
+    badge:'Как правильно закатать банку — по шагам',
+    title:'Закатайте банку по шагам и проверьте вакуум',
+    body:`<div class="inline-callout critical"><strong>Эти способы не работают, хотя так делает полстраны</strong>
+      <p>Прогрев банок с едой в духовке, в микроволновке или в посудомоечной машине · «горячий розлив» (залил кипящим и закрутил, без обработки в кастрюле) · переворачивание банок вверх дном под одеяло · аспирин и «консервирующие порошки» вместо кислоты · повторное использование крышек.</p>
+      <p><span class="kv-b">Ни один из них не прогревает содержимое до нужной температуры</span> и не заменяет ни обработку в кипящей воде, ни автоклав. Крышка при этом может втянуться и щёлкнуть, как у правильной банки: вакуум будет, а безопасности — нет.</p>
+      <details class="subfold"><summary>Почему каждый из них подводит</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Духовка.</span> <span class="why">Воздух передаёт тепло в разы хуже воды. Пока края банки раскаляются, середина остаётся холодной, а стекло от неравномерного нагрева трескается.</span> Время обработки в рецептах рассчитано на воду, а не на воздух, и переносить его на духовку нельзя.</p>
+          <p><span class="kv-b">Микроволновка и посудомойка.</span> Ни та ни другая не дают контролируемой температуры внутри банки. <span class="why">Посудомойка вдобавок работает при 60–70 °C — это не обработка, а подогрев.</span></p>
+          <p><span class="kv-b">Горячий розлив без обработки.</span> Продукт остывает от 100 °C сразу, как попал в банку; в середине литровой банки нужная температура держится секунды вместо положенных минут.</p>
+          <p><span class="kv-b">Переворачивание под одеяло.</span> Это не стерилизация, а медленное остывание. <span class="why">Оно даёт бактериям несколько часов идеальной для роста температуры, а перевёрнутая банка вдобавок заливает уплотнитель крышки продуктом, из-за чего вакуум срывается позже, уже на полке.</span></p>
+          <p><span class="kv-b">Аспирин.</span> <span class="why">Кислотность он даёт слишком слабую и нестабильную, а в желудке работает как лекарство со своими побочными эффектами.</span> Кислоту дают уксус, лимонная кислота и лимонный сок — и только они.</p>
+          <p><span class="kv-b">Старые крышки.</span> <span class="why">Уплотнитель на них рассчитан на одно сжатие. При повторном использовании он держит хуже, а понять это по внешнему виду нельзя.</span> Кольца и банки — многоразовые, крышки — нет.</p>
+        </div>
+      </details></div>
+
+      <span class="section-label">Порядок действий</span>
+      <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Возьмите проверенный рецепт под свой продукт.</span> Проверенный — значит испытанный в лаборатории под ваш продукт, размер банки и способ обработки, например из руководства USDA (nchfp.uga.edu, на английском). Рецепт из тетради или с сайта, где просто стоят минуты и уксус, проверенным не считается. <span class="kv-b">Проверенного рецепта нет — закатывайте только ягодное и фруктовое варенье</span> (кроме инжирного, дынного, арбузного, тыквенного и кабачкового), остальное сушите или квасьте. Уменьшать уксус, лимонную кислоту и время «на глаз» нельзя<span class="why">: именно на них держится безопасность.</span></div></div>
+      <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Осмотрите банки и вымойте их горячей водой с содой.</span> Скол или трещина на горлышке — банку в сторону, вакуум она не удержит. Кипятить пустые банки нужно, только если обработка по рецепту будет короче 10 минут. Тогда кипятите их 10 минут в кипящей воде, выше 300 м над уровнем моря — плюс 1 минута на каждые следующие 300 м. <span class="why">При обработке от 10 минут банка обеззараживается вместе с продуктом. При короткой микробы на стекле выживают, и заготовка может испортиться.</span></div></div>
+      <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Нагрейте продукт до кипения</span> и наполняйте банки горячим. Это ещё не обработка — она в шаге 07. <span class="why">Горячее наполнение вытесняет воздух из кусочков, и банка потом не «худеет» и не темнеет сверху.</span></div></div>
+      <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Оставьте пустое место под крышкой.</span> Варенье и джемы — 0,5 см; фрукты, помидоры и маринады — 1 см; овощи и мясо в автоклаве (кастрюле под давлением, дающей 116 °C) — 2,5 см. Проведите вдоль стенки ножом или деревянной палочкой, чтобы вышли пузыри воздуха.</div></div>
+      <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Протрите край банки</span> чистой влажной тряпкой. <span class="why">Капля рассола или крошка на горлышке — самая частая причина, по которой банка не запечатывается.</span></div></div>
+      <div class="step-call"><div class="num">06</div><div class="tx"><span class="kv-b">Закройте банку новой крышкой.</span> Плоская крышка с отдельным кольцом — кольцо закрутите одними кончиками пальцев, пока не почувствуете сопротивление, — дальше не докручивайте ни ладонью, ни ключом. <span class="why">Слишком туго затянутое кольцо не выпускает воздух, и крышка вздувается или срывается прямо в кастрюле.</span> Винтовая (твист-офф) или закаточная (СКО) — закрывайте, как написано на её упаковке.</div></div>
+      <div class="step-call"><div class="num">07</div><div class="tx"><span class="kv-b">Обработайте банки — в кипящей воде или в автоклаве.</span> Как именно — в двух блоках ниже, они разные для кислых и некислых продуктов. Сколько минут — по вашему рецепту. <span class="kv-b">Ягодное или фруктовое варенье без рецепта, которое разрешено в шаге 01, — 10 минут в кипящей воде, в банках не больше 0,5 л;</span> выше 300 м над уровнем моря прибавьте время по поправке на высоту в блоке «Кипящая вода — для кислого: как и сколько».</div></div>
+      <div class="step-call"><div class="num">08</div><div class="tx"><span class="kv-b">Выньте банки и оставьте стоять 12–24 часа.</span> Ставьте на полотенце или доску, не на холодную столешницу, и не переворачивайте, не двигайте, не подтягивайте кольца. <span class="why">Крышки будут щёлкать по мере остывания — это нормально.</span></div></div>
+
+      <p style="margin-top:14px;"><span class="hl-caution">Не считайте закатанную банку стерильной.</span> <span class="why">Обработка кипятком убивает то, что растёт при обычных условиях, но споры ботулизма в нём выживают — их сдерживает кислота, а убивает только автоклав. Банка без того и другого просто ждёт своего часа.</span></p>
+
+      <details class="inline-callout caution accordion"><summary>Кипящая вода — для кислого: как и сколько</summary>
+        <div class="callout-body">
+          <ul>
+            <li>Поставьте банки на решётку или полотенце на дне кастрюли, чтобы они не касались дна напрямую.</li>
+            <li>Залейте водой так, чтобы <span class="kv-b">над крышками было 2,5 см воды</span> <span class="why">— примерно ширина большого пальца.</span></li>
+            <li><span class="kv-b">Отсчёт времени начинайте только с момента бурного кипения,</span> а не с момента, когда поставили кастрюлю. Крышку кастрюли держите закрытой.</li>
+            <li>Если кипение прервалось (долили холодной воды, убавили огонь) — доведите до кипения снова и <span class="hl-caution">начните отсчёт заново.</span></li>
+            <li>Когда время выйдет, выключите огонь, снимите крышку кастрюли и дайте банкам постоять в воде 5 минут <span class="why">— так они меньше «выплёвывают» рассол.</span></li>
+          </ul>
+          <p style="margin-top:14px;"><span class="kv-b">Поправка на высоту.</span> До 300 м — время по рецепту. От 300 до 900 м прибавьте 5 минут, от 900 до 1800 м — 10 минут, выше 1800 м — 15 минут. Если в рецепте есть своя таблица по высоте — берите время из неё.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout caution accordion"><summary>Автоклав — для некислого: давление и порядок</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Автоклав — не то же самое, что скороварка.</span> <span class="why">Это аппарат с манометром или грузовым клапаном, рассчитанный на банки, с инструкцией и таблицей времени.</span> Обычная скороварка нужного давления не держит, и проверить его нечем.</p>
+          <p>Давление и порядок здесь — для парового автоклава американского типа, где банки стоят в нескольких сантиметрах воды. У вас российский бытовой: банки полностью под водой, на крышке термометр? <span class="kv-b">Работайте по инструкции к нему:</span> ни цифры давления, ни порядок отсюда не подходят.</p>
+          <ul>
+            <li>Налейте воды столько, сколько указано в инструкции к автоклаву, и загрузите банки.</li>
+            <li><span class="kv-b">Обязательно выпустите воздух перед подъёмом давления</span> — 10 минут дайте пару свободно выходить через клапан. Если внутри остался воздух, манометру верить нельзя<span class="why">: стрелка показывает нужное давление, а температура внутри ниже нужной.</span></li>
+            <li>Держите <span class="kv-b">0,7 бар</span> на грузовом клапане или <span class="kv-b">0,75 бар</span> по стрелочному манометру. Это и даёт 116 °C. На импортных автоклавах то же самое подписано как <span class="kv-b">10 psi</span> и <span class="kv-b">11 psi</span> (psi — фунт на квадратный дюйм, 1 бар ≈ 14,5 psi).</li>
+            <li><span class="kv-b">Время отсчитывайте с выхода на давление:</span> стрелка встала на нужное давление или грузик начал покачиваться. Давление хоть раз упало ниже — поднимите его снова и начните отсчёт с нуля.</li>
+            <li>Выше 300 м над уровнем моря на грузовом клапане ставят <span class="kv-b">1 бар (15 psi).</span> Со стрелочным манометром — 0,75 бар (11 psi) до 600 м и ещё примерно 0,07 бар (1 psi) на каждые следующие 600 м.</li>
+            <li><span class="hl-caution">Время обработки от высоты не меняется — меняется только давление.</span> <span class="why">Здесь всё наоборот по сравнению с кипящей водой, где меняется время.</span></li>
+            <li>Когда время выйдет, дайте давлению упасть самому. Не открывайте клапан, не поливайте автоклав водой<span class="why">: банки лопнут или с них сорвёт крышки.</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>Как проверить, что вакуум есть</summary>
+        <div class="callout-body">
+          <p>Через 12–24 часа снимите кольцо, если оно есть, и проверьте каждую банку:</p>
+          <ul>
+            <li><span class="kv-b">Нажмите пальцем в центр крышки.</span> Она не должна прогибаться и щёлкать. Щёлкает — вакуума нет.</li>
+            <li><span class="kv-b">Посмотрите сбоку.</span> Запечатанная крышка слегка вогнута внутрь, а не плоская и не выпуклая.</li>
+            <li><span class="kv-b">Крышка с отдельным кольцом: возьмите банку за края крышки и приподнимите на пару сантиметров над столом.</span> Держит — значит вакуум есть. Делайте это над столом, а не над полом.</li>
+          </ul>
+          <div class="check-call" style="margin-top:14px;">
+            <label><input type="checkbox"><span>Кольца, если есть, сняты, крышки вымыты и высушены</span></label>
+            <label><input type="checkbox"><span>Все проверки вакуума пройдены</span></label>
+            <label><input type="checkbox"><span>На крышке написана дата и что внутри</span></label>
+            <label><input type="checkbox"><span>Банки убраны в тёмное место 10–21 °C</span></label>
+          </div>
+          <p style="margin-top:14px;">Банку, которая не запечаталась, не переделывайте: уберите её в холод и съешьте в ближайшие дни как обычную еду.</p>
+        </div>
+      </details>`
+  },
+
+  /* ===================== НЕТ ЭЛЕКТРИЧЕСТВА ===================== */
+  power: {
+    type:'terminal', sev:'caution',
+    badge:'Отключили электричество',
+    title:'Не открывайте холодильник и считайте часы',
+    body:`<div class="inline-callout critical"><strong>Первое действие — оставить дверцы закрытыми</strong>
+      <p>В закрытом холодильнике продукты безопасны <span class="kv-b">4 часа.</span> В полной морозилке — <span class="kv-b">48 часов,</span> в заполненной наполовину — <span class="kv-b">24 часа.</span> Каждое открывание съедает эти часы.</p>
+      <p><span class="kv-b">Никогда не проверяйте продукты на вкус и на запах.</span> <span class="why">Бактерии, от которых травятся, не меняют ни вкуса, ни запаха продуктов.</span> То, что пролежало без холода дольше этих часов, выбрасывают, даже если оно пахнет нормально.</p>
+      <details class="subfold"><summary>Что можно снова заморозить, а что уже нельзя</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Снова заморозить можно</span> то, в чём остались кристаллы льда или что не нагрелось выше 4 °C. <span class="why">Вкус пострадает, безопасность — нет.</span></p>
+          <p><span class="kv-b">Выбросить надо</span> мясо, птицу, рыбу, яйца, молочное, готовую еду и нарезанные овощи и фрукты, если холодильник простоял без света дольше 4 часов. Если такой продукт уже вынут из холода, срок короче: 2 часа в тепле выше 4 °C, а в жару выше 32 °C — 1 час.</p>
+          <p><span class="kv-b">Переживут отключение спокойно:</span> сливочное масло, твёрдые сыры, целые невымытые овощи и фрукты, хлеб, а также кетчуп, горчица и соленья <span class="why">— они кислые.</span></p>
+          <p><span class="hl-caution">Не выносите продукты на балкон «в холод», если на улице теплее +4 °C или светит солнце.</span> <span class="why">Балкон прогревается быстрее, чем кажется, а перепад температур ускоряет порчу сильнее, чем ровное тепло.</span></p>
+        </div>
+      </details></div>
+
+      <details class="inline-callout caution accordion fold-m" open><summary>Сколько у вас времени</summary>
+      <div class="callout-body"><div class="timeline">
+        <span class="tl-chip"><b>4 часа</b> · холодильник</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>24 часа</b> · морозилка наполовину</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>48 часов</b> · полная морозилка</span><span class="tl-arr">→</span>
+        <span class="tl-chip"><b>Дальше</b> · скоропортящееся теплее 4 °C — выбросить</span>
+      </div>
+
+      <p>Пока часы идут, решите один вопрос: свет вернётся за эти сутки или нет. Если внятного ответа нет — исходите из худшего и начинайте перерабатывать заранее, а не когда мясо потечёт.</p></div></details>
+
+      <span class="section-label">Порядок действий</span>
+      <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Откройте морозилку один раз и быстро:</span> сдвиньте продукты в плотную кучу и заполните пустоты бутылками с водой или скомканной бумагой. <span class="why">Плотная масса держит холод вдвое дольше рыхлой.</span></div></div>
+      <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Соберите вместе всё холодное.</span> Лёд, аккумуляторы холода, замороженные бутылки — в сумку-холодильник или в ящик, обёрнутый одеялом. Туда же — самое скоропортящееся из холодильника, тоже за одно открывание.</div></div>
+      <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Съедайте сначала то, что портится быстрее.</span> Порядок: готовая еда и молочное, потом фарш и рыба, потом куски мяса и птицы, потом овощи. <span class="why">Крупы, макароны и консервы никуда не денутся.</span></div></div>
+      <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Переработайте то, что не съедите, пока сроки не вышли.</span> Мясо и рыбу — засушить: сначала прогреть до 71 °C внутри (птицу — до 74 °C), потом сушить; овощи — заквасить; ягоды — сварить с сахаром. <span class="kv-b">Просто сваренное или прожаренное мясо без холода не хранится:</span> съешьте его за 2 часа, в жару выше 32 °C — за 1 час. <span class="why">Готовка убивает бактерии, но в остывшем мясе они снова размножаются так же быстро, как в сыром.</span></div></div>
+
+      <details class="inline-callout caution accordion fold-m" open><summary>Не пытайтесь «законсервировать оттаявшее» в банки под кипятком</summary><div class="callout-body"><p><span class="why">Мясо, рыба и овощи без уксуса требуют автоклава (кастрюли под давлением, дающей 116 °C) в любом случае, а оттаявший продукт с уже размножившимися бактериями — тем более.</span> Способы, которые здесь действительно работают, — в карточке <span class="card-link" data-goto="methods">«Какой способ мне подходит»</span>.</p></div></details>
+
+      <details class="inline-callout info accordion"><summary>Чем перерабатывать, если плиты тоже нет</summary>
+        <div class="callout-body">
+          <p>Без плиты овощи можно заквасить, а зелень — засушить. Сырое мясо и рыбу сохраняют так: если есть огонь — прогрейте до 71 °C и засушите; если есть холод 2–4 °C — посолите. <span class="kv-b">Нет ни огня, ни холода — выбросьте:</span> сырым это есть нельзя.</p>
+          <p>Огонь и печка на такой случай — в статье <a href="Разведение_огня.html">«Разведение огня»</a>.</p>
+          <p>Если отключение не бытовое, а массовое и надолго — что ещё нужно сделать по дому, описано в статье <a href="../block_02_chs/Массовое_отключение_электричества.html">«Массовое отключение электричества»</a>.</p>
+        </div>
+      </details>
+
+      <details class="inline-callout caution accordion"><summary>Как считать запас еды, когда холодильника больше нет</summary>
+        <div class="callout-body">
+          <p><span class="why">После отключения рацион на несколько дней становится другим: сначала доедается скоропортящееся, потом идут запасы длительного хранения.</span></p>
+          <p>Как посчитать, на сколько хватит еды и как её растянуть, — в статье <a href="Еда.html">«Еда»</a>. Что имеет смысл держать дома заранее — в статье <a href="Запасы.html">«Запасы»</a>.</p>
+        </div>
+      </details>`
+  },
+
+  /* ===================== ВЫБОР СПОСОБА (аккордеон-список) ===================== */
+  methods: {
+    type:'choice', sev:'action', optionsMode:'accordion',
+    badge:'Какой способ мне подходит',
+    title:'Выберите способ по тому, что у вас есть',
+    body:`<div class="inline-callout critical"><strong>Опасен только один расклад — и его легко узнать</strong>
+      <p>Герметично закрытая банка плюс некислый продукт (грибы, мясо, рыба, овощи без уксуса) плюс обработка ниже 116 °C — это ботулизм. Температуру 116 °C даёт только автоклав — кастрюля под давлением. Тот же расклад бывает и без банки — в толще окорока или солёной рыбы и под слоем жира: для них свои правила, в их пунктах ниже.</p>
+      <p><span class="kv-b">Сушка, квашение и погреб безопасны именно потому, что в них этого расклада нет</span>: продукт либо кислый, либо сухой, либо лежит целым на воздухе в холоде.</p>
+      <details class="subfold"><summary>Три условия, которые нужны ботулизму одновременно</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Нет кислорода.</span> Это условие создают герметичная крышка, слой жира или масла, вакуумный пакет. <span class="why">Под рассолом кислорода тоже нет: в квашеном от ботулизма защищает кислота закваски, а не ткань сверху.</span></p>
+          <p><span class="kv-b">Мало кислоты.</span> Уксус, лимонная кислота и молочная кислота от закваски бактерию останавливают. <span class="why">Соль сама по себе — только частично, и только в высокой концентрации.</span></p>
+          <p><span class="kv-b">Есть вода.</span> В сушёном продукте воды слишком мало, чтобы бактерия росла, — поэтому сушка безопасна даже в закрытой банке.</p>
+          <p>Уберите любое из трёх — и ботулизма не будет. <span class="why">На этом построены все способы ниже.</span></p>
+        </div>
+      </details></div>
+
+      <p class="lead-warn">Что у вас есть и что хотите сохранить?</p>`,
+    options:[
+      {label:'🌞 У меня нет ничего — ни банок, ни автоклава', next:'m_dry'},
+      {label:'🥬 Хочу заквасить овощи: капусту, огурцы, помидоры', next:'m_ferment'},
+      {label:'🥔 Урожай целиком — есть погреб или подпол', next:'m_cellar'},
+      {label:'🍶 Банки есть, автоклава нет', next:'m_vinegar'},
+      {label:'♨️ Грибы, мясо или рыба в банки — автоклав есть', next:'m_autoclave'},
+      {label:'🥓 Мясо и рыба без холодильника — вялить и коптить', next:'m_meat'},
+      {label:'🧈 Жир, сахар и мёд — этим правда можно сохранить?', next:'m_fat'}
+    ]
+  },
+
+  m_dry: {type:'terminal', sev:'action',
+    title:'Сушка — работает и без банок, и без автоклава, и без электричества',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Почему сушка безопасна</summary><div class="callout-body"><p>Сушка убирает воду, а без воды не растёт ничего, включая бактерию ботулизма. <span class="why">Это единственный способ, который годится для любых продуктов и не требует герметичной тары — если высушить до конца, а мясо и рыбу перед этим прогреть.</span></p></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Овощи, фрукты, ягоды, зелень</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Режьте тонко и одинаково</span> — 3–5 мм. <span class="why">Разнокалиберные куски досыхают в разное время, и недосохший кусок портит всю банку.</span></li>
+      <li><span class="kv-b">Держите 55–60 °C</span> в сушилке, духовке или над печью. <span class="why">Выше — корка снаружи и сырость внутри, ниже — продукт успевает закиснуть раньше, чем высохнет.</span> Зелень и травы сушат холоднее, при 35–40 °C, иначе уходит запах.</li>
+      <li><span class="kv-b">Проверка готовности:</span> сожмите в кулаке горсть остывших кусков. Влаги на ладони нет, куски не слипаются; <span class="kv-b">овощи ломаются или хрустят, фрукты и ягоды гнутся, как кожа,</span> без влажных мест внутри, — готово. Проверяйте только остывшее<span class="why">: тёплое всегда кажется суше, чем оно есть.</span></li>
+      <li><span class="kv-b">Без электричества:</span> зелень и травы — в тени на сквозняке; фрукты и ягоды — на солнце в жаркий сухой день (от +30 °C), под марлей от мух, на ночь — в дом; <span class="kv-b">овощи — только в тепле 55–60 °C:</span> над печью или у костра сбоку от огня, по термометру. <span class="why">Овощи не кислые и не сладкие: на прохладном воздухе они портятся раньше, чем высохнут.</span></li>
+    </ul></div></details>
+
+    <div class="inline-callout danger"><strong>Мясо и рыбу перед сушкой сначала прогревают, и только потом сушат</strong>Бактерии в мясе по мере высыхания становятся всё более устойчивыми к нагреву: чем суше кусок, тем труднее их убить. Если не убить их в самом начале, дальше их уже не убьёт ничто.</div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Мясо и рыба</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Сначала прогрейте до 71 °C внутри куска</span> (птицу — до 74 °C): нарежьте мясо полосками не толще 6 мм, доведите их в маринаде или воде до кипения и кипятите 5 минут. Пропекаете в духовке — меряйте термометром со щупом, а не на глаз.</li>
+      <li><span class="kv-b">Потом сушите при 55–60 °C</span> 4–8 часов, пока полоска при сгибе не начнёт трескаться, не ломаясь пополам.</li>
+      <li><span class="kv-b">Перед прогревом срежьте весь видимый жир.</span> <span class="why">Жир не сохнет и прогоркает — именно с него начинает портиться сушёное мясо.</span></li>
+      <li><span class="kv-b">Прогрев до 71 °C из первого пункта убивает и личинок трихинелл</span> в свинине и в мясе дичи (кабан, медведь); морозилка для этого не нужна.</li>
+      <li><span class="hl-danger">Сушка на солнце и на ветру для мяса не годится:</span> нужной температуры она не даёт. <span class="kv-b">Полоски мяса без прогрева до 71 °C не сушите</span> — нитритная соль здесь прогрев не заменяет.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Хранение сушёного</summary><div class="callout-body"><p>Плотно закрытая банка или пакет, темнота, комнатная температура.</p><p><span class="kv-b">При комнатной температуре мясо и рыбу держат не дольше 2 недель, дальше — только в холоде:</span> холодильник, погреб или подпол ниже +4 °C, морозилка. <span class="why">Сушёные мясо и рыба понемногу тянут влагу из воздуха, и в них снова могут расти плесень и бактерии.</span></p><p>Фрукты и ягоды первую неделю раз в день встряхивайте в банке: выступил конденсат — досушите. Овощи должны быть хрупкими сразу: гнутся — сушите дальше. <span class="kv-b">Появилась плесень — выбросьте всю банку,</span> не досушивайте.</p></div></details>`},
+
+  m_ferment: {type:'terminal', sev:'action',
+    title:'Заквасить овощи — соль, гнёт и три-четыре недели, без всякой герметизации',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Почему квашение безопасно</summary><div class="callout-body"><p><span class="why">При квашении бактерии сами вырабатывают молочную кислоту, и она консервирует продукт вместо уксуса.</span> Ботулизм здесь не развивается, пока соблюдены норма соли и температура: закваска за первые дни делает рассол кислым.</p></div></details>
+
+    <div class="kv-call"><span class="big">2–2,5%</span><span class="cap">соли от веса капусты — на 1 кг 20–25 г</span></div>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Соль здесь не приправа, а рабочий инструмент</summary><div class="callout-body"><p>Для капусты: меньше 2% — овощ размягчается и заводится не та микрофлора; больше 2,5% — нужные бактерии не размножаются и закваска останавливается. Взвешивайте, а не отмеряйте ложками<span class="why">: ложка крупной соли весит вдвое меньше ложки мелкой.</span></p></div></details>
+
+    <span class="section-label">Порядок действий — капуста</span>
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Взвесьте нашинкованный овощ и отвесьте соль</span> — 20–25 г на каждый килограмм. Соль берите каменную, без йода и без антислёживателя.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Перемешайте и мните руками,</span> пока овощ не пустит сок. Утрамбовывайте плотно, слой за слоем, чтобы не осталось воздушных карманов.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Утопите всё под гнётом полностью.</span> Тарелка и банка с водой сверху или пакет с рассолом. <span class="why">Что торчит над рассолом — заплесневеет.</span> Если сока мало, долейте рассол: 25 г соли на 1 литр кипячёной остывшей воды.</div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Накройте тканью, а не крышкой.</span> <span class="why">Газу нужен выход.</span> Поставьте ёмкость в таз: рассол будет переливаться через край.</div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Держите при 18–24 °C три-четыре недели.</span> При 15–18 °C уйдёт 5–6 недель, ниже 15 °C закваска не пойдёт вовсе, выше 24 °C овощ станет мягким. Готово, когда перестанут идти пузыри.</div></div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Огурцы и помидоры — целиком, в рассоле</summary><div class="callout-body"><p>Их не шинкуют и не мнут: кладут целыми и заливают рассолом. <span class="kv-b">На 1 литр воды — около 75 г соли</span> (взвесьте) <span class="kv-b">и 30 мл уксуса 5%.</span> Дальше так же, как с капустой: гнёт, ткань, 18–24 °C, три-четыре недели. <span class="kv-b">Стали мягкими, скользкими или неприятно пахнут — выбросьте.</span> Помидоры квасят в том же рассоле, но проверенного рецепта для них нет — готовые держите только ниже +4 °C.</p></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Что здесь легко перепутать</summary><div class="callout-body">Малосольные огурцы и «квашеные за три дня» — это не консервация. Кислоты в них ещё мало, хранятся они только в холоде и только несколько дней. Полноценное квашение — это три-четыре недели, не меньше.</div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Плесень и белая плёнка — разные вещи</summary><div class="callout-body">Белая матовая плёнка на поверхности рассола — это дрожжи, её снимают ложкой и квасят дальше. Пушистая цветная плесень (зелёная, чёрная, розовая), тягучий рассол или запах гнили — выбрасывайте всю ёмкость: во влажном продукте плесень уходит глубже, чем видно.</div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Где хранить готовое</summary><div class="callout-body">Ниже +4 °C — погреб, подпол, холодильник, застеклённый балкон зимой. В холоде квашеное стоит месяцами. При комнатной температуре оно продолжает киснуть и через пару недель становится несъедобно кислым, хотя и остаётся безопасным. <span class="kv-b">Квашеные помидоры — только в холоде.</span></div></details>`},
+
+  m_cellar: {type:'terminal', sev:'info',
+    title:'Погреб и подпол — половину урожая можно не перерабатывать вообще',
+    body:`<details class="inline-callout calm accordion fold-m" open><summary>Хранить без переработки</summary><div class="callout-body"><p>Самый дешёвый способ сохранить еду — не трогать её. Корнеплоды, капуста, тыква, лук и яблоки лежат месяцами сами по себе, если дать им правильную температуру и влажность.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Кому какие условия</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">0–4 °C и очень влажно (90–95%):</span> морковь, свёкла, репа, редька, брюква, корневые петрушка и сельдерей, капуста. Пересыпают влажным песком или держат в ящиках, накрытых влажной тканью.</li>
+      <li><span class="kv-b">4–7 °C, влажно, полная темнота:</span> картофель. Холоднее +4 °C он становится сладким, теплее 7 °C — прорастает. На свету зеленеет и становится ядовитым: небольшие зелёные пятна и ростки срезайте с запасом, а <span class="kv-b">сильно позеленевший, сморщенный или сильно проросший клубень выбросьте.</span> Горькую на вкус картошку не ешьте.</li>
+      <li><span class="kv-b">0–4 °C и сухо (60–70%):</span> лук и чеснок. Им нужен не влажный погреб, а сухая холодная кладовка, сетки или косы на весу. <span class="why">В сыром погребе они гниют.</span></li>
+      <li><span class="kv-b">10–13 °C и сухо:</span> тыква, кабачки, патиссоны. Им погреб слишком холодный — лучше сухая прохладная комната.</li>
+      <li><span class="kv-b">0–4 °C и влажно, но отдельно от всего:</span> яблоки и груши. <span class="why">Они выделяют этилен, от которого картофель прорастает, а морковь горчит.</span></li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Что здесь легко перепутать</summary><div class="callout-body">Мыть овощи перед закладкой нельзя. Смытая с корнеплода земля — это снятый защитный слой, а оставшаяся влага — прямой путь к гнили. Землю просто отряхивают, а овощи подсушивают в тени несколько часов.</div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Правила, которые продлевают срок вдвое</summary>
+    <div class="callout-body"><ul>
+      <li>Закладывайте только целое и без повреждений. <span class="why">Один битый плод заражает ящик — «съем его первым» не работает, гниль расходится быстрее, чем вы его съедите.</span></li>
+      <li><span class="kv-b">Картофель после выкопки подержите 7–10 дней</span> в темноте при 13–15 °C, чтобы кожура огрубела, и только потом опускайте в холод.</li>
+      <li><span class="kv-b">Лук и чеснок перед закладкой просушите</span> 2–3 недели, пока шейка не станет сухой, а чешуя — шуршащей.</li>
+      <li>Не храните в наглухо закрытых полиэтиленовых мешках. <span class="why">Конденсат внутри губит всё за неделю.</span> Подойдут ящики, сетки, бумажные мешки, дощатые полки.</li>
+      <li>Перебирайте запасы раз в две недели и убирайте то, что начало портиться.</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Если погреба нет</summary><div class="callout-body">Работает всё, что даёт 0–7 °C и темноту: неотапливаемая кладовка у наружной стены, утеплённый ящик на застеклённом балконе, яма в земле ниже глубины промерзания. Проверяйте температуру термометром, а не рукой: разница между 2 °C и 8 °C на ощупь не ловится, а срок хранения меняет вдвое.</div></details>`},
+
+  m_vinegar: {type:'terminal', sev:'caution',
+    title:'Банки без автоклава — только кислое или с уксусом',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Почему уксус защищает</summary><div class="callout-body"><p><span class="why">Уксус делает продукт достаточно кислым, чтобы ботулизм в нём не развивался.</span> С уксусом банку можно обрабатывать в кипящей воде, а не в автоклаве (кастрюле под давлением, дающей 116 °C). Кислоты должно быть <span class="hl-caution">достаточно</span>: в маринаде её не уменьшают ни при каких обстоятельствах.</p></div></details>
+
+    <div class="inline-callout danger"><strong>Уксус — не приправа: на нём держится безопасность</strong>«Слишком кисло» лечится сахаром, а не уменьшением уксуса. Урезали уксус вдвое — получили обычную некислую банку, которую нельзя было обрабатывать кипятком.</div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Что можно так закатывать</summary>
+    <div class="callout-body"><ul>
+      <li>Огурцы, помидоры, кабачки, перец, свёкла, морковь, капуста — <span class="kv-b">только с полной нормой уксуса по проверенному рецепту.</span></li>
+      <li>Фрукты и ягоды, варенье, джемы и соки из них почти всегда кислые сами, уксус им не нужен. Исключения: инжир — кислоту добавляют по рецепту; <span class="kv-b">дыня, арбуз, тыква и кабачки некислые</span> — варенье из них без проверенного рецепта с кислотой не закатывайте.</li>
+      <li>Помидоры — с добавленной кислотой: на литровую банку 2 столовые ложки (30 мл) бутилированного лимонного сока, или ½ чайной ложки (2,5 мл) лимонной кислоты, или 4 столовые ложки (60 мл) уксуса 5%. Икра, лечо и аджика — только по проверенному рецепту с полной нормой уксуса.</li>
+      <li><span class="hl-danger">Грибы — только по проверенному рецепту маринования и без единого изменения.</span> Если рецепт вызывает хоть малейшее сомнение, грибы лучше засушить: сушёные они безопасны в любом случае.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Пересчёт уксуса 9% на 5%</summary><div class="callout-body"><p style="margin:0"><span class="why">Почти все проверенные рецепты написаны под уксус 5%, а в магазинах чаще стоит 9%.</span> Пересчёт: <span class="kv-b">100 мл уксуса 9% плюс 80 мл воды дают 180 мл уксуса 5%.</span> Разбавлять 9% пополам с водой нельзя — получится 4,5%, и этого уже не хватит. <span class="why">Рецепты проверены на уксусе 5%: при более слабом уксусе продукт в банке может остаться недостаточно кислым, и в нём могут размножиться бактерии ботулизма.</span></p></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Что можно менять, а что нельзя</summary><div class="callout-body"><ul>
+        <li><span class="kv-b">Можно:</span> добавить сахар, заменить одну сухую пряность другой. <span class="kv-b">Свежие чеснок, зелень и лук — только столько, сколько в рецепте:</span> это тоже некислые овощи, лишние разбавляют кислоту.</li>
+        <li><span class="kv-b">Нельзя:</span> уменьшить уксус, увеличить количество овощей при том же маринаде, заменить уксус лимонным соком «на глаз», сократить время обработки, взять банку большего объёма, чем в рецепте.</li>
+      </ul></div></details>
+
+    <div class="inline-callout info"><p>Пошаговый порядок закатки, время обработки и проверка вакуума — в карточке <span class="card-link" data-goto="jars">«Как правильно закатать банку — по шагам»</span>.</p></div>`},
+
+  m_autoclave: {type:'terminal', sev:'caution',
+    title:'Автоклав — единственный способ закатать мясо, рыбу и грибы без уксуса',
+    body:`<details class="inline-callout info accordion fold-m" open><summary>Зачем нужен автоклав</summary><div class="callout-body"><p>Автоклав поднимает давление, а вместе с ним температуру кипения — до 116 °C. Только при этой температуре споры ботулизма погибают за разумное время. <span class="why">Кипящая вода даёт 100 °C, и на тот же результат ушло бы от 7 до 11 часов непрерывного кипячения.</span></p>
+    <p>Давление и порядок здесь — для парового автоклава американского типа, где банки стоят в нескольких сантиметрах воды. У вас российский бытовой: банки полностью под водой, на крышке термометр? <span class="kv-b">Работайте по инструкции к нему:</span> ни цифры давления, ни порядок отсюда не подходят.</p></div></details>
+
+    <div class="kv-call caution"><span class="big">116 °C</span><span class="cap">0,7 бар (10 psi) на грузовом клапане, 0,75 бар (11 psi) на стрелочном манометре · автоклав с термометром — по его инструкции</span></div>
+
+    <div class="inline-callout danger" style="margin-top:14px;"><strong>Скороварка — это не автоклав</strong>У бытовой скороварки нет ни поверяемого манометра, ни таблицы времени для банок, ни гарантии, что давление держится ровно всю обработку. Мультиварки с режимом «под давлением» для этого тоже не годятся: производители сами это указывают.</div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Что здесь решает всё</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Выпустите воздух перед подъёмом давления.</span> Дайте пару свободно выходить 10 минут. <span class="why">Если внутри остался воздух, манометру верить нельзя: стрелка показывает нужное давление, а температура внутри ниже, чем нужно. Это самая частая и самая незаметная ошибка.</span></li>
+      <li><span class="kv-b">Проверяйте стрелочный манометр раз в год.</span> <span class="why">Со временем он начинает врать, и на глаз этого не видно. Манометр, показывающий 11 psi вместо 8, обнаруживается только тогда, когда кто-то попал в больницу.</span></li>
+      <li><span class="kv-b">Время берите из таблицы</span> под конкретный продукт и объём банки, а не «примерно как мясо». <span class="why">Загруженность автоклава на время не влияет — неполная загрузка обрабатывается столько же, сколько полная.</span> <span class="kv-b">Время отсчитывайте с выхода на давление:</span> стрелка встала на нужное давление или грузик начал покачиваться. Давление хоть раз упало ниже — поднимите его снова и начните отсчёт с нуля.</li>
+      <li><span class="kv-b">Выше 300 м над уровнем моря поднимают давление</span> до 1 бар (15 psi) на грузовом клапане. Со стрелочным манометром — 0,75 бар (11 psi) до 600 м и ещё примерно 0,07 бар (1 psi) на каждые следующие 600 м. Время при этом не меняется.</li>
+      <li><span class="kv-b">Дайте давлению упасть самому.</span> Не открывайте клапан и не поливайте автоклав холодной водой — сорвёт крышки и разорвёт банки.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Что нельзя класть в банку даже с автоклавом</summary><div class="callout-body">Мука, крахмал, рис, макароны, овсянка, сливки, молоко, сливочное масло и загустители. Густая масса не прогревается насквозь — таблицы времени на неё не рассчитаны. Суп с крупой закатывают без крупы, а крупу варят отдельно при подаче.</div></details>
+
+    <div class="inline-callout info"><p>Порядок закатки, наполнение банок и проверка вакуума — в карточке <span class="card-link" data-goto="jars">«Как правильно закатать банку — по шагам»</span>.</p></div>`},
+
+  m_meat: {type:'terminal', sev:'danger',
+    title:'Вяление и копчение без нитритной соли не защищают от ботулизма',
+    body:`<div class="inline-callout danger"><strong>Обычная соль от ботулизма в толще мяса не защищает</strong>Внутри окорока, колбасы или солёной рыбы нет кислорода — это как раз те условия, в которых бактерия растёт. Останавливает её нитрит натрия. Сыровяленое и холоднокопчёное без нитритной соли делают только при постоянной температуре ниже +4 °C и едят быстро.<p style="margin:10px 0 0">Нитрит защищает только от ботулизма. Посол и сушка убивают кишечную палочку и сальмонеллу не всегда. <span class="why">В опытах эти бактерии переживали многочасовую сушку при 63 °C.</span> <span class="kv-b">Нет проверенного рецепта под ваш продукт — сушите мясо и рыбу с прогревом до 71 °C (птицу — до 74 °C).</span></p></div>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Как считать нитритную соль</summary>
+    <div class="callout-body"><p><span class="why">Смеси с одинаковым названием бывают совершенно разной крепости, и перепутать их — значит либо не защититься, либо отравиться.</span> <span class="hl-danger">Считайте по проценту нитрита, написанному на упаковке, а не по чужому рецепту из интернета.</span></p>
+    <ul>
+      <li><span class="kv-b">Нитритно-посолочная смесь 0,5–0,6% нитрита</span> (самая распространённая в России) — идёт <span class="kv-b">вместо</span> обычной соли, 2–2,5% от веса мяса. На 1 кг мяса — 20–25 г смеси и больше никакой соли.</li>
+      <li><span class="kv-b">Prague Powder #1 или Instacure #1, 6,25% нитрита</span> — идёт <span class="kv-b">вдобавок</span> к обычной соли, 0,25% от веса мяса. На 1 кг мяса — 2,5 г смеси плюс обычная соль до нужной солёности.</li>
+      <li>Обе схемы дают одно и то же: примерно 150 мг нитрита на килограмм мяса. Это верхний предел, и превышать его нельзя.</li>
+    </ul></div></details>
+
+    <div class="inline-callout critical"><strong>Нитритную соль держат отдельно и подписывают</strong>
+      <p>Она смертельно ядовита: хватит нескольких граммов чистого нитрита. А на вкус и вид — обычная соль: российская нитритная соль белая, розовой бывает только импортная. <span class="why">Импортную красят в розовый, чтобы её не спутали с поваренной.</span></p>
+      <p><span class="kv-b">Не солите ею еду за столом, не пересыпайте в солонку и держите там, куда не доберутся дети.</span> Отвешивайте на весах с точностью 0,1 г — щепотками здесь не отмерить.</p>
+      <details class="subfold"><summary>Что делать, если её всё-таки съели</summary>
+        <div class="subfold-body">
+          <p>Признаки отравления нитритом: губы, уши и кончики пальцев синеют или сереют, кожа становится землистой, появляются одышка, слабость, головокружение, тошнота. Развивается это за время от 15 минут до 2 часов.</p>
+          <p><span class="kv-b">Немедленно звоните <a class="brn-tel" href="tel:103">103</a> и скажите, что человек проглотил нитрит натрия.</span> <span class="why">Есть противоядие (метиленовый синий), но оно вводится только в больнице.</span> Дома сделать нельзя ничего — только дать человеку свежий воздух и покой.</p>
+          <p></p>
+          <a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a>
+        </div>
+      </details>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Условия посола</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Солите при 2–4 °C,</span> в холодильнике или холодном погребе. <span class="why">При комнатной температуре мясо испортится раньше, чем просолится.</span></li>
+      <li><span class="kv-b">Считайте по весу, а не по объёму.</span> Взвесьте мясо, взвесьте соль, запишите, когда начали и когда собираетесь закончить. <span class="why">Ложки и «на глаз» здесь дают разброс в разы.</span></li>
+      <li><span class="kv-b">Свинину</span> перед вялением держат в морозилке <span class="kv-b">при −18 °C и холоднее не меньше месяца,</span> кусками толщиной до 15 см. <span class="why">Это убивает личинок трихинелл, которых посол не берёт.</span> Температуру проверьте термометром: в слабой морозилке это не работает. Дичь (кабан, медведь) сырой не вялят: её трихинеллы переживают и морозилку, и посол — такое мясо только проваривают до 71 °C.</li>
+      <li><span class="kv-b">Холодное копчение (20–30 °C) не готовит мясо,</span> а только сушит и придаёт запах. Без нитритной соли оно небезопасно. Горячее копчение (выше 70 °C) мясо проваривает, но и такое мясо хранится потом как варёное — в холоде и недолго.</li>
+    </ul></div></details>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Рыба — что здесь легко перепутать</summary><div class="callout-body">Солёная рыба домашнего посола, особенно жирная и непотрошёная, тоже может дать ботулизм. Кишечник рыбы полон спор, а внутри целой тушки кислорода нет. Всегда потрошите рыбу до посола и никогда не солите её при комнатной температуре.<p style="margin:10px 0 0"><span class="kv-b">Посол, вяление и холодное копчение паразитов в рыбе не убивают.</span> Язя, леща, плотву, линя, ельца и другую речную рыбу семейства карповых <span class="kv-b">без варки, жарки или горячего копчения не ешьте:</span> через неё заражаются описторхозом. <span class="why">Его вызывает червь, который годами живёт в печени и желчных протоках; лечит описторхоз только врач.</span></p><p style="margin:10px 0 0"><span class="kv-b">Остальную рыбу, которую будете есть без прогрева — солёной, вяленой, — до еды заморозьте:</span> −20 °C и холоднее, не меньше 7 суток. Нет такой морозилки — готовьте с прогревом.</p></div></details>`},
+
+  m_fat: {type:'terminal', sev:'caution',
+    title:'Жир, сахар и мёд — что здесь правда работает, а что миф',
+    body:`<div class="inline-callout danger"><strong>Жир не консервирует — он создаёт условия для ботулизма</strong>Слой жира или масла сверху перекрывает доступ кислорода. Это как раз то, что нужно бактерии ботулизма. Мясо под жиром, чеснок в масле и «тушёнка под слоем сала» безопасны только в холоде и только недолго.</div>
+
+    <details class="inline-callout caution accordion fold-m" open><summary>Жир и масло</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Мясо, залитое топлёным жиром, хранится не дольше обычного готового мяса:</span> при +4 °C и холоднее — 3–4 дня, дольше — только в морозилке. <span class="why">Жир срока не продлевает, а только перекрывает воздух — как раз то, что нужно ботулизму.</span></li>
+      <li><span class="kv-b">Чеснок, травы и перец в растительном масле</span> — только в холодильнике и не дольше 4 дней. <span class="why">Это одна из самых известных причин домашнего ботулизма в мире.</span> Хотите чесночное масло надолго — берите сушёный чеснок, не свежий.</li>
+      <li><span class="kv-b">Вяленые помидоры в масле</span> — то же самое: холодильник, короткий срок. Сушёные без масла лежат в шкафу год.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Сахар</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Варенье и джем при полной норме сахара</span> хранятся годами без холода<span class="why">: сахара столько, что бактериям не хватает воды. В ягодном и фруктовом варенье (кроме инжирного, дынного, арбузного, тыквенного и кабачкового) ботулизм не развивается — оно кислое и сладкое одновременно.</span></li>
+      <li><span class="kv-b">Сокращать сахар вдвое «для здоровья» нельзя,</span> если банка будет стоять в кладовке. Малосахарное варенье — это продукт для холодильника или для морозилки.</li>
+      <li><span class="kv-b">Варенье с плесенью выбрасывают</span> всей банкой, даже если пятно маленькое: плесневые токсины расходятся дальше видимого пятна, и снять плесень ложкой недостаточно.</li>
+    </ul></div></details>
+
+    <details class="inline-callout info accordion fold-m" open><summary>Мёд</summary>
+    <div class="callout-body"><ul>
+      <li><span class="kv-b">Мёд не портится сам по себе.</span> <span class="why">Воды в нём слишком мало.</span> Засахаривание — не порча, оно лечится нагревом на водяной бане.</li>
+      <li><span class="hl-danger">Детям до 1 года мёд нельзя ни в каком виде</span> — ни ложкой, ни в выпечке, ни на соску. <span class="why">В нём бывают споры ботулизма, безобидные для взрослого и опасные для младенца.</span></li>
+      <li><span class="kv-b">Мёдом можно заливать продукты,</span> но он, как и жир, перекрывает воздух: такое держат только в холоде и недолго.</li>
+    </ul></div></details>
+
+    <details class="inline-callout calm accordion fold-m" open><summary>Что действительно работает без холода</summary><div class="callout-body">Из этой тройки — только сахар в полной норме и мёд сам по себе. Жир и масло срока не продлевают даже в погребе. Если холода нет — возвращайтесь к сушке, квашению или автоклаву.</div></details>`}
+};
+
+/* Подписи для шкалы слева — намеренно короткие (правило Г-8).
+   Пункты аккордеона (m_dry, m_ferment и т.д.) сюда не входят: аккордеон
+   разворачивается внутри карточки и в историю шагов не попадает. */
+const RAIL_LABELS = {
+  start:'Консервация',
+  sick:'Стало плохо',
+  check:'Проверить банку',
+  jars:'Закатать банку',
+  power:'Нет света',
+  methods:'Выбор способа'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39, N-43) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m и плоские сноски N-43 свёрнуты. Широкий экран всегда «подробно» — там всё
+   выглядит как раньше. Переключатель живёт в нижней панели .m-bar; выбор читателя держится до
+   перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне (N-38 и плоские сноски N-43) */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   Проверка addEventListener — T-44: в Safari до 14-й версии у MediaQueryList его нет. */
+(function(){
+  const onWidth = () => { modeUser = null; applyMode(); };
+  if(NARROW.addEventListener) NARROW.addEventListener('change', onWidth);
+  else if(NARROW.addListener) NARROW.addListener(onWidth);
+})();
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, заголовки details и переход из текста .card-link
+   (здесь это span, а не ссылка) касание не перехватывают.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .card-link')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* N-43 — плоская сноска остаётся обычным блоком на широком экране: касание по её заголовку
+   там ничего не сворачивает. */
+function bindFlatFold(panel){
+  panel.addEventListener('click', (e) => {
+    if(!isNarrow() && e.target.closest('details.fold-flat > summary')) e.preventDefault();
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Консервация.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history.
+   Пункты списка «Какой способ мне подходит» (m_…) бейджа не имеют: своего экрана у них нет,
+   и якорь на них даёт старт, а не карточку с пустым бейджем. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id] && STEPS[id].badge) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? anchorKey(from) : null);
+  render(true);
+}
+
+/* Опора запоминается двумя числами: положением на странице и НОМЕРОМ пункта аккордеон-списка,
+   если она лежала внутри пункта. Одного положения мало: у двух ссылок в один узел оно меряется
+   в раскрытой раскладке, а сравнивается со свёрнутой, и ближайшим оказывается не тот пункт. */
+function anchorKey(el){
+  const item = el.closest('.acc-item');
+  const list = [...document.querySelectorAll('#panel .acc-item')];
+  return {y: docTop(el), ai: item ? list.indexOf(item) : -1};
+}
+
+/* Видна ли опора. Одного el.offsetParent мало: содержимое закрытого details и закрытого пункта
+   аккордеон-списка Chromium прячет не через display, и offsetParent его не отбрасывает. */
+function shown(el){
+  if(!el || el.offsetParent === null) return false;
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    if(n.classList && n.classList.contains('acc-panel') && !(n.parentElement && n.parentElement.classList.contains('open'))) return false;
+  }
+  return true;
+}
+/* Спрятавшаяся опора поднимает читателя к ближайшему ВИДИМОМУ предку — к подписи блока, который
+   открывается одним касанием, а не к пустому месту (редакция «Отравления»). */
+function anchorTarget(el){
+  let n = el;
+  while(n && n !== document.body && !shown(n)) n = n.parentElement;
+  return (n && n !== document.body) ? n : null;
+}
+
+/* Опора возврата: кнопка выбора или переход из текста, по которому ушли на карточку id.
+   Двух опор на один адрес разводит near — позиция, запомненная в момент ухода. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .card-link[data-goto="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].map(anchorTarget).filter(Boolean);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  if(near.ai >= 0){
+    const want = [...panel.querySelectorAll('.acc-item')][near.ai];
+    const hit = want && list.find(el => el === want || want.contains(el));
+    if(hit) return hit;
+  }
+  return list.reduce((a, b) => Math.abs(docTop(b) - near.y) < Math.abs(docTop(a) - near.y) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки (T-31). */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree. */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  /* Переход к другой карточке прямо из текста, без возврата на старт. */
+  panel.querySelectorAll('.card-link').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.goto, el));
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка звонка, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = step.type === 'terminal' && step.call;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* Переход к другой карточке ЭТОЙ же статьи прямо из текста (класс .card-link). */
+function goToCard(id, from){ navigate(id, from); }
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Аккордеон-список — глобальный элемент N-19 (.acc-*), CSS живёт в style.css. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.offsetHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+bindFlatFold(document.getElementById('panel'));
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  /* адрес, который поставил сам render(), — не переход: у пунктов списка m_… бейджа нет,
+     nodeFromHash() их не принимает, и без этой строки карточка сбросилась бы на старт. */
+  if((location.hash || '').replace(/^#/, '') === trail[trail.length-1]) return;
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

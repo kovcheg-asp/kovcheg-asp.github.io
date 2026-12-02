@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Остановка сердца — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ — общий style.css не трогается.
+     Все они уже описаны в базе знаний; здесь копии, потому что в style.css их пока нет. */
+
+  /* N-21 · сноска «опасно»: красная рамка без заливки (задача T-1).
+     Нужна, потому что залитый красным блок в карточке разрешён только один. */
+  .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .inline-callout.danger strong{color:var(--danger);}
+  .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* .art-link · кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* .subfold · подблок внутри цветной сноски (правило Д-10). Взят целиком, включая
+     наводящие знаки для .critical — их потеря ничем не проверяется. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* НОВЫЙ локальный элемент: .varbox / .varpane — переключаемые панели под чипами N-17.
+     Нужен, чтобы взрослый / ребёнок / младенец жили на ОДНОЙ карточке без переходов.
+     Имена проверены на занятость по style.css, _styleguide.html и index.html — свободны. */
+  .panel .body .varbox{margin-bottom:14px;}
+  .panel .body .varbox > .chips{margin-bottom:14px;}
+  .panel .body .varpane{display:none;}
+  .panel .body .varpane.is-on{display:block;}
+
+  /* N-23 · КНОПКА-ПОДГОТОВКА. Ширина и интерлиньяж заданы слоту, а не месту вставки. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);}
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Вопрос над списком кнопок старта («Что вам сейчас нужно?») — единственный .lead-warn последним в .body:
+     ближе к кнопкам, дальше от блока выше. Замечание владельца 30.09.2026. Отрицательный нижний отступ
+     съедает часть верхнего отступа .options (flex-колонка .panel, отступы не схлопываются). */
+  .panel .body > p.lead-warn:last-child{margin-top:24px;margin-bottom:-13px;}
+
+  /* T-13 (локально) · у .options и .acc-list есть верхний отступ и нет нижнего.
+     Префикс .panel, а не .panel .body: это сёстры .body, а не потомки. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* Внешние отступы блокам, у которых их нет в style.css (задача T-3, локально). */
+  .panel .body .kv-call + .kv-call{margin-top:-2px;}
+  .panel .body .duo, .panel .body .check-call, .panel .body .timeline{margin-bottom:14px;}
+
+  /* N-26 · .proto-box — контейнер пошагового протокола. Разметка в карточке «Умею дышать
+     рот в рот» стояла, а CSS скопирован не был: список рисовался голым на фоне панели. */
+  .panel .body .proto-box{
+    margin:0 0 14px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-2);padding:15px 18px 16px;}
+  .panel .body .proto-box > ul{margin:0;padding-left:20px;}
+  .panel .body .proto-box > ul > li + li{margin-top:9px;}
+
+  /* .rst-reveal · раскрывающаяся справка прямо в строке (Б-5, Д-20). Редакция Д-31:
+     пунктир БЕЛЫЙ, подложка раскрытой части нейтральная, наведение текст не красит.
+     Зелёный пунктир повторял цвет ссылки на карточку и путал два разных элемента. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;font-weight:400;color:var(--ink-soft);
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Разделитель — неразрывный пробел, а не тире: здесь фраза-триггер это законченное
+     предложение с точкой, и тире после точки читается как обрыв строки. */
+  .panel .body .rst-reveal.is-open > .rst-reveal-t::after{content:"\00A0";}
+
+  /* N-30 · .opt-btn.multi-btn — кнопка-каталог: за ней не один ответ, а список случаев.
+     Класс ставится парой: class="opt-btn multi-btn". Решение владельца 25.10.2026: кнопка лишь
+     чуть отличается от соседних — рамка, фон и наведение как у обычной кнопки выбора, отличие
+     только синий значок слева (заливка --info-bg и полоса слева сняты). */
+  .panel .options .opt-btn.multi-btn > .multi-ico{width:17px;height:17px;flex:none;color:var(--info);}
+  /* T-52: в конце style.css (блок 29.09.2026 (3)) сброс касания для этой кнопки задаёт прежний
+     синий фон — здесь тот же селектор с новым обычным видом; стили статьи стоят после style.css. */
+  @media (hover:none){
+    html .panel .options .opt-btn.multi-btn:hover{border-color:var(--line);background:var(--bg);}
+  }
+  .panel .options .opt-btn.multi-btn > .multi-tx{flex:1 1 auto;text-align:left;}
+
+  /* Е-2 (локально) · у абзаца и кнопки-ссылки после списка внутри цветного аккордеона
+     собственного верхнего отступа нет — блок слипается со списком и читается как его хвост. */
+  .panel .body .inline-callout.accordion .callout-body ul + p{margin-top:12px;}
+  .panel .body .inline-callout.accordion .callout-body a.art-link{margin-top:4px;}
+
+  /* N-31 · .li-p — второй абзац внутри пункта протокола. Нужен там, где в одном шаге
+     лежат ДВА способа сделать одно и то же: без воздуха между ними глаз соскакивает
+     с действия первого способа на название второго. */
+  .panel .body .proto-box li .li-p{display:block;margin-top:8px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Срочного выхода N-24 в статье нет (сам старт — протокол), слотов N-28 нет:
+     их CSS из инструкции не копировался.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт со
+     спрятанным хвостом помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе.
+     Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост; касание по тексту пункта вне метки раскрывает и
+     сворачивает все. Отступы у метки — площадь касания, отрицательные поля возвращают строке
+     прежнюю ширину. Имя .is-on занято (N-17 чипы и .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. Хвост :not(.why-mark) обязателен
+     (задача T-32): метку движок ставит СРАЗУ за хвостом, то есть она и есть тот самый «+ *»,
+     и без оговорки правило гасило бы её левое поле — буфер касания в 3 px исчезал. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка службы — по полю tel:true карточки; та же цифра 103, что в полосе срочности. */
+  .m-bar{display:none;}
+
+  /* T-38 на широком экране: закрытые плашки («Скорой не будет…», «Я один/одна…», карточка
+     подготовки) нажимаются целиком — поля с коробки переезжают на summary. Только закрытое
+     состояние: раскрытые плашки выглядят как раньше. */
+  @media (min-width:601px){
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+  }
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    /* T-26: лента шагов переносится, «Начать заново» прижата вправо и не ломается на две строки */
+    .rail{flex-wrap:wrap;overflow:visible;}
+    .rail-reset{margin-left:auto;white-space:nowrap;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    /* плашки-цифры, протокол в рамке и панели возраста — локальные элементы этой статьи */
+    .kv-call{padding:10px 13px;gap:10px;margin-bottom:8px;}
+    .kv-call > .big{font-size:28px;}
+    .panel .body .varbox{margin-bottom:10px;}
+    .panel .body .varbox > .chips{margin-bottom:10px;}
+    .panel .body .proto-box{padding:11px 12px 12px;margin-bottom:10px;}
+    .panel .body .proto-box > ul{padding-left:17px;}
+    .panel .body .proto-box > ul > li + li{margin-top:7px;}
+    .panel .body a.art-link{padding:8px 14px;font-size:13px;margin-top:8px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel .body > p.lead-warn:last-child{margin-top:18px;margin-bottom:-7px;}
+    .options{gap:8px;margin-top:14px;}
+    .panel .options{margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* аккордеон-список из 12 случаев сжимается самим пунктом, а не отступами карточки */
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    /* кнопка звонка внутри раскрытого пункта аккордеона гасится: ту же цифру несёт панель .m-bar (Г-16) */
+    .panel .acc-call{display:none;}
+    /* T-38 — у свёрнутой плашки нажималась только строка заголовка (17 px из 41):
+       отступы переезжают с блока на summary, высота плашки прежняя. Стрелка ▸ стоит
+       position:absolute от верха summary — её верх сдвигается на ту же величину. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (07.09.2026): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+  /* на 360 px панель переливалась за край на 4 px («Передозировка», 08.09.2026); с «Назад» и номером
+     рядом — ещё на 6,1 px, держат только поля самих кнопок (T-24, канон с 16.09.2026) */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+  /* Д-31 · ссылка на карточку: зелёный текст, сплошная линия, стрелка ↗, пунктира нет (T-17 — локально) */
+  .panel .card-link{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor;font-weight:600;cursor:pointer;}
+  .panel .card-link::after{content:"\00a0\2197";}
+  @media (hover:hover){ .panel .card-link:hover{color:var(--ink);} }
+  /* Ввод пунктов «Рука или нога» и «Шея, плечо…» — как в «Кровотечении»: цветная часть жирная, остальное обычным текстом */
+  .panel .acc-lead .bl-lead{font-weight:400;color:var(--ink-soft);}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Не дочитывайте страницу до конца — звоните и начинайте нажатия прямо сейчас.</span>
+    <span class="kv-b"><a href="tel:103">103</a></span>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Остановка сердца', tel:true,
+    title:'Не реагирует и не дышит нормально — начинайте нажатия',
+    body:`<div class="inline-callout critical"><strong>Проверка занимает 10 секунд</strong>
+      <p><span class="kv-b">Подходите, только если вам самим ничего не грозит:</span> ток, огонь, дым, машины.</p>
+      <p>Младенца окликните и пощёлкайте пальцем по стопе, но <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не трясите.</span><span class="rst-reveal-body">Шея у младенца слабая, а голова тяжёлая: от сильной тряски она мотается, и в мозге могут лопнуть сосуды. В панике легко тряхнуть слишком сильно.</span></span> Взрослого и ребёнка окликните громко и потрясите за плечи. Отвечает, открывает глаза или отталкивает ваши руки — реанимация (нажатия) ему не нужна.</p>
+      <p><span class="kv-b">Не реагирует вообще</span> — посмотрите на грудную клетку и сосчитайте до 10. Если грудь не поднимается или он делает редкие судорожные всхлипы и хрипы — считайте, что дыхания НЕТ.</p>
+      <p><span class="kv-b">Кровь бьёт струёй или лужа растёт на глазах — сначала остановите кровь, потом качайте.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="rst-reveal-body">Качать пустое сердце бесполезно: если кровь вытекает, нажатиям нечего гнать к мозгу.</span></span> Есть второй человек — пусть он останавливает кровь, а вы качайте. <span class="card-link" role="link" tabindex="0" data-card="bleed" data-goto="bleed">Как наложить жгут или набить рану</span></p>
+      <p><span class="kv-b">Начинайте нажатия на грудную клетку немедленно:</span> техника ниже.</p>
+      <p><span class="kv-b">Пульс не ищите.</span></p>
+      <details class="subfold">
+        <summary>Почему пульс не ищут и что такое судорожные всхлипы</summary>
+        <div class="subfold-body">
+          <p>Судорожные всхлипы (агональное дыхание — редкие громкие вдохи со звуком храпа или всхлипа, раз в несколько секунд) бывают у большой части людей в первые минуты остановки сердца. Со стороны это выглядит как дыхание, и именно из-за этого чаще всего теряют время.</p>
+          <p>Пульс на шее в панике не нащупывают даже врачи — уходит до минуты, и результат всё равно ненадёжный. Поэтому решение принимается по двум признакам: не реагирует и не дышит нормально.</p>
+          <p>Если вы ошиблись и сердце на самом деле бьётся, нажатия человеку почти не навредят. Вред от такой ошибки намного меньше, чем от промедления: с каждой минутой без нажатий шанс выжить падает примерно на 10%.</p>
+        </div>
+      </details>
+      <details class="subfold">
+        <summary>Не реагирует, но дышит ровно и регулярно</summary>
+        <div class="subfold-body">
+          <p>Нажатия ему не нужны, поверните его на бок.</p>
+          <a class="art-link" href="Потеря_сознания.html">Открыть «Потеря сознания»${ARROW}</a>
+        </div>
+      </details></div>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Позвоните <a href="tel:103">103</a> или поручите:</span> рядом есть люди — покажите пальцем на одного и скажите: «Вы звоните 103». <span class="why">Когда просят всех сразу, каждый думает, что позвонит другой, — и не звонит никто.</span> <span class="kv-b">Включите громкую связь и положите телефон на пол.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Отправьте второго человека за <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">дефибриллятором</span><span class="rst-reveal-body">— прибором, который разрядом тока останавливает хаотичное дрожание сердца и сам говорит вслух, что делать</span></span>.</span> Прибор висит в ящике со значком сердца и молнии — на вокзалах, в метро, торговых центрах, офисах. Сами качайте.</div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Уложите человека на спину на твёрдое и освободите грудь от одежды, плотную ткань разрежьте.</span> Быстро переложить не получается — качайте там, где лежит. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему на твёрдое?</span><span class="rst-reveal-body">Кровать и диван прогибаются и съедают половину глубины нажатия — кровь почти не доходит до мозга.</span></span></div></div>
+
+    <p class="lead-warn">Кому вы помогаете?</p>
+
+    <div class="varbox">
+      <div class="chips">
+        <button type="button" class="chip is-on" data-var="adult">Взрослый или подросток</button>
+        <button type="button" class="chip" data-var="child">Ребёнок от 1 года</button>
+        <button type="button" class="chip" data-var="baby">Младенец до 1 года</button>
+      </div>
+
+      <div class="varpane is-on" data-var="adult">
+        <p class="lead-warn">Взрослый или подросток (с началом полового созревания и старше)</p>
+        <div class="kv-call danger"><span class="big">30 : 2</span><span class="cap">нажатий / вдувания</span></div>
+        <div class="kv-call"><span class="big">5–6 см</span><span class="cap">глубина нажатия</span></div>
+        <div class="kv-call caution"><span class="big">2 НАЖАТИЯ в сек</span></div>
+        <div class="proto-box">
+        <ul>
+          <li><span class="kv-b">Положите основание одной ладони</span> на центр грудной клетки, вторую ладонь сверху, пальцы в замок. Ладони — на <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">нижней половине грудины.</span><span class="rst-reveal-body">Грудина — плоская кость посередине груди, от шеи до живота. Ладони — на её нижней половине, но не на мягком кончике в самом низу.</span></span></li>
+          <li><span class="kv-b">Выпрямите руки</span> и поставьте плечи прямо над ладонями. Давите весом всего тела, а не силой рук <span class="why">— так вы продержитесь дольше.</span></li>
+          <li><span class="kv-b">Нажимайте на глубину 5–6 см</span> <span class="why">— мельче нажатие почти не гонит кровь, а глубже 6 см растёт риск травм.</span></li>
+          <li><span class="kv-b">Держите темп примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+          <li><span class="kv-b">После каждого нажатия дайте груди полностью подняться:</span> ладони не отрывайте, но между нажатиями не опирайтесь на грудь.</li>
+          <li><span class="kv-b">Осмотрите рот</span> и достаньте пальцами то, что видно и легко берётся. <span class="hl-danger">Вслепую в горло не лезьте — протолкнёте глубже.</span></li>
+          <li><span class="kv-b">Делайте вдувания (рот в рот), если умеете и готовы:</span> после 30 нажатий запрокиньте голову, поднимите подбородок, зажмите нос, плотно обхватите губами его рот и вдувайте 1 секунду — до видимого подъёма груди, и ни секундой дольше<span class="why">: лишний воздух уходит в желудок, человека может вырвать, а без сознания он может захлебнуться рвотой.</span> И так 2 раза.<span class="li-p"><span class="hl-caution">Не умеете или не готовы — делайте ТОЛЬКО нажатия, без перерывов</span><span class="why">: у взрослого в первые минуты это работает почти так же, как с вдуваниями.</span></span><span class="li-p"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А если он подавился и в горле предмет?</span><span class="rst-reveal-body">Вдувайте всё равно. Хуже от вдуваний не станет, а воздух может пройти мимо предмета. Грудь не поднялась — запрокиньте голову сильнее, вдуйте ещё раз и возвращайтесь к нажатиям.</span></span></span></li>
+          <li><span class="kv-b">Меняйтесь с помощником каждые 2 минуты</span> (если он есть и готов качать). <span class="why">Усталость снижает глубину нажатий раньше, чем вы её почувствуете.</span></li>
+          <li><span class="hl-danger">Тратьте на любой перерыв меньше 10 секунд — на смену, на вдувания, на электроды дефибриллятора.</span> <span class="why">Пока нажатий нет, кровь к мозгу не идёт, а после паузы она разгоняется не сразу.</span></li>
+          <li><span class="kv-b">Не останавливайтесь,</span> даже если прошло 20 и более минут.</li>
+        </ul>
+        </div>
+        <div class="inline-callout danger"><strong>Хруст в груди — не повод остановиться</strong><p style="margin:0"><span class="why">Рёбра и хрящи трещат и ломаются часто, особенно у пожилых. Это ожидаемо и не смертельно. Остановка нажатий убивает наверняка, сломанное ребро — нет.</span></p></div>
+        <details class="inline-callout special accordion fold-m"><summary>Если это беременная женщина с заметным животом</summary><div class="callout-body"><p style="margin:0"><span class="kv-b">Качайте так же и там же</span> — руки на центре грудной клетки, глубина та же. Если рядом есть второй человек, пусть он встанет слева от неё и обеими руками мягко и постоянно сдвигает живот к её левому боку и вверх<span class="why">: так освобождается крупная вена, и кровь от нажатий доходит до сердца.</span></p></div></details>
+      </div>
+
+      <div class="varpane" data-var="child">
+        <p class="lead-warn">Ребёнок от 1 года до подросткового возраста</p>
+        <div class="kv-call danger"><span class="big">30 : 2</span><span class="cap">нажатий / вдувания</span></div>
+        <div class="kv-call"><span class="big">≈ 5 см</span><span class="cap">глубина нажатия</span></div>
+        <div class="kv-call caution"><span class="big">2 НАЖАТИЯ в сек</span></div>
+        <div class="proto-box">
+        <ul>
+          <li><span class="kv-b">Положите основание одной ладони</span> на центр грудной клетки. Если одной руки не хватает, чтобы продавить, — кладите вторую сверху и качайте как взрослому.</li>
+          <li><span class="kv-b">Выпрямите руки</span> и поставьте плечи прямо над ладонями. Давите весом тела, а не силой рук.</li>
+          <li><span class="kv-b">Нажимайте на глубину примерно 5 см</span> — это треть толщины его грудной клетки. Какого бы размера ни был ребёнок — давите на треть<span class="why">: дети разного размера.</span></li>
+          <li><span class="kv-b">Держите темп примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+          <li><span class="kv-b">После каждого нажатия дайте груди полностью подняться:</span> ладонь не отрывайте, но между нажатиями не опирайтесь на грудь.</li>
+          <li><span class="kv-b">Осмотрите рот</span> и достаньте пальцами то, что видно и легко берётся. <span class="hl-danger">Вслепую в горло не лезьте — протолкнёте глубже.</span></li>
+          <li><span class="kv-b">Делайте вдувания (рот в рот):</span> у детей сердце чаще останавливается из-за нехватки воздуха, поэтому <span class="hl-danger">вдувания здесь важнее, чем у взрослого.</span><span class="li-p">После 30 нажатий запрокиньте голову, поднимите подбородок, зажмите нос, плотно обхватите губами его рот и вдувайте 1 секунду — до видимого подъёма груди, и ни секундой дольше. И так 2 раза.</span><span class="li-p"><span class="hl-caution">Если вдувания невозможны</span> — качайте без них, это всё равно лучше, чем ничего.</span><span class="li-p"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А если он подавился и в горле предмет?</span><span class="rst-reveal-body">Вдувайте всё равно. Хуже от вдуваний не станет, а воздух может пройти мимо предмета. Грудь не поднялась — запрокиньте голову сильнее, вдуйте ещё раз и возвращайтесь к нажатиям.</span></span></span></li>
+          <li><span class="kv-b">Меняйтесь с помощником каждые 2 минуты</span> (если он есть и готов качать). <span class="why">Усталость снижает глубину нажатий раньше, чем вы её почувствуете.</span> <span class="hl-caution">Как меняться и не сбиться со счёта — в блоке «30 : 2 или 15 : 2 — как не запутаться» ниже.</span></li>
+          <li><span class="hl-danger">Тратьте на любой перерыв меньше 10 секунд — на смену, на вдувания, на электроды дефибриллятора.</span> <span class="why">Пока нажатий нет, кровь к мозгу не идёт, а после паузы она разгоняется не сразу.</span></li>
+          <li><span class="kv-b">Не останавливайтесь,</span> даже если прошло 20 и более минут.</li>
+        </ul>
+        </div>
+        <div class="inline-callout danger"><strong>Хруст в груди — не повод остановиться</strong><p style="margin:0"><span class="why">Рёбра трещат и ломаются и у детей. Это ожидаемо и не смертельно. Остановка нажатий убивает наверняка, сломанное ребро — нет.</span></p></div>
+        <details class="inline-callout special accordion fold-m"><summary>30 : 2 или 15 : 2 — как не запутаться</summary><div class="callout-body">
+          <p><span class="kv-b">Вы один — 30 нажатий, потом 2 вдувания,</span> потом снова 30 нажатий. И так по кругу, без остановки.</p>
+          <p><span class="kv-b">Вас двое — 15 нажатий, потом 2 вдувания,</span> потом снова 15. Один нажимает, второй вдувает. Пока идут 2 вдувания, нажатий нет. <span class="why">Круг вдвое короче, значит, ребёнок получает воздух вдвое чаще — ему это и нужно.</span></p>
+          <p><span class="kv-b">Каждые 2 минуты меняйтесь местами:</span> кто нажимал — вдувает. <span class="why">Это про смену уставшего, а не про длину круга — круги по 15 : 2 идут всё это время подряд, один за другим.</span></p>
+          <p><span class="kv-b">Сомневаетесь — делайте 30 : 2.</span> <span class="why">Неправильно запомненный порядок хуже, чем не самый удачный.</span></p></div></details>
+      </div>
+
+      <div class="varpane" data-var="baby">
+        <p class="lead-warn">Младенец до 1 года</p>
+        <div class="kv-call danger"><span class="big">30 : 2</span><span class="cap">нажатий / вдувания</span></div>
+        <div class="kv-call"><span class="big">≈ 4 см</span><span class="cap">глубина нажатия</span></div>
+        <div class="kv-call caution"><span class="big">2 НАЖАТИЯ в сек</span></div>
+        <div class="proto-box">
+        <ul>
+          <li><span class="kv-b">Обхватите грудную клетку кистями обеих рук</span> и <span class="kv-b">нажимайте двумя большими пальцами на центр груди,</span> чуть ниже линии сосков.<span class="li-p"><span class="hl-danger">Не получается обхватить — нажимайте</span> основанием ОДНОЙ ладони, туда же. <span class="hl-caution">Двумя пальцами одной руки (указательным и средним) качать больше не рекомендуют</span> — этот способ не даёт нужной глубины.</span></li>
+          <li><span class="kv-b">Держите младенца на твёрдом:</span> стол, пол. <span class="why">На подушке и на мягком матрасе нажатия не работают.</span></li>
+          <li><span class="kv-b">Нажимайте на глубину примерно 4 см</span> <span class="why">— это треть толщины его грудной клетки.</span></li>
+          <li><span class="kv-b">Держите темп примерно 2 нажатия в СЕКУНДУ</span> (100–120 в минуту).</li>
+          <li><span class="kv-b">После каждого нажатия дайте груди полностью подняться:</span> пальцы не отрывайте, но между нажатиями не опирайтесь на грудь.</li>
+          <li><span class="kv-b">Осмотрите рот</span> и достаньте то, что видно и легко берётся. <span class="hl-danger">Вслепую пальцем не лезьте — протолкнёте глубже.</span></li>
+          <li><span class="kv-b">Делайте вдувания (рот в рот):</span> у младенцев сердце почти всегда останавливается из-за нехватки воздуха, поэтому вдувания здесь важнее, чем у взрослого.<span class="li-p"><span class="kv-b">Голову держите почти прямо,</span> накройте своим ртом сразу и рот, и нос младенца; вдувайте <span class="kv-b">объёмом воздуха, сравнимым с объёмом ВАШИХ надутых щёк</span>, 1 секунду — до лёгкого подъёма груди, и так 2 раза. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не запрокидывать?</span><span class="rst-reveal-body">Шея у младенца короткая: если запрокинуть голову, как взрослому, дыхательные пути пережмутся, и воздух в лёгкие не пройдёт.</span></span></span><span class="li-p"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А если он подавился и в горле предмет?</span><span class="rst-reveal-body">Вдувайте всё равно. Хуже от вдуваний не станет, а воздух может пройти мимо предмета. Грудь не поднялась — поправьте положение головы, вдуйте ещё раз и возвращайтесь к нажатиям.</span></span></span></li>
+          <li><span class="kv-b">Меняйтесь с помощником каждые 2 минуты</span> (если он есть и готов качать). <span class="why">Усталость снижает глубину нажатий раньше, чем вы её почувствуете.</span> <span class="hl-caution">Как меняться и не сбиться со счёта — в блоке «30 : 2 или 15 : 2 — как не запутаться» ниже.</span></li>
+          <li><span class="hl-danger">Тратьте на любой перерыв меньше 10 секунд — на смену, на вдувания, на электроды дефибриллятора.</span> <span class="why">Пока нажатий нет, кровь к мозгу не идёт, а после паузы она разгоняется не сразу.</span></li>
+          <li><span class="kv-b">Не останавливайтесь,</span> даже если прошло 20 и более минут.</li>
+        </ul>
+        </div>
+        <div class="inline-callout danger"><strong>Не запрокидывайте голову младенца сильно</strong>
+          <p><span class="why">Шея у младенца короткая, и сильное запрокидывание перекрывает дыхательные пути.</span></p>
+          <p><span class="kv-b">Голову держите почти прямо</span> — в нейтральном положении, только чуть приподняв подбородок. Если грудь при вдувании не поднимается, поправьте положение головы и попробуйте снова.</p>
+          <p><span class="kv-b">Давить нужно по-настоящему.</span> <span class="why">Страх сломать что-то младенцу останавливает помощника чаще всего остального, но нажатие на треть толщины груди — это ровно то, что младенцу сейчас нужно. Слишком слабые нажатия не гонят кровь вообще.</span></p></div>
+        <details class="inline-callout special accordion fold-m"><summary>30 : 2 или 15 : 2 — как не запутаться</summary><div class="callout-body">
+          <p><span class="kv-b">Вы один — 30 нажатий, потом 2 вдувания,</span> потом снова 30 нажатий. И так по кругу, без остановки.</p>
+          <p><span class="kv-b">Вас двое — 15 нажатий, потом 2 вдувания,</span> потом снова 15. Один нажимает, второй вдувает. Пока идут 2 вдувания, нажатий нет. <span class="why">Круг вдвое короче, значит, ребёнок получает воздух вдвое чаще — ему это и нужно.</span></p>
+          <p><span class="kv-b">Каждые 2 минуты меняйтесь местами:</span> кто нажимал — вдувает. <span class="why">Это про смену уставшего, а не про длину круга — круги по 15 : 2 идут всё это время подряд, один за другим.</span></p>
+          <p><span class="kv-b">Сомневаетесь — делайте 30 : 2.</span> <span class="why">Неправильно запомненный порядок хуже, чем не самый удачный.</span></p></div></details>
+      </div>
+    </div>
+
+    <div class="inline-callout danger"><strong>Что здесь легче всего перепутать</strong>
+      <p><span class="kv-b">Судорожные всхлипы, храп, хрип, единичные вдохи</span> — это не дыхание. Продолжайте нажатия.</p>
+      <p><span class="kv-b">«Он дёрнулся и застонал при нажатии»</span> — это ещё не возвращение к жизни<span class="why">: так бывает от самих нажатий, пока вы качаете.</span> Останавливайтесь, только когда он очнулся — открыл глаза, заговорил, оттолкнул ваши руки — или задышал ровно и регулярно сам.</p>
+      <p><span class="kv-b">Кровать, диван, надувной матрас</span> — половина глубины нажатия уходит в пружины. Пол лучше всегда.</p></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Он в сознании и жалуется на боль в груди</summary><div class="callout-body">
+      <p>Это ещё не остановка сердца, и нажатия здесь недопустимы. <span class="kv-b">Усадите, не давайте вставать и ходить, вызовите скорую.</span></p>
+      <a class="art-link" href="Инфаркт.html">Открыть «Инфаркт»${ARROW}</a></div></details>
+
+    <p class="lead-warn">Что вам сейчас нужно?</p>`,
+    options:[
+      {label:'Принесли дефибриллятор (АНД) — как им пользоваться?', next:'aed'},
+      {label:'Я один/одна — звонить, бежать за дефибриллятором или качать?', next:'alone'},
+      {label:'Он задышал или пошевелился — что делать дальше?', next:'rosc'},
+      {label:'Когда можно прекратить нажатия?', next:'stop'},
+      /* N-30: за этой кнопкой не один ответ, а 12 случаев — вид отличается от соседних.
+         Последней в списке, над входом «Скорой не будет» — решение владельца 28.09.2026. */
+      {label:'<svg class="multi-ico" viewBox="0 0 24 24" fill="none"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 13h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="multi-tx">Утопление, ток, холод, петля, аллергия — что меняется?</span>', next:'special', cls:'multi-btn'}
+    ],
+    /* Кнопка подготовки N-23 — внизу карточки: под входом «Скорой не будет», над плашкой источников.
+       Правило владельца 30.09.2026 (для всех статей; раньше — над «Что вам сейчас нужно?»). */
+    afterOptions:`<details class="inline-callout danger accordion">
+        <summary>Скорой не будет. Что это меняет?</summary>
+        <div class="callout-body">
+          <p><span class="kv-b">Шанс становится меньше, но не исчезает.</span> Без дефибриллятора и без больницы выживают немногие, но «немногие» — это не «никто». Вся разница в причине остановки.</p>
+          <p><span class="kv-b">Остановка от нехватки воздуха</span> — утопление, удушье, передозировка, большинство остановок у детей. Здесь сердце ещё способно работать, ему не хватило кислорода, и реанимация без всяких приборов действительно возвращает людей. Качайте долго и упорно. <span class="kv-b">Так же долго качайте после удара током и при переохлаждении:</span> известны возвращения к жизни после часа реанимации.</p>
+          <p><span class="kv-b">Внезапная остановка у взрослого с больным сердцем</span> — сердце чаще всего срывается в хаотичный ритм, и упорядочить его может только разряд. Нажатия здесь не запускают сердце, а тянут время до прибора. Шанс мал, но они держат мозг живым, и известны случаи, когда ритм восстанавливался сам.</p>
+          <p><span class="kv-b">Причина меняет вероятность, но не меняет ваши действия.</span> Качать нужно в обоих случаях.</p>
+          <p><span class="kv-b">Качайте столько, сколько хватит сил и людей на смену.</span> Час реанимации вдвоём-втроём — это реально, поодиночке — почти нет. Меняйтесь каждые 2 минуты, даже если кажется, что вы не устали: глубина падает раньше, чем чувствуется усталость.</p>
+          <p><span class="kv-b">Замёрзшего качайте, если грудь продавливается под руками,</span> даже если тело окоченело: на холоде тело твердеет и у живого.</p>
+          <p><span class="kv-b">Прекращать имеет смысл,</span> когда появились несомненные признаки смерти — хватит одного: тело окоченело, и не от холода; на той стороне тела, что внизу, появились сине-фиолетовые пятна; есть травмы, несовместимые с жизнью. Пока этих признаков нет, решение остаётся открытым, и принимает его тот, кто рядом. Никакая инструкция не может принять его за вас. Если вы остановились, потому что сил не осталось ни у вас, ни у тех, кто вас сменял, — это не ошибка.</p>
+          <p><span class="kv-b">Если рядом были дети:</span> уведите ребёнка, дайте задачу («стой у двери и встречай тех, кто придёт»), позже назовите вещи своими именами — недосказанность пугает сильнее правды. Не запрещайте спрашивать.</p>
+          <p>Если человека спасти не удалось — это не значит, что вы сделали что-то не так. Остановка сердца вне больницы в большинстве случаев заканчивается смертью, даже когда всё сделано идеально и врачи приехали за минуты.</p>
+        </div>
+      </details>
+      <div class="prep-slot">
+        <button class="opt-btn prep-btn" data-next="prep">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.1L15 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+        </button>
+      </div>
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (август–сентябрь 2026).</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Реанимация взрослых, глубина и темп нажатий, соотношение 30 : 2, вдувания при остановке дыхания — <a href="https://cpr.heart.org/-/media/CPR-Files/2025-documents-for-cpr-heart-edits-posting/Resuscitation-Science/252500_Hghlghts_2025ECCGuidelines.pdf?sc_lang=en" target="_blank" rel="noopener">AHA, Highlights of the 2025 Guidelines for CPR and ECC</a>.<br>
+          Полный текст рекомендаций 2025 года — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001372" target="_blank" rel="noopener">AHA 2025, Part 1: Executive Summary (журнал Circulation)</a>.<br>
+          Дети и младенцы: техника нажатий, отказ от способа «двумя пальцами», частота вдуваний — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001370" target="_blank" rel="noopener">AHA / AAP, Part 6: Pediatric Basic Life Support (2025)</a> · <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support" target="_blank" rel="noopener">краткая версия на cpr.heart.org</a>.<br>
+          Первая помощь в целом — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a>.<br>
+          Дефибриллятор: шанс выжить при раннем разряде и проверка прибора раз в месяц — <a href="https://cpr.heart.org/en/-/media/CPR-Files/Training-Programs/AED-Implementation/2023-updates/KJ1683-AED-Guide.pdf?sc_lang=en" target="_blank" rel="noopener">AHA, Your On-site AED Program (2023)</a>.<br>
+          Расстояние до оборванного провода — <a href="https://www.esfi.org/downed-power-lines/" target="_blank" rel="noopener">ESFI, Downed Power Lines</a>.<br>
+          С какого возраста учить детей реанимации — <a href="https://newsroom.heart.org/news/learning-to-save-lives-can-start-as-early-as-age-4-according-to-new-scientific-statement" target="_blank" rel="noopener">AHA / ILCOR, Kids Save Lives (2023)</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== ДЕФИБРИЛЛЯТОР ===================== */
+  aed: {
+    type:'terminal', sev:'danger', badge:'Принесли дефибриллятор (АНД) — как им пользоваться?', call:true, tel:true,
+    title:'Включите и делайте, что говорит голос из прибора',
+    body:`<div class="inline-callout critical"><strong>Нажатия не прекращаются, пока прибор готовят</strong>
+      Один человек продолжает качать, второй в это время открывает АНД (автоматический наружный дефибриллятор) и клеит электроды. Пауза допустима только на две вещи: анализ ритма и сам разряд.
+      <details class="subfold">
+        <summary>Что делать, если вы совсем один и прибор рядом</summary>
+        <div class="subfold-body">
+          <p>Включите прибор и наклейте электроды как можно быстрее. Одному на это нужно около 30 секунд без нажатий. Это единственный такой долгий перерыв, и он того стоит: разряд в первые минуты может вдвое, а то и втрое повысить шанс выжить. Потом сразу снова качайте. Электроды не снимайте и прерывайтесь, только когда прибор скажет.</p>
+          <p>Если прибора рядом нет и вы не знаете точно, где он, — не ищите. На поиск уйдут минуты без нажатий, а они дороже прибора.</p>
+        </div>
+      </details></div>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Включите прибор.</span> <span class="why">У части моделей он включается сам при открытии крышки.</span> Дальше делайте только то, что говорит голос из прибора <span class="why">— он ведёт по шагам и ошибиться не даст.</span></div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Обнажите грудь и вытрите её насухо.</span> <span class="why">Мокрая кожа уводит разряд в сторону. Бюстгальтер можно просто сдвинуть, снимать его не обязательно.</span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Наклейте электроды точно по картинке на них:</span> один под его правой ключицей, второй — на его левый бок ниже подмышки. Прижмите плотно, без складок.<br><span class="hl-special">Если это ребёнок или младенец — прочтите фиолетовый блок «Ребёнок и младенец» ниже.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Отойдите на время анализа.</span> Скажите громко «Никто не касается!» и проследите, чтобы все убрали руки. <span class="why">Прибор в это время решает, нужен разряд или нет.</span></div></div>
+    <div class="step-call"><div class="num">05</div><div class="tx"><span class="kv-b">Нажмите кнопку разряда,</span> когда прибор попросит, — ещё раз проверив, что человека никто не трогает.</div></div>
+    <div class="step-call"><div class="num">06</div><div class="tx"><span class="kv-b">Сразу после разряда — или если прибор сказал, что разряд не нужен, — возвращайтесь к нажатиям.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="rst-reveal-body">«Разряд не нужен» — это не сбой прибора и не значит, что сердце в порядке. Разряд помогает только сердцу, которое дрожит в хаотичном ритме. Если сердце стоит совсем, разряд не поможет. Поэтому нужны нажатия: они гонят кровь к мозгу, пока не приедет помощь.</span></span> Не проверяйте пульс, не ждите реакции<span class="why">: прибор сам скажет, когда снова остановиться — обычно через 2 минуты.</span></div></div>
+
+    <div class="inline-callout danger"><strong>Электроды не снимайте и прибор не выключайте</strong><p style="margin:0"><span class="why">Даже если человек задышал и открыл глаза. Остановка часто повторяется в первые минуты, и тогда прибор сработает второй раз. Снимают электроды только приехавшие врачи скорой.</span></p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Вода, густые волосы, кардиостимулятор, пластырь на коже</summary><div class="callout-body">
+      <p><span class="kv-b">Лужа, дождь, снег:</span> оттащите человека на сухое или подложите куртку, вытрите грудь. <span class="why">Мокрым насквозь человека тоже можно дефибриллировать — важно, чтобы он не лежал в воде и грудь была вытерта.</span></p>
+      <p><span class="kv-b">Густые волосы на груди:</span> прижмите электрод сильнее. Если в комплекте есть бритва — быстро сбрейте участок под электродом.</p>
+      <p><span class="kv-b">Бугорок под кожей у ключицы</span> (кардиостимулятор или вживлённый дефибриллятор): наклейте электрод на 2–3 см в стороне от бугорка.</p>
+      <p><span class="kv-b">Лекарственный пластырь на груди:</span> поверх него электрод не клейте — снимите пластырь и вытрите кожу насухо.</p></div></details>
+
+    <details class="inline-callout special accordion fold-m"><summary>Ребёнок и младенец</summary><div class="callout-body"><p><span class="kv-b">Дефибриллятор применяют и к ним</span><span class="why">, и чем раньше, тем лучше.</span></p><p><span class="kv-b">Ребёнку младше 8 лет — детские электроды или детский режим,</span> если они есть в приборе.</p><p><span class="kv-b">Детских нет — клейте взрослые, но не по картинке:</span> один посередине груди, второй <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">посередине спины, между лопатками.</span><span class="rst-reveal-body">Электрод ложится прямо на позвоночник — так и надо, это безопасно. Разряд идёт насквозь через грудь от одного электрода к другому, и сердце оказывается ровно между ними.</span></span> <span class="why">Так электроды не соприкасаются друг с другом.</span></p><p style="margin:0"><span class="kv-b">С 8 лет — взрослые электроды и обычный режим.</span> Нажатия и вдувания при этом — по-прежнему как ребёнку.</p></div></details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Где эти приборы стоят</summary><div class="callout-body"><p style="margin:0">Вокзалы, аэропорты, метро, крупные торговые центры, стадионы, бизнес-центры, поликлиники, спортзалы. <span class="kv-b">Приборы хранятся в настенных ящиках или шкафчиках со значком сердца и молнии,</span> обычно зелёных или белых. <span class="why">Разберитесь заранее, где ближайший к вашему дому и работе, — в момент, когда он понадобится, искать будет некогда.</span></p></div></details>
+
+    <p><span class="kv-b">Если прибора нет и не будет — это ничего не отменяет:</span> продолжайте нажатия. <span class="why">У остановок, вызванных нехваткой воздуха (утопление, удушье, передозировка, большинство остановок у детей), нажатия и вдувания спасают и без разряда.</span></p>`
+  },
+
+  /* ===================== ОДИН ===================== */
+  alone: {
+    type:'terminal', sev:'caution', badge:'Я один/одна — звонить, бежать за дефибриллятором или качать?', tel:true,
+    title:'Телефон при вас — звоните по громкой связи и сразу качайте',
+    body:`<div class="inline-callout danger"><strong>Звоните, потом сразу нажатия</strong>
+      <p>Звоните <a href="tel:103">103</a>, включайте громкую связь, кладите телефон на пол и качайте.</p>
+      <p><span class="kv-b">Не бросайте нажатия ни на что</span><span class="why">: ни на документы и лекарства, ни на звонок родственникам, ни на перенос человека в другую комнату.</span></p></div>
+
+    <p><span class="hl-caution">Всё, что ниже, — на случай, когда до телефона надо идти.</span></p>
+
+    <details class="inline-callout caution accordion">
+      <summary>Взрослый или подросток — сначала звонок</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Сначала позвоните,</span> даже если для этого надо отойти. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему звонок раньше нажатий?</span><span class="rst-reveal-body">У взрослого, который внезапно упал, сердце чаще всего срывается в хаотичный ритм, и упорядочить его может только разряд дефибриллятора. Поэтому самое ценное — как можно раньше получить прибор: тот, что рядом, или тот, что привезёт скорая.</span></span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему у ребёнка и младенца иначе?</span><span class="rst-reveal-body">У детей сердце чаще всего останавливается из-за нехватки воздуха, поэтому им сначала нужны 2 минуты нажатий с вдуваниями, а уже потом звонок. Если ребёнок или младенец вдруг потерял сознание у вас на глазах, а перед этим дышал нормально, — ему, как взрослому, сначала звонок.</span></span></li>
+          <li><span class="kv-b">Заберите дефибриллятор, пока бежите к телефону,</span> если точно знаете, где он, и до него меньше минуты бегом. Не знаете где — не ищите.</li>
+          <li><span class="kv-b">Вернитесь и качайте без остановки.</span> Умеете вдувать — 30 нажатий и 2 вдувания; не умеете — только нажатия.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Ребёнок или младенец — что делать первым</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Перед этим задыхался, давился, тонул или вы не видели, как это случилось, — сначала качайте 2 минуты:</span> это примерно 5 кругов по 30 нажатий и 2 вдувания.</li>
+          <li><span class="kv-b">Потом бегите звонить</span> — адрес, «ребёнок без сознания, не дышит», — и сразу возвращайтесь к нажатиям. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему у взрослого иначе?</span><span class="rst-reveal-body">У взрослого, который внезапно упал, чаще всего сбился ритм сердца, и наладить его может только разряд дефибриллятора — поэтому ему сначала звонок. У детей сердце чаще останавливается из-за нехватки воздуха, и первые 2 минуты нажатий с вдуваниями дают им больше, чем скорая, приехавшая на 2 минуты раньше.</span></span></li>
+          <li><span class="kv-b">Вдруг потерял сознание у вас на глазах, а перед этим дышал нормально — сначала позвоните.</span> Знаете, где дефибриллятор, и до него меньше минуты бегом — заберите его, пока бежите к телефону. Вернитесь и сразу качайте. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему здесь звонок первым?</span><span class="rst-reveal-body">Если ребёнок потерял сознание внезапно, без удушья перед этим, у него, как у взрослого, чаще всего сбился ритм сердца. Наладить его может только разряд дефибриллятора. Поэтому важнее всего получить прибор как можно раньше: тот, что рядом, или тот, что привезёт скорая.</span></span></li>
+          <li><span class="kv-b">Младенца несите к телефону с собой,</span> если телефон в двух шагах. На ходу не качайте: у телефона сразу положите его на твёрдое и продолжайте нажатия.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Диспетчер и прохожий — ваш второй человек</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Не кладите трубку:</span> диспетчер может подсказывать и считать вместе с вами.</p>
+        <p><span class="kv-b">Кто-то подошёл — не спрашивайте, умеет ли он.</span> Скажите: «Считайте вслух до тридцати и меняемся».</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ОСОБЫЕ СЛУЧАИ ===================== */
+  special: {
+    type:'choice', sev:'info', badge:'Утопление, ток, холод, петля, аллергия — что меняется?', tel:true,
+    title:'Основное всё то же — меняются детали',
+    body:`<p>Порядок действий из первой карточки остаётся в силе везде: не реагирует и не дышит нормально — звоните и качайте. <span class="why">Ниже только то, что добавляется или меняется.</span> Откройте свой случай.</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🌊 Достали из воды', next:'sp_water'},
+      {label:'⚡ Удар током или молнией', next:'sp_electro'},
+      {label:'❄️ Переохлаждение, провалился под лёд', next:'sp_cold'},
+      {label:'💊 Передозировка — опиоиды, снотворное', next:'sp_od'},
+      {label:'🍽 Подавился и потерял сознание', next:'sp_choke'},
+      {label:'🤰 Беременность с заметным животом', next:'sp_preg'},
+      {label:'💨 Дым, угарный газ, задымлённое помещение', next:'sp_smoke'},
+      {label:'🩸 Тяжёлая травма и сильное кровотечение', next:'sp_blood'},
+      {label:'🪢 Петля, удушение, сдавление груди', next:'sp_strangle'},
+      {label:'🐝 Аллергия: отёк лица, сыпь, укус или новое лекарство', next:'sp_allergy'},
+      {label:'⚡ Перед этим его трясло и выгибало', next:'sp_seiz'},
+      {label:'👶 Младенца нашли синим: не реагирует и не дышит нормально', next:'sp_baby'}
+    ]
+  },
+
+  sp_water: {type:'terminal', sev:'danger', badge:'Достали из воды', call:true, tel:true,
+    title:'Умеете вдувать — начните с 5 вдуваний, потом обычные 30 : 2',
+    body:`<ul>
+      <li><span class="kv-b">Умеете вдувать — сделайте 5 вдуваний до нажатий.</span> <span class="hl-caution">Именно до, а не после.</span> <span class="why">Здесь сердце остановилось от нехватки воздуха, и воздух нужен раньше всего.</span></li>
+      <li><span class="kv-b">Не умеете — сразу начинайте нажатия и качайте без вдуваний:</span> не теряйте время на попытки.</li>
+      <li><span class="kv-b">Дальше — обычные циклы</span> по 30 нажатий и 2 вдувания.</li>
+      <li>Обучены спасению на воде — <span class="kv-b">начинайте вдувания уже на мелководье,</span> если стоите устойчиво. <span class="why">Каждая секунда до берега стоит дорого.</span></li>
+      <li><span class="hl-danger">Воду из лёгких не выливайте:</span> на живот не давите, через колено не перекидывайте, за ноги не поднимайте. <span class="why">Это вызывает рвоту и отнимает время.</span></li>
+      <li><span class="kv-b">Снимите мокрую одежду и укройте,</span> как только появится второй человек, — не прерывая нажатий.</li>
+      <li><span class="kv-b">Спасайте, не заходя в воду,</span> если можно: протяните палку, бросьте верёвку или что-то плавучее.</li>
+    </ul>
+    <a class="art-link" href="Утопление.html">Открыть «Утопление»${ARROW}</a>`},
+
+  sp_electro: {type:'terminal', sev:'danger', badge:'Удар током или молнией', call:true, tel:true,
+    title:'Сначала обесточьте — иначе вас будет двое',
+    body:`<ul>
+      <li><span class="hl-danger">Не прикасайтесь к человеку, пока он под напряжением.</span> Выключите автомат в щитке или выдерните вилку из розетки.</li>
+      <li><span class="kv-b">Не можете обесточить — отбросьте провод сухой деревянной палкой.</span> <span class="hl-caution">Так делают только с бытовой розеткой на 220 В.</span> Сами при этом стойте <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">на сухом и непроводящем.</span><span class="rst-reveal-body">Под ногами — сухая доска, стопка сухих газет, резиновый коврик; не земля, не бетон, не мокрый пол. В руках — сухой деревянный черенок или пластиковая труба; не сырое дерево, не металл и не ткань.</span></span></li>
+      <li><span class="hl-danger">Оборванный провод на улице, подстанцию, трансформаторную будку и контактную сеть транспорта не трогайте ничем и держитесь от них не ближе 10 метров.</span> <span class="why">Дерево, резина и сухая одежда на таком напряжении не защищают вообще, а отключившаяся линия включается сама через минуты.</span> Звоните <a href="tel:112">112</a> и скажите, что оборван провод и рядом лежит пострадавший. Отгоняйте людей и ждите: подойти можно только после того, как энергетики скажут, что напряжение снято. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не 103?</span><span class="rst-reveal-body">Скорая к проводу под напряжением не подойдёт. По 112 пришлют и энергетиков, чтобы снять напряжение, и скорую.</span></span></li>
+      <li><span class="kv-b">Уходите от оборванного провода мелкими шажками: ноги вместе, ступни от земли не отрывайте.</span> <span class="hl-caution">Земля вокруг него под напряжением, и при обычном широком шаге ток идёт через ваши ноги.</span> <span class="kv-b">Не пройти шажками (кочки, камни, ступени) — стойте на месте, ноги вместе, и звоните <a href="tel:112">112</a>.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не прыгать?</span><span class="rst-reveal-body">Можно упасть, а упавший касается земли руками и телом в разных точках — ток пройдёт через него.</span></span></li>
+      <li><span class="kv-b">После удара молнии человек не заряжен</span> — трогать его безопасно сразу.</li>
+      <li><span class="kv-b">Не бросайте нажатия, даже когда всё кажется безнадёжным.</span> <span class="why">Сердце после удара током часто запускается снова и тогда, когда человек выглядит мёртвым.</span></li>
+      <li><span class="kv-b">Ищите ожоги в двух местах</span> — там, где ток вошёл, и там, где вышел<span class="why">; чаще всего это стопы.</span></li>
+    </ul>
+    <a class="art-link" href="Электротравма.html">Открыть «Электротравма»${ARROW}</a>`},
+
+  sp_cold: {type:'terminal', sev:'danger', badge:'Переохлаждение, провалился под лёд', call:true, tel:true,
+    title:'Качайте дольше — холодный человек не мёртв, пока не согрет',
+    body:`<ul>
+      <li><span class="kv-b">До начала нажатий проверяйте дыхание целую минуту, а не 10 секунд:</span> наклонитесь щекой к его рту и смотрите на грудь. <span class="hl-caution">У замёрзшего даже редкий слабый вдох — это дыхание</span><span class="why"> — на холоде оно бывает очень редким и еле заметным.</span></li>
+      <li><span class="kv-b">Не бросайте нажатия и через час.</span> <span class="why">Когда тело переохлаждено, мозгу нужно гораздо меньше кислорода, и известны случаи полного восстановления после часа реанимации и больше.</span></li>
+      <li><span class="hl-danger">Обращайтесь с человеком мягко, без рывков и тряски:</span> <span class="why">переохлаждённое сердце срывается в смертельный ритм от грубого движения.</span></li>
+      <li><span class="kv-b">Снимите мокрую одежду и укройте сухим,</span> обязательно изолировав от земли снизу. Не растирайте, не суйте в горячую ванну и не давайте алкоголь.</li>
+      <li><span class="kv-b">Помните правило:</span> холодный человек не считается мёртвым, пока он не согрет.</li>
+    </ul>
+    <a class="art-link" href="Переохлаждение.html">Открыть «Переохлаждение»${ARROW}</a>`},
+
+  sp_od: {type:'terminal', sev:'danger', badge:'Передозировка — опиоиды, снотворное', call:true, tel:true,
+    title:'Введите налоксон, если он есть, и продолжайте реанимацию',
+    body:`<ul>
+      <li><span class="kv-b">Похоже на <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">опиоиды</span><span class="rst-reveal-body">(героин, метадон, фентанил, трамадол, морфин, сильные обезболивающие по рецепту; похоже на них, если есть хоть что-то из этого: зрачки размером с булавочную головку, синие губы, редкое хриплое дыхание)</span></span> или не знаете, что он принял, — введите <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">налоксон</span><span class="rst-reveal-body">(лекарство, которое на 30–90 минут выключает действие опиоидов; спрей в нос — одноразовый белый распылитель размером с зажигалку, ампулу вводят шприцем в мышцу бедра; в России — обычно ампулы и только по рецепту)</span></span> сразу, если налоксон есть,</span> как сказано в его инструкции: спрей — в нос, раствор — в мышцу бедра. <span class="why">Он безвреден, даже если вы ошиблись и опиоидов не было.</span> На снотворные без опиоидов он не действует — при них помогают только нажатия и вдувания.</li>
+      <li><span class="hl-danger">Не прерывайте ради него нажатия</span> дольше, чем на несколько секунд. <span class="hl-caution">Вызов, нажатия и налоксон делаются параллельно, а не по очереди:</span> <span class="why">реанимация здесь важнее лекарства.</span></li>
+      <li><span class="kv-b">Дайте вторую дозу через 2–3 минуты,</span> если дыхание не вернулось.</li>
+      <li><span class="kv-b">Можете вдувать — обязательно делайте вдувания:</span> <span class="why">здесь сердце встало от нехватки воздуха.</span></li>
+      <li><span class="kv-b">Соберите упаковки и шприцы</span> и отдайте бригаде<span class="why">: по ним подбирают лечение.</span></li>
+    </ul>
+    <a class="art-link danger" href="Передозировка.html">Открыть «Передозировка»${ARROW}</a>`},
+
+  sp_choke: {type:'terminal', sev:'danger', badge:'Подавился и потерял сознание', call:true, tel:true,
+    title:'Нажатия сами выталкивают предмет — начинайте их',
+    body:`<ul>
+      <li><span class="kv-b">Опустите человека на пол и начинайте нажатия.</span> <span class="why">Они создают тот же толчок воздуха, что и приёмы по выталкиванию предмета, только сильнее.</span></li>
+      <li><span class="kv-b">Вдувайте после каждых 30 нажатий, даже зная, что в горле предмет.</span> <span class="why">Хуже от вдуваний не станет, а воздух может пройти мимо предмета.</span> Грудь не поднялась — поправьте положение головы, вдуйте ещё раз и сразу возвращайтесь к нажатиям.</li>
+      <li><span class="hl-caution">Заглядывайте в рот перед каждым вдуванием.</span> Увидели предмет — достаньте пальцами. <span class="hl-danger">Не видите — не лезьте вслепую, протолкнёте глубже.</span></li>
+      <li><span class="kv-b">Не переворачивайте вниз головой</span> и не трясите<span class="why">: предмет от этого не выйдет, а время уйдёт.</span></li>
+    </ul>
+    <p>Что делать, пока человек ещё в сознании и может кашлять:</p>
+    <a class="art-link danger" href="Подавился.html">Открыть «Подавился»${ARROW}</a>`},
+
+  sp_preg: {type:'terminal', sev:'special', badge:'Беременность с заметным животом', tel:true,
+    title:'Качайте так же, но живот нужно сдвинуть влево',
+    body:`<ul>
+      <li><span class="kv-b">Кладите руки туда же,</span> на центр грудной клетки, и нажимайте на ту же глубину 5–6 см в том же темпе.</li>
+      <li><span class="kv-b">Попросите второго сдвигать живот к её левому боку и вверх</span> — встать слева от неё и держать его отодвинутым обеими руками, постоянно. <span class="hl-caution">Матка пережимает крупную вену,</span> <span class="why">и без этого кровь от ваших нажатий почти не доходит до сердца.</span></li>
+      <li><span class="kv-b">Не подкладывайте валик и не наклоняйте набок,</span> если вы один<span class="why">: на наклонённой поверхности нажатия теряют глубину. Лучше ровно и сильно.</span></li>
+      <li><span class="kv-b">Скажите диспетчеру про срок беременности</span> сразу, в первой же фразе<span class="why">: от этого зависит, какую бригаду пришлют и куда повезут.</span></li>
+      <li><span class="kv-b">Дефибриллятор применяйте как обычно:</span> <span class="why">он безопасен и для ребёнка.</span></li>
+    </ul>`},
+
+  sp_smoke: {type:'terminal', sev:'danger', badge:'Дым, угарный газ, задымлённое помещение', call:true, tel:true,
+    title:'Сначала вынесите на воздух — реанимация в дыму бессмысленна',
+    body:`<ul>
+      <li><span class="hl-danger">Не входите в задымлённое помещение:</span> маска, респиратор и мокрая ткань от дыма и угарного газа не защищают. <span class="why">Спасатель, потерявший сознание внутри, превращает одного пострадавшего в двух.</span></li>
+      <li><span class="kv-b">Можете достать человека, не входя в дым, — вынесите его на свежий воздух</span> и только там начинайте реанимацию. <span class="why">Качать в отравленном воздухе — значит закачивать в человека тот же газ.</span></li>
+      <li><span class="kv-b">Вы уже внутри, вынести не получается, а огня нет, только <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">угар,</span><span class="rst-reveal-body">Угарный газ без пожара: печь с закрытой заслонкой, генератор или машина в закрытом помещении.</span></span> — распахните окна и двери.</span> Звоните <a href="tel:112">112</a>.</li>
+      <li><span class="kv-b">Вы уже внутри и идёт пожар — окна не открывайте:</span> от притока воздуха огонь разгорается. Выходите сами, закрыв за собой дверь, и звоните <a href="tel:112">112</a>: скажите, что пожар и где остался человек. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Зачем закрывать?</span><span class="rst-reveal-body">Открытая дверь даёт огню воздух, и огонь разгорается быстрее — и там, где остался человек. Закрытая держит огонь и дым, и у человека больше времени до пожарных.</span></span></li>
+      <li><span class="kv-b">Делайте вдувания, если можете:</span> <span class="why">при отравлении угарным газом кровь не переносит кислород, и свежий воздух в лёгких нужен постоянно.</span></li>
+      <li><span class="kv-b">Нужна больница — даже тому, кто пришёл в себя:</span> вызов <a href="tel:112">112</a> не отменяйте и скажите, что человек был без сознания, — пришлют и скорую. <span class="why">Отравление угарным газом даёт ухудшение через часы, а синевы при этом может не быть — это сбивает с толку.</span></li>
+    </ul>
+    <a class="art-link" href="Отравление.html">Открыть «Отравление»${ARROW}</a>`},
+
+  sp_blood: {type:'terminal', sev:'danger', badge:'Тяжёлая травма и сильное кровотечение', call:true, tel:true,
+    title:'Кровь бьёт струёй — сначала остановите её, потом качайте',
+    body:`<ul>
+      <li><span class="kv-b">Остановите кровотечение первым делом,</span> если кровь бьёт струёй или лужа растёт на глазах. <span class="hl-caution">Качать пустое сердце бесполезно.</span> <span class="card-link" role="link" tabindex="0" data-card="bleed" data-goto="bleed">Как наложить жгут или набить рану</span></li>
+      <li><span class="kv-b">Поручите это второму человеку, если он есть:</span> один давит на рану, второй качает.</li>
+      <li><span class="kv-b">Не перекладывайте без крайней необходимости</span> того, у кого может быть травма шеи. Но если нужны нажатия — они важнее<span class="why">: их делают на спине и на твёрдом в любом случае.</span></li>
+      <li><span class="kv-b">Дыхательные пути открывайте обычным способом</span> — запрокинув голову и подняв подбородок, даже при подозрении на травму шеи. <span class="hl-caution">Приём с выдвижением челюсти оставлен обученным спасателям:</span> <span class="why">у человека без подготовки он чаще не открывает дыхательные пути и всё равно двигает шею.</span></li>
+      <li><span class="kv-b">При травме груди ищите вторую беду</span> — открытую рану, которая со свистом присасывает воздух. Оставьте её открытой или накройте чистой сухой тканью, не прижимая краёв; плёнкой и ладонью наглухо не закрывайте.</li>
+    </ul>
+    <a class="art-link" href="Кровотечение.html">Открыть «Кровотечение»${ARROW}</a>`},
+
+  bleed: {
+    type:'choice', sev:'danger', badge:'Сильное кровотечение', tel:true,
+    title:'Сначала остановите кровь, потом сразу качайте',
+    body:`<ul>
+      <li><span class="kv-b">Есть второй человек — пусть он останавливает кровь, а вы качайте.</span></li>
+      <li><span class="kv-b">Вы один — остановите кровь и сразу начинайте нажатия.</span> Рану на шее, плече или в паху набейте плотно и туго прибинтуйте поверх: вы не сможете 3 минуты держать её руками и одновременно качать.</li>
+    </ul>
+    <p class="lead-warn">Где рана?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🦵 Рука или нога', next:'bl_limb'},
+      {label:'🩸 Шея, плечо, подмышка, пах, ягодица', next:'bl_junct'}
+    ],
+    afterOptions:`<p class="lead-warn">Кровь остановилась — сразу начинайте нажатия.</p>`
+  },
+
+  bl_limb: {type:'terminal', sev:'danger', badge:'Рука или нога',
+    title:'<span class="hl-danger">Жгут (турникет) нужен, если есть хоть что-то из этого:</span> <span class="bl-lead">кровь бьёт толчками или струёй, лужа растёт на глазах, повязка промокает насквозь за минуту, оторвана кисть, стопа или больше — либо рану прижимать некому или нечем.</span>',
+    body:`<ul>
+      <li><span class="rst-reveal"><span class="rst-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Как использовать жгут с воротком?</span><span class="rst-reveal-body">Оберните ленту вокруг руки или ноги выше раны, не на суставе. Потяните за свободный конец и затяните ленту как можно туже; если на ленте есть липучка, прилепите к ней конец.<br>Крутите вороток — палку-закрутку на жгуте, — пока кровь не перестанет идти.<br>Защёлкните вороток в зажим на жгуте, чтобы он не раскрутился.<br>Запишите время наложения.</span></span></li>
+      <li><span class="kv-b">Наложите жгут на 5–8 см выше раны</span> — это <span class="kv-b">примерно ШИРИНА ВАШЕЙ ладони</span>. Выше — значит ближе к туловищу, между раной и сердцем.</li>
+      <li><span class="kv-b">Не накладывайте на сустав</span> — на локоть или колено. Если рана на самом суставе или чуть ниже него, накладывайте жгут сразу над суставом: на руку над локтем или на бедро над коленом.</li>
+      <li><span class="kv-b">Накладывайте поверх одежды</span>, если так быстрее. Раздевать человека ради этого не нужно.</li>
+      <li><span class="kv-b">Сомневаетесь, где именно рана</span> (крови много, ткань пропиталась, темно) — <span class="kv-b">накладывайте выше</span>. Слишком высоко наложенный жгут кровь остановит; слишком низко наложенный — нет.</li>
+      <li><span class="kv-b">Затягивайте, пока кровь не перестанет идти совсем.</span> Это очень больно — так и должно быть, боль не повод ослабить.</li>
+      <li><span class="kv-b">Запишите время наложения</span> — маркером на самом жгуте, на коже, на лбу. Писать нечем — запомните час и минуту и скажите вслух тем, кто рядом.</li>
+      <li><span class="hl-danger">Не ослабляйте и не снимайте жгут.</span> Снимать его должен врач.</li>
+      <li>Кровь всё равно идёт — <span class="kv-b">наложите второй жгут вплотную выше первого</span>, ближе к туловищу.</li>
+    </ul>
+    <p>Рука или нога ниже жгута побледнеет, онемеет и станет холодной. Это ожидаемо и не повод его ослаблять.</p>
+    <div class="kv-call danger"><span class="big">2 часа</span><span class="cap">за это время нужно довезти человека до врача</span></div>
+    <div class="inline-callout danger"><strong>Что легко перепутать</strong>
+      <p><span class="hl-danger">Ремень, верёвка, провод, шнур и тонкий резиновый жгутик из старой аптечки жгутом не являются.</span> Узкая полоса режет кожу и пережимает только вены — кровь перестаёт оттекать, а притекать продолжает, и кровотечение станет <span class="kv-b">сильнее</span>, чем было.</p>
+      <p style="margin-bottom:0">Нужен турникет шириной <span class="kv-b">около 4 см</span> с воротком (палкой-закруткой): CAT, SOF-T и аналоги.</p>
+    </div>
+    <details class="inline-callout accordion">
+      <summary>Покупного жгута нет — как сделать из подручного</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Есть кому прижать рану — пусть сначала давит на неё тканью или ладонью изо всех сил.</span> Кровь всё равно идёт или прижать некому — делайте жгут:</p>
+        <p><span class="kv-b">Возьмите широкую полосу ткани</span> — сложенный треугольный платок, разрезанную вдоль штанину, полосу простыни. Ширина в готовом виде — <span class="kv-b">не меньше ширины вашей ладони</span>.</p>
+        <p><span class="kv-b">Оберните</span> её вокруг руки или ноги на 5–8 см выше раны и завяжите обычным узлом.</p>
+        <p><span class="kv-b">Проденьте под узел палку</span> — ветку, ложку, отвёртку, ножницы — и завяжите поверх второй узел, чтобы палка не выскочила.</p>
+        <p><span class="kv-b">Крутите палку</span>, пока кровь не перестанет идти. Не отпуская палку, <span class="kv-b">привяжите её к руке или ноге</span> концами той же полосы ткани или второй полосой — иначе палка раскрутится обратно.</p>
+        <p style="margin-bottom:0">Такой жгут держит хуже покупного и чаще требует второго. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Не опасен ли самодельный жгут?</span><span class="rst-reveal-body">Опасен, если затянут слабо: тогда он пережимает только вены — кровь в руку или ногу притекает, а оттечь не может, и рана кровит сильнее. Затянутый до полной остановки кровотечения не опаснее покупного, и держать его можно столько же.</span></span></p>
+      </div>
+    </details>
+    <a class="art-link" href="Кровотечение.html">Открыть «Кровотечение»${ARROW}</a>`},
+
+  bl_junct: {type:'terminal', sev:'danger', badge:'Шея, плечо, подмышка, пах, ягодица',
+    title:'<span class="hl-caution">Тампонада — нужно набить рану тканью изнутри.</span> <span class="bl-lead">Тампонаду применяют там, где жгут наложить некуда: шея, плечо, подмышка, пах, ягодица, самый верх бедра у паха. Выше раны там нет одной кости, к которой можно было бы прижать сосуд.</span>',
+    body:`<ul>
+      <li><span class="kv-b">Найдите пальцем, откуда именно бьёт кровь</span>, и надавите прямо в эту точку.</li>
+      <li><span class="kv-b">Заталкивайте в рану марлю, бинт или чистую ткань пальцами</span> — глубоко, до самого дна раны, а не «прикладывайте сверху».</li>
+      <li><span class="kv-b">Набивайте плотно</span>, пока рана не заполнится целиком. Конец ткани оставьте снаружи.</li>
+      <li><span class="kv-b">Прижмите обеими руками поверх набитого</span>, засеките время и держите <span class="kv-b">не меньше 3 минут</span>, не отпуская и не подглядывая.</li>
+      <li>Кровь пробивается наружу — <span class="hl-danger">не вытаскивайте набитое</span>: добавьте ткань сверху и давите ещё 3 минуты.</li>
+      <li>Кровь остановилась — <span class="kv-b">прибинтуйте плотно</span>. Ткань из раны не вынимайте, её достанут в больнице.</li>
+    </ul>
+    <p>Рана на шее — <span class="kv-b">давите поверх набитого в сторону позвоночника</span>, а не на горло. <span class="hl-danger">Шею по кругу не бинтуйте:</span> ведите бинт наискосок через грудь под мышку с другой стороны и по спине обратно к шее.</p>
+    <p><span class="kv-b">Есть <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">гемостатическая марля</span><span class="rst-reveal-body">(Celox, QuikClot, «Гемофлекс» и аналоги — бинт с веществом, от которого кровь быстрее сворачивается)</span></span> — набивайте рану ею так же, как тканью, и давите те же 3 минуты.</span></p>
+    <div class="inline-callout danger"><strong>Что легко перепутать</strong>
+      <p>«Перевязать» и «затампонировать» — разное. Бинт поверх раны не давит на порванный сосуд внутри. Ткань должна быть <span class="kv-b">ВНУТРИ</span> раны, иначе кровь просто уходит внутрь тела и вы этого не видите.</p>
+      <p style="margin-bottom:0"><span class="hl-danger">Не тампонируйте рану груди и живота.</span> Там за раной нет дна — ткань уйдёт в грудную или брюшную полость. В этих местах давят только снаружи.</p>
+    </div>
+    <a class="art-link" href="Кровотечение.html">Открыть «Кровотечение»${ARROW}</a>`},
+
+  sp_strangle: {type:'terminal', sev:'danger', badge:'Петля, удушение, сдавление груди', call:true, tel:true,
+    title:'Снимите нагрузку, потом реанимируйте',
+    body:`<ul>
+      <li><span class="kv-b">Один держит тело, другой режет верёвку.</span></li>
+      <li><span class="kv-b">Вы один — режьте сразу и дайте телу упасть,</span> придержав голову, насколько получится. <span class="hl-caution">Падение грозит травмой шеи, а лишняя минута в петле — смертью.</span></li>
+      <li><span class="kv-b">Ослабьте и снимите петлю с шеи,</span> как только тело окажется на полу.</li>
+      <li><span class="kv-b">Проверьте, что грудь ничего не сдавливает</span> (тесная одежда в том числе). <span class="why">Дышать можно только тогда, когда грудная клетка свободно расширяется.</span></li>
+      <li><span class="kv-b">Обращайтесь с шеей как со сломанной:</span> не поворачивайте и не сгибайте голову вбок. Дыхательные пути всё равно открывайте обычным способом: плавно, без лишней силы запрокиньте голову и поднимите подбородок. <span class="why">Дыхание важнее шеи: без воздуха человек погибнет за минуты. Шею сдвигает любой способ открыть дыхательные пути, а щадящий — выдвинуть нижнюю челюсть — без подготовки почти ни у кого не выходит.</span></li>
+      <li><span class="kv-b">Можете вдувать — обязательно делайте вдувания:</span> <span class="why">здесь сердце встало из-за нехватки воздуха.</span></li>
+      <li><span class="hl-danger">Нужна больница — даже тому, кто пришёл в себя и разговаривает:</span> скорую не отменяйте, а если ещё не звонили — позвоните <a href="tel:103">103</a>. <span class="why">В ближайшие часы гортань может отечь и снова перекрыть дыхание.</span></li>
+    </ul>`},
+
+  sp_allergy: {type:'terminal', sev:'danger', badge:'Аллергия: отёк лица, сыпь, укус или новое лекарство', call:true, tel:true,
+    title:'Главное — нажатия; адреналин — если он под рукой',
+    body:`<ul>
+      <li><span class="kv-b"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Автоинжектор или назальный спрей адреналина</span><span class="rst-reveal-body">(шприц-ручка или устройство для носа — их носят с собой люди с тяжёлой аллергией; ручка: снимите колпачок, прижмите концом с иглой к бедру до щелчка и держите 10 секунд; спрей: вставьте в ноздрю до упора и нажмите поршень; подробно — в статье «Анафилактический шок», кнопка внизу)</span></span> под рукой — введите, не прерывая нажатий:</span> автоинжектор — в наружную поверхность бедра, можно через одежду; спрей — в одну ноздрю. Искать их можно, только если есть кому качать.</li>
+      <li><span class="kv-b">Вторая доза — через 5–15 минут, если она есть и её есть кому ввести:</span> автоинжектор — в другое бедро, спрей — новым устройством в ту же ноздрю. Нажатия не прерывайте.</li>
+      <li><span class="kv-b">Уберите причину, если она видна:</span> выньте жало скребком или ногтем, прекратите капельницу, уберите изо рта остатки еды.</li>
+      <li><span class="kv-b">Делайте вдувания, если можете,</span> и не пугайтесь, если грудь поднимается плохо<span class="why">: дыхательные пути сужены отёком, а не перекрыты предметом.</span></li>
+          </ul>
+    <a class="art-link danger" href="Анафилактический_шок.html">Открыть «Анафилактический шок»${ARROW}</a>`},
+
+  sp_seiz: {type:'terminal', sev:'caution', badge:'Перед этим его трясло и выгибало', call:true, tel:true,
+    title:'Сначала дождитесь конца приступа',
+    body:`<ul>
+      <li><span class="kv-b">Дождитесь конца судорог.</span> <span class="hl-caution">Во время приступа человек часто синеет, и дыхание замирает</span> <span class="why">— это ожидаемо и реанимации само по себе не требует, а нажатия в судорогах всё равно невозможны.</span></li>
+      <li><span class="hl-danger">Ничего не суйте в рот и не удерживайте силой.</span> Уберите опасные предметы и подложите что-нибудь мягкое под голову.</li>
+      <li><span class="kv-b">Проверьте дыхание сразу после приступа:</span> дышит нормально — поверните на бок. После приступа дыхание частое и ровное, пусть шумное; при остановке сердца вдохи редкие, с паузами, или их нет. <span class="why">Человек будет сонным и плохо соображать — это нормально и опасности само по себе не несёт.</span></li>
+      <li><span class="kv-b">Начинайте нажатия,</span> если сразу после судорог он не реагирует и не дышит нормально. <span class="why">Это уже не приступ, а остановка сердца, которая приступом и началась.</span></li>
+      <li><span class="kv-b">Засеките время</span> — сколько длился приступ и сколько прошло до восстановления дыхания.</li>
+    </ul>
+    <a class="art-link" href="Судороги.html">Открыть «Судороги»${ARROW}</a>`},
+
+  sp_baby: {type:'terminal', sev:'danger', badge:'Младенца нашли синим: не реагирует и не дышит нормально', call:true, tel:true,
+    title:'Проверьте реакцию, потом качайте и вдувайте',
+    body:`<ul>
+      <li><span class="kv-b">Окликните и пощёлкайте пальцем по стопе.</span> Не реагирует и не дышит нормально — сразу переходите к нажатиям.</li>
+      <li><span class="kv-b">Положите на твёрдое и качайте грудную клетку</span> двумя большими пальцами, обхватив грудь кистями, на глубину около 4 см, 30 нажатий. Не получается обхватить — нажимайте основанием одной ладони.</li>
+      <li><span class="kv-b">Загляните в рот</span> и достаньте видимое: срыгнутое молоко, мелкий предмет, кусок еды. <span class="hl-danger">Вслепую не лезьте — протолкнёте глубже.</span></li>
+      <li><span class="kv-b">Сделайте 2 вдувания:</span> голову держите почти прямо, накрывайте ртом сразу и рот, и нос, вдувайте объёмом своих надутых щёк, 1 секунду — до лёгкого подъёма груди. Дальше — по кругу: 30 нажатий, 2 вдувания.</li>
+      <li><span class="kv-b">Нужна больница — даже тому, кто быстро порозовел</span> и выглядит здоровым: скорую не отменяйте, а если ещё не звонили — позвоните <a href="tel:103">103</a>. <span class="why">Такой эпизод требует выяснения причины, а повторение может случиться в ту же ночь.</span></li>
+    </ul>`},
+
+  /* ===================== ЗАДЫШАЛ ===================== */
+  rosc: {
+    type:'terminal', sev:'action', badge:'Он задышал или пошевелился — что делать дальше?', tel:true,
+    title:'Проверьте дыхание и поверните на бок',
+    body:`<div class="inline-callout critical"><strong>Сначала проверьте, настоящее ли это дыхание</strong>
+      Настоящее дыхание — ровное и регулярное, грудь поднимается раз за разом. Если человек по-прежнему не реагирует, а вы слышите редкие судорожные всхлипы, единичный вдох или хрип — это не дыхание: возвращайтесь к нажатиям немедленно.
+      <details class="subfold">
+        <summary>Сколько смотреть и что считать сомнением</summary>
+        <div class="subfold-body">
+          <p>Смотрите на грудную клетку не больше 10 секунд.</p>
+          <p><span class="kv-b">Качайте дальше,</span> если не уверены, что он <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">дышит ровно и регулярно.</span><span class="rst-reveal-body">Ровное и регулярное дыхание — тихое: грудь спокойно поднимается и опускается раз за разом, вдохи одинаковые, без долгих пауз. Не дыхание — редкие громкие вдохи рывком, со всхлипом, храпом или хрипом, после которых снова тишина.</span></span></p>
+          <p>Сомнение всегда решается в пользу нажатий. Возобновить их у человека, который уже дышит, менее опасно, чем не возобновить у того, у кого сердце снова встало.</p>
+        </div>
+      </details></div>
+
+    <div class="step-call"><div class="num">01</div><div class="tx"><span class="kv-b">Травмы не было — поверните человека на бок</span> — в устойчивое боковое положение. Ближнюю к вам руку отведите вверх, дальнюю положите тыльной стороной ему под щёку, дальнее колено согните и потяните на себя за колено и плечо. Голову чуть запрокиньте, рот направьте вниз<span class="why">, чтобы рвота и слюна вытекали, а не попадали в лёгкие.</span><br><span class="kv-b">Была травма (падение, удар по голове, петля), и его начало рвать, во рту кровь или в горле булькает, — поверните его на бок</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">бревном</span><span class="rst-reveal-body">— голова, шея и спина поворачиваются разом, без скручивания. Один стоит у головы и держит её ладонями с двух сторон, остальные с одного бока берут за плечо, бедро и колено и по счёту того, кто держит голову, на «три» поворачивают человека к себе. Голову ведут вместе с телом, потом под неё подкладывают свёрнутую куртку, чтобы она не свисала</span></span>. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему так?</span><span class="rst-reveal-body">Если сломан позвонок, при повороте с перекрутом он может сдвинуться и повредить спинной мозг — человек может остаться парализованным.</span></span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Помочь некому?</span><span class="rst-reveal-body">Поворачивайте на бок сами, один. Положите дальнюю от вас руку пострадавшего ладонью ему под щёку и держите её там своей рукой — так голова пойдёт вместе с плечами. Другой рукой согните дальнюю от вас ногу в колене и потяните за колено на себя. Захлебнуться рвотой или кровью опаснее, чем рискнуть позвоночником.</span></span> <span class="kv-b">Травма была, но нет ни рвоты, ни крови, ни бульканья — не поворачивайте:</span> держите голову ровно обеими руками.</div></div>
+    <div class="step-call"><div class="num">02</div><div class="tx"><span class="kv-b">Оставьте электроды дефибриллятора на груди</span> и не выключайте прибор. <span class="why">Если сердце встанет снова, он сработает.</span></div></div>
+    <div class="step-call"><div class="num">03</div><div class="tx"><span class="kv-b">Следите за дыханием всё время</span> и каждую минуту проверяйте его заново. <span class="kv-b">Перестал дышать нормально — переверните на спину и снова начинайте нажатия.</span> <span class="why">Повторная остановка в первые минуты бывает часто, и вы должны заметить её за секунды.</span></div></div>
+    <div class="step-call"><div class="num">04</div><div class="tx"><span class="kv-b">Укройте человека</span> и не давайте ему <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">пить, есть и курить.</span><span class="rst-reveal-body">Если его вырвет или он снова потеряет сознание, питьё и еда попадут в лёгкие. От сигаретного дыма сердце бьётся чаще, а кислорода в крови становится меньше — сердцу, которое только что стояло, это опасно.</span></span> Не поднимайте его на ноги, даже если он этого требует.</div></div>
+
+    <div class="inline-callout danger"><strong>Больница нужна в любом случае</strong><p style="margin:0"><span class="why">Даже если человек очнулся, узнаёт всех, встаёт и говорит, что всё в порядке. Причина остановки никуда не делась, и повторная может случиться в ближайшие часы. Отказ от госпитализации здесь равен решению рискнуть жизнью.</span></p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Он пришёл в себя и агрессивен</summary><div class="callout-body"><p style="margin:0"><span class="why">Растерянность, попытки встать, отталкивание рук, грубость — обычное состояние мозга после нехватки кислорода, а не характер человека.</span> <span class="kv-b">Не спорьте и не удерживайте силой:</span> говорите спокойно и коротко, не давайте ходить, дождитесь врачей скорой.</p></div></details>
+
+    <details class="inline-callout special accordion fold-m"><summary>Если это был ребёнок или младенец</summary><div class="callout-body"><p style="margin:0"><span class="kv-b">Держите его на боку так же.</span> Младенца можно держать на руках лицом вниз-набок, придерживая голову. Не оставляйте одного ни на минуту и не заворачивайте туго<span class="why">: следите, чтобы грудь была видна и вы замечали каждое движение дыхания.</span></p></div></details>`
+  },
+
+  /* ===================== КОГДА ПРЕКРАТИТЬ ===================== */
+  stop: {
+    type:'terminal', sev:'caution', badge:'Когда можно прекратить нажатия?', tel:true,
+    title:'Пять причин остановиться — и ни одной другой',
+    body:`<div class="inline-callout danger"><strong>Прекращать нажатия можно только в этих случаях</strong>
+      <p><span class="kv-b">Приехала скорая</span> и врачи взяли реанимацию на себя — до этого момента вы не останавливаетесь, даже когда они входят в дверь.</p>
+      <p><span class="kv-b">Человек очнулся или задышал ровно и регулярно сам</span> — тогда переходите к следующему шагу и поворачивайте его на бок.</p>
+      <p><span class="kv-b">Вы физически больше не можете</span> и заменить вас некем.</p>
+      <p><span class="kv-b">Место стало опасным для вас</span> — огонь, обрушение, ток, стрельба, вода. Живой спасатель полезнее мёртвого.</p>
+      <p><span class="kv-b">Скорой не будет, и у человека появились <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">несомненные признаки смерти.</span><span class="rst-reveal-body">Хватит одного: тело окоченело, и не от холода; на той стороне тела, что внизу, — сине-фиолетовые пятна; травмы, несовместимые с жизнью.</span></span></span></p></div>
+
+    <div class="inline-callout danger"><strong>Это НЕ причины останавливаться</strong>
+      <p><span class="kv-b">Прошло 20, 30 или 40 минут.</span> Время само по себе ничего не решает: люди возвращались и после часа реанимации.</p>
+      <p><span class="kv-b">Захрустели рёбра.</span> Так часто бывает и при правильной глубине.</p>
+      <p><span class="kv-b">Вы не делаете вдуваний.</span> Одни нажатия — это полноценная помощь взрослому.</p>
+      <p><span class="kv-b">Зрачки широкие и не реагируют на свет.</span> Это ничего не говорит о шансах, пока идёт реанимация.</p>
+      <p><span class="kv-b">Кожа посинела или побледнела, тело холодное на ощупь.</span> Это следствие остановки, а не признак необратимости.</p>
+      <p><span class="kv-b">Человек «уже старый» или тяжело болен.</span> Такое решение принимают врачи.</p></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Случаи, когда качают заметно дольше обычного</summary><div class="callout-body"><p style="margin:0">Переохлаждение и утопление в холодной воде, удар током или молнией, ребёнок и младенец. <span class="why">Во всех этих случаях известны возвращения к жизни после очень долгой реанимации.</span></p></div></details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Как растянуть свои силы</summary><div class="callout-body"><p style="margin:0"><span class="kv-b">Встаньте на колени вплотную к человеку,</span> руки держите прямыми, качайте, наклоняясь всем корпусом, а не сгибая локти. Просите смену каждые 2 минуты у любого, кто рядом<span class="why">, — считать до тридцати умеют все.</span> Смена должна занимать секунды: новый человек ставит руки, пока старый ещё качает.</p></div></details>`
+  },
+
+  /* ===================== НЕТ ПОМОЩИ ===================== */
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'action', badge:'Как подготовиться заранее?',
+    title:'Здесь готовятся руками, а не покупками',
+    body:`<div class="inline-callout critical"><strong>Навык — единственное, чего не купишь в нужный момент</strong>
+      <span class="kv-b">Очный курс сердечно-лёгочной реанимации занимает один вечер.</span> Прочитанное забывается за месяцы, а движение, отработанное руками на манекене, держится дольше. Ни одна вещь в этом списке не заменяет этих нескольких часов.
+      <details class="subfold">
+        <summary>Кого именно учить</summary>
+        <div class="subfold-body">
+          <p>Всех взрослых в доме и детей с 10 лет: в этом возрасте многие уже нажимают на грудь с нужной силой. Взрослый рядом бывает не всегда, а ребёнок — часто. Пользоваться дефибриллятором можно учить и младших.</p>
+          <p>Отдельно стоит отработать нажатия младенцу: обхват грудной клетки кистями и два больших пальца — движение непривычное, и по описанию его не воспроизвести.</p>
+          <p>Повторяйте раз в год-два. Глубина и темп «съезжают» первыми, и человек об этом не догадывается.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion">
+      <summary>Что знать про дефибриллятор до того, как он понадобится</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Посмотрите заранее, где ближайший ящик АНД:</span> вокзал, метро, аэропорт, крупный торговый центр, стадион, ваш офис, подъезд бизнес-центра. Одна минута любопытства сегодня — минуты выигрыша потом.</p>
+        <p><span class="kv-b">Прибор говорит вслух и всё делает сам.</span> Он не ударит человека, которому разряд не нужен, — это его главная встроенная защита. Бояться его не нужно, ошибиться им почти невозможно.</p>
+        <p><span class="kv-b">Если АНД есть у вас дома</span> — при известной болезни сердца это осмысленная покупка, — проверяйте индикатор батареи и срок годности электродов раз в месяц.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Вещи, которые действительно помогают</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Маска-клапан или плёнка для искусственного дыхания.</span> Стоит копейки и убирает главное, что мешает дышать за незнакомого человека.</li>
+          <li><span class="kv-b">Налоксон,</span> если в доме есть сильные обезболивающие по рецепту или кто-то употребляет.</li>
+          <li><span class="kv-b">Автоинжектор адреналина,</span> если у кого-то тяжёлая аллергия.</li>
+          <li><span class="kv-b">Список диагнозов и лекарств на бумаге</span> в прихожей или на холодильнике. Телефон разряжается и блокируется, бумага — нет.</li>
+        </ul>
+        <p>Где всё это хранить и что положить рядом:</p>
+        <a class="art-link" href="../block_05_avtonomnaya_zhizn/Аптечка.html">Открыть «Аптечка»${ARROW}</a>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion">
+      <summary>Договорённости, на которые уходит пять минут</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Кто звонит, кто бежит за дефибриллятором, кто открывает дверь</span> — обсудите это дома и на работе один раз. Когда беда случится, распределять роли будет некогда.</p>
+        <p><span class="kv-b">Договоритесь с соседями, кто прибежит на крик.</span> Реанимация в одиночку почти всегда проигрывает реанимации вдвоём.</p>
+        <p><span class="kv-b">Скажите домашним, где лежат аптечка и маска,</span> вслух и показав рукой.</p>
+        <p><span class="kv-b">Проверьте, что номер подъезда и квартиры видно с улицы</span> и что домофон открывается. Бригада теряет на этом минуты чаще, чем на дороге.</p>
+      </div>
+    </details>`
+  }
+};
+
+/* Подписи для шкалы слева — короткие намеренно (Г-8 регламента): шкала показывает
+   прогресс, а не служит точкой перехода. Пункты аккордеона-списка переходом на шкалу не попадают;
+   подписи sp_* нужны для глубокой ссылки #узел (N-25) — без них шкала показывала служебное имя. */
+const RAIL_LABELS = {
+  start:'Остановка сердца',
+  aed:'Дефибриллятор',
+  alone:'Я один',
+  special:'Особые случаи',
+  sp_water:'Из воды', sp_electro:'Ток', sp_cold:'Холод', sp_od:'Передозировка',
+  sp_choke:'Подавился', sp_preg:'Беременность', sp_smoke:'Дым', sp_blood:'Травма',
+  sp_strangle:'Петля', sp_allergy:'Аллергия', sp_seiz:'Судороги', sp_baby:'Младенец',
+  bleed:'Кровотечение', bl_limb:'Рука или нога', bl_junct:'Шея, пах',
+  rosc:'Задышал',
+  stop:'Когда прекратить',
+  prep:'Подготовка'
+};
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА. Поиск на главной ведёт на «…/Статья.html#узел».
+   Неизвестный или пустой якорь молча даёт старт. Переменная называется trail,
+   а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+
+/* T-31 — список опор, параллельный маршруту: для каждой карточки здесь лежит место опоры
+   (кнопки или ссылки), по которой на неё ушли. Режется ВМЕСТЕ с trail — при глубокой ссылке,
+   в hashchange, на шаге шкалы и на «Начать заново», иначе индексы разъезжаются
+   и «Назад» уводит к чужой опоре. */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* Выбранный возраст на старте (чипы N-17). Держится при «Назад» и переходах по шкале,
+   сбрасывается на взрослого только кнопкой «Начать заново» (замечание перекрёстной проверки 25.10.2026):
+   без этого renderPanel заново вставлял разметку с активным «Взрослым». */
+let ageVar = 'adult';
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки
+   страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx, .li-p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44: у MediaQueryList метод addEventListener есть только с Safari 14 — в старых айфонах
+   вызов ронял скрипт до render(false), и карточка оставалась пустой. Подстраховка addListener. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, чипы, раскрывашки в строке и заголовки details
+   касание не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер, —
+   иначе клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .acc-trigger, .chip, .card-link')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* T-30 — прокрутка движка только мгновенная. В общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo({behavior:'auto'}) по спецификации CSSOM берёт значение именно оттуда: страница
+   не переставляется, а летит к цели ~0,4 с. Помощник гасит smooth инлайновым стилем на время одного
+   прыжка и возвращает как было; через него идут ВСЕ прокрутки движка. Строка void root.offsetHeight
+   обязательна: браузер держит пересчёт стилей отложенным и на момент scrollTo прочитал бы ПРЕЖНЕЕ
+   значение — тот самый smooth, который сняли строкой выше. Значение 'instant' не годится: браузер,
+   который его не знает, вызов не роняет, а молча читает как 'auto' — плавная прокрутка возвращается. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция от верха документа по цепочке offsetTop. getBoundingClientRect здесь не годится:
+   карточка в момент перехода ещё в анимации fadeIn с translateY(4px), и прямоугольник врёт. */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  /* адрес держим в актуальном состоянии: перезагрузка возвращает на ту же карточку */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+/* from — элемент, по которому ушли на эту карточку: он же станет опорой возврата. */
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* T-31 — «Назад» возвращает не к верху карточки, а к ОПОРЕ перехода: заголовок и красный блок
+   читатель видел минуту назад, а вернулся он за своим прошлым выбором и соседними вариантами.
+   Опора ставится примерно на треть экрана сверху, но не выше верха карточки. Ищется только среди
+   ВИДИМЫХ элементов; если опор на один адрес несколько — берётся ближайшая к запомненному месту. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; ageVar = 'adult'; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', special:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn ${opt.cls || ''}" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree. */
+  /* Обёртка в контейнер .body обязательна (задача T-14): без неё содержимое лежит
+     СНАРУЖИ .body и до него не дотягивается ни одно правило вида .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  /* нижняя панель карточки рисуется как раньше; на узком экране она скрыта CSS-ом, её место — .m-bar */
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  /* Большая кнопка «Позвонить 103» снята по слову владельца 10.11.2026 (Г-16, дополнение 04.10.2026):
+     звонят по цифре 103 в тексте, на телефоне — ещё кнопкой нижней панели. Поле call у узлов не читается. */
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  /* Д-31 · переход из текста на карточку этой статьи: клик и Enter */
+  panel.querySelectorAll('.card-link[data-goto]').forEach(el => {
+    el.addEventListener('click', (e) => { e.stopPropagation(); navigate(el.dataset.goto, el); });
+    el.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); navigate(el.dataset.goto, el); } });
+  });
+
+  bindChips(panel);
+  bindAccordionLists(panel);
+
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы. На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  /* tel:true — карточка, где статья сама решает звонить. Здесь вызов и есть ответ темы
+     («Позвоните 103» — первый шаг протокола), поэтому поле стоит у всех карточек, кроме подготовки. */
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Чипы-переключатели N-17 + локальные панели .varpane. Обработчик вешается ВНУТРИ
+   renderPanel: движок заменяет panel.innerHTML при каждом переходе. */
+function bindChips(panel){
+  panel.querySelectorAll('.varbox > .chips').forEach(group => {
+    const box = group.parentElement;
+    const apply = (v) => {
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-on', c.dataset.var === v));
+      box.querySelectorAll('.varpane').forEach(p => p.classList.toggle('is-on', p.dataset.var === v));
+    };
+    apply(ageVar);
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if(!btn) return;
+      ageVar = btn.dataset.var;
+      apply(ageVar);
+    });
+  });
+}
+
+/* Аккордеон-список N-19 на общих именах .acc-*. Высота панели фиксируется в момент
+   раскрытия, поэтому вложенный <details> требует пересчёта — обработчик toggle ниже. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function bindAccordionLists(panel){
+  panel.querySelectorAll('.acc-list').forEach(list => {
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.acc-trigger');
+      if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const opening = !item.classList.contains('open');
+      list.querySelectorAll('.acc-item.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+        o.querySelector('.acc-panel').style.maxHeight = '0px';
+      });
+      if(opening){
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        refreshAccHeight(item);
+        /* на телефоне раскрытый пункт подводится к верху экрана; анимация max-height двигает
+           страницу ещё 300 мс, поэтому прокрутка повторяется по transitionend */
+        if(isNarrow()){
+          const go = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+          go();
+          item.querySelector('.acc-panel').addEventListener('transitionend', go, {once:true});
+        }
+      }
+    });
+  });
+  /* раскрывашка в строке внутри открытого пункта меняет его высоту: inline-onclick уже переключил
+     класс, здесь — только пересчёт max-height, иначе раскрытый текст обрезается */
+  panel.querySelectorAll('.acc-list').forEach(list => {
+    list.addEventListener('click', (e) => {
+      if(!e.target.closest('.rst-reveal-t')) return;
+      const item = e.target.closest('.acc-item.open');
+      if(item) refreshAccHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccHeight(item);
+    });
+  });
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccHeight(openItem);
+});
+
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

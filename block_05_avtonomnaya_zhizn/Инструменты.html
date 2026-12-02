@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инструменты на случай ЧС — что держать дома, в машине и в рюкзаке</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Аккордеон-список — ГЛОБАЛЬНЫЙ элемент N-19 (.acc-list / .acc-item / .acc-trigger …) из style.css.
+     Локальных копий на именах .accordion / .accordion-item здесь нет и быть не должно. */
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта. Локальный элемент («Укус», «Аптечка»), копия целиком
+     вместе с фиксом размера иконки — без него SVG растягивается по высоте флекс-контейнера. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* N-21 · красная сноска БЕЗ заливки. В общем style.css задача T-1 ещё не внесена,
+     поэтому правило живёт здесь. Нужно там, где красных стоп-сигналов больше одного (Д-3). */
+  .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .inline-callout.danger strong{color:var(--danger);}
+  .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* N-22 · .subfold — подблок внутри цветной сноски (правило Д-10). Локальный элемент «Аптечки»,
+     копируется целиком, включая три правила наводящих знаков для .critical: без них
+     заголовок подблока красный по красному и не читается как кликабельный. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* N-23 · кнопка-подготовка. Вариант .prep-stock (синий, ящик) — для статей-запасов.
+     В общем style.css пока не живёт (задача T-8), копируется в каждую новую статью. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+
+  /* Локальный обход техдолга T-3: у .check-call в общем файле нет внешних отступов,
+     и следующий за ним заголовок налезает. Правило узкое, только внутри .panel .body. */
+  .panel .body .check-call{margin-bottom:16px;}
+  .panel .body .check-call:last-child{margin-bottom:0;}
+
+  /* T-13 · у .options и .acc-list в общем style.css есть верхний отступ и нет нижнего,
+     поэтому первый блок из afterOptions встаёт вплотную к последней кнопке.
+     Префикс именно .panel: .options и .acc-list — СЁСТРЫ .body, а не потомки. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* Чек-лист, вложенный в цветной аккордеон: своя рамка и подложка ему уже не нужны —
+     коробка в коробке. Галочки, зачёркивание и отступы строк остаются от .check-call. */
+  .panel .body .inline-callout.accordion .callout-body > .check-call{
+    border:0;background:none;padding:0;margin:0;}
+  .panel .body .inline-callout.accordion .callout-body > .check-call label{font-size:13.5px;}
+
+  /* Раскрывашка в строке — локальный элемент, нейтральная редакция Д-31 (реестр «Вёрстки»).
+     Восьмой адрес, префикс tl-. Пунктир var(--ink), подложка раскрытой части нейтральная,
+     наведение текст НЕ перекрашивает: триггер бывает белым (.kv-b), красным и обычным,
+     и любой один цвет на hover ломает два случая из трёх.
+     Вид триггера в статье один — слово-термин, поэтому разделитель остаётся тире в ::after
+     (Б-13: отступ вместо тире нужен только там, где видов триггера больше одного). */
+  .panel .body .tl-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .tl-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .tl-reveal.is-open > .tl-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .tl-reveal > .tl-reveal-body{display:none;}
+  .panel .body .tl-reveal.is-open > .tl-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .tl-reveal.is-open > .tl-reveal-t::after{content:" — ";}
+
+  /* T-17 · в общем style.css ссылка внутри текста берёт пунктир, а пунктир по Д-31 занят
+     раскрывашкой выше и означает «дочитаешь на месте». Лечится локально: сплошная линия
+     бордюром и стрелка ↗ через ::after. Правило понадобилось ровно в тот момент, когда
+     в статье появилась первая раскрывашка. Исключения: .art-link — там переход оформлен
+     кнопкой со своей стрелкой; [target] — плашка источников, она ведёт в интернет, а не по сайту. */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{content:"\2197";}
+
+  /* Закрытая кнопка-аккордеон читалась как пустая коробка: у капс-подписи 11 px при
+     line-height 1.5 половина межстрочного интервала уходит вниз, под буквы, и под надписью
+     остаётся полоса пустоты. Подпись прижимается к своим отступам, раскрытый вид прежний. */
+  .panel .body details.inline-callout.accordion{padding-top:9px;padding-bottom:9px;}
+  .panel .body details.inline-callout.accordion > summary{line-height:1.35;}
+  .panel .body details.inline-callout.accordion[open]{padding-top:12px;padding-bottom:12px;}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый. Цвет НЕ задаётся:
+     номер стоит и в красной сноске, и в сером подвале и берёт цвет соседнего текста.
+     Нажимаемость показывает подчёркивание. Форма «Пожара». Вторая строка — от .panel .body:
+     общее .panel .body a{color:var(--accent)} иначе перекрашивает цифру в зелёный. */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Не вставлены, потому что адресата в статье нет: N-24 (блок 05 — вне блока Ж,
+     срочной ветки нет), N-28 и его двойники в .options (слотов нет), .card-link
+     (переходов из текста нет), N-43 (все плоские сноски статьи красные).
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе.
+     Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост; касание по тексту пункта вне метки раскрывает и
+     сворачивает все. Отступы у метки — площадь касания, отрицательные поля возвращают строке
+     прежнюю ширину. Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта, в свёрнутом виде не оставляет пустого пробела.
+     :not(.why-mark) — T-32: метка стоит сразу за хвостом и иначе теряет своё левое поле. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: атрибут open ставит и снимает движок по режиму (applyMode).
+     Адресаты: плашка источников и, с 23.10.2026 (решение владельца), три открытые цветные рамки
+     Д-33 — «Что положить в рюкзак — девять вещей», «Огонь, газ и свет», «Руки, крепёж и ремень»:
+     на телефоне в «Кратко» они свёрнуты. Подробно — блок «Сворачивание» в конце <style>. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка службы — по полю tel карточки (home_kit, car_kit, improvise). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    /* стрелка ▸ у .subfold стоит на абсолютном top в пикселях — идёт вслед за отступом */
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .body a.art-link{padding:9px 14px;font-size:13px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    /* Аккордеон-список из восьми-девяти пунктов сжимается самим пунктом, а не отступами. */
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .footnote{font-size:13px;}
+    /* T-38 — у свёрнутой цветной плашки отступы переезжают с блока на summary: иначе
+       нажимается только строка заголовка, а сверху и снизу мёртвые полосы по 9 px.
+       Форма :not([open]) — открытые рамки Д-33 не затронуты; числа — локальные 9 / 9
+       этой статьи, высота свёрнутой плашки прежняя. Стрелка ▸ стоит position:absolute
+       от верха summary и сдвигается на ту же величину (ловушка «Мигрени»). */
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:9px;padding-bottom:9px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 9px);}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+    .panel .body .inline-callout.accordion .callout-body > .check-call label{font-size:13px;padding:4px 0;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* Пара «Назад» + номер службы на 360 px держится только вместе с полями самих кнопок
+     (канон 16.09.2026). */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+
+  /* Подпись-вопрос над кнопками выбора стоит вплотную к ним (правка владельца 23.10.2026).
+     Зазор «подпись → первая кнопка» складывается из нижнего поля подписи и верхнего поля .options
+     (24 px на ПК, 14 px на телефоне). Отрицательное поле оставляет между ними столько же, сколько
+     между самими кнопками: 10 px на ПК, 8 px на телефоне. Подпись читается заголовком списка. */
+  .panel .body > p.opts-q:last-child{margin-bottom:-14px;}
+  @media (max-width:600px){ .panel .body > p.opts-q:last-child{margin-bottom:-6px;} }
+
+  /* ======================================================================
+     ПОРЯДОК В БЛОКАХ (просьба владельца 23.10.2026: «текст на подложке без кнопок», «лишний белый»).
+     Голый текст карточек обрамлён (Д-33, дополнение 15.09.2026): вводный абзац — синяя рамка без
+     заголовка, ссылка на соседние статьи в конце «Краткого чек-листа» — сноска с чертой.
+     У трёх открытых рамок («Что положить в рюкзак — девять вещей», «Огонь, газ и свет», «Руки, крепёж
+     и ремень») снят .callout-light: белым — только зачин пункта (решения владельца 15–23.10.2026).
+     Текст и порядок блоков не менялись.
+     ====================================================================== */
+
+  /* Последний абзац внутри блока — без нижнего поля. Общее .panel .body p:last-child оставляет ему
+     10 px, и у блока снизу выходило 22 px пустоты против 12 сверху.
+     Пустой <p></p> — распорка между абзацами красного блока — не задевается. */
+  .panel .body .inline-callout p:last-child:not(:empty){margin-bottom:0;}
+
+  /* Кнопка «Открыть «Утопление»» под абзацем — 6 px от текста, на телефоне 4 (Е-4, правка 23.10.2026). */
+  .panel .body .subfold-body p + a.art-link{margin-top:-4px;}
+
+  /* Подпись над списком-аккордеоном («Разверните пункт ниже — …») — вплотную к нему, как подпись над
+     кнопками выбора (правка владельца 23.10.2026): зазор как между самими пунктами — 10 px, на телефоне 8.
+     Браузер без :has() оставит прежние 16 px — без поломки. */
+  .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:0;}
+  @media (max-width:600px){ .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:-2px;} }
+
+  /* T-38 на ПК. На телефоне правило стоит в медиаблоке слоя (поля 9 / 9); на ПК его не было — у свёрнутой
+     рамки сверху, снизу и по бокам оставались мёртвые полосы 12–14 px. Теперь рамки на ПК сворачиваются
+     рукой (и «Что положить в рюкзак…», «Огонь, газ и свет», «Руки, крепёж и ремень»), поэтому правило
+     нужно и здесь. Только шире 600 px — телефонные числа не тронуты. */
+  @media (min-width:601px){
+    .panel .body details.inline-callout.accordion:not([open]){padding:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+  }
+
+  /* ======================================================================
+     СВОРАЧИВАНИЕ (вторая правка владельца 23.10.2026: «почти все блоки можно свернуть, на телефоне
+     большая часть свёрнута»). Цветные рамки с заголовком получили fold-m: на ПК и в «Подробно» открыты,
+     в «Кратко» на телефоне свёрнуты — карточка читается как оглавление, нужный раздел открывается касанием.
+     Открытыми везде остаются красные блоки, рамки без заголовка (вводные абзацы и главный список
+     карточки) и рамки-запреты и меры безопасности — они сворачиваются только рукой.
+     Это расходится с Д-33 («список действий не сворачивается») — решение владельца для блока 05.
+     ====================================================================== */
+</style>
+<style>
+  /* Заглушка «в процессе» (15.11.2026, решение владельца). Статья не готова: поверх неё экран с предупреждением
+     и кнопкой «Я всё равно хочу прочитать» — по нажатию статья открывается как есть. Выбор не запоминается:
+     каждое открытие статьи (и возврат на неё кнопкой браузера) — снова заглушка. Без JavaScript заглушки нет,
+     статья видна сразу. Вид — панель .stub из style.css (как у тем-заглушек), кнопка — .btn-line.caution;
+     здесь только показ и скрытие. Цвета — токенами. Снять заглушку: удалить этот <style>, строку скрипта под ним,
+     блок <section id="arkGate"> и скрипт после него — больше ничего не трогать. */
+  html:not(.ark-gated) .ark-gate{display:none;}
+  html.ark-gated .layout,
+  html.ark-gated .m-bar{display:none;}
+  .ark-gate .ark-gate-act{margin-top:30px;}
+  .ark-gate .ark-gate-act .btn-line{font-size:14.5px;padding:12px 22px;}
+  .ark-gate .back{margin-top:26px;}
+</style>
+<script>document.documentElement.classList.add('ark-gated');</script>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_05_Автономная_жизнь.html">блок 05</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<!-- Заглушка «в процессе» (15.11.2026): см. комментарий в <head>. Кнопка снимает пометку ark-gated с <html>. -->
+<section class="stub ark-gate" id="arkGate" aria-labelledby="arkGateTitle">
+  <div class="icon"><svg viewBox="0 0 48 48" fill="none" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.6"/><path d="M24 7a17 17 0 0 1 0 34Z" fill="currentColor" opacity=".35"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tag">тема в процессе</div>
+  <h1 id="arkGateTitle">Инструменты</h1>
+  <p>Эта статья ещё не готова: в ней много ошибок, огрехов и недоделок.</p>
+  <div class="ark-gate-act"><button type="button" class="btn-line caution" id="arkGateGo">Я всё равно хочу прочитать</button></div>
+  <a class="back" href="Блок_05_Автономная_жизнь.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Все темы блока 05</a>
+</section>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('arkGateGo');
+  function top() {   /* прыжок мгновенный: плавную прокрутку из style.css гасим на время прыжка */
+    var s = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); root.style.scrollBehavior = s;
+  }
+  if (btn) btn.addEventListener('click', function () {
+    root.classList.remove('ark-gated');
+    top();
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  });
+  /* вернулись на страницу кнопкой браузера из его памяти — заглушка снова (выбор не запоминается) */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { root.classList.add('ark-gated'); top(); } });
+})();
+</script>
+
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки.
+     Стоит ДО скрипта: первая отрисовка render(false) — последняя строка скрипта (T-48). -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Инструменты на случай ЧС',
+    title:'Что держать под рукой заранее',
+    body:`<div class="inline-callout critical"><strong>Огнетушителя хватает на 6–15 секунд</strong>
+      Если огонь не больше мусорного ведра и не растёт, комната не в дыму, все остальные уже вышли, а <a class="brn-tel" href="tel:112">112</a> вызвали (вы или кто-то другой) — беритесь за огнетушитель. Встаньте спиной к выходу и бейте струёй в основание пламени, а не в дым и не в языки сверху.
+      <p>Огнетушитель опустел, а огонь не погас, или комната наполняется дымом — <span class="kv-b">уходите, закрывайте за собой дверь и не возвращайтесь.</span> Дальше это работа пожарных, а ваша задача — выйти.</p>
+      <details class="subfold">
+        <summary>Как держать огнетушитель — и три вещи, о которых не пишут на корпусе</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Как держать.</span> Выдерните <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">чеку</span><span class="tl-reveal-body">проволочное кольцо с пломбой в рукоятке; пломба рвётся рукой</span></span>. Держите от себя <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">раструб</span><span class="tl-reveal-body">конец шланга, из которого бьёт порошок; у маленького огнетушителя шланга нет — держите от себя сам огнетушитель</span></span>. Направьте раструб в основание огня, а не в языки пламени сверху. Плавно нажмите рычаг. Ведите струёй из стороны в сторону, подходя ближе по мере того, как огонь садится.</p>
+          <p><span class="kv-b">Начинайте примерно с 2 метров</span> (около трёх шагов). Ближе — струя разбрасывает горящие обломки, дальше — порошок не долетает.</p>
+          <p><span class="kv-b">Порошок мгновенно заполняет комнату белым облаком</span> — видимость падает почти до нуля. Именно поэтому выход у вас за спиной: искать его вслепую в дыму и порошке очень тяжело.</p>
+          <p><span class="kv-b">Что легко перепутать.</span> Горящее масло в сковороде тушат не огнетушителем, а крышкой или противнем: струя с близкого расстояния может выплеснуть горящее масло из посуды. Накройте сковороду, выключите конфорку и не снимайте крышку, пока сковорода не остынет целиком. <span class="kv-b">Водой не заливайте</span> — она мгновенно вскипает и выбрасывает горящее масло столбом пламени до потолка.</p>
+        </div>
+      </details></div>
+
+      <details class="inline-callout info accordion"><summary>Что проверять хотя бы раз в год, чтобы набор не оказался мёртвым</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Нажмите кнопку проверки</span> на каждом дымовом извещателе и датчике угарного газа — лучше раз в месяц. Батарейка сменная — поменяйте её; встроенную батарейку на 10 лет не трогайте.</li>
+          <li><span class="kv-b">Посмотрите на стрелку манометра огнетушителя</span> — она должна стоять в зелёной зоне.</li>
+          <li><span class="kv-b">Включите каждый фонарь</span> и достаньте батарейки из тех, что лежат без дела: потёкшая батарейка съедает контакты за год.</li>
+          <li><span class="kv-b">Зарядите пуско-зарядное устройство и повербанк</span> — они разряжаются сами, просто лёжа.</li>
+          <li><span class="kv-b">Возьмите в руки стеклобой в машине</span> и убедитесь, что дотягиваетесь до него пристёгнутым.</li>
+        </ul></div>
+      </details>
+
+      <div class="prep-slot">
+        <button class="opt-btn prep-btn prep-stock" data-next="check">
+          <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 7.5 9 4.5m0 0 9-4.5M12 12v9" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="prep-tx">Краткий чек-лист</span>${ARROW}
+        </button>
+      </div>
+
+      <p class="lead-warn opts-q">Где вам нужен набор?</p>`,
+    options:[
+      {label:'Дома', next:'home_kit'},
+      {label:'В машине', next:'car_kit'},
+      {label:'В рюкзаке — если уходить пешком', next:'bag_kit'},
+      {label:'Нет огнетушителя, датчика дыма — чем заменить?', next:'improvise'}
+    ],
+    afterOptions:`<details class="src-fold fold-m">
+      <summary>Проверено по официальным источникам (ноябрь 2026).</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Огнетушители: выбор, размер, когда не тушить — <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/fire-extinguishers/" target="_blank" rel="noopener">USFA (FEMA), Choosing and Using Fire Extinguishers</a> · <a href="https://www.nfpa.org/education-and-research/home-fire-safety/home-fire-extinguishers" target="_blank" rel="noopener">NFPA, Fire Extinguishers</a>.<br>
+          Маркировка огнетушителя (АВСЕ) — <a href="https://docs.cntd.ru/document/1200027410" target="_blank" rel="noopener">ГОСТ Р 51057-2001</a>.<br>
+          Дымовые извещатели — <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/" target="_blank" rel="noopener">USFA (FEMA), Smoke Alarms</a>.<br>
+          Пожар на кухне и горящее масло — <a href="https://www.nfpa.org/education-and-research/home-fire-safety/cooking" target="_blank" rel="noopener">NFPA, Cooking Safety</a>.<br>
+          Угарный газ, датчики CO и генераторы — <a href="https://www.cpsc.gov/safety-education/safety-guides/carbon-monoxide/carbon-monoxide-fact-sheet" target="_blank" rel="noopener">CPSC, Carbon Monoxide Fact Sheet</a>.<br>
+          Что делать, когда сработал датчик угарного газа — <a href="https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center/Carbon-Monoxide-Questions-and-Answers" target="_blank" rel="noopener">CPSC, Carbon Monoxide Questions and Answers</a>.<br>
+          Набор на случай ЧС, ключ для кранов газа и воды — <a href="https://www.ready.gov/kit" target="_blank" rel="noopener">Ready.gov, Build A Kit</a>.<br>
+          Стеклобой и типы автомобильных стёкол — <a href="https://www.aaa.com/autorepair/articles/vehicle-escape-tools" target="_blank" rel="noopener">AAA, Vehicle Escape Tools</a>. Куда бить боковое стекло — <a href="https://www.saferidenews.com/2023/03/break-window/" target="_blank" rel="noopener">Safe Ride News, When and How to Break a Car Window</a>.<br>
+          Машина в воде, порядок выхода — <a href="https://www.kidsandcars.org/vehicle-submersion/safety-tips" target="_blank" rel="noopener">Kids and Car Safety, Vehicle Submersion (SWOC)</a>.<br>
+          Пожар в машине — <a href="https://www.usfa.fema.gov/prevention/vehicle-fires/" target="_blank" rel="noopener">USFA (FEMA), Vehicle Fire Safety</a>.<br>
+          Прикуривание от другой машины — <a href="https://www.fordservicecontent.com/Ford_Content/vdirsnet/OwnerManual/Home/Content?ProcUid=G843553&amp;Uid=G899108&amp;buildtype=web&amp;countryCode=USA&amp;div=f&amp;languageCode=en&amp;userMarket=IRL&amp;vFilteringEnabled=False&amp;variantid=1045" target="_blank" rel="noopener">Ford, Jump Starting the Vehicle</a>.<br>
+          Замёрзший аккумулятор — <a href="https://ownersmanual.kia.com/full_webhelp/KA4/2024/en_US/topics/t00640.html" target="_blank" rel="noopener">Kia, Owner's Manual (США), Jump starting</a>.<br>
+          Ремонт прокола шины и когда латать нельзя — <a href="https://www.ustires.org/tire-care-safety/tire-repair-basics" target="_blank" rel="noopener">USTMA, Tire Repair Basics</a> · <a href="https://www.michelinman.com/auto/auto-tips-and-advice/tire-maintenance/can-my-tire-be-repaired" target="_blank" rel="noopener">Michelin (США), Can My Tire be Repaired</a>.<br>
+          Состав автомобильной аптечки — <a href="https://www.consultant.ru/document/cons_doc_LAW_477869/b33203541f5dfe8ee9749e640b85fb21d20644f2/" target="_blank" rel="noopener">приказ Минздрава России от 24.05.2024 № 260н</a>.<br>
+          Зимняя дорога, выхлопная труба и угарный газ — <a href="https://www.nhtsa.gov/winter-driving-tips" target="_blank" rel="noopener">NHTSA, Winter Driving Tips</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== ЧЕК-ЛИСТ ===================== */
+  check: {
+    type:'terminal', sev:'info', badge:'Краткий чек-лист',
+    title:'Что купить — списком',
+    body:`<div class="inline-callout info"><p>Разверните нужный список и отмечайте то, что у вас уже есть: отмеченное зачёркивается. <span class="why">Отметки нигде не сохраняются — список нужен, чтобы за один заход увидеть дыры и составить список покупок.</span></p></div>
+
+      <details class="inline-callout info accordion"><summary>Дома</summary>
+        <div class="callout-body">
+        <div class="check-call">
+        <label><input type="checkbox"><span>Дымовой извещатель — в каждую спальню, в коридор у спален и по одному на этаж</span></label>
+        <label><input type="checkbox"><span>Датчик угарного газа — по одному на этаж и рядом со спальнями</span></label>
+        <label><input type="checkbox"><span>Огнетушитель ОП-4 или ОП-5 (порошковый, буквы АВСЕ на корпусе) — по одному на этаж, у выхода</span></label>
+        <label><input type="checkbox"><span>Крышка или противень по размеру самой большой сковороды — на кухне, на виду</span></label>
+        <label><input type="checkbox"><span>Налобный фонарь — на каждого, плюс запас батареек одного типа</span></label>
+        <label><input type="checkbox"><span>Разводной или газовый ключ — рядом с краном газа и воды</span></label>
+        <label><input type="checkbox"><span>Мультитул или крепкий нож, отвёртки, консервный нож</span></label>
+        <label><input type="checkbox"><span>Армированный скотч (2 рулона), изолента, стяжки, верёвка 10 м</span></label>
+        <label><input type="checkbox"><span>Плотная плёнка — закрыть выбитое окно или заклеить щели</span></label>
+        <label><input type="checkbox"><span>Рабочие перчатки на каждого взрослого, защитные очки, пылевая маска</span></label>
+        <label><input type="checkbox"><span>Молоток, гвозди, лист фанеры по размеру самого большого окна, гвоздодёр</span></label>
+        </div>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>В машине</summary>
+        <div class="callout-body">
+        <div class="check-call">
+        <label><input type="checkbox"><span>Стеклобой пружинного типа с резаком ремня — под рукой, а не в бардачке</span></label>
+        <label><input type="checkbox"><span>Огнетушитель — закреплённый, в салоне, а не в багажнике</span></label>
+        <label><input type="checkbox"><span>Аптечка</span></label>
+        <label><input type="checkbox"><span>Пуско-зарядное устройство или провода для прикуривания</span></label>
+        <label><input type="checkbox"><span>Компрессор и ремкомплект для бескамерных шин</span></label>
+        <label><input type="checkbox"><span>Фонарь, светоотражающий жилет, знак аварийной остановки</span></label>
+        <label><input type="checkbox"><span>Буксировочный трос</span></label>
+        <label><input type="checkbox"><span>Зимой: складная лопата, скребок, песок или наполнитель для кошачьего туалета, одеяло</span></label>
+        </div>
+        </div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>В рюкзаке</summary>
+        <div class="callout-body">
+        <div class="check-call">
+        <label><input type="checkbox"><span>Мультитул и нож</span></label>
+        <label><input type="checkbox"><span>Налобный фонарь и запасные батарейки</span></label>
+        <label><input type="checkbox"><span>Скотч (перемотанный на карандаш), стяжки, паракорд 10 м</span></label>
+        <label><input type="checkbox"><span>Зажигалка и ферроцериевое огниво</span></label>
+        <label><input type="checkbox"><span>Перчатки, пылевая маска, свисток</span></label>
+        <label><input type="checkbox"><span>Плёнка 2 × 3 м — тент, подстилка, дождевик</span></label>
+        <label><input type="checkbox"><span>Консервный нож и небольшие пассатижи</span></label>
+        </div>
+        </div>
+      </details>
+
+      <details class="inline-callout caution accordion"><summary>Если денег хватает не на всё — порядок покупок</summary>
+        <div class="callout-body"><p>Сверху — то, без чего гибнут, снизу — то, без чего просто неудобно.</p>
+          <ul>
+            <li>Дымовой извещатель — он дешевле большей части списка и спасает больше жизней, чем весь остальной список вместе взятый.</li>
+            <li>Датчик угарного газа — если дома газовая плита или колонка, печь, камин или бывает генератор.</li>
+            <li>Стеклобой в машину, если вы ездите.</li>
+            <li>Огнетушитель ОП-4 и крышка на кухню.</li>
+            <li>Налобный фонарь и перчатки.</li>
+            <li>Всё остальное — по мере возможности.</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="footnote"><p>Что из запасов, кроме инструмента, держат дома, — в статье <a href="Запасы.html">«Запасы»</a>, а лекарства и перевязка — в статье <a href="Аптечка.html">«Аптечка»</a>.</p></div>`
+  },
+
+  /* ===================== ДОМА ===================== */
+  home_kit: {
+    type:'choice', sev:'action', badge:'Дома', tel:true,
+    title:'Набор на крайний случай — дома',
+    body:`<div class="inline-callout info"><p>Пожар и угарный газ убивают за минуты, поэтому первые два пункта ниже — извещатели и огнетушитель — важнее всех остальных вместе взятых. Что горит и как вести себя при пожаре в квартире — в статье <a href="../block_02_chs/Пожар.html">«Пожар»</a>.</p></div>
+
+      <details class="inline-callout special accordion"><summary>Что добавить, если в доме дети, пожилые или животные</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Покажите детям, где лежит фонарь,</span> и договоритесь, что тушить они не пытаются: их задача — выйти и позвать взрослых. USFA прямо пишет, что маленьким детям и очень пожилым людям огнетушитель не поручают.</li>
+          <li><span class="kv-b">Наклейте на входную дверь бумажку</span> с числом людей и животных в квартире — по ней пожарные поймут, кого искать внутри.</li>
+          <li><span class="kv-b">Проверьте, что пожилой человек дотягивается до кнопки</span> на извещателе и слышит его: тугоухим ставят модели со вспышкой или вибрацией под подушку.</li>
+          <li><span class="kv-b">Соберите отдельный набор поводок-намордник-миска,</span> если придётся уходить с животным пешком.</li>
+        </ul></div>
+      </details>
+
+      <p class="lead-warn">Разверните пункт ниже — что покупать и на что смотреть:</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🚨 Дымовой извещатель и датчик угарного газа', next:'h_alarm'},
+      {label:'🧯 Огнетушитель — какой брать и куда вешать', next:'h_ext'},
+      {label:'🔦 Свет: налобный фонарь и батарейки', next:'h_light'},
+      {label:'🔧 Ключ на газ и воду — искробезопасный', next:'h_wrench'},
+      {label:'🔪 Мультитул, нож, отвёртки', next:'h_multi'},
+      {label:'🩹 Скотч, изолента, стяжки, верёвка, плёнка', next:'h_tape'},
+      {label:'🧤 Перчатки, очки, пылевая маска', next:'h_gloves'},
+      {label:'🔨 Молоток, гвозди, фанера, гвоздодёр', next:'h_hammer'}
+    ],
+    afterOptions:`<div class="footnote"><p>Это не полный список домашнего инструмента, а тот минимум, который может понадобиться в первые часы<span class="why"> — до того, как появится время спокойно разбираться, что где лежит.</span></p></div>`
+  },
+
+  h_alarm: {type:'terminal', sev:'danger',
+    title:'Поставьте извещатель в каждую спальню и по одному на этаж',
+    body:`<ul>
+      <li><span class="kv-b">Купите автономные дымовые извещатели</span> — они работают от батарейки, проводка не нужна, на потолок их ставят сами. Нужны в каждой спальне, в коридоре у спален и по одному на каждый этаж, включая подвал.</li>
+      <li><span class="kv-b">Ставьте извещатель не ближе 3 метров от плиты</span>, иначе он будет кричать на каждую жарку и его снимут. Если по планировке ближе — берите <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">фотоэлектрический</span><span class="tl-reveal-body">в российском магазине он называется «оптико-электронный», маркировка ИП 212</span></span><span class="why">. Он слабее реагирует на пар и дым от готовки.</span></li>
+      <li><span class="kv-b">Проверяйте кнопкой раз в месяц</span>, батарейку, если она сменная, меняйте раз в год, а сам прибор — <span class="hl-caution">раз в 10 лет от даты выпуска на корпусе.</span> <span class="why">Датчик стареет и перестаёт видеть дым раньше, чем перестаёт пищать кнопка проверки.</span></li>
+      <li><span class="kv-b">Если он кричит на готовку — откройте окно</span>, помашите полотенцем и нажмите кнопку временного отключения. Батарейку при этом не вынимайте<span class="why">: вынутая батарейка — самая частая причина, по которой извещатель молчит в настоящем пожаре.</span></li>
+    </ul>
+    <div class="inline-callout danger"><strong>Датчик угарного газа — отдельный прибор</strong>
+      Угарный газ (CO — газ без цвета и запаха, продукт неполного сгорания) дымовой извещатель не чует вообще. Отдельный датчик CO нужен по одному на этаж и рядом со спальнями, если дома есть газовая плита или колонка, печь, камин, пристроенный гараж или бывает генератор.
+      <p><span class="kv-b">Датчик угарного газа поднял тревогу — сразу выведите всех на улицу и звоните <a class="brn-tel" href="tel:112">112</a> уже с улицы.</span> Внутрь не возвращайтесь, пока не разрешат спасатели, и сами не ищите, откуда газ. <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="tl-reveal-body">Угарный газ без цвета и запаха: ушёл он или нет, покажет только прибор спасателей.</span></span></p>
+      <p><span class="kv-b">Генератор, мангал, примус и бензиновый инструмент — только на улице,</span> не ближе 6 метров от дома, выхлопом в сторону от окон. Открытые двери и окна от угарного газа не спасают — в гараже и на веранде люди гибнут регулярно.</p>
+    </div>
+    <p>Чем питать дом при отключении и как безопасно ставить генератор — в статье <a href="Электричество.html">«Электричество»</a>.</p>`},
+
+  h_ext: {type:'terminal', sev:'danger',
+    title:'Берите ОП-4 или ОП-5 и вешайте у выхода',
+    body:`<ul>
+      <li><span class="kv-b">Купите порошковый огнетушитель ОП-4 или ОП-5</span> (4–5 кг порошка, на корпусе буквы АВСЕ — годится и для дерева с тканью, и для горючих жидкостей, и для проводки под напряжением: за неё отвечает буква Е).</li>
+      <li><span class="kv-b">Берите ОП-2 только туда, где больше ничего не помещается</span> — в машину, в шкафчик на кухне вторым. Двухкилограммовый пустеет за 6–8 секунд, четырёхкилограммовый — за 10–15.</li>
+      <li><span class="kv-b">Вешайте по одному на этаж, у выхода из комнаты</span>, а не в дальнем углу и не над плитой. <span class="why">Правило простое: между вами и огнетушителем не должно оказаться огня.</span></li>
+      <li><span class="kv-b">Проверяйте раз в месяц</span> стрелку манометра (должна стоять в зелёной зоне) и пломбу на чеке. Перезарядка — по паспорту, обычно раз в 5 лет; просроченный огнетушитель чаще всего просто не сработает.</li>
+      <li><span class="kv-b">Прочитайте инструкцию на корпусе один раз спокойно</span> — сейчас, а не в дыму. В пожаре читать вы не будете.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Огнетушитель опустел, а огонь не погас, — уходите</strong>
+      Одного бытового огнетушителя хватает на 6–15 секунд непрерывной работы. Если за это время огонь не сел, он уже больше вас: выходите и закройте за собой дверь. Комната наполняется дымом — выходите сразу и закройте за собой дверь, не дожидаясь, пока огнетушитель опустеет.
+      <p><span class="kv-b">По горящей сковороде огнетушителем не бьют</span> — струя с близкого расстояния может выплеснуть горящее масло; сковороду накрывают крышкой. И ещё: порошок необратимо портит электронику и мебель, но это мелочь по сравнению с пожаром.</p>
+    </div>`},
+
+  h_light: {type:'terminal', sev:'action',
+    title:'Купите налобный фонарь на каждого — руки остаются свободными',
+    body:`<ul>
+      <li><span class="kv-b">Возьмите именно налобные фонари</span>, по одному на человека. <span class="why">В темноте почти любая работа требует двух рук, а фонарь в зубах или под мышкой мешает.</span></li>
+      <li><span class="kv-b">Держите один у кровати и один у входной двери</span>, а не в ящике с инструментом. Свет бывает нужен раньше, чем вы дойдёте до ящика.</li>
+      <li><span class="kv-b">Сведите всё к одному типу батареек</span> (AA или AAA) — и фонари, и радиоприёмник. <span class="why">Тогда запас общий и не придётся искать в темноте нужный размер.</span></li>
+      <li><span class="kv-b">Достаньте батарейки из фонарей, которые лежат без дела.</span> Потёкшая батарейка съедает контакты за год, и фонарь мёртв ровно в тот момент, когда понадобился.</li>
+      <li><span class="kv-b">Отложите свечи на самый крайний случай.</span> Открытый огонь в темноте, в спешке и рядом с детьми — это вторая авария поверх первой.</li>
+    </ul>
+    <p>Что вообще делать при отключении — в статье <a href="../block_02_chs/Массовое_отключение_электричества.html">«Массовое отключение электричества»</a>.</p>`},
+
+  h_wrench: {type:'terminal', sev:'caution',
+    title:'Держите ключ рядом с краном, а не в кладовке',
+    body:`<ul>
+      <li><span class="kv-b">Купите разводной или газовый ключ</span> и положите его прямо у крана газа и у вводного крана воды. <span class="why">Ключ в кладовке в другом конце квартиры — это ключ, которого нет.</span></li>
+      <li><span class="kv-b">Ищите пометку «искробезопасный»</span> (non-sparking, латунь или бронза): стальной ключ по стальной трубе может дать искру, а искра при утечке газа — это взрыв. Ключ или пассатижи, чтобы перекрыть газ и воду, есть и в базовом наборе Ready.gov (справочник МЧС США).</li>
+      <li><span class="kv-b">Найдите и подпишите заранее три точки:</span> кран на воду на вводе в квартиру, кран на газ перед плитой или счётчиком, вводный автомат в электрощите. Подпишите маркером прямо на стене или бирке — искать их в темноте бесполезно.</li>
+      <li><span class="kv-b">Проворачивайте плавно, не бейте по крану и по трубе.</span> Удар металлом по металлу — та самая искра.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Если пахнет газом, слышно шипение или счётчик крутится при выключенных приборах</strong>
+      Если кран на газовой трубе перед плитой рядом и до него можно безопасно дотянуться, перекройте его — ручку поперёк трубы.
+      <p><span class="kv-b">Не включайте и не выключайте ничего электрического</span> — даже выключение прибора даёт искру. Не пользуйтесь открытым огнём. Откройте окна, выведите людей и звоните <a class="brn-tel" href="tel:112">112</a> уже с улицы.</p>
+    </div>
+    <p>Подробный порядок действий — в статье <a href="../block_02_chs/Утечка_газа.html">«Утечка газа»</a>.</p>`},
+
+  h_multi: {type:'terminal', sev:'action',
+    title:'Возьмите мультитул с плоскогубцами и отдельный крепкий нож',
+    body:`<ul>
+      <li><span class="kv-b">Выбирайте мультитул</span>, где есть плоскогубцы, нож, крестовая и плоская отвёртки, пилка и ножницы. Это десятки мелких задач без похода в гараж: перекусить, поддеть, зажать, отвинтить.</li>
+      <li><span class="kv-b">Держите отдельный крепкий нож с фиксированным лезвием</span> — складной ломается там, где нужно давить или резать на весу.</li>
+      <li><span class="kv-b">Положите механический консервный нож</span> в тот же ящик и второй в рюкзак. В базовом наборе он стоит отдельным пунктом не зря: банка с едой без открывалки — это просто металл.</li>
+      <li><span class="kv-b">Заведите второй комплект в рюкзак</span>, а не перекладывайте один туда-сюда. Перекладывать вы забудете ровно один раз, и это будет тот самый раз.</li>
+      <li><span class="kv-b">Проверьте, что умеете складывать мультитул одной рукой</span> — вторая часто занята фонарём или ребёнком.</li>
+    </ul>`},
+
+  h_tape: {type:'terminal', sev:'action',
+    title:'Купите два рулона армированного скотча — он расходуется быстрее, чем кажется',
+    body:`<ul>
+      <li><span class="kv-b">Купите сразу два рулона армированного скотча.</span> Им заклеивают трещину в стекле, приматывают шину при травме, крепят плёнку, латают шланг — это самый универсальный предмет в списке, и один рулон уходит быстрее, чем кажется.</li>
+      <li><span class="kv-b">Держите рядом изоленту</span> — для проводов и для всего, что нужно не приклеить намертво, а обмотать.</li>
+      <li><span class="kv-b">Положите пачку пластиковых стяжек 20–30 см.</span> Ими крепят дверь, створку, деталь; держат сильнее верёвки и не требуют узлов.</li>
+      <li><span class="kv-b">Возьмите 10 метров верёвки или паракорда.</span> Закрепить, оттянуть, связать, повесить; паракорд ещё и разбирается на тонкие нити.</li>
+      <li><span class="kv-b">Купите рулон плотной полиэтиленовой плёнки.</span> Скотч плюс плёнка — это закрытое выбитое окно, заклеенные щели двери и вентиляции, накрытые от воды вещи. <span class="why">Эту пару держат в базовом наборе именно ради герметизации.</span></li>
+    </ul>
+    <p>Когда щели заклеивают всерьёз и насколько это защищает — в статьях <a href="../block_03_kriticheskie_ugrozy/Химическая_угроза.html">«Химическая угроза»</a> и <a href="../block_03_kriticheskie_ugrozy/Радиационное_заражение.html">«Радиационное заражение»</a>.</p>`},
+
+  h_gloves: {type:'terminal', sev:'caution',
+    title:'Держите перчатки там же, где фонарь, — они нужны одновременно',
+    body:`<ul>
+      <li><span class="kv-b">Купите плотные рабочие перчатки на каждого взрослого.</span> Убирать битое стекло, обломки и гвозди голыми руками — это почти гарантированный порез, а порез без доступной медицины заживает плохо.</li>
+      <li><span class="kv-b">Добавьте защитные очки.</span> Осколок прилетает в глаз при первом же ударе молотком по стеклу или при разборе завала; глаз заживает не так, как ладонь.</li>
+      <li><span class="kv-b">Положите туда же пылевую маску или респиратор.</span> В базовом наборе она стоит потому, что после пожара, обрушения или сильного ветра в воздухе висит бетонная и стеклянная пыль.</li>
+      <li><span class="kv-b">Поставьте закрытую крепкую обувь у кровати.</span> Это тоже защита: по битому стеклу ночью ходят босиком чаще, чем работают в перчатках.</li>
+    </ul>`},
+
+  h_hammer: {type:'terminal', sev:'action',
+    title:'Держите фанеру по размеру самого большого окна — заранее',
+    body:`<ul>
+      <li><span class="kv-b">Держите молоток и коробку гвоздей вместе.</span> Их основная задача в ЧС одна — быстро закрыть выбитое окно, чтобы в квартиру не лил дождь и не выдувало тепло.</li>
+      <li>Если есть возможность, <span class="kv-b">купите и распилите заранее лист фанеры или ОСП</span> (плиту из прессованной щепы) по размеру самого большого окна. <span class="why">Лист под кроватью места почти не занимает, а когда окно уже выбито, магазины могут быть закрыты.</span></li>
+      <li><span class="kv-b">Положите рядом небольшой лом или гвоздодёр.</span> Им открывают заклинившую дверь, отгибают, поддевают и сбивают замок с двери, которую перекосило.</li>
+      <li><span class="kv-b">Если нужно разбить стекло изнутри</span> — руку оберните тканью, лицо отверните и бейте молотком, а потом обстучите оставшиеся по краю осколки.</li>
+    </ul>`},
+
+  /* ===================== В МАШИНЕ ===================== */
+  car_kit: {
+    type:'choice', sev:'action', badge:'В машине', tel:true,
+    title:'Набор на крайний случай — в машине',
+    body:`<div class="inline-callout critical"><strong>Машина в воде: ремни → окно → наружу, за 30–60 секунд</strong>
+      Отстегните или разрежьте ремень — сначала свой, иначе вы никому не поможете. Опустите или выбейте боковое стекло, не лобовое. Стеклобой прижмите не к середине, а к нижнему углу, у самого края рамы: там стекло ломается легче всего. Выталкивайте в окно детей, начиная со старшего: он выберется сам и поможет младшим. Сами вылезайте последним — снаружи вернуться в тонущую машину очень трудно.
+      <p><span class="kv-b">Не звоните никуда, пока не выбрались.</span> Спасатели не приедут за минуту, а минута — это всё время, которое у вас есть.</p>
+      <details class="subfold">
+        <summary>Почему дверь не откроется и что делать, если стекло не бьётся</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Дверь прижата давлением воды снаружи</span> и почти сразу перестаёт открываться. Окно же открывается, пока оно выше уровня воды: электростеклоподъёмник обычно исправен первые секунды, поэтому окно опускают сразу, а не «когда понадобится».</p>
+          <p><span class="hl-danger">Не ждите, пока салон заполнится водой и давление сравняется.</span> Это самый известный совет и одновременно одна из главных причин гибели: до момента выравнивания большинство людей уже не могут задержать дыхание. <span class="why">Ждать — это не план, а последний вариант, когда всё остальное не вышло.</span></p>
+          <p><span class="kv-b">Стекло не поддалось — переходите к другому,</span> лучше к заднему боковому: оно почти всегда закалённое и бьётся. Подробности про типы стёкол — в красном блоке ниже.</p>
+          <p><span class="kv-b">Ни одно стекло не бьётся — держитесь у потолка, где остался воздух.</span> Когда вода почти заполнит салон, глубоко вдохните и открывайте дверь.</p>
+          <p><span class="kv-b">Потеряли направление под водой</span> — выпустите немного воздуха и плывите за пузырями, они идут вверх. <span class="kv-b">Выбравшись, держитесь за машину или залезьте на крышу, пока машина на плаву, и сразу решите, как добраться до берега:</span> на воде она продержится недолго. Звоните, как только окажетесь на крыше или на берегу.</p>
+          <a class="art-link danger" href="../block_01_pervaya_pomosh/Утопление.html">Открыть «Утопление»${ARROW}</a>
+        </div>
+      </details></div>
+
+      <div class="inline-callout danger"><strong>Проверьте сегодня, какое стекло в вашей машине</strong>
+      Посмотрите маркировку в нижнем углу каждого стекла: <span class="kv-b">tempered</span> (закалённое) — стеклобой сработает, <span class="kv-b">laminated</span> (триплекс, между слоями стекла плёнка) — нет.
+      <p>Примерно у каждой третьей модели 2018 года передние боковые стёкла триплексные, а вот задние боковые триплексные только у 4% машин — то есть заднее боковое почти наверняка и есть ваш аварийный выход. Решите это заранее и скажите пассажирам, какое стекло бьют.</p>
+      </div>
+
+      <p class="lead-warn">Разверните пункт ниже — что покупать и где это держать:</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🪓 Стеклобой с резаком ремня безопасности', next:'c_break'},
+      {label:'🧯 Огнетушитель — и когда им не пользоваться', next:'c_ext'},
+      {label:'🩹 Аптечка', next:'c_kit'},
+      {label:'🔋 Пуско-зарядное устройство или провода', next:'c_jump'},
+      {label:'🛞 Компрессор и ремкомплект для шин', next:'c_tire'},
+      {label:'🔦 Фонарь, жилет, знак аварийной остановки', next:'c_light'},
+      {label:'🪢 Буксировочный трос', next:'c_rope'},
+      {label:'❄️ Зимой: лопата, скребок, песок, одеяло', next:'c_winter'},
+      {label:'🔪 Мультитул или нож', next:'c_multi'}
+    ],
+    afterOptions:`<div class="footnote"><p>Стеклобой и резак ремня должны лежать так, чтобы дотянуться до них, не отстёгиваясь: на брелоке, на стойке двери, на кронштейне у руля. <span class="why">В бардачке и багажнике это не инструмент, а сувенир.</span></p></div>`
+  },
+
+  c_break: {type:'terminal', sev:'danger',
+    title:'Берите пружинный стеклобой, а не молоток',
+    body:`<ul>
+      <li><span class="kv-b">Купите стеклобой пружинного типа</span> (прижимаете остриё к нижнему углу стекла, у края рамы, — боёк выстреливает сам). <span class="why">В испытаниях AAA пружинные пробивали закалённое стекло надёжнее молотковых, а под водой молотком почти не размахнуться — мешает вода.</span></li>
+      <li><span class="kv-b">Возьмите модель с резаком ремня</span> в одном корпусе: заклинивший замок ремня после удара — обычное дело, а искать нож в этот момент некогда.</li>
+      <li><span class="kv-b">Закрепите его там, где до него дотянется пристёгнутый водитель,</span> — стяжкой к стойке, на кронштейне у руля или прямо на ключах.</li>
+      <li><span class="kv-b">Проверьте инструмент заранее на куске мягкого дерева:</span> ткните остриём, и если осталась вмятина — механизм работает.</li>
+      <li><span class="kv-b">Положите второй стеклобой назад</span>, если сзади ездят дети или взрослые пассажиры: до переднего могут не дотянуться.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Что не работает и на что не надо рассчитывать</strong>
+      Телефон и подголовник — в испытаниях AAA ими стекло не выбили. На ключи тоже не рассчитывайте, а удар ногой — последний шанс: он срабатывает далеко не всегда.
+      <p><span class="kv-b">Триплекс</span> (многослойное стекло, между слоями стекла проклеена плёнка) <span class="kv-b">не берёт ни один бытовой стеклобой,</span> даже когда стекло уже треснуло: плёнка держит осколки вместе. Поэтому и нужен заранее выбранный запасной выход — обычно заднее боковое стекло.</p>
+    </div>`},
+
+  c_ext: {type:'terminal', sev:'danger',
+    title:'Держите огнетушитель в салоне, а не в багажнике',
+    body:`<ul>
+      <li><span class="kv-b">Возите огнетушитель в салоне и закрепите его</span> — держателем под сиденьем или на кронштейне. <span class="why">В багажнике он бесполезен: до него в горящей машине никто не пойдёт. А незакреплённый при резком торможении катится по салону и может попасть под педали.</span></li>
+      <li><span class="kv-b">Минимум — ОП-2</span> (2 кг порошка, буквы АВСЕ на корпусе), в России он к тому же обязателен по правилам. Проверяйте манометр вместе с давлением в шинах.</li>
+      <li><span class="kv-b">Применяйте его на самой ранней стадии</span> — в салоне задымила проводка или загорелось что-то не больше мусорного ведра — и только если дверь открыта, а путь отхода свободен.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Дым или огонь из-под капота — капот не открывать</strong>
+      Приток воздуха раздувает огонь в лицо. Останавливайтесь, глушите двигатель, выводите всех и отходите от машины на 30 метров, в сторону от дороги. Звоните <a class="brn-tel" href="tel:112">112</a>.
+      <p><span class="kv-b">USFA прямо пишет: горящую машину не тушат сами.</span> Не возвращайтесь за вещами и документами — при пожаре в машине взрываются шины и газовые упоры (подпорки, которые держат открытыми капот и багажник), отлетают части бампера.</p>
+    </div>`},
+
+  c_kit: {type:'terminal', sev:'action',
+    title:'Держите аптечку в салоне и знайте, что в ней',
+    body:`<ul>
+      <li><span class="kv-b">Возите аптечку в салоне</span>, а не в багажнике: после удара багажник часто заклинивает.</li>
+      <li><span class="kv-b">Проверяйте сроки раз в год</span> — заодно с фонарём и огнетушителем, чтобы не заводить ещё одну дату.</li>
+      <li><span class="kv-b">Проверьте, есть ли в аптечке спасательное покрывало.</span> Жгут, ножницы и перчатки в штатной аптечке уже есть, а покрывало — только в аптечке нового образца, с сентября 2024 года: нет его — докупите. Можно добавить и турникет — жгут-закрутку с воротком — и заранее научиться им пользоваться.</li>
+    </ul>
+    <p>Полный разбор состава, включая детей и хронические болезни, — в статье <a href="Аптечка.html">«Аптечка»</a>.</p>`},
+
+  c_jump: {type:'terminal', sev:'action',
+    title:'Купите пуско-зарядное устройство — оно не требует второй машины',
+    body:`<ul>
+      <li><span class="kv-b">Возьмите литиевое пуско-зарядное устройство</span> размером с книгу: заводит машину без чужой помощи. <span class="why">Севший аккумулятор — самая частая зимняя поломка, а второй машины рядом может не оказаться вообще.</span></li>
+      <li><span class="kv-b">Заряжайте его раз в 3 месяца</span> и держите в салоне<span class="why">: на морозе в багажнике оно теряет ёмкость и может не выдать пусковой ток.</span></li>
+      <li><span class="kv-b">Провода для прикуривания — вариант дешевле</span>, но им нужна вторая машина и человек, который согласится. Берите сечение потолще: тонкие дешёвые провода греются и не проворачивают стартер.</li>
+      <li><span class="kv-b">Если аккумулятор замёрз, машину не прикуривайте — ни проводами, ни пуско-зарядным устройством.</span> Признаки — корпус вздулся или треснул, под пробками (если они есть) виден лёд. Лёд — ничего не подключайте, пока аккумулятор не оттает в тепле. Корпус вздулся или треснул — аккумулятор только менять. <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="tl-reveal-body">Замёрзший аккумулятор от пускового тока может лопнуть или взорваться — брызги серной кислоты обжигают лицо и глаза.</span></span></li>
+      <li><span class="kv-b">Запишите порядок прикуривания на бумажке</span> и держите её с проводами:<br>1. Только от машины с таким же напряжением (от грузовика или автобуса на 24 вольта легковую не прикуривают).<br>2. Обе машины заглушены, фары и печка выключены.<br>3. Плюс к плюсу.<br>4. Минус исправной машины — на неокрашенный металл двигателя той, что не заводится, подальше от аккумулятора, а не на минус севшего аккумулятора<span class="why">: последняя искра у аккумулятора может поджечь газ, который он выделяет.</span><br>5. Заводите исправную, следом — ту, что не заводилась.<br>6. Провода снимайте в обратном порядке.</li>
+    </ul>`},
+
+  c_tire: {type:'terminal', sev:'action',
+    title:'Возите компрессор и ремкомплект — прокол случается вдали от шиномонтажа',
+    body:`<ul>
+      <li><span class="kv-b">Купите компрессор от прикуривателя</span> и ремкомплект для бескамерных шин (шило, жгуты, клей). Этой парой прокол в протекторе — дырку от гвоздя или самореза — закрывают за 15 минут прямо на обочине, чтобы доехать до шиномонтажа.</li>
+      <li><span class="kv-b">Ни порез, ни дырку сбоку или у края шины, ни дырку толще карандаша жгутом не латают</span> — ставьте запаску. <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="tl-reveal-body">Сбоку и у края шина гнётся сильнее всего, а широкую дырку жгут не закроет: он не удержится, и шину может разорвать на ходу.</span></span></li>
+      <li><span class="kv-b">Ехали на совсем спущенной шине, даже недолго, или сбоку на ней вздулась грыжа — шишка на боковине, — тоже не латайте, ставьте запаску.</span> <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="tl-reveal-body">Пока шина катится спущенной, диск мнёт её и рвёт изнутри — снаружи этого не видно. Грыжа значит, что нити внутри шины уже порваны. Такую шину может разорвать на ходу, даже если дырку закрыли.</span></span></li>
+      <li><span class="kv-b">Потренируйтесь один раз на старом колесе</span>, пока тепло и светло. Первый жгут всегда ставится дольше и хуже.</li>
+      <li><span class="kv-b">Герметик в баллоне — одноразовое решение</span>: доехать до сервиса можно, но потом шину и датчик давления придётся отмывать, а иногда и менять.</li>
+      <li><span class="kv-b">Проверьте, что у вас есть чем открутить колесо:</span> баллонный ключ, домкрат, секретка. Секретку теряют чаще всего.</li>
+    </ul>`},
+
+  c_light: {type:'terminal', sev:'caution',
+    title:'Надевайте жилет ДО того, как выйти из машины',
+    body:`<ul>
+      <li><span class="kv-b">Держите светоотражающий жилет в салоне, а не в багажнике,</span> и надевайте его до выхода на дорогу. <span class="why">Человек в тёмной одежде на трассе ночью невидим до последних метров.</span></li>
+      <li><span class="kv-b">Ставьте знак аварийной остановки</span> — за 15 метров в городе и за 30 на трассе, а на подъёме или в повороте ещё дальше<span class="why">: важно, чтобы вас увидели до того, как начнут тормозить.</span></li>
+      <li><span class="kv-b">Возите налобный фонарь</span>, а не только фонарик телефона: менять колесо в темноте нужно двумя руками, а телефон понадобится заряженным.</li>
+    </ul>`},
+
+  c_rope: {type:'terminal', sev:'action',
+    title:'Возите трос с усилием вдвое больше массы машины',
+    body:`<ul>
+      <li><span class="kv-b">Берите трос с разрывным усилием минимум вдвое больше массы вашей машины.</span> Лопнувший трос бьёт по стеклу, как хлыст.</li>
+      <li><span class="kv-b">Проверьте, есть ли у вас буксировочная проушина</span> и где она лежит: на многих машинах это вкручиваемый крюк, который живёт в комплекте с домкратом и теряется первым.</li>
+      <li><span class="kv-b">Цепляйте только за штатные проушины,</span> не за подвеску, не за бампер и не за поперечину: оторвётся вместе с куском кузова.</li>
+      <li><span class="kv-b">Отойдите в сторону от натянутого троса</span> и уведите людей с линии буксировки, пока машины тянут: лопнувший трос летит вдоль этой линии.</li>
+    </ul>`},
+
+  c_winter: {type:'terminal', sev:'caution',
+    title:'Проверьте выхлопную трубу, прежде чем греться в сугробе',
+    body:`<ul>
+      <li><span class="kv-b">Возите складную лопату</span> — откопать колёса и, что важнее, откопать выхлопную трубу.</li>
+      <li><span class="kv-b">Держите скребок и щётку в салоне</span> и очищайте все стёкла, фары, камеры и датчики, а не пятачок перед лицом.</li>
+      <li><span class="kv-b">Возите мешок песка или наполнителя для кошачьего туалета</span> — его подсыпают под ведущие колёса для сцепления. Этот пункт NHTSA держит в зимнем наборе отдельной строкой.</li>
+      <li>Если зимой едете далеко от города, <span class="kv-b">положите одеяло или спальник, воду и еду на день.</span> В застрявшей машине греются часами, а не минутами.</li>
+      <li><span class="kv-b">Оставайтесь в машине и сделайте её заметной:</span> яркая тряпка на антенне, включённый плафон в салоне. Пешком в метель уходят и не доходят.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Застряли в снегу — сначала выхлопная труба, потом печка</strong>
+      Забитая снегом труба заворачивает угарный газ (CO — газ без цвета и запаха) обратно в салон, и люди засыпают, не понимая, что происходит.
+      <p><span class="kv-b">Прочистите трубу, прежде чем заводить двигатель,</span> и включайте его с печкой примерно на 10 минут в час, а не на всю ночь. Пока мотор работает, держите окно приоткрытым на палец — с той стороны машины, которая укрыта от ветра.</p>
+    </div>
+    <p>Признаки переохлаждения — в статье <a href="../block_01_pervaya_pomosh/Переохлаждение.html">«Переохлаждение»</a>.</p>`},
+
+  c_multi: {type:'terminal', sev:'action',
+    title:'Возите резак ремня отдельно от мультитула',
+    body:`<ul>
+      <li><span class="kv-b">Держите мультитул в бардачке</span> — он закрывает десятки мелких дорожных задач: подтянуть, перекусить, поддеть, отвинтить.</li>
+      <li><span class="kv-b">Держите резак ремня отдельно от мультитула.</span> Нож надо открыть двумя руками и пилить им натянутую ленту, а резак режет одним движением и вслепую — в перевёрнутой машине это решает.</li>
+      <li><span class="kv-b">Добавьте моток скотча и пару стяжек</span> — примотать оторванный подкрылок, зафиксировать шланг, закрепить разбитую фару, чтобы доехать.</li>
+    </ul>`},
+
+  /* ===================== В РЮКЗАКЕ ===================== */
+  bag_kit: {
+    type:'terminal', sev:'action', badge:'В рюкзаке — если уходить пешком', tel:true,
+    title:'Инструмент, который стоит своего веса',
+    body:`<div class="inline-callout critical"><strong>Горелку, примус и уголь жгут только на улице</strong>
+      Не разжигайте их в палатке, в машине, в подъезде, в гараже и в комнате — даже с открытым окном и даже «на минуту согреться».
+      <p><span class="kv-b">Угарный газ (CO — газ без цвета и запаха) убивает во сне за десятки минут,</span> и человек не чувствует ничего, кроме сонливости и головной боли.</p>
+      <p>Первые признаки отравления — хоть что-то из этого: головная боль, головокружение, слабость, тошнота, сонливость, человек путается. Особенно тревожно, если плохо сразу нескольким. <span class="kv-b">Выводите всех на воздух, звоните <a class="brn-tel" href="tel:112">112</a></span> и внутрь не возвращайтесь.</p>
+      <details class="subfold">
+        <summary>Что считается закрытым пространством и как это обойти</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Закрытое пространство — это и гараж с открытыми воротами, и веранда, и тамбур.</span> CPSC отдельно предупреждает: приоткрытые двери и окна не разбавляют выхлоп настолько, чтобы это спасало.</p>
+          <p><span class="kv-b">Готовьте снаружи, а внутрь несите готовое.</span> Если печка в палатке всё-таки нужна, она должна быть с дымоходом и рассчитана производителем именно на такое применение.</p>
+        </div>
+      </details></div>
+
+      <div class="inline-callout info"><p>Дальше — только инструмент. Вода, еда и документы — это <a href="Запасы.html">«Запасы»</a>, аптечка — <a href="Аптечка.html">«Аптечка»</a>.</p></div>
+
+      <details class="inline-callout calm accordion fold-m" open><summary>Что положить в рюкзак — девять вещей</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Положите мультитул с плоскогубцами</span> — это основной инструмент; отдельный небольшой нож кладут вторым, на случай потери первого.</li>
+          <li><span class="kv-b">Возьмите налобный фонарь и запасные батарейки к нему.</span> Иначе в темноте придётся идти с занятыми руками.</li>
+          <li><span class="kv-b">Перемотайте 3–4 метра скотча на карандаш или зажигалку.</span> Целый рулон тяжёлый и объёмный, а этих метров хватает почти на всё, ради чего скотч берут.</li>
+          <li><span class="kv-b">Добавьте десяток стяжек и смотайте 10 метров <span class="tl-reveal"><span class="tl-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">паракорда</span><span class="tl-reveal-body">тонкого нейлонового шнура в оплётке, около 4 мм толщиной; ходовой тип «550» рвётся примерно на 250 кг, а внутри у него 7–9 тонких нитей, которые вытаскивают и пускают на леску, шнурки и нитки. Висеть на нём и спускаться по нему нельзя: это не альпинистская верёвка</span></span>.</span> Ими растягивают тент, чинят лямку, привязывают груз, заменяют шнурок.</li>
+          <li><span class="kv-b">Положите зажигалку и ферроцериевое огниво вместе.</span> <span class="why">Огниво работает мокрым и на морозе, зажигалка — быстрее и проще, поэтому берут обе.</span> Что такое огниво и как им разжечь костёр — в статье <a href="Разведение_огня.html">«Разведение огня»</a>.</li>
+          <li><span class="kv-b">Уложите плотные перчатки и пылевую маску.</span> Разбирать, тащить и откапывать придётся руками, а воздух после пожара или обрушения полон пыли.</li>
+          <li><span class="kv-b">Повесьте свисток на лямку.</span> Он есть и в базовом наборе: свист слышно дальше крика, и он не садит голос.</li>
+          <li><span class="kv-b">Сложите кусок плёнки 2 × 3 метра.</span> Это тент, подстилка, дождевик и то, чем закрывают выбитое окно на ночёвке.</li>
+          <li><span class="kv-b">Добавьте механический консервный нож и небольшие пассатижи.</span> Пассатижами ещё и перекрывают вентиль там, где вы окажетесь.</li>
+        </ul></div>
+      </details>
+
+      <details class="inline-callout caution accordion"><summary>Что в рюкзак не кладут, хотя очень хочется</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Полноразмерный топор, лопату и монтировку.</span> Три килограмма железа на плечах отбирают больше сил, чем экономят: пилка мультитула и складная пила легче в разы.</li>
+          <li><span class="kv-b">Наборы «выживальщика» из десятков мелочей.</span> Половину вы не умеете применять, а искать нужное в горсти железок ночью невозможно.</li>
+          <li><span class="kv-b">Запасные батарейки разных типов.</span> Сведите всё к одному размеру, иначе половина веса — мёртвый груз.</li>
+          <li><span class="kv-b">Канистры и баллоны в общем отделении.</span> Топливо едет отдельно, снаружи, и никогда рядом с едой.</li>
+        </ul></div>
+      </details>
+
+      <details class="inline-callout info accordion"><summary>Как упаковать, чтобы найти нужное в темноте на ощупь</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Разложите вещи по цветным мешочкам</span> и запомните: инструмент — в одном, огонь и свет — в другом, аптечка — в третьем.</li>
+          <li><span class="kv-b">Фонарь, нож и огниво держите в наружных карманах,</span> а не на дне: их достают чаще всего и обычно в спешке.</li>
+          <li><span class="kv-b">Всё, что боится воды, уложите в плотный пакет</span> внутри рюкзака. Дождь и брод намочат рюкзак насквозь, каким бы он ни был.</li>
+          <li>Соберите рюкзак и пройдите с ним 5 километров. Это единственная честная проверка веса, и она же покажет, что выкинуть.</li>
+        </ul></div>
+      </details>`
+  },
+
+  /* ===================== НЕЧЕМ ЗАМЕНИТЬ ===================== */
+  improvise: {
+    type:'terminal', sev:'caution', badge:'Нет огнетушителя, датчика дыма — чем заменить?', tel:true,
+    title:'Что реально заменяется, а что нет',
+    body:`<div class="inline-callout critical"><strong>Три вещи, у которых замены не существует</strong>
+      <p><span class="kv-b">Дымовой извещатель.</span> Ночью дым не будит — он углубляет сон. Ни бдительность, ни собака, ни привычка спать чутко извещатель не заменяют, а стоит он дешевле большей части того, что есть в этой статье.</p>
+      <details class="subfold">
+        <summary>Ещё два случая, где подручное не спасает</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Стеклобой на триплексном стекле</span> (триплекс — многослойное стекло, между слоями проклеена плёнка). Такое стекло не берут ни специальные инструменты, ни подручные предметы. Замена тут не предмет, а решение: заранее знать, какое стекло в машине бьётся, и договориться с пассажирами, что бьют именно его.</p>
+          <p><span class="kv-b">Огнетушитель на разгоревшемся пожаре.</span> Когда огонь больше мусорного ведра, не поможет ни ведро воды, ни одеяло, ни второй огнетушитель. Единственное правильное действие — выйти, закрыть за собой дверь и вызвать пожарных.</p>
+        </div>
+      </details></div>
+
+      <div class="inline-callout info"><p>Остальное заменяется, хотя и хуже оригинала. Ниже — то, что реально работает.</p></div>
+
+      <details class="inline-callout caution accordion fold-m" open><summary>Огонь, газ и свет</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Нет огнетушителя:</span> накройте маленький очаг плотным одеялом или пальто из шерсти или хлопка — набросьте и прижмите, отсекая воздух. Пуховик, флиску и синтетический плед не берите. <span class="why">Синтетика плавится, липнет к коже и обжигает её.</span> Это замена только на самом раннем огне. По горящему маслу в сковороде работает крышка, противень или пачка соды, но не вода.</li>
+          <li><span class="kv-b">Нет ключа на газ:</span> кран перед плитой поворачивают рукой — ручку поперёк трубы. Не поддаётся — выводите людей, открывайте окна и звоните <a class="brn-tel" href="tel:112">112</a> с улицы. По крану и трубе ничем железным не бейте<span class="why">: это тот случай, когда правильно ничего не трогать.</span></li>
+          <li><span class="kv-b">Нет фонарика:</span> светите телефоном короткими включениями — он понадобится для связи, и заряд надо беречь. Свечу ставьте только туда, где её некому опрокинуть.</li>
+        </ul></div>
+      </details>
+
+      <details class="inline-callout calm accordion fold-m" open><summary>Руки, крепёж и ремень</summary>
+        <div class="callout-body"><ul>
+          <li><span class="kv-b">Нет перчаток:</span> обмотайте ладони плотной тканью или скотчем — годятся и кожаные рукавицы. Работает хуже перчаток, но лучше голых рук.</li>
+          <li><span class="kv-b">Нет стяжек:</span> свяжите проволокой, шнурками или лентами, нарезанными из автомобильной камеры или пластиковой бутылки.</li>
+          <li><span class="kv-b">Нет резака ремня:</span> режьте ремень любым ножом, который уже открыт и в руке. Ведите поперёк ленты, натянув её другой рукой.</li>
+        </ul></div>
+      </details>
+
+      <div class="inline-callout danger"><strong>Нет стеклобоя: подручным стекло почти не выбить</strong>
+      В испытаниях AAA закалённое стекло не разбили ни телефоном, ни подголовником.
+      <p>Если стеклобоя нет, <span class="kv-b">шансы даёт удар пяткой в нижний угол закалённого бокового стекла</span> с упором спиной в противоположную дверь — но это работает далеко не всегда и только по закалённому стеклу. Стеклобой стоит как две чашки кофе, и это тот случай, когда покупка решает вопрос полностью.</p>
+      </div>`
+  }
+};
+
+/* Подписи левой шкалы намеренно короче бейджей: шкала — индикатор прогресса, а не точка перехода.
+   Пункты аккордеонов (h_alarm, c_break и прочие) сюда не входят — они раскрываются внутри карточки
+   и в историю шагов не попадают. */
+const RAIL_LABELS = {
+  start:'Где нужен набор',
+  check:'Чек-лист',
+  home_kit:'Дома',
+  car_kit:'В машине',
+  bag_kit:'В рюкзаке',
+  improvise:'Нечем заменить'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Хвосты, стоящие подряд через один пробел, — одна группа и одна метка; групп больше двух —
+     ни одной метки на месте, одна в конце пункта (data-wg="*"). Номер группы пишется и в хвост,
+     и в метку. В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* Смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно».
+   T-44: у MediaQueryList метод addEventListener есть только с Safari 14; в старом Safari
+   вызов без проверки роняет скрипт раньше первой отрисовки — карточка пустая. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, раскрывашки в строке и заголовки details
+   касание не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.tl-reveal), а не её триггер.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, label, input, .tl-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo наследует именно его — страница летела бы к новой карточке около 0,4 с.
+   Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает как было.
+   Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior. Имя 'instant' не годится — незнакомый браузер молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию: страница встаёт к верху новой карточки (на телефоне —
+   верх карточки минус 8 px, на широком экране — верх страницы). Иначе новая карточка
+   открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора (и кнопка-подготовка N-23 — у неё тот же .opt-btn[data-next]),
+   по которой ушли на карточку id. Только среди ВИДИМЫХ элементов. Двух опор на один адрес
+   в статье нет; near оставлен на этот случай. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. Обе кнопки «Назад» — .mb-back в панели
+   телефона и #backBtn в .panel-actions — ведут сюда. */
+function goBack(){
+  if(history.length < 2) return;
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение». */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* Обработчики вешаются ПОСЛЕ присвоения panel.innerHTML: движок заменяет разметку целиком
+     при каждом переходе, и обработчики, повешенные снаружи, умирают на первом же клике. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   «кратко / подробно» и кнопка службы по полю tel карточки — там, где красный блок самой
+   карточки или её пунктов велит вызывать помощь. На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+/* Раскрывашка в строке (.tl-reveal) внутри раскрытого пункта аккордеон-списка меняет высоту содержимого
+   уже после того, как высота панели зафиксирована, — без пересчёта справка обрезалась бы. Пересчёт на любой
+   ширине и в любом режиме; inline-onclick триггера срабатывает раньше этого обработчика (03.11.2026). */
+document.getElementById('panel').addEventListener('click', (e) => {
+  if(!e.target.closest('.tl-reveal-t')) return;
+  const item = e.target.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+});
+render(false);
+</script>
+
+</body>
+</html>

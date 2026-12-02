@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пожар — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ. В общем style.css их пока нет — см. «вёрстка: дефекты и техдолг».
+     Копии правил идентичны исходникам; переносить в style.css только целиком. */
+
+  /* N-21 (задача T-1) — красная сноска БЕЗ заливки. Нужна здесь потому, что стоп-сигналов
+     в карточке больше одного, а заливка по Д-3 разрешена только одному блоку. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .body .inline-callout.danger strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* .subfold — подблок внутри цветной сноски (правило Д-10). Перенесено из «Аптечки» целиком,
+     включая три правила наводящих знаков для .critical (Д-13) — их потеря ничем не проверяется. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  /* Наводящие знаки — ТОЛЬКО для подблока внутри .critical (красный по красному не читается). */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* .art-link — кнопка-переход в ДРУГУЮ статью сайта. Копия из «Укуса» вместе с фиксом иконки. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Жёлтая рамка блока «Когда огнетушитель в машине всё-таки имеет смысл». Имя .offgrid из «Укуса». Вход «Если пожарных не будет» с 25.09.2026 красный — правила ниже. */
+  .panel .body details.expand.offgrid{border-color:var(--caution);}
+  .panel .body details.expand.offgrid > summary{color:var(--caution);}
+  .panel .body details.expand.offgrid > summary::before{color:var(--caution);}
+  .panel .body details.expand.offgrid .expand-body{border-top-color:var(--caution);}
+  /* Вход «Если пожарных / служб не будет» — красный свёрнутый (Д-11), форма записи 55 «Вёрстки»; префикс .panel (T-1). T-38: закрытый нажимается целиком. */
+  .panel .inline-callout.danger.accordion{border-color:var(--danger);background:var(--bg-2);margin-top:12px;}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+  .panel .inline-callout.danger.accordion:not([open]){padding:0;}
+  .panel .inline-callout.danger.accordion:not([open]) > summary{padding:12px 14px 12px 31px;}
+  .panel .inline-callout.danger.accordion:not([open]) > summary::before{left:14px;top:calc(12px + .15em);}
+
+  /* Задача T-3, применённая локально: у .check-call / .duo / .chips / .timeline в общем CSS
+     нет внешних отступов, и всё, что стоит под ними, налезает. */
+  .panel .body .check-call,
+  .panel .body .duo,
+  .panel .body .chips,
+  .panel .body .timeline{margin-bottom:14px;}
+  .panel .body .check-call:last-child,
+  .panel .body .duo:last-child,
+  .panel .body .chips:last-child,
+  .panel .body .timeline:last-child{margin-bottom:0;}
+
+  /* Тот же дефект T-3 у кнопки-ссылки: a.art-link — inline-flex со своим верхним отступом
+     и без нижнего, а у .inline-callout margin-top:0. Блок, стоящий сразу под кнопкой,
+     слипается с ней (случай в карточке «Дверь холодная, дыма в подъезде нет»). */
+  .panel .body a.art-link + .inline-callout,
+  .panel .body a.art-link + details{margin-top:16px;}
+
+  /* a.brn-tel (правило Г-15) — номер прямо в строке текста, нажимаемый, подчёркнут.
+     Правка после проверки 06.10.2026, решение владельца: больших кнопок «Позвонить 112» в статье
+     нет, звонят по цифре, поэтому 112 красная везде — в тексте карточек, в полосе срочности и в
+     подвале (как в «Термическом ожоге» и «Судорогах»). Второй селектор перебивает общее
+     .panel .body a (зелёный). Правила :hover у номера нет — T-52 не задет. */
+  a.brn-tel{color:var(--danger);text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:var(--danger);}
+
+  /* N-23 — кнопка-подготовка. Постоянный вход в блок подготовки на стартовой карточке
+     (Г-12, Г-13, Д-16). В общем style.css элемента пока нет — задача T-8. Класс ставится
+     парой, class="opt-btn prep-btn": бордюр, шрифт и флекс наследуются от .opt-btn. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* Список внутри цветной сноски: у .body ul верхний отступ всего 2 px, и список
+     слипается с выводом над ним (блок «Пять условий» в «Тушить или уходить», Д-15). */
+  .panel .body .inline-callout > ul{margin-top:9px;}
+
+  /* Задача T-13. У .options и .acc-list в общем style.css есть margin-top и нет
+     margin-bottom, поэтому первый блок из afterOptions (перенос по Ж-1) встаёт
+     вплотную к последней кнопке выбора. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* N-28 — кнопка, раскрывающая карточку на месте, а не уводящая на другой экран.
+     Копия из «Передозировки» целиком. С 06.09.2026 слоты лежат в списке вариантов (.options),
+     а не в теле карточки, поэтому каждое правило объявлено для обоих родителей. Ловушка 2: width:100% обязателен, иначе <button> ужимается
+     по содержимому и оказывается уже своей панели. Ловушка 4: заливка кнопки светлее
+     обычной (--panel-2), чтобы раскрывающая кнопка отличалась от уводящей. */
+  .panel .body .io-slot,
+  .panel .options .io-slot{margin:14px 0;}
+  .panel .body .io-slot + .io-slot,
+  .panel .options .io-slot + .io-slot{margin-top:10px;}
+  .panel .body .io-slot + .inline-callout,
+  .panel .options .io-slot + .inline-callout{margin-top:18px;}
+  .panel .body .io-pane,
+  .panel .options .io-pane{display:none;}
+  .panel .body .io-btn > svg,
+  .panel .options .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg,
+  .panel .options .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn,
+  .panel .options .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn,
+  .panel .options .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover,
+  .panel .options .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open,
+  .panel .options .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open,
+  .panel .options .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover,
+  .panel .options .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+
+  /* Раскрывашка прямо в строке (Б-5, Д-20) в нейтральной редакции Д-31: пунктир белый,
+     подложка раскрытой части нейтральная, наведение текст не перекрашивает. Разделителя
+     через ::after нет намеренно — триггеры в этой статье трёх видов сразу (предложение
+     с точкой, предложение с «!», фраза без точки), и один разделитель на всех — отступ. */
+  .panel .body .fr-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .fr-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  /* Д-34: слово-триггер после раскрытия подсвечивается сам — подложка того же нейтрального тона,
+     что у тела справки, но заметно ярче (.34 против .09); боковых отступов нет (Д-31). */
+  .panel .body .fr-reveal.is-open > .fr-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .fr-reveal > .fr-reveal-body{display:none;}
+  .panel .body .fr-reveal.is-open > .fr-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Д-31: сплошная линия и стрелка ↗ — «уйдёшь отсюда»; пунктир зарезервирован
+     за раскрывашкой. text-decoration:none гасит пунктир, который прилетает
+     к .card-link из общего style.css (задача T-17). Правило распространено и на
+     ссылки к другим статьям: для читателя уход на статью и уход на карточку —
+     одно событие. .art-link исключена, у неё свой вид кнопки; плашка источников
+     не попадает под правило по [target]. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА. Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме N-24 и .src-fold.
+     ====================================================================== */
+
+  /* N-24 — срочный выход (.urgent-exit), копия из «Справочника», редакция 04.09.2026:
+     капс-подпись и кнопка. Подстрочника .ue-sub здесь нет — второго адреса у ветки нет.
+     Правка после проверки 06.10.2026, решение владельца: строка признака .ue-lead («Дым на
+     лестнице, дверь горячая…») снята, а сам блок стоит над заголовком стартовой карточки —
+     в своём .body.body-top (поле top узла; движок рисует его между меткой и заголовком). */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body.body-top > .urgent-exit{margin:0 0 22px;}
+  /* Правка после проверки 06.10.2026. Кнопка подготовки — первая в нижнем .body стартовой карточки:
+     у .panel флекс, поля не схлопываются, и 24 + 22 px отрывали её от списка — верхнее поле снято. */
+  .panel .body > .prep-slot:first-child{margin-top:0;}
+  .panel .body .urgent-exit .ue-cap{
+    display:flex;align-items:center;gap:8px;margin-bottom:9px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1;color:var(--danger);}
+  .panel .body .urgent-exit .ue-cap::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+
+  /* N-28 внутри списка вариантов: слот лежит в .options, а не в теле карточки. */
+  .panel .options .io-slot{margin:0;}
+  .panel .options .io-slot + .io-slot{margin-top:0;}
+
+  /* Чипы «тушить или уходить / что горит / огнетушитель» — N-17 (.chips, .chip, .is-on из
+     style.css) в списке вариантов стартовой карточки. Правка после проверки 06.10.2026, решение
+     владельца: вместо трёх кнопок N-28 — три чипа, изначально все закрыты; нажатие раскрывает под
+     рядом свою панель в рамке, повторное — закрывает, другой чип — переключает. На телефоне так же,
+     на месте (прежде кнопки уводили на отдельный экран). Чипы крупнее общих: подписи длинные, а
+     касание не меньше 44 px. Своего :hover нет — сброс T-52 из style.css совпадает с обычным видом. */
+  /* Второй круг 06.10.2026 (замечание владельца: все закрыты — нет подсветки, и на телефоне чипы
+     читаются как кнопки). Чипы стоят в общей рамке с подписью «Если думаете тушить»; у каждого
+     стрелка вниз — знак «раскроется здесь», а не «уведёт» (у кнопок перехода стрелка вправо).
+     Открыт чип — он подсвечен, стрелка повёрнута, рамка вокруг всей группы зелёная, а панель стоит
+     внутри той же рамки под чертой: видно, какой чип что открыл. */
+  .panel .options .fr-chips-wrap{
+    border:1px solid var(--line-bright);border-radius:14px;background:var(--bg-2);
+    padding:12px 14px 14px;transition:border-color .15s ease;}
+  .panel .options .fr-chips-wrap.is-open{border-color:var(--accent);}
+  .panel .options .fr-chips-cap{
+    display:block;margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;line-height:1.4;color:var(--ink-soft);}
+  .panel .options .fr-chips{gap:8px;}
+  .panel .options .fr-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    min-height:44px;padding:10px 13px 10px 16px;font-size:14px;line-height:1.3;
+    color:var(--ink);text-align:left;background:var(--panel-2);border-color:var(--line-bright);}
+  .panel .options .fr-chip > svg{width:15px;height:15px;flex:none;color:var(--ink-soft);transition:transform .2s ease;}
+  .panel .options .fr-chip.is-on{color:var(--accent);background:var(--accent-bg);border-color:var(--accent);}
+  .panel .options .fr-chip.is-on > svg{transform:rotate(180deg);color:var(--accent);}
+  @media (hover:hover){
+    .panel .options .fr-chip:not(.is-on):hover{border-color:var(--ink-soft);}
+  }
+  .panel .options .fr-cpane{display:none;}
+  .panel .options .fr-cpane.is-on{
+    display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+
+  /* Д-33, правка после проверки 06.10.2026: голый текст в пунктах списков и на карточках — в открытых
+     нейтральных рамках «Что делать» (open; .callout-light снят 02.11.2026: белым только начало команды — решение «Утечки газа» 15.10.2026, исполнено по слову владельца). Абзац под списком внутри рамки отделяется
+     своим полем: общее правило обнуляет нижний отступ списка в .callout-body. */
+  .panel .body .callout-body > ul + p{margin-top:12px;}
+
+  /* Вопрос «Что происходит прямо сейчас?» — над кнопками перехода, внутри списка вариантов
+     (флаг q у первой из них): рядом с теми кнопками, к которым он относится. */
+  .panel .options .opt-q{margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink);}
+
+  /* Кнопка «Открыть «…»» сразу под текстом красной рамки: абзац уже даёт 10 px снизу, и своё
+     верхнее поле кнопки отрывало её от текста (замечание владельца 06.10.2026, «Электротравма»). */
+  .panel .body .inline-callout > p + a.art-link{margin-top:0;}
+
+  /* .opt-sep — пунктир между группами кнопок выбора, канон «Аптечки» (реестр апгрейда, 4.1).
+     Флекс-элемент нулевой высоты: зазор 10 + 3 + 3 + 10 px, на телефоне 8 + 3 + 3 + 8. */
+  .panel .options .opt-sep{height:0;border-top:1px dashed var(--line-bright);margin:3px 0;}
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка звонка ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка звонка — на карточках с call:true и на карточках с полем tel (кнопки «Позвонить 112»
+     в статье сняты решением владельца 06.10.2026, номер внизу экрана — единственная кнопка). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .inline-callout.danger.accordion{margin-top:10px;}
+    .panel .inline-callout.danger.accordion:not([open]) > summary{padding:10px 11px 10px 28px;}
+    .panel .inline-callout.danger.accordion:not([open]) > summary::before{left:11px;top:calc(10px + .15em);}
+    /* T-38: у свёрнутой цветной плашки и у плашки источников нажимается вся плашка, а не одна строка
+       заголовка — верхний и нижний отступ коробки переезжают на summary, открытой коробке нижний
+       отступ возвращается; высоты в обоих состояниях прежние. Только телефон: на ПК вид прежний. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body.body-top > .urgent-exit{margin:0 0 16px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .options .fr-chips-wrap{padding:10px 10px 12px;}
+    .panel .options .fr-chip{padding:10px 11px 10px 14px;}
+    .panel .options .fr-cpane.is-on{margin-top:12px;padding-top:12px;}
+    .panel .options .opt-q{font-size:14.5px;margin-top:6px;}
+    .panel .acc-list{margin-bottom:18px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    .panel .body .io-pane.is-open{padding:12px 12px 13px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливалась за правый край (6 px при «Назад» и номере рядом) — канон T-24:
+     поля панели 8 px и суженные поля кнопок «Назад» и номера службы. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+    .m-bar .mb-back{padding-left:13px;padding-right:13px;}
+    .m-bar .mb-call{padding-left:11px;padding-right:11px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_02_Чрезвычайные_ситуации.html">блок 02</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Дым пошёл по потолку, а путь к выходу свободен — уходите. Читать будете с улицы.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Разметка слоя «кратко / подробно» (N-37): <span class="why">…</span> — хвост пункта,
+   который на телефоне свёрнут по умолчанию. Всегда прямой потомок li, p или .step-call .tx.
+   details.fold-m (N-38) — блок, открытый на широком экране и свёрнутый на телефоне. */
+
+const FIGHT_CONDITIONS = [
+  `Огонь не больше мусорного ведра и не растёт.`,
+  `Все остальные уже выходят из дома.`,
+  `<a class="brn-tel" href="tel:112">112</a> вызвали — вы или кто-то другой.`,
+  `Под рукой уже есть то, чем тушат именно этот огонь: крышка или противень — для масла на сковороде; вода — для мусорного ведра, шторы, ковра или мебели; огнетушитель — порошковый или углекислотный. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не водный и не пенный огнетушитель?</span><span class="fr-reveal-body">На горящем масле вода и пена вскипают и выбрасывают масло факелом, а на технике в сети струя проводит ток вам в руки.</span></span>`,
+  `Выход у вас за спиной, он свободен и комната не в дыму.`,
+];
+const FIGHT_INLINE = `<span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">пять условий перед тушением.</span><span class="fr-reveal-body">Все пять должны выполняться.<br>${FIGHT_CONDITIONS.map((item, i) => (i + 1) + ". " + item).join("<br>")}<br>Если хотя бы одно условие не выполняется — выходите и закройте за собой дверь.</span></span>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Пожар',
+    title:'Сначала люди, потом всё остальное',
+    /* Правка после проверки 06.10.2026, решение владельца: срочный выход стоит над заголовком
+       карточки (поле top), без строки признака; кнопка подготовки — внизу, над источниками (Г-12,
+       дополнение 30.09.2026). */
+    top:`<div class="urgent-exit">
+      <div class="ue-cap">Счёт идёт на секунды</div>
+      <button class="opt-btn" data-next="trapped">Выход отрезан — не могу выбраться${ARROW}</button>
+    </div>`,
+    body:`<div class="inline-callout critical"><strong>Поднимите всех и посмотрите, что горит</strong>
+      <p><span class="kv-b">Кричите «Пожар!» и уводите к выходу всех, кто может идти.</span> Маленьких детей выносите на руках, лежачего вытаскивайте на одеяле, животных берите с собой. <span class="why">Это делается первым и при любом размере огня.</span></p>
+      <p><span class="kv-b">Огонь больше мусорного ведра, дым пошёл по потолку или горит в двух местах — не тушите.</span> Выходите и закрывайте за собой каждую дверь. С улицы позвоните <a class="brn-tel" href="tel:112">112</a>.</p>
+      <p><span class="kv-b">Огонь не больше мусорного ведра и не растёт — можно попробовать потушить,</span> но только если выполнены все пять условий из <a class="card-link" data-card="fight" onclick="goTopic('fight', this)">«Огонь только начался — тушить или уходить?»</a>.</p>
+      <p><span class="fr-reveal"><span class="fr-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">На выход не одевайтесь и не собирайте вещи.</span><span class="fr-reveal-body">Обувь и куртку берите, только если они у самой двери. С той секунды, как сработал извещатель или пошёл дым, на выход бывает всего 2 минуты, а то и меньше.</span></span></p>
+      <details class="subfold"><summary>Извещатель сработал, а огня нигде нет</summary>
+        <div class="subfold-body">
+          <p>Чаще всего это подгоревшая еда, пар из ванной или пыль в самом извещателе. Выключите плиту, откройте окно и проветрите — но тревога снимается только тогда, когда вы увидели причину своими глазами.</p>
+          <p>Причины не нашли — обойдите комнаты и балкон, загляните в щиток и понюхайте розетки и удлинители. Тлеющая проводка даёт дым задолго до пламени, и извещатель может срабатывать именно на неё. Причину так и не нашли, а пахнет дымом или горелой изоляцией — выключите автомат в щитке, выводите всех и звоните <a class="brn-tel" href="tel:112">112</a>.</p>
+        </div>
+      </details>
+      <details class="subfold"><summary>Вы уже вышли, а внутри кто-то остался</summary>
+        <div class="subfold-body">
+          <p>Позвоните <a class="brn-tel" href="tel:112">112</a> и скажите, что внутри остался человек. Назовите номер квартиры и комнату, если знаете. Если пожарные уже здесь — скажите им.</p>
+          <p>Вошедший в полностью задымлённую квартиру может потерять сознание за несколько вдохов.</p>
+          <p>Идти самому или ждать расчёт — решаете вы. Без специального снаряжения риск крайне высок. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Если он за закрытой дверью</span><span class="fr-reveal-body">— у него больше времени, чем кажется: закрытая дверь держит жар и дым часами, особенно если щели заткнуты. Откроете её из задымлённой квартиры — впустите к нему дым и жар, а за ними может прийти и пламя.</span></span></p>
+        </div>
+      </details>
+      <details class="subfold"><summary>Почему на сборы нет даже минуты</summary>
+        <div class="subfold-body">
+          <p>Сорок лет назад с начала пожара на выход было около 17 минут. Сейчас — около 3, а то и меньше: мебель, матрасы и отделку делают из пластика, он горит быстрее дерева и даёт густой ядовитый дым.</p>
+          <p>Убивает почти всегда не пламя, а дым: нескольких вдохов хватает, чтобы потерять сознание там же, где стоишь. Поэтому «добежать за документами» не срабатывает — добежать успевают, вернуться — нет.</p>
+        </div>
+      </details></div>`,
+    /* 25.09.2026, решение владельца: три варианта про тушение — сразу под вопросом,
+       под ними лёгкий пунктир (.opt-sep, флаг sepAfter), дальше остальные ситуации.
+       06.10.2026, решения владельца: эти три — чипы (флаг chip) в рамке с подписью chipsCap, изначально
+       все закрыты; вопрос «Что происходит прямо сейчас?» — над остальными кнопками (флаг q). */
+    chipsCap:'Если думаете тушить',
+    options:[
+      {label:'Огонь только начался — тушить или уходить?', next:'fight', chip:true},
+      {label:'Что именно горит — как тушить?', next:'what', chip:true},
+      {label:'Как пользоваться огнетушителем?', next:'ext', chip:true, sepAfter:true},
+      {label:'Горит у меня, путь свободен — как выходить?', next:'exit', q:'Что происходит прямо сейчас?'},
+      {label:'Горит не у меня — в подъезде, у соседей, за стеной', next:'building'},
+      {label:'На человеке горит одежда, ожог, надышался дымом', next:'victim'},
+      {label:'Горит машина', next:'car'},
+      {label:'Лесной пожар или дым идёт снаружи', next:'wild'},
+      {label:'Пожар потушен — можно возвращаться?', next:'after'}
+    ],
+    afterOptions:`<div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.6c0 4-2.9 7.4-7 8.4-4.1-1-7-4.4-7-8.4V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (октябрь — ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          План выхода, две минуты, «вышел — не возвращайся» — <a href="https://www.nfpa.org/education-and-research/home-fire-safety/escape-planning" target="_blank" rel="noopener">NFPA, Home Fire Escape Planning</a> · <a href="https://www.ready.gov/home-fire-escape-plan" target="_blank" rel="noopener">Ready.gov, Home Fire Escape Plan</a>.<br>
+          Проверка двери, «остаться на месте», сигнал в окно — <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/home-fire-escape-plans/" target="_blank" rel="noopener">USFA / FEMA, Home Fire Escape Plans</a> · <a href="https://www.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/highrisesafetytips.pdf" target="_blank" rel="noopener">NFPA, High-Rise Safety Tips</a>.<br>
+          Цифры по закрытой двери (температура, угарный газ, кислород) — <a href="https://fsri.org/programs/close-before-you-doze" target="_blank" rel="noopener">UL FSRI, Close Before You Doze</a>.<br>
+          Кухня, масло, духовка и микроволновка — <a href="https://www.nfpa.org/education-and-research/home-fire-safety/cooking" target="_blank" rel="noopener">NFPA, Cooking Safety</a>.<br>
+          Огнетушитель: пять условий и порядок PASS — <a href="https://www.usfa.fema.gov/prevention/home-fires/" target="_blank" rel="noopener">USFA / FEMA, Home Fires</a>.<br>
+          Пожар в машине и 30 метров — <a href="https://www.usfa.fema.gov/prevention/vehicle-fires/" target="_blank" rel="noopener">USFA / FEMA, Vehicle Fire Safety</a>.<br>
+          Спуск из окна: лестницы не выше 3-го этажа и спусковые устройства — <a href="https://www.esfi.org/escape-ladder-safety-tips/" target="_blank" rel="noopener">ESFI, Escape Ladder Safety Tips</a> · <a href="https://www.fairfaxcounty.gov/fire-ems/building-evacuation-safety" target="_blank" rel="noopener">Fairfax County Fire &amp; Rescue, Building Evacuation Safety (NFPA 101)</a>.<br>
+          Расстояние до растительности при остановке — <a href="https://nwcg.gov/6mfs/operational-engagement/safety-zone-research" target="_blank" rel="noopener">NWCG, Safety Zone Research</a> (8 высот растительности).<br>
+          Лесной пожар, эвакуация и «если вас застало» — <a href="https://www.ready.gov/wildfires" target="_blank" rel="noopener">Ready.gov, Wildfires</a> · <a href="https://www.readyforwildfire.org/prepare-for-wildfire/go-evacuation-guide" target="_blank" rel="noopener">CAL FIRE, Go! Evacuation Guide</a>.<br>
+          Аварийный люк в полу балкона в домах выше 15 м, сигнал из окна без телефона — <a href="https://docs.cntd.ru/document/565248961" target="_blank" rel="noopener">СП 1.13130.2020, Эвакуационные пути и выходы</a> · <a href="https://70.mchs.gov.ru/deyatelnost/rekomendacii-naseleniyu/pozharnaya-bezopasnost/deystviya-pri-pozhare/eto-vazhno-znat" target="_blank" rel="noopener">МЧС России, «Это важно знать»</a>.<br>
+          Литиевый аккумулятор: уходить, а не тушить — <a href="https://www.dhses.ny.gov/system/files/documents/2024/07/li_batteryconsumersafetyguide.pdf" target="_blank" rel="noopener">NY DHSES, Lithium-Ion Battery: A Consumer Safety Guide</a>.<br>
+          Огнетушитель: защита от дыма и обслуживание по паспорту — <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/fire-extinguishers/" target="_blank" rel="noopener">USFA / FEMA, Choosing and Using Fire Extinguishers</a>.<br>
+          Сковорода, духовка, микроволновка: крышка или противень, пламя вышло из духовки — уходить — <a href="https://www.usfa.fema.gov/gallery/pictographs/cooking.html" target="_blank" rel="noopener">USFA / FEMA, Cooking Fire Safety</a>.<br>
+          Перегретый аккумулятор: выносить, только пока это безопасно — <a href="https://www.seattle.gov/fire/safety-and-community/lithium-ion-battery-safety" target="_blank" rel="noopener">Seattle Fire Department, Lithium-Ion Battery Safety</a>.<br>
+          Горящая одежда: голову не накрывать — <a href="https://10.mchs.gov.ru/deyatelnost/poleznaya-informaciya/rekomendacii-naseleniyu/protivopozharnaya-propaganda/esli-zagorelas-odezhda" target="_blank" rel="noopener">ГУ МЧС России по Республике Карелия, «Если загорелась одежда»</a>.<br>
+          Ожог: когда звонить 112 — <a href="https://www.mayoclinic.org/first-aid/first-aid-burns/basics/art-20056649" target="_blank" rel="noopener">Mayo Clinic, Burns: First aid</a>.<br>
+          Лесной пожар: загорелся дом, в котором укрылись — <a href="https://ucanr.edu/sites/default/files/2026-06/2026_UCANRFireNetwork_WhatToDoWhenTrapped_NearHome_ADA.pdf" target="_blank" rel="noopener">UC ANR Fire Network, What to Do When Trapped Near Home (2026)</a>.<br>
+          Крыша при пожаре: дым поднимается, выход на крышу заперт — <a href="https://www.toronto.ca/wp-content/uploads/2020/11/8f1f-20-00237-FireHighRise-NOV5-noon.pdf" target="_blank" rel="noopener">Toronto Fire Services, Fire in your High-Rise</a> · <a href="https://pravo.ppt.ru/pismo/minstroy/n-13759-og-04-282943" target="_blank" rel="noopener">Минстрой России о Правилах № 170 (выход на кровлю на замке)</a>.<br>
+          Автолестница до 30 м, подъезд пожарных машин с одной стороны у домов до 28 м — <a href="https://en.mchs.gov.ru/for-mass-media/novosti/5369727" target="_blank" rel="noopener">МЧС России, автолестница АЛ-30</a> · <a href="https://www.normacs.info/answers/4306" target="_blank" rel="noopener">разъяснение к п. 8.1 СП 4.13130.2013</a>.<br>
+          Противопожарные двери: типы EI 15 / 30 / 60, буква S, график нагрева печи — <a href="https://www.normacs.info/answers/2118" target="_blank" rel="noopener">123-ФЗ, таблица 24 (разъяснение NormaCS)</a> · <a href="https://meganorm.ru/Data2/1/4293830/4293830816.htm" target="_blank" rel="noopener">ГОСТ Р 53303-2009</a> · <a href="https://meganorm.ru/Data1/3/3141/index.htm" target="_blank" rel="noopener">ГОСТ 30247.0-94</a>.<br>
+          Самоспасатель: 15 минут, кислорода не даёт, нужна тренировка — <a href="https://pozhproekt.ru/nsis/TexReg/gost_r/53261.pdf" target="_blank" rel="noopener">ГОСТ Р 53261-2009</a> · <a href="https://www.cdc.gov/niosh/docs/2003-144/pdfs/2003-144.pdf" target="_blank" rel="noopener">NIOSH, Escape Respirators</a>.<br>
+          Маркировка огнетушителя (АВСЕ) и навесная спасательная лестница — <a href="https://docs.cntd.ru/document/1200027410" target="_blank" rel="noopener">ГОСТ Р 51057-2001</a> · <a href="https://docs.cntd.ru/document/1200072086" target="_blank" rel="noopener">ГОСТ Р 53276-2009</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ВЫХОЖУ ===================== */
+  /* Узел заведён 06.09.2026: пять шагов выхода, блок про закрытую дверь и блок про детей
+     и животных до этого лежали под кнопками стартовой карточки (afterOptions). По Ж-6
+     у общих первых действий есть свой адрес — теперь это он. */
+  exit: {type:'terminal', sev:'danger', badge:'Горит у меня, путь свободен — как выходить?',
+    title:'Кричите, будите всех и выходите — не одеваясь',
+    body:`<div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Кричите и будите всех</span>, пока сами идёте к выходу. Не одевайтесь и не обувайтесь.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Если дым уже вокруг вас — опуститесь на четвереньки</span> и двигайтесь к видимому выходу. <span class="why">У самого пола остаётся слой воздуха, которым ещё можно дышать; на высоте вашего роста его уже нет.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Спускайтесь по лестнице,</span> не лифтом. <span class="why">Лифт может остановиться на горящем этаже и открыть двери прямо в огонь, а шахта работает как труба для дыма.</span> Если ниже по лестнице дым — <span class="hl-danger">не идите сквозь него вниз.</span> <span class="kv-b">Есть вторая лестница — спускайтесь по ней.</span> Нет — <span class="kv-b">уйдите с лестницы на ближайший этаж без дыма</span> и звоните в дверные звонки или стучите в двери квартир, чтобы вас впустили. Не открыли — оставайтесь на этом этаже подальше от лестницы, пригнитесь и звоните <a class="brn-tel" href="tel:112">112</a>: назовите этаж и скажите, что путь вниз в дыму. На самый верх и на крышу не поднимайтесь<span class="why">: дым идёт туда же, а выход на крышу обычно заперт.</span></span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Закрывайте за собой каждую дверь</span>, включая входную в квартиру. Просто захлопните, ключом не запирайте.</span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a> с улицы.</span> Назовите адрес, этаж и что горит; отдельно скажите, если внутри остались люди или животные.</span></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Что даёт закрытая дверь — в цифрах</summary>
+      <div class="callout-body">
+        <p>В испытании пожарной лаборатории за закрытой дверью было в среднем меньше 40 °C, за открытой — больше 500 °C. За закрытой дверью угарного газа было примерно в сто раз меньше. Дверь задерживает дым и жар.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion fold-m"><summary>Дети, пожилые, лежачие, животные</summary>
+      <div class="callout-body">
+        <p>Не рассчитывайте, что ребёнок выйдет сам или отзовётся: в дыму дети прячутся под кровать, в шкаф, за диван и молчат. Заранее договоритесь, кто из взрослых кого выводит — в дыму это решать поздно.</p>
+        <p>Кошки и собаки в дыму тоже не дозваться. Если животное не вышло с вами, скажите пожарным, где оно обычно прячется. Идти за ним самому или ждать расчёт — решаете вы: вошедший в задымлённую квартиру может потерять сознание за несколько вдохов.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ВЫХОД ОТРЕЗАН ===================== */
+  trapped: {
+    type:'terminal', sev:'danger', badge:'Выход отрезан — не могу выбраться', call:true,
+    /* Заголовка нет — решение владельца 06.10.2026: метка «Выход отрезан — не могу выбраться»
+       и красный блок под ней говорят то же самое. */
+    body:`<div class="inline-callout critical"><strong>Закройте дверь между собой и огнём</strong>
+      <p>Плотно закройте дверь.</p>
+      <details class="subfold"><summary>Что даёт закрытая дверь — в цифрах</summary>
+        <div class="subfold-body">
+          <p>В испытании пожарной лаборатории за закрытой дверью было в среднем меньше 40 °C, за открытой — больше 500 °C. За закрытой дверью угарного газа было примерно в сто раз меньше. Дверь задерживает дым и жар.</p>
+        </div>
+      </details></div>
+
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите адрес, этаж, номер квартиры и комнату, в которой вы находитесь, и куда выходит её окно — во двор или на улицу. Скажите, сколько с вами людей и есть ли дети. Звоните, даже если видите пожарные машины под окном. <span class="why">Снаружи не знают, за каким вы окном.</span> <br><span class="kv-b">Не можете позвонить — кричите из окна,</span> попросите вызвать пожарных и назовите свой этаж. Стучите по батарее, чтобы услышали соседи.<br>После звонка или сигнала заткните щель внизу и по бокам любой тканью — одеждой, полотенцем, одеялом. Если рядом есть вода, намочите ткань: мокрая держит дым дольше сухой. Так же заложите вентиляционную решётку.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Приоткройте окно</span> на щель. Не выбивайте стекло<span class="why">: дым от пожара на нижних этажах выходит из окон и поднимается по стене, и если он пойдёт к вам в окно, окно придётся закрыть — а разбитое не закрывается.</span></span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Покажите, где вы:</span> махайте в окно яркой тканью или <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">светите фонариком.</span><span class="fr-reveal-body">Лучше — сигналом SOS: три короткие вспышки, три длинные, три короткие, пауза — и снова.</span></span> Дым пошёл в окно — сразу закройте его. Яркая ткань под рукой — при закрытии зажмите её край рамой, оставив ткань снаружи.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Сядьте или лягте на пол у окна.</span> <span class="why">Жар и дым идут вверх, у пола воздух чище.</span> Прикройте нос и рот тканью, если она под рукой. Лучше влажной. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">От угарного газа ткань не защищает.</span><span class="fr-reveal-body">Ткань может задержать часть сажи, но угарный газ проходит через неё.</span></span></span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Оставайтесь на месте и ждите.</span> <span class="why">Вывести людей из многоэтажки — это часы работы, а не минуты. Пока дверь закрыта, время работает на вас.</span> <span class="why">Пожарная автолестница достаёт примерно до 9-го этажа, и только с той стороны дома, куда может встать машина. Не достанет — вас выведут через подъезд.</span></span></div>
+
+    <div class="inline-callout danger"><strong>Не прыгайте</strong>
+      <p>С третьего этажа и выше прыжок калечит или убивает чаще, чем спасает<span class="why">, а в дыму не видно, куда приземляешься.</span></p>
+      <p><span class="hl-danger">Единственное исключение — пламя уже вошло в вашу комнату, вы чувствуете, что начинаете гореть, а другого выхода и помощи нет.</span></p>
+      <p><span class="kv-b">Только в этом случае — прыгайте.</span> Даже если высота очень большая, шанс выжить есть. <span class="why">Мизерный шанс против верной смерти в огне — это всё равно шанс. Скорее всего, вы погибнете, но это будет ваш собственный выбор и на ваших условиях.</span></p></div>
+
+    <details class="inline-callout caution accordion"><summary>Если дым всё-таки просачивается</summary>
+      <div class="callout-body">
+        <p>Проверяйте щели рукой и добавляйте ткань — сухая быстро прогорает. Если в комнате есть вода (ванная, кухня), наберите её во что можно и смачивайте ткань повторно.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети и животные в комнате</summary>
+      <div class="callout-body">
+        <p>Держите ребёнка рядом с собой у окна и не отпускайте: в дыму дети инстинктивно лезут под кровать и в шкаф, а оттуда их находят последними. Животных тоже не выпускайте в коридор — за закрытой дверью им безопаснее.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если пожарных не будет — выбираться самому</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Это последний вариант, а не замена ожиданию. Пока дверь держит температуру, ждать безопаснее, чем лезть в окно.</span></p>
+
+        <p><span class="kv-b">Первый и второй этаж.</span> Вылезайте ногами вперёд, развернитесь лицом к стене, повисните на вытянутых руках и отпустите. <span class="why">Так до земли остаётся примерно на два метра меньше, чем от подоконника: это ваш рост плюс вытянутые руки.</span> Приземляйтесь на обе ноги, чуть согнув колени, и сразу заваливайтесь набок.</p>
+
+        <p><span class="kv-b">Детей спускайте первыми,</span> держа их за запястья и опуская вниз на вытянутых руках, — если внизу есть кому принять. Скиньте вниз матрасы, одеяла и подушки<span class="why">: они не отменяют падения, но снимают часть удара.</span></p>
+
+        <p><span class="kv-b">Люк в полу балкона.</span> В домах выше 15 метров на балконе или лоджии бывает люк с лестницей на балкон этажом ниже — это аварийный выход. Есть такой — откройте его и спускайтесь, а дальше — через квартиру ниже или по следующему люку.</p>
+
+        <p><span class="kv-b">Третий этаж и выше — только если пламя уже в комнате.</span> Связанные простыни рвутся и развязываются под весом взрослого, поэтому по ним спускаются перебором рук, а не съезжают. Вязать надо петлёй вокруг батареи или тяжёлой мебели, придвинутой к стене, а не за ножку стула.</p>
+
+        <p><span class="kv-b">Чего делать нельзя.</span> Не бегите через горящий коридор, если не видите, где он кончается<span class="why">: дым и жар могут лишить вас сознания раньше, чем вы дойдёте до конца.</span> Не прячьтесь в ванной без окна<span class="why">: вода от дыма не защищает, дым может идти туда через вентиляцию, а снаружи вас там не увидят.</span></p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ГОРИТ НЕ У МЕНЯ ===================== */
+  building: {
+    type:'choice', sev:'danger', badge:'Горит не у меня — в подъезде, у соседей, за стеной', tel:true,
+    title:'Проверьте дверь, прежде чем её открыть',
+    body:`<div class="inline-callout critical"><strong>Потрогайте дверь тыльной стороной кисти</strong>
+      <p>Тыльной стороной кисти потрогайте верх двери и ручку.</p>
+      <p><span class="kv-b">Дверь тёплая, ручка тёплая или из щели идёт дым — не открывайте.</span> Оставайтесь внутри.</p>
+      <p><span class="kv-b">Дверь и ручка холодные, из щели дыма нет — открывайте медленно,</span> упираясь в дверь плечом.</p>
+      <p><span class="kv-b">Увидели дым — сразу закройте.</span></p>
+      <details class="subfold"><summary>Почему тыльной стороной и почему упираясь плечом</summary>
+        <div class="subfold-body">
+          <p>Ладонью проверять нельзя: обожжённой ладонью вы не откроете двери, не схватитесь за перила и не понесёте ребёнка. Тыльная сторона кисти чувствительнее к жару, и в работе она не нужна.</p>
+          <p>За горячей дверью может стоять перегретый дым, которому не хватает воздуха. Рывком открытая дверь даёт ему этот воздух, и пламя выбрасывает в проём. Плечо в двери — это возможность закрыть её за полсекунды.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Лифтом не пользуйтесь</strong>
+      <p><span class="why">Лифт останавливается там, где сработал извещатель или пропало электричество, и открывает двери на горящем этаже. Сама шахта работает как труба: дым идёт по ней вверх быстрее, чем по лестнице.</span></p></div>
+
+    <p class="lead-warn">Что у вас за дверью?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🚪 Дверь и ручка холодные, в подъезде нет дыма', next:'b_go'},
+      {label:'🔥 Дверь тёплая, ручка тёплая или в подъезде дым', next:'b_stay'},
+      {label:'♿ Не могу спуститься сам — коляска, лежачий, высокий этаж', next:'b_help'}
+    ]
+  },
+
+  b_go: {type:'terminal', sev:'action', badge:'Дверь и ручка холодные, в подъезде нет дыма',
+    title:'Выходите вниз по лестнице, всей семьёй сразу',
+    body:`<details class="inline-callout accordion" open><summary>Как выходить</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Выведите всех и уходите без вещей.</span> Захлопните за собой входную дверь квартиры — ключом не запирайте<span class="why">: так дым не пойдёт внутрь, а пожарным не придётся ломать дверь.</span></li>
+        <li><span class="kv-b">Стучите и звоните в двери соседей по пути,</span> особенно там, где живут пожилые. У одной двери не задерживайтесь дольше нескольких секунд.</li>
+        <li>Если ниже по лестнице дым — <span class="hl-danger">не идите сквозь него вниз.</span> <span class="kv-b">Есть вторая лестница — спускайтесь по ней.</span> Нет — <span class="kv-b">вернитесь к себе в квартиру и закройте дверь.</span> К себе не попасть — <span class="kv-b">уйдите с лестницы на ближайший этаж без дыма</span> и звоните в дверные звонки или стучите в двери квартир, чтобы вас впустили. Не открыли — оставайтесь на этом этаже подальше от лестницы, пригнитесь и звоните <a class="brn-tel" href="tel:112">112</a>: назовите этаж и скажите, что путь вниз в дыму. На самый верх и на крышу не поднимайтесь<span class="why">: дым идёт туда же, а выход на крышу обычно заперт.</span></li>
+        <li><span class="kv-b">Отойдите от дома настолько, чтобы видеть свои окна,</span> и не стойте прямо под ними<span class="why">: сверху падают стёкла и горящие вещи.</span></li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите адрес, этаж и что горит. Соберитесь в одной точке и пересчитайте всех.</li>
+      </ul>
+      <p>Точку сбора лучше назначить заранее<span class="why"> — так вы за десять секунд поймёте, кого не хватает.</span></p></div>
+    </details>
+    <div class="inline-callout danger"><strong>За вещами обратно не заходите</strong>
+      <p>Ни за документами, ни за вещами. Если внутри кто-то остался — человек или животное, — скажите пожарным, в какой он комнате<span class="why">: это работает, а самостоятельный заход обратно — почти никогда.</span> Идти самому или ждать расчёт — решаете вы.</p></div>`},
+
+  b_stay: {type:'terminal', sev:'danger', badge:'Дверь тёплая, ручка тёплая или в подъезде дым', call:true,
+    title:'Оставайтесь в квартире — это рабочая тактика, а не бездействие',
+    body:`<details class="inline-callout accordion" open><summary>Что делать в квартире</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Не открывайте дверь и не выходите на лестницу.</span> <span class="why">За закрытой дверью люди выживают часами, в задымлённом подъезде — минуты.</span></li>
+        <li><span class="kv-b">Не поднимайтесь наверх и на крышу</span> — даже с 8–9 этажа и тем более с детьми или животными. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не на крышу</span><span class="fr-reveal-body">— на лестнице уже дым, а насколько он густой, на глаз не определить. В густом дыму сознание теряют за секунды-минуты — можно не дойти, особенно вместе с детьми и животными. В доме до 9–10 этажей лестница обычно одна и от дыма не защищена: дым идёт по ней вверх и копится у выхода на крышу, а сам выход по правилам заперт. Лестница пожарной машины рассчитана примерно на окна 9-го этажа, крыша для неё на пределе. Ждать спасателей безопаснее в квартире за закрытой дверью — там вас и ищут.</span></span></li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a>:</span> адрес, этаж, номер квартиры, комната и куда выходит её окно — во двор или на улицу, сколько вас и есть ли дети.</li>
+        <li><span class="kv-b">Заткните щели двери тканью,</span> лучше мокрой, и закройте вентиляционную решётку.</li>
+        <li><span class="kv-b">Приоткройте окно на щель</span> и махайте яркой тканью или светите фонариком. Дым пошёл в окно — сразу закройте его. Яркая ткань под рукой — при закрытии зажмите её край рамой, оставив ткань снаружи.</li>
+        <li><span class="kv-b">Держитесь у пола рядом с окном.</span> Прикройте нос и рот тканью, если она под рукой. Лучше влажной. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">От угарного газа ткань не защищает.</span><span class="fr-reveal-body">Ткань может задержать часть сажи, но угарный газ проходит через неё.</span></span></li>
+      </ul>
+      <p>Полный порядок действий с объяснениями — в карточке <a class="card-link" data-card="trapped" onclick="goStep('trapped', this)">«Выход отрезан — не могу выбраться»</a>.</p></div>
+    </details>`},
+
+  b_help: {type:'terminal', sev:'caution', badge:'Не могу спуститься сам — коляска, лежачий, высокий этаж', call:true,
+    title:'Скажите диспетчеру про это первым делом',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a> и сразу скажите, что человек не может спуститься сам</span><span class="why"> — это меняет то, какую технику и сколько людей отправят.</span></li>
+        <li><span class="kv-b">Оставайтесь в квартире за закрытой дверью,</span> заткните щели, идите к окну и покажите себя тканью или фонариком.</li>
+        <li><span class="kv-b">Дверь и ручка холодные, в подъезде нет дыма и рядом есть кто-то, кто может помочь:</span> спустите человека по лестнице вдвоём на крепком стуле без колёсиков или тяните на одеяле, взявшись за край со стороны головы и придерживая её рукой. <span class="why">Это быстрее и безопаснее, чем нести на руках.</span></li>
+        <li><span class="kv-b">Спускайте человека только по лестнице.</span> Лифтом не пользуйтесь даже для того, чтобы спустить его одного.</li>
+      </ul></div>
+    </details>
+    <details class="inline-callout special accordion fold-m"><summary>Договоритесь с соседями заранее</summary>
+      <div class="callout-body">
+        <p>Один сосед, который знает, что в квартире 47 лежачий человек, работает лучше любого плана. Сообщите об этом и управляющей компании — данные попадают в карточку дома, которую видит пожарный расчёт.</p>
+      </div>
+    </details>`},
+
+  /* ===================== ТУШИТЬ ИЛИ УХОДИТЬ ===================== */
+  /* Три узла ниже (fight, ext, what) раскрываются чипами прямо в списке вариантов стартовой
+     карточки (opt.chip, решение владельца 06.10.2026) на любой ширине; отдельным экраном —
+     только по ссылке из текста, когда чипа на экране нет. В STEPS остаются и ради этого,
+     и ради будущей глубокой ссылки поиска (N-25). Залитых красным блоков внутри нет
+     намеренно: панель делит экран со стартовой карточкой, где такой блок уже стоит (Д-3). */
+  fight: {
+    type:'terminal', sev:'caution', badge:'Огонь только начался — тушить или уходить?',
+    title:'Тушите, только если сошлись все пять условий',
+    body:`<div class="inline-callout danger"><strong>Пять условий — тушить можно только при всех сразу</strong>
+      <span class="hl-danger">Если хотя бы один пункт ниже не выполняется — выходите и закройте за собой дверь.</span>
+      <ul>
+        ${FIGHT_CONDITIONS.map(item => "<li>" + item + "</li>").join("\n        ")}
+      </ul></div>
+
+    <div class="inline-callout danger"><strong>У вас одна попытка на 10–15 секунд</strong>
+      <p>Огонь не начал гаснуть за 10–15 секунд, комната наполняется дымом или пламя оказалось между вами и выходом — бросайте всё, выходите и закрывайте за собой дверь.</p>
+      <p>Сомневаетесь хоть в чём-то — не тушите<span class="why">: закрытая дверь и звонок <a class="brn-tel" href="tel:112">112</a> сохраняют дом чаще, чем самостоятельное тушение.</span> <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему попытка одна</span><span class="fr-reveal-body">— бытового огнетушителя хватает на считанные секунды непрерывной работы — это один короткий заход, а не запас на подумать. И пока вы тушите, дым копится у потолка и опускается вниз: момент «ещё чуть-чуть, и потушу» и момент, когда выход уже не виден, разделяют десятки секунд.</span></span></p></div>
+
+    <details class="inline-callout danger accordion"><summary>Если пожарных не будет — как удержать огонь своими силами</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Задача меняется: не столько потушить, сколько не дать огню уйти дальше комнаты, и вовремя признать, что дом уже не спасти.</span></p>
+        <p><span class="kv-b">Первое действие — обесточить дом</span> (автомат в щитке) и перекрыть газ, если кран доступен. Второе — закрыть дверь горящей комнаты. Только третье — вода.</p>
+        <p><span class="kv-b">Чем тушить, когда огнетушитель кончился:</span> вода вёдрами в основание пламени, песок, сухая земля, кошачий наполнитель, плотная несинтетическая ткань (хлопок, шерсть, брезент), смоченная водой.</p>
+        <p><span class="kv-b">Горящее масло, бензин и растворитель водой не заливайте</span> — сковороду накройте крышкой, а небольшую лужу засыпьте песком, сухой землёй или кошачьим наполнителем. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не водой?</span><span class="fr-reveal-body">На раскалённом масле вода вскипает и выбрасывает его факелом, а бензин и растворитель легче воды — всплывают и растекаются вместе с ней.</span></span></p>
+        <p><span class="kv-b">Горит газовый баллон или литиевый аккумулятор — не тушите:</span> выведите всех, закройте дверь и уходите; от баллона — за угол дома или за капитальную стену. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="fr-reveal-body">Баллон может взорваться, а аккумулятор вспыхивает снова, даже когда пламя уже сбито.</span></span></p>
+        <p><span class="kv-b">Потушить не получается — поливайте не огонь, а то, что рядом:</span> стену, дверной проём, пол, мебель. <span class="why">Огонь идёт туда, где сухо и горячо.</span></p>
+        <p><span class="kv-b">Когда бежать к выходу:</span> пламя вышло на потолок, загорелось в двух местах сразу или комната наполняется дымом. <span class="kv-b">Не ждите, пока станет трудно дышать</span><span class="why">: несколько вдохов густого дыма — и человек теряет сознание там, где стоит.</span></p>
+        <p><span class="kv-b">Что вынести, если время всё-таки есть:</span> после людей и животных — аптечку, документы, воду, обувь и верхнюю одежду по сезону. В этом порядке — и не возвращайтесь.</p>
+      </div>
+    </details>`
+  },
+
+  ext: {
+    type:'terminal', sev:'caution', badge:'Как пользоваться огнетушителем?',
+    title:'Чеку выдернуть, шланг в основание, рычаг до упора',
+    body:`<p>Проверьте ${FIGHT_INLINE}</p>
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Выдерните чеку</span> — проволочное кольцо с пломбой в рукоятке. <span class="why">Пломба рвётся рукой, инструмент не нужен.</span></span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Встаньте спиной к выходу</span> в 2–3 шагах от огня (2–2,5 метра).</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Направьте шланг в основание пламени,</span> <span class="hl-caution">а не в его верхушку</span><span class="why">: горит не сам огонь, а то, что под ним.</span> У маленького огнетушителя шланга нет — направляйте сам огнетушитель.<br><span class="kv-b">Углекислотный огнетушитель держите за рукоятку.</span> Воронку на конце шланга не трогайте. <span class="why">Она сильно охлаждается, и можно обморозить руку.</span></span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Нажмите рычаг до упора</span> и держите. <span class="why">Если отпускать рычаг и нажимать снова, теряются секунды, а заряда хватит всего на один заход.</span></span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Водите струёй из стороны в сторону,</span> накрывая всё основание пламени, а не одну точку.</span></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Что здесь легче всего сделать не так</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">После порошка выход ищут глазами.</span> Облако висит несколько минут, и комнату сквозь него не просмотреть. Выход надо помнить — поэтому он и стоит за спиной.</p>
+        <p><span class="kv-b">«Потухло — значит, можно уходить».</span> Отойдите к порогу и смотрите на место ещё несколько минут: то, что тлеет под порошком, разгорается заново. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не ближе?</span><span class="fr-reveal-body">В облаке порошка трудно дышать, а газ углекислотного огнетушителя вытесняет воздух — в маленькой комнате им можно задохнуться.</span></span></p>
+      </div>
+    </details>`
+  },
+
+  what: {
+    type:'choice', sev:'caution', badge:'Что именно горит — как тушить?',
+    title:'Приёмы у всех разные, и половину из них водой не тушат',
+    body:`<div class="inline-callout danger"><strong>Водой можно тушить не всё</strong>
+      <p>Не лейте воду на горящее масло, на бензин и растворитель и на технику под напряжением. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему</span><span class="fr-reveal-body">— на раскалённом масле вода мгновенно вскипает и выбрасывает горящее масло по всей кухне, бензин легче воды и растекается вместе с ней, а в электрике вода проводит ток вам в руки.</span></span></p></div>
+
+    <p class="lead-warn">Проверьте ${FIGHT_INLINE} Что именно горит?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🍳 Масло на сковороде', next:'f_oil'},
+      {label:'🔥 Духовка или микроволновка', next:'f_oven'},
+      {label:'🔌 Розетка, проводка, техника в сети', next:'f_elec'},
+      {label:'🔋 Аккумулятор, повербанк, самокат, телефон на зарядке', next:'f_batt'},
+      {label:'🕯 Штора, ковёр, мебель, мусорное ведро', next:'f_stuff'},
+      {label:'⛽ Бензин, растворитель, газовый баллон', next:'f_fuel'}
+    ]
+  },
+
+  f_oil: {type:'terminal', sev:'danger', badge:'Масло на сковороде',
+    title:'Накройте крышкой и выключите плиту',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Задвиньте крышку сбоку, а не опускайте сверху</span><span class="why">: рука должна оставаться за прикрытием, а не над огнём.</span> Подойдёт крышка или металлический противень.</li>
+        <li><span class="kv-b">Выключите конфорку.</span></li>
+        <li><span class="hl-danger">Не двигайте сковороду.</span> Не несите её в раковину, на балкон и на улицу<span class="why"> — при движении горящее масло выплёскивается на вас.</span></li>
+        <li><span class="kv-b">Не снимайте крышку,</span> пока сковорода не остынет целиком. <span class="why">Масло всё ещё раскалено и вспыхнет от воздуха, даже если пламени уже не видно.</span></li>
+        <li><span class="kv-b">Крышки нет — засыпьте пламя пищевой содой или солью:</span> сразу и много. <span class="kv-b">Муку не сыпьте</span><span class="why">: она вспыхивает облаком.</span></li>
+        <li><span class="kv-b">Огонь перекинулся на вытяжку или на шкафчики — сами не тушите:</span> он уже больше мусорного ведра. <span class="kv-b">Выходите, закройте за собой дверь кухни и звоните <a class="brn-tel" href="tel:112">112</a>.</span></li>
+      </ul></div>
+    </details>
+    <details class="inline-callout danger accordion"><summary>Ни капли воды</summary>
+      <div class="callout-body"><p><span class="why">Вода на раскалённом масле мгновенно превращается в пар и выбрасывает горящее масло факелом до потолка. Это самая частая причина тяжёлых ожогов на домашней кухне.</span> «Плеснуть чуть-чуть» — то же самое, только ближе к лицу.</p></div>
+    </details>`},
+
+  f_oven: {type:'terminal', sev:'caution', badge:'Духовка или микроволновка',
+    title:'Не открывайте дверцу',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Оставьте дверцу закрытой.</span> <span class="why">Закрытая камера душит огонь сама, открытая даёт ему воздух.</span></li>
+        <li><span class="kv-b">Выключите прибор, а лучше выдерните вилку</span> — если до розетки можно дотянуться, не наклоняясь над прибором.</li>
+        <li><span class="kv-b">Ждите, пока погаснет и остынет.</span> Духовку не открывайте, пока она не станет холодной<span class="why">: горячий жир внутри вспыхивает заново от притока воздуха.</span></li>
+        <li><span class="kv-b">После выключения пламя внутри не гаснет или из корпуса пошёл дым — дверцу не открывайте, выйдите из кухни, закройте за собой дверь и звоните <a class="brn-tel" href="tel:112">112</a>.</span> Огонь перешёл на соседние вещи — тушить или уходить, решайте по пяти условиям из <a class="card-link" data-card="fight" onclick="goTopic('fight', this)">«Огонь только начался — тушить или уходить?»</a>.</li>
+        <li><span class="kv-b">Больше этим прибором не пользуйтесь,</span> пока его не проверит мастер.</li>
+      </ul>
+      <p>Проветрите кухню, когда всё закончится<span class="why">: дым от горелой изоляции и пластика едкий и держится долго.</span></p></div>
+    </details>`},
+
+  f_elec: {type:'terminal', sev:'danger', badge:'Розетка, проводка, техника в сети',
+    title:'Сначала обесточьте, потом тушите',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Выключите автомат в электрощитке</span> (щиток обычно в прихожей или на площадке). <span class="kv-b">Пока напряжение есть, водой и пенным огнетушителем тушить нельзя.</span></li>
+        <li><span class="kv-b">Не хватайтесь за провода и не выдёргивайте вилку из горящей розетки.</span></li>
+        <li><span class="kv-b">Обесточили, огонь маленький — накройте плотной несинтетической тканью</span> (хлопок, шерсть) или засыпьте содой. Порошковый и углекислотный огнетушители подходят, пенный и водный — нет.</li>
+        <li><span class="kv-b">До щитка не добраться — тушить можно только огнетушителем с буквой «Е» на корпусе:</span> он для техники под током <span class="hl-danger">(водный или пенный огнетушитель без «Е» проводит ток — по струе вас ударит током)</span>. Обычно с «Е» — порошковый или углекислотный. Тушить или уходить — решайте по пяти условиям из <a class="card-link" data-card="fight" onclick="goTopic('fight', this)">«Огонь только начался — тушить или уходить?»</a>.</li>
+      </ul></div>
+    </details>
+    <div class="inline-callout danger"><strong>Если кого-то ударило током</strong>
+      <p>Не трогайте человека руками, пока не отключено электричество. Сначала автомат в щитке, потом помощь.</p>
+      <a class="art-link danger" href="../block_01_pervaya_pomosh/Электротравма.html">Открыть «Электротравма»${ARROW}</a></div>
+    <details class="inline-callout caution accordion fold-m"><summary>Оплавленная розетка без огня — тоже пожар, просто ещё не начавшийся</summary>
+      <div class="callout-body">
+        <p>Запах горелой пластмассы, потемневшая или оплавленная розетка, тёплый выключатель, регулярно выбивающий автомат — обесточьте эту линию и вызовите электрика. Внутри стены уже идёт нагрев.</p>
+      </div>
+    </details>`},
+
+  f_batt: {type:'terminal', sev:'danger', badge:'Аккумулятор, повербанк, самокат, телефон на зарядке',
+    title:'Уходите из комнаты и закройте дверь',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Не тушите сами, даже если все пять условий «тушить или уходить» выполнены:</span> ни стакан воды, ни домашний огнетушитель такую батарею не остановят<span class="why">: пламя можно сбить, но батарея продолжает разогреваться изнутри и вспыхивает снова.</span></li>
+        <li><span class="kv-b">Выведите людей, закройте дверь комнаты, звоните <a class="brn-tel" href="tel:112">112</a>.</span> Скажите диспетчеру, что горит литиевый аккумулятор<span class="why">, — это меняет тактику расчёта.</span></li>
+        <li><span class="kv-b">Не оставайтесь «посмотреть».</span> <span class="why">Дым от такой батареи ядовитее обычного и раздражает дыхание с первых вдохов.</span></li>
+        <li><span class="kv-b">Не заносите обгоревший самокат или повербанк обратно в дом.</span> <span class="why">Батарея, которая «потухла», разгорается заново — иногда через часы.</span></li>
+      </ul></div>
+    </details>
+    <details class="inline-callout caution accordion fold-m"><summary>Признаки за минуты до возгорания</summary>
+      <div class="callout-body">
+        <p>Корпус вздулся, батарея горячая без нагрузки, шипит или щёлкает, пахнет сладковато-едко. С этого момента не касайтесь её руками: пока дыма нет, возьмите совком или сковородой и вынесите на балкон, на негорючее место подальше от вещей, или положите в железное ведро.</p>
+        <p><span class="kv-b">Пошёл дым — счёт на секунды:</span> батарея может вспыхнуть струёй огня прямо у вас в руках. Телефон или повербанк ещё можно выбросить, если балкон или дверь на улицу в нескольких шагах, а не через всю квартиру: совком или сковородой, на вытянутой руке, отвернув лицо, — на балкон подальше от вещей или в железное ведро.</p>
+        <p>Самокат или электровелосипед выкатывайте целиком, вместе с батареей, только если балкон или дверь на улицу в нескольких шагах, — есть дым или нет. Через подъезд не выкатывайте: вспыхнет на лестнице — перекроет выход всем.</p>
+        <p><span class="kv-b">Вспыхнуло в руках или по дороге — бросайте и уходите,</span> закройте за собой дверь и звоните <a class="brn-tel" href="tel:112">112</a>.</p>
+      </div>
+    </details>
+    <details class="inline-callout special accordion fold-m"><summary>Где нельзя заряжать</summary>
+      <div class="callout-body">
+        <p>Не ставьте на зарядку самокаты, повербанки и большие батареи на ночь и <span class="hl-danger">не держите их в коридоре у входной двери</span> — это единственный путь наружу, и именно его такой пожар отрезает первым.</p>
+      </div>
+    </details>`},
+
+  f_stuff: {type:'terminal', sev:'caution', badge:'Штора, ковёр, мебель, мусорное ведро',
+    title:'Здесь вода работает — лейте много и в основание',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Мусорное ведро, ковёр, кресло: лейте воду вёдрами,</span> кастрюлями, тазом. Направляйте струю в основание пламени, а не в дым над ним.</li>
+        <li><span class="kv-b">Горящую штору сорвите и бросьте на пол,</span> там залейте. <span class="why">Пока она висит, огонь идёт по ней вверх к потолку за секунды.</span></li>
+        <li><span class="hl-danger">Не открывайте окно, чтобы «выпустить дым».</span> <span class="why">Приток воздуха раздувает огонь сильнее, чем помогает проветривание.</span></li>
+        <li><span class="kv-b">Диван или матрас потушить дома почти невозможно</span><span class="why">: поролон внутри продолжает тлеть и травить дым из глубины даже после того, как сверху всё залито.</span> <span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>.</span> Пока горит, тушить или уходить — решайте по пяти условиям из <a class="card-link" data-card="fight" onclick="goTopic('fight', this)">«Огонь только начался — тушить или уходить?»</a>.</li>
+        <li><span class="kv-b">Пламя на диване или матрасе сбили — пока не выносите:</span> пролейте ещё раз, особенно швы и прогоревшие места, и понаблюдайте. Выносить можно, когда обивка не дымит, не пахнет гарью и на ощупь не теплее, чем в других местах; иначе лейте снова.</li>
+      </ul>
+      <p>После того как всё погашено, <span class="kv-b">проверяйте место каждые 1–2 часа в течение суток:</span> прикладывайте тыльную сторону кисти к обивке, полу и стене рядом и ищите тёплые пятна.</p></div>
+    </details>`},
+
+  f_fuel: {type:'terminal', sev:'danger', badge:'Бензин, растворитель, газовый баллон',
+    title:'Газовый баллон в огне — уходите. Бензин и растворитель водой не тушите.',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Если в огне газовый баллон — уведите людей и уходите.</span><br><span class="kv-b">Не тушите,</span> даже если все пять условий выполнены. Баллон может взорваться.<br><span class="kv-b">Уходите за угол дома или за капитальную стену.</span></li>
+        <li><span class="kv-b">Если подачу газа можно перекрыть, не приближаясь к пламени, — перекройте.</span> Если для этого надо пройти мимо огня, не перекрывайте.</li>
+        <li><span class="kv-b">Водой бензин и растворитель не тушат</span><span class="why">: они легче воды, всплывают и растекаются вместе с ней, увеличивая площадь пожара.</span></li>
+        <li><span class="kv-b">Годятся порошковый огнетушитель, песок, сухая земля, кошачий наполнитель</span> — но только если лужа небольшая и вы стоите у выхода.</li>
+      </ul></div>
+    </details>
+    <div class="inline-callout danger"><strong>Если пахнет газом</strong>
+      <p>Не включайте и не выключайте ничего электрического — даже выключение прибора даёт искру. Откройте окна, выведите людей и звоните с улицы.</p>
+      <a class="art-link danger" href="Утечка_газа.html">Открыть «Утечка газа»${ARROW}</a></div>`},
+
+  /* ===================== ПОСТРАДАВШИЙ ===================== */
+  victim: {
+    type:'choice', sev:'danger', badge:'На человеке горит одежда, ожог, надышался дымом', tel:true,
+    title:'В дым за пострадавшим не входите',
+    body:`<div class="inline-callout critical"><strong>Второй пострадавший вместо одного</strong>
+      <span class="fr-reveal"><span class="fr-reveal-t kv-b" onclick="this.parentNode.classList.toggle('is-open')">Почему нельзя входить в дым?</span><span class="fr-reveal-body">Нескольких вдохов хватает, чтобы потерять сознание. Тот, кто вошёл «на минуту», очень часто становится вторым пострадавшим, и выносить обоих уже некому.</span></span>
+      <p>Если человека видно и весь путь к нему без дыма — вытащите его по полу на свежий воздух.</p>
+      <p>Человека не видно или путь к нему в дыму — звоните <a class="brn-tel" href="tel:112">112</a>. Скажите, где он остался, если знаете.</p>
+      <details class="subfold"><summary>Как одному тащить взрослого</summary>
+        <div class="subfold-body">
+          <p>Подведите руки человеку под мышки, сцепите их у него на груди и тяните спиной вперёд, оглядываясь себе за спину. Его голову держите на своём предплечье.</p>
+          <p>Если человек тяжелее вас — перекатите его на одеяло, покрывало или ковёр, возьмитесь за край у его головы и тащите по полу. По полу можно вытащить того, кого не поднять.</p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Что с человеком?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🔥 На человеке горит одежда', next:'v_clothes'},
+      {label:'😵 Человек без сознания или не дышит', next:'v_down'},
+      {label:'💨 Человек надышался дымом', next:'v_smoke'},
+      {label:'🩹 Ожог кожи', next:'v_burn'}
+    ]
+  },
+
+  v_clothes: {type:'terminal', sev:'danger', badge:'На человеке горит одежда',
+    title:'Остановите, свалите, катайте',
+    body:`<details class="inline-callout accordion" open><summary>Как сбить пламя</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Остановите человека.</span> <span class="why">Бегущий раздувает пламя, и оно идёт ему в лицо.</span> Кричать бесполезно — перехватывайте и держите.</li>
+        <li><span class="kv-b">Свалите его на пол</span> — толкните, подсеките ногу, повалите весом. <span class="why">Человек в огне не слушает и не понимает слов.</span></li>
+        <li><span class="kv-b">Катайте его по полу,</span> прижимая горящую сторону к полу, пока пламя не собьётся. Или накройте его, <span class="kv-b">кроме головы,</span> плотным одеялом либо курткой из хлопка или шерсти и прижмите руками. Синтетическую куртку не используйте<span class="why"> — она плавится.</span></li>
+        <li><span class="kv-b">Сначала сбивайте пламя у лица и шеи</span><span class="why">: ожог дыхательных путей опаснее ожога кожи.</span></li>
+        <li><span class="kv-b">Если горит на вас, а помочь некому — падайте сами,</span> закрывайте лицо ладонями и катитесь.</li>
+      </ul>
+      <p><span class="kv-b">Погасили — сразу лейте на обожжённое место прохладную воду 20 минут.</span></p>
+      <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>, пока льёте воду, если есть хоть что-то из этого:</span> ожог больше ладони пострадавшего · на лице, шее, кистях, стопах или в паху · идёт кольцом вокруг руки или ноги · кожа белая, восковая, чёрная или <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">совсем не болит</span><span class="fr-reveal-body">— это не «легко отделался», а глубокий ожог: в нём погибли нервы</span></span>.</p>
+      <p>Прилипшую ткань не отдирайте — обрежьте вокруг.</p>
+      <a class="art-link" href="../block_01_pervaya_pomosh/Термический_ожог.html#burning">Открыть «Термический ожог»${ARROW}</a></div>
+    </details>`},
+
+  v_down: {type:'terminal', sev:'danger', badge:'Человек без сознания или не дышит', call:true,
+    title:'Вынесите на воздух и проверьте дыхание',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Вынесите человека на улицу</span> или хотя бы к открытому окну на чистой лестнице. <span class="why">В дыму реанимация бессмысленна: вы оба дышите одним и тем же воздухом.</span></li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a> и включите громкую связь,</span> чтобы руки остались свободны. Скажите, что человек был в дыму<span class="why">, — это меняет то, с чем приедет бригада.</span></li>
+        <li><span class="kv-b">Окликните человека.</span> Если он не отвечает, поднесите щёку к его рту и носу. Не дольше 10 секунд смотрите, поднимается ли грудь, слушайте дыхание и попробуйте почувствовать выдох щекой.</li>
+        <li><span class="kv-b">Не реагирует и не дышит нормально</span> (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию), как в статье <a href="../block_01_pervaya_pomosh/Остановка_сердца.html">«Остановка сердца»</a>.</li>
+        <li><span class="kv-b">Продолжайте реанимацию, даже если прошло 20 минут и больше.</span> <span class="why">Время само по себе не повод остановиться: останавливаются, когда человек задышал сам, бригада взяла реанимацию на себя или у вас кончились силы.</span></li>
+        <li><span class="kv-b">Дышит нормально — положите на бок</span> (на любой, беременную — на левый), следите за дыханием и <span class="kv-b">не оставляйте одного</span><span class="why">: после дыма оно может остановиться позже.</span></li>
+      </ul>
+      <p>Главное лечение при отравлении дымом — кислород, а он есть только у бригады. Поэтому <span class="kv-b"><a class="brn-tel" href="tel:112">112</a> нужен, даже если человек пришёл в себя</span> и говорит, что всё нормально.</p></div>
+    </details>`},
+
+  v_smoke: {type:'terminal', sev:'danger', badge:'Человек надышался дымом', call:true,
+    title:'Врач нужен, даже если человек говорит, что всё нормально',
+    body:`<details class="inline-callout accordion" open><summary>Что делать</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Выведите на свежий воздух, усадите,</span> расстегните воротник и пояс. Не давайте ходить и суетиться<span class="why">: движение увеличивает потребность в кислороде.</span></li>
+        <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>.</span> <span class="why">Отёк дыхательных путей может нарастать целые сутки после пожара, а угарный газ не имеет ни цвета, ни запаха — по самочувствию его не поймать.</span></li>
+        <li><span class="kv-b">Держите человека в тепле и в покое</span> до приезда бригады.</li>
+      </ul></div>
+    </details>
+    <div class="inline-callout danger"><strong>Признаки, при которых счёт идёт на минуты</strong>
+      Сажа вокруг носа и рта · опалённые волосы в носу, брови или ресницы · осипший голос или свистящий вдох · чёрная мокрота · ожоги на лице и шее · головная боль с тошнотой · спутанность и сонливость.
+      <p>Скажите диспетчеру, что вы заметили. Эти признаки могут быть при ожоге дыхательных путей или отравлении угарным газом.</p>
+      <p>Про угарный газ и другие отравления подробнее — в статье <a href="../block_01_pervaya_pomosh/Отравление.html">«Отравление»</a>.</p></div>`},
+
+  v_burn: {type:'terminal', sev:'caution', badge:'Ожог кожи',
+    title:'Охлаждайте ожог прохладной водой 20 минут',
+    body:`<details class="inline-callout accordion" open><summary>Что делать с ожогом</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Держите ожог под прохладной проточной водой 20 минут.</span> Не ледяной — прохладной. Опоздали — всё равно охлаждайте: это помогает до 3 часов после ожога.</li>
+        <li><span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a>, пока льёте воду, если есть хоть что-то из этого:</span> ожог больше ладони пострадавшего · на лице, шее, кистях, стопах или в паху · идёт кольцом вокруг руки или ноги · кожа белая, восковая, чёрная или <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">совсем не болит</span><span class="fr-reveal-body">— это не «легко отделался», а глубокий ожог: в нём погибли нервы</span></span>.</li>
+        <li><span class="kv-b">Снимите кольца, часы, браслеты и ремень рядом с ожогом,</span> пока не начался отёк. <span class="why">Потом их придётся резать.</span></li>
+        <li><span class="kv-b">Не мажьте маслом, сметаной, зубной пастой, спиртом и мазями.</span> Не вскрывайте пузыри.</li>
+        <li><span class="kv-b">Прилипшую ткань не отдирайте</span> — обрежьте вокруг неё.</li>
+        <li><span class="kv-b">После охлаждения накройте ожог чистой сухой тканью или пищевой плёнкой,</span> не туго и не по кругу.</li>
+        <li><span class="kv-b">Пока льёте воду, укройте остальное тело:</span> <span class="why">долгое охлаждение большого ожога переохлаждает человека целиком, особенно ребёнка.</span></li>
+      </ul></div>
+    </details>
+    <details class="inline-callout caution accordion fold-m"><summary>Когда врач обязателен</summary>
+      <div class="callout-body">
+        <p>Даже маленький ожог у ребёнка до 5 лет или у пожилого человека — покажите врачу.</p>
+      </div>
+    </details>
+    <a class="art-link" href="../block_01_pervaya_pomosh/Термический_ожог.html">Открыть «Термический ожог»${ARROW}</a>`},
+
+  /* ===================== МАШИНА ===================== */
+  car: {
+    type:'terminal', sev:'danger', badge:'Горит машина', call:true,
+    title:'Съезжайте, глушите, выходите, отойдите на 30 метров',
+    body:`<div class="inline-callout critical"><strong>Не открывайте капот и багажник</strong>
+      <p>Если огонь может быть под ними — не поднимайте<span class="why">: приток воздуха превращает тлеющий очаг в факел вам в лицо.</span></p>
+      <p>Не тушите машину сами и не возвращайтесь в неё за вещами, документами и телефоном.</p>
+      <details class="subfold"><summary>Почему именно 30 метров</summary>
+        <div class="subfold-body">
+          <p>При нагреве стреляют газовые упоры капота и багажника, срабатывают подушки безопасности, лопаются шины и разлетаются диски. Куски бампера и подвески отбрасывает далеко.</p>
+          <p>30 метров — это официальный минимум служб, а не перестраховка. Дальше — можно, ближе — нет.</p>
+        </div>
+      </details></div>
+
+    <div class="step-call"><span class="num">1</span><span class="tx"><span class="kv-b">Съезжайте на обочину</span> и остановитесь, как только это станет безопасно.</span></div>
+    <div class="step-call"><span class="num">2</span><span class="tx"><span class="kv-b">Заглушите двигатель</span><span class="why"> — это перекрывает подачу топлива.</span> Поставьте на ручной тормоз.</span></div>
+    <div class="step-call"><span class="num">3</span><span class="tx"><span class="kv-b">Выведите всех:</span> пассажиров, детей, животных. Вещи оставьте.</span></div>
+    <div class="step-call"><span class="num">4</span><span class="tx"><span class="kv-b">Уйдите с дороги и отойдите не меньше чем на 30 метров от машины.</span> Встаньте так, чтобы ветер дул от вас к машине<span class="why">, — тогда дым сносит от вас, а не на вас.</span></span></div>
+    <div class="step-call"><span class="num">5</span><span class="tx"><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите дорогу, километр или ближайший ориентир.</span></div>
+
+    <div class="inline-callout danger"><strong>Если дверь заклинило</strong>
+      <p>Бейте боковое стекло <span class="kv-b">в угол, у самого края рамы</span>, а не в середину<span class="why">: там оно ломается легче всего.</span> Чем бить: аварийный молоток, металлические штыри подголовника, стеклобой. Лобовое стекло не бейте<span class="why"> — оно трёхслойное и не рассыпается.</span></p>
+      <p><span class="kv-b">Переднее боковое не поддалось — бейте заднее боковое.</span> <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Какие стёкла в вашей машине</span><span class="fr-reveal-body">— у многих новых машин передние боковые стёкла тоже трёхслойные и не рассыпаются: в США такие были уже у каждой третьей модели 2018 года. Задние боковые трёхслойные стояли всего у 4% моделей — поэтому заднее боковое почти наверняка и есть ваш аварийный выход. Маркировка стоит в нижнем углу каждого стекла: tempered — закалённое, разобьётся, laminated — триплекс, нет. Посмотрите её сегодня и скажите пассажирам, какое стекло разбивать.</span></span></p></div>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Признаки за минуты до пожара</summary>
+      <div class="callout-body">
+        <p>Дым из-под капота (именно дым — серый или чёрный и не рассеивается; белый пар рассеивается быстро) · стойкий запах горелого на ходу · стрелка температуры в красной зоне · подтёки топлива под машиной · раз за разом перегорающие предохранители.</p>
+        <p>При любом из них — съезжайте и глушите сразу. Не «доеду до сервиса».</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion fold-m"><summary>Электромобиль и гибрид</summary>
+      <div class="callout-body">
+        <p>Тяговая батарея горит иначе: погасить её домашним огнетушителем нельзя, и она разгорается повторно даже через часы. Отойдите дальше обычного и обязательно скажите диспетчеру, что машина электрическая, — на такой пожар едут с другим запасом воды.</p>
+      </div>
+    </details>
+
+    <details class="expand offgrid"><summary>Когда огнетушитель в машине всё-таки имеет смысл</summary>
+      <div class="expand-body">
+        <p>Только если пламя видно снаружи и до него можно достать, не открывая капот, — через щели решётки радиатора или из-под днища. Огнетушитель нужен порошковый или углекислотный.</p>
+        <p>Стойте сбоку от машины, а не перед ней и не сзади<span class="why">: бамперы и упоры отстреливают вдоль оси.</span> Как только пламя пошло из-под капота вверх — прекращайте и отходите.</p>
+        <p><span class="why">Салон, обшивка и проводка выгорают за минуту-две. Спорить с этим огнетушителем на 2 кг не о чем.</span></p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ЛЕСНОЙ ПОЖАР ===================== */
+  wild: {
+    type:'choice', sev:'danger', badge:'Лесной пожар или дым идёт снаружи', tel:true,
+    title:'Уезжайте раньше, чем прикажут',
+    body:`<div class="inline-callout critical"><strong>Не ждите приказа на эвакуацию</strong>
+      <p>Уезжайте, как только эвакуацию рекомендовали — или как только сами видите дым и понимаете, куда его несёт ветер. <span class="why">Те, кто ждёт приказа, выезжают одновременно и встают в пробку на единственной дороге.</span></p>
+      <p>Собирайтесь по короткому списку: люди, животные, документы, лекарства, вода, зарядки, обувь. Остальное заменимо.</p>
+      <p>Заранее собранная сумка снимает большую часть этого списка — см. статью <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a>.</p>
+      <details class="subfold"><summary>Что сделать с домом перед выездом, если есть время</summary>
+        <div class="subfold-body">
+          <p>Закройте все окна и двери, но не запирайте — тогда пожарным не придётся их ломать. Снимите занавески, отодвиньте мебель от окон.</p>
+          <p>Занесите в дом или гараж горючие вещи со двора — садовую мебель, коврики и мусорные баки. Канистры с бензином ни в дом, ни в гараж не заносите — отнесите подальше от стен, если на это есть минута. Перекройте газовые баллоны.</p>
+          <p>Оставьте включённым наружное освещение — в дыму дом должно быть видно. Наденьте хлопковую одежду с длинным рукавом и закрытую обувь: синтетика плавится и прилипает к коже.</p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Уехать уже нельзя. Где вас застал огонь?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🚗 В машине', next:'w_car'},
+      {label:'🚶 Пешком, на открытой местности', next:'w_foot'},
+      {label:'🏠 Дома, выехать не успели', next:'w_home'},
+      {label:'💨 Огонь далеко, но дым дошёл до нас', next:'w_smoke'}
+    ]
+  },
+
+  w_car: {type:'terminal', sev:'danger', badge:'В машине', call:true,
+    title:'Езжайте, пока видна дорога. Остановились — пригнитесь ниже окон.',
+    body:`<details class="inline-callout accordion" open><summary>Что делать в машине</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Езжайте дальше, если дорогу впереди видно.</span> <span class="why">Уехать из-под фронта лучше, чем пережидать его.</span> Поднимите стёкла, закройте вентиляционные заслонки, переведите климат на рециркуляцию (воздух гоняется по кругу внутри, а не тянется с улицы) и включите фары.</li>
+        <li>Дым закрыл дорогу и вы не видите, что впереди, — <span class="hl-danger">дальше не езжайте.</span> <span class="why">В густом дыму стоит встречная машина, упавшее дерево или сам огонь, и увидите вы это вплотную.</span></li>
+        <li><span class="kv-b">Остановитесь там, где вокруг нечему гореть:</span> гравийная площадка, пашня, карьер, широкая обочина, перекрёсток. Не под деревьями и не в высокой траве. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как далеко остановиться от кустов и деревьев</span><span class="fr-reveal-body">— от высокой травы не меньше 10 шагов, от кустов — 15 метров, от леса — 200 метров. Это на ровном месте в безветрие. Ветер и склон увеличивают расстояние в разы, поэтому останавливайтесь так далеко, как позволяет место. Среди деревьев подходящего места не бывает — ищите открытое. И пусто должно быть со всех сторон, а не только со стороны огня: фронт обходит машину кругом.</span></span></li>
+        <li><span class="kv-b">Поставьте машину носом к огню, заглушите двигатель,</span> фары оставьте включёнными<span class="why"> — по ним вас найдут в дыму.</span></li>
+        <li><span class="kv-b">Пригнитесь как можно ниже, чтобы голова была ниже окон. Оставайтесь в машине.</span> Накройтесь шерстяным или хлопковым одеялом либо курткой. Синтетический плед не годится. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему ниже окон?</span><span class="fr-reveal-body">Жар от огня проходит через стёкла. Ниже окон салон лучше защищает от этого жара.</span></span></li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите дорогу и километр.</li>
+        <li><span class="hl-danger">Не выбегайте из машины.</span> <span class="why">Снаружи жар и дым убивают быстрее. Фронт огня проходит мимо за считанные минуты, и салон эти минуты держит.</span> <span class="kv-b">Выходите, когда снаружи стихнет гул огня.</span></li>
+      </ul>
+      <p>Выбегают из машины чаще всего из страха, что взорвётся бензобак, — и гибнут снаружи. От прохода фронта бак <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">почти никогда не взрывается.</span><span class="fr-reveal-body">Бак закрыт и заполнен парами бензина почти без воздуха — взрываться там нечему, а фронт проходит за минуты и не успевает его прогреть. Опаснее газовый баллон (ГБО), если машина горит сама. Обычно у баллона срабатывает защитный клапан: газ с громким свистом выходит наружу и горит факелом. Но если огонь греет баллон долго, он может лопнуть.</span></span></p></div>
+    </details>`},
+
+  w_foot: {type:'terminal', sev:'danger', badge:'Пешком, на открытой местности', call:true,
+    title:'Ищите место, где нечему гореть',
+    body:`<details class="inline-callout accordion" open><summary>Где укрыться</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Уходите вбок, поперёк движения огня,</span> на участок без растительности: пашня, галечник, каменистая осыпь, дорога, широкое русло, песчаная отмель.</li>
+        <li><span class="kv-b">Не убегайте от огня в ту же сторону, куда он идёт, и не бегите вверх по склону.</span> <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="fr-reveal-body">Огонь может идти быстрее, чем вы бежите, а в гору он идёт ещё быстрее.</span></span></li>
+        <li><span class="kv-b">Если места без растительности нет — ложитесь в канаву или ложбину на ровном месте,</span> лицом вниз, и накройтесь одеждой, землёй, чем угодно негорючим.</li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите ориентир.</li>
+      </ul>
+      <p><span class="kv-b">Дышите через ткань, прижавшись к земле</span><span class="why">: у самой земли меньше дыма и жара.</span></p></div>
+    </details>`},
+
+  w_home: {type:'terminal', sev:'danger', badge:'Дома, выехать не успели', call:true,
+    title:'Оставайтесь внутри — дом переживает фронт, открытое место нет',
+    body:`<details class="inline-callout accordion" open><summary>Что делать дома</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Не выбегайте наружу.</span> <span class="why">Дом даёт защиту на те минуты, пока фронт проходит; на открытом месте защиты нет.</span></li>
+        <li><span class="kv-b">Закройте все окна и двери,</span> но не запирайте.</li>
+        <li><span class="kv-b">Наберите воду в ванну, раковины, вёдра и кастрюли</span><span class="why"> — она понадобится после прохода фронта, когда водопровод может не работать.</span></li>
+        <li><span class="kv-b">Держитесь подальше от наружных стен и окон.</span> Лучше — в комнате с той стороны дома, которая дальше от огня.</li>
+        <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a></span> и назовите адрес. Включите свет по всему дому<span class="why">, чтобы вас было видно в дыму.</span></li>
+        <li><span class="kv-b">Соберите всех людей и животных в одной комнате:</span> <span class="why">искать друг друга потом будет некогда.</span></li>
+        <li><span class="kv-b">Загорелся сам дом — уходите в комнаты дальше от огня</span> и закрывайте за собой двери. Снаружи стих гул огня — <span class="kv-b">выходите из дома</span> и встаньте там, где гореть уже нечему: на выгоревшей земле, на дороге, на вскопанном огороде.</li>
+      </ul>
+      <p>Когда огонь прошёл мимо дома, <span class="kv-b">выйдите туда, где нет пламени.</span> Тушите тлеющее снаружи, только если можете безопасно подойти с земли. На крышу не поднимайтесь.</p></div>
+    </details>`},
+
+  w_smoke: {type:'terminal', sev:'caution', badge:'Огонь далеко, но дым дошёл до нас',
+    title:'Закройтесь и уменьшите количество дыма внутри',
+    body:`<details class="inline-callout accordion" open><summary>Как уменьшить дым дома</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Закройте окна и двери.</span> Если кондиционер или вентиляция тянут воздух с улицы, включите рециркуляцию. Если такого режима нет, перекройте подачу воздуха с улицы или выключите прибор.</li>
+        <li><span class="kv-b">Выберите одну комнату и держите её окна и дверь закрытыми.</span> Если есть очиститель воздуха, включите его в этой комнате.</li>
+        <li><span class="kv-b">На улице надевайте респиратор класса N95 или FFP2.</span> <span class="why">Марлевая повязка и мокрая тряпка мелкие частицы не задерживают.</span></li>
+        <li><span class="kv-b">Откажитесь от нагрузок и спорта на улице,</span> пейте больше воды.</li>
+        <li><span class="kv-b">Не курите и не жгите свечи внутри</span><span class="why"> — они добавляют к дыму ещё дым.</span></li>
+      </ul></div>
+    </details>
+    <details class="inline-callout special accordion fold-m"><summary>Кому от дыма хуже всего</summary>
+      <div class="callout-body">
+        <p>Дети, беременные, пожилые, астматики, сердечники и люди с ХОБЛ (хроническая обструктивная болезнь лёгких). Им проверьте запас ингаляторов и лекарств заранее и при усилении одышки не ждите, а обращайтесь за помощью.</p>
+        <p></p>
+        <a class="art-link" href="../block_05_avtonomnaya_zhizn/Аптечка.html">Открыть «Аптечка»${ARROW}</a>
+      </div>
+    </details>`},
+
+  /* ===================== ПОСЛЕ ПОЖАРА ===================== */
+  after: {
+    type:'terminal', sev:'caution', badge:'Пожар потушен — можно возвращаться?',
+    title:'Не заходите, пока не разрешат пожарные',
+    body:`<div class="inline-callout critical"><strong>Дом после пожара опаснее, чем выглядит</strong>
+      <p>Перекрытия, лестницы и балконы после огня рушатся под весом человека без предупреждения, а в воздухе стоит угарный газ, у которого нет ни цвета, ни запаха.</p>
+      <p>Огонь считается потушенным только после того, как его разобрали и пролили. <span class="why">Тлеющий очаг внутри стены или дивана разгорается заново через часы.</span></p>
+      <details class="subfold"><summary>Как проверять, что нигде не тлеет</summary>
+        <div class="subfold-body">
+          <p>Пожарные разрешили войти — в первые сутки после пожара проверяйте место каждые 1–2 часа. Тыльной стороной кисти проверяйте, нет ли тёплых пятен на стенах, полу и потолке вокруг очага. Обращайте внимание, не усилился ли запах гари.</p>
+          <p>Особое внимание — пустотам: за гипсокартоном, под полом, в перекрытии, внутри мягкой мебели и матрасов. Там огонь идёт медленно и незаметно, а выходит наружу уже большим.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout accordion" open><summary>Когда пожарные разрешили войти</summary>
+      <div class="callout-body"><ul>
+        <li><span class="kv-b">Не включайте электричество и газ,</span> пока проводку и трубы не проверят. <span class="why">Обгоревшая изоляция замыкает не сразу, а через часы и дни.</span></li>
+        <li><span class="kv-b">Проветрите насквозь,</span> прежде чем оставаться внутри надолго.</li>
+        <li><span class="kv-b">Выбросьте всю еду, которая была в задымлённом помещении,</span> включая закрытые упаковки и консервы<span class="why">: нагрев испортил содержимое, а сажа въелась в упаковку.</span></li>
+        <li><span class="kv-b">Разбирайте завал в перчатках и в респираторе.</span> <span class="why">Сажа с пожара канцерогенна;</span> вещи в саже стирайте отдельно и дважды, детей и животных к разбору не подпускайте.</li>
+        <li><span class="kv-b">Сфотографируйте всё до уборки</span><span class="why"> — понадобится для страховой и для восстановления документов.</span></li>
+      </ul>
+      <p>Сгоревший паспорт меняют по заявлению в МФЦ или МВД; на время замены попросите временное удостоверение личности. Свидетельства о рождении и браке повторно выдаёт ЗАГС.</p></div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Кому нужен врач, даже если самочувствие нормальное</strong>
+      <p>Всем, кто дышал дымом. Отдельно — если в ближайшие сутки появились головная боль, тошнота, сонливость, спутанность или одышка<span class="why">: так проявляется отравление угарным газом и позднее воспаление лёгких после дыма.</span></p>
+      <a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a></div>
+
+    <details class="inline-callout special accordion fold-m"><summary>Животные после пожара</summary>
+      <div class="callout-body">
+        <p>Осмотрите лапы: горячая зола оставляет ожоги, которые животное не показывает. Следите за дыханием и кашлем ещё сутки. Не давайте слизывать сажу с шерсти — вымойте животное сами.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion"><summary>Если служб не будет — как самому решить, что здесь можно ночевать</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Правило простое: сутки наблюдения, и только потом ночёвка. Ночью тлеющий очаг не заметит никто.</span></p>
+        <p><span class="kv-b">Признаки, при которых в дом заходить нельзя вообще:</span> провисший или прогоревший потолок, трещины в несущих стенах, обгоревшие деревянные балки, перекошенные дверные проёмы. <span class="why">Это не «потом починим», это обрушение.</span></p>
+        <p><span class="kv-b">Разберите очаг руками.</span> Всё, что горело, надо растащить и пролить водой изнутри, а не полить сверху. Обгоревший диван, матрас, утеплитель — вынести целиком наружу, подальше от стен.</p>
+        <p><span class="kv-b">Вскройте то, что рядом.</span> Обшивку, подвесной потолок, короб — там, где стена тёплая. <span class="why">Огонь, оставшийся в пустоте, выйдет наружу через несколько часов.</span></p>
+        <p><span class="kv-b">Ночуйте с дежурством</span> — по очереди, с фонарём и ведром воды рядом, первые 2 суток. И держите дверь в обгоревшую часть закрытой.</p>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ЗАРАНЕЕ ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Исход решает то, что сделано до пожара',
+    body:`<div class="inline-callout critical"><strong>Дымовой извещатель</strong>
+      <p>Поставьте автономный дымовой извещатель (белая коробочка на потолке, пищит при задымлении) в каждой спальне, в коридоре перед спальнями и на каждом этаже. <span class="why">Половина смертельных пожаров случается ночью: запах дыма не будит человека, он его усыпляет.</span></p>
+      <p>Проверяйте кнопкой раз в месяц, батарейку меняйте раз в год, сам извещатель — раз в 10 лет.</p>
+      <details class="subfold"><summary>Куда вешать, куда не вешать и что делать, если пищит</summary>
+        <div class="subfold-body">
+          <p>Вешайте на потолок ближе к центру комнаты или на стену в 10–30 см от потолка. Не ставьте прямо над плитой, в ванной и вплотную к вентиляции или окну: там он будет срабатывать зря, и его снимут.</p>
+          <p>Короткий писк раз в минуту — это севшая батарейка, а не пожар. Меняйте сразу.</p>
+          <p>Если в доме глухой или слабослышащий человек — нужен извещатель с виброподушкой под матрас или со световым стробоскопом.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout caution accordion"><summary>План выхода: два пути из каждой комнаты и точка сбора</summary>
+      <div class="callout-body">
+        <p>Найдите <span class="kv-b">два пути</span> из каждой комнаты. Окно считайте выходом, только если через него можно безопасно спуститься. Проверьте, что окна и решётки открываются изнутри, а проходы свободны.</p>
+        <p>Назначьте точку сбора снаружи — неподвижный предмет: дерево, столб, лавочка. Не «у подъезда», а конкретный столб.</p>
+        <p>Прорепетируйте дважды в год, включая ночную репетицию. О каждой репетиции договоритесь со всеми заранее: изображать настоящий пожар и будить людей криком не нужно. Цель — выйти и собраться <span class="kv-b">за 2 минуты.</span> Если не уложились, ищите, что мешало: обувь, замок, кот, ребёнок, которого не разбудили.</p>
+        <p>Распределите роли: кто выводит маленьких детей, кто помогает бабушке, кто берёт переноску с котом. В дыму это решать поздно.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Чем спуститься из окна: лестница, канат, спусковое устройство</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Складная спасательная лестница</span> (та, что цепляется крюками за подоконник) работает только со <span class="kv-b">2-го и 3-го этажа.</span> Выше 3-го ею не спасаются: спуск длинный, переход через подоконник тяжёлый, и в дыму его не сделает ни ребёнок, ни пожилой человек.</p>
+        <p><span class="kv-b">Берите сертифицированную</span> (в российском магазине — «лестница навесная спасательная пожарная» по ГОСТ Р 53276-2009) и по одной в каждую жилую комнату на втором или третьем этаже — под окном, а не в кладовке. Один раз разверните её заранее: она должна доставать до земли, а окно — открываться настолько, чтобы в него пролез взрослый.</p>
+        <p><span class="kv-b">Спусковые устройства</span> — лебёдка, автоспуск, спусковой канат с обвязкой — вещь не бытовая: им нужен заранее вкрученный анкер, обучение и ежегодная проверка. Американские нормы допускают их только в специальных сооружениях — башнях и вышках, — а для жилья не рекомендуют. Купленные и лежащие в коробке без анкера и без тренировки, они не спасают, а тратят те самые минуты.</p>
+        <p><span class="kv-b">Выше 3-го этажа план другой:</span> лестничная клетка, а если она отрезана — закрытая дверь и окно, в котором вас видно. За закрытой дверью люди дожидаются пожарных часами — на этом и построен расчёт высотного дома. <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как правильно закрыть дверь при пожаре</span><span class="fr-reveal-body">— захлопните её плотно. Позвоните 112 и назовите квартиру и комнату. Заткните щели двери и закройте вентиляционную решётку тканью, лучше влажной. Подайте сигнал из окна.</span></span></p>
+        <p><span class="kv-b">Узнайте, с какой стороны дома может встать пожарная машина.</span> У домов до 9–10 этажей подъезд для неё по нормам бывает только с одной стороны, и до окон на другой стороне лестница не достанет. Не ставьте машину на пожарном проезде: именно припаркованные машины не дают поставить лестницу.</p>
+        <p><span class="kv-b">Проверьте, что уже есть в вашем доме:</span> люк с пожарной лестницей в полу балкона (не заварен ли, не заставлен ли, не заложен ли плиткой), наружная лестница между балконами, вторая лестничная клетка, переход через балкон на незадымляемую лестницу. В домах выше 15 метров такой люк, если он есть, — аварийный выход: заваривать или загромождать его запрещено правилами пожарной безопасности. Пройдите этот путь один раз ногами и покажите его детям.</p>
+        <p><span class="kv-b">Что работает плохо и сильно зависит от подготовки:</span> связанные простыни, пожарный рукав из шкафа в подъезде, обычная верёвка без обвязки. Верёвка вес держит, но спуститься по ней на руках может только сильный и тренированный человек — и то с риском сорваться. Без перчаток ладони скользят и обжигаются о верёвку. Ребёнку и пожилому этот путь не подходит.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Закрывать двери спален на ночь — бесплатно и работает</summary>
+      <div class="callout-body">
+        <p>Закрытая на ночь дверь спальни держит температуру в комнате ниже 40 °C вместо 500 °C и снижает количество угарного газа примерно в сто раз.</p>
+        <p>Это единственная мера из всего списка, которая ничего не стоит.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Противопожарная / входная дверь: что держит и как проверить</summary>
+      <div class="callout-body">
+        <p>Любая закрытая дверь работает, противопожарная держит дольше и лучше.</p>
+        <p><span class="kv-b">Металлическая дверь не значит противопожарная.</span> Противопожарную узнают по маркировке на самой двери — буквы EI и цифра — и по паспорту двери. Нет маркировки — дверь обычная, сколько бы в ней ни было стали.</p>
+        <p>Противопожарные двери имеют маркировки, например:</p>
+        <ul>
+          <li><span class="kv-b">EI 15</span></li>
+          <li><span class="kv-b">EI 30</span></li>
+          <li><span class="kv-b">EI 60</span></li>
+          <li><span class="kv-b">EIS 30</span></li>
+          <li><span class="kv-b">EIS 60</span></li>
+          <li><span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ещё варианты</span><span class="fr-reveal-body">— EI 45, EIS 15, EIS 45, а у некоторых дверей у каждой буквы своё время, например E 60 / I 30 / S 15.</span></span></li>
+        </ul>
+        <p><span class="kv-b">Цифры (15, 30, 60)</span> — минуты, которые дверь выдержала при <span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">испытании в печи</span><span class="fr-reveal-body">— печь разогревают по стандартному графику: к 15-й минуте около 740 °C, к 30-й — около 840 °C, к 60-й — около 945 °C. Это минуты испытания, а не обещание: на настоящем пожаре может быть и меньше.</span></span></p>
+        <p><span class="kv-b">Буквы значат:</span></p>
+        <ul>
+          <li><span class="kv-b">E</span> — огонь и раскалённые газы не проходят насквозь: в двери не появляется сквозных щелей и прогаров.</li>
+          <li><span class="kv-b">I</span> — обратная сторона двери не раскаляется.</li>
+          <li><span class="kv-b">S</span> — дверь проверена на дым: держит его, пока закрыта плотно.</li>
+        </ul>
+        <p><span class="kv-b">Щели затыкайте при любой двери:</span> на дым проверены только двери с буквой S, а затыкать щели безвредно и у них.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Какой огнетушитель купить и где его держать</summary>
+      <div class="callout-body">
+        <p>Для дома берите порошковый на 2 кг и больше, с буквами АВСЕ на корпусе: он работает и по дереву с тканью, и по горючим жидкостям, и по технике под напряжением. Маленькие баллончики на 0,5 кг годятся только для мусорного ведра.</p>
+        <p>Держите его <span class="kv-b">у выхода из кухни,</span> а не в дальнем углу за плитой: до огнетушителя надо добираться со стороны выхода, а не со стороны огня.</p>
+        <p><span class="fr-reveal"><span class="fr-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как пользоваться огнетушителем</span><span class="fr-reveal-body">— выдерните чеку, встаньте спиной к выходу в 2–3 шагах от огня, направьте шланг в основание пламени, нажмите рычаг до упора и, не отпуская, водите струёй из стороны в сторону. Углекислотный держите только за рукоятку: воронка на конце шланга промерзает.</span></span></p>
+        <p>Раз в месяц смотрите на манометр: стрелка должна стоять в зелёном секторе. Встряхивать ли огнетушитель и как часто — написано в его паспорте.</p>
+        <p>Отдельно на кухне — крышка или противень, которым можно накрыть сковороду, в пределах вытянутой руки от плиты.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Самоспасатель: стоит ли покупать</summary>
+      <div class="callout-body">
+        <p>Самоспасатель — капюшон с фильтром, который надевают на голову, чтобы пройти сквозь дым. <span class="kv-b">Это не обязательная покупка:</span> извещатель и закрытая дверь важнее.</p>
+        <p><span class="kv-b">Если покупаете — только с ГОСТ на упаковке.</span> ГОСТ Р 53261 — фильтрующий: не меньше 15 минут чистит воздух от дыма и угарного газа, но кислорода не даёт и в густом дыму, где кислород выгорел, может не спасти. ГОСТ Р 53260 — изолирующий, со своим кислородом: работает и там, но тяжелее и дороже.</p>
+        <p><span class="kv-b">По одному на каждого,</span> детям — детского размера. Храните у кровати, а не в кладовке. Один раз потренируйтесь — на учебном образце или по видео производителя. Срок годности — на упаковке.</p>
+        <p><span class="kv-b">Он нужен, чтобы уйти, а не чтобы вернуться:</span> выйти сквозь лёгкий дым или дождаться пожарных за закрытой дверью, если дым начал просачиваться. Возвращаться с ним в задымлённую квартиру за людьми нельзя: капюшон бережёт только дыхание и глаза, а не тело от жара, и в густом дыму не видно, куда идёшь.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Отчего чаще всего загорается жильё</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Оставленная еда на плите.</span> Самая частая причина. Уходите с кухни — выключайте конфорку, а не «оставляйте на маленьком».</p>
+        <p><span class="kv-b">Перегруженные удлинители и тройники.</span> Обогреватель, чайник и стиральная машина в одну колодку — это нагрев в самой колодке. Мощное — только в стенную розетку напрямую.</p>
+        <p><span class="kv-b">Литиевые батареи на зарядке ночью</span> и в коридоре у входной двери: самокаты, повербанки, инструмент. Заряжайте днём и не на путях выхода.</p>
+        <p><span class="kv-b">Обогреватель ближе метра</span> к шторам, мебели, сохнущим вещам. Сушить бельё на обогревателе нельзя вообще.</p>
+        <p><span class="kv-b">Курение в постели и свечи.</span> Свечу тушите, выходя из комнаты, а не из квартиры.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, лежачие и животные</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Научите детей двум вещам:</span> выходить самим и не прятаться. Проговорите вслух, что прятаться под кровать и в шкаф нельзя, а от пожарного в маске (он страшно выглядит и тяжело дышит) убегать не надо.</p>
+        <p><span class="kv-b">Спички и зажигалки</span> — выше и дальше, чем кажется достаточным.</p>
+        <p><span class="kv-b">Лежачему или маломобильному</span> нужна комната ближе к выходу и телефон под рукой. Скажите соседям и в управляющую компанию, что такой человек в доме есть.</p>
+        <p><span class="kv-b">Животные:</span> держите переноску там, где её видно и куда можно дотянуться на ходу. Наклейку «в квартире животные» — на входную дверь.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Что положить в сумку у двери</summary>
+      <div class="callout-body">
+        <p>Копии документов, немного наличных, запас лекарств, вода, аптечка, фонарь, зарядка, сменная обувь и одежда по сезону. Сумка стоит у выхода, а не на антресоли.</p>
+        <p>Отдельно — фото документов и списка контактов в телефоне и в облаке, чтобы их не пришлось выносить руками.</p>
+        <p></p>
+        <a class="art-link" href="../block_05_avtonomnaya_zhizn/Запасы.html">Открыть «Запасы»${ARROW}</a>
+      </div>
+    </details>`
+  }
+};
+
+/* Подписи левой шкалы. Пункты аккордеона (b_go, f_oil и т.д.) сюда не входят намеренно:
+   аккордеон разворачивается внутри карточки и в историю шагов не попадает.
+   fight, ext и what получают подпись: отдельным экраном они открываются по ссылке, когда чипа нет. */
+const RAIL_LABELS = {
+  start:'Пожар',
+  exit:'Выхожу',
+  trapped:'Выход отрезан',
+  fight:'Тушить или уходить',
+  what:'Что горит',
+  ext:'Огнетушитель',
+  building:'Горит не у меня',
+  victim:'Пострадавший',
+  car:'Машина',
+  wild:'Лесной пожар',
+  after:'После пожара',
+  prep:'Заранее'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопки N-28 уводят на отдельный экран. Широкий экран всегда
+   «подробно» — там всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar;
+   выбор читателя держится до перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+/* Safari до 14-й версии не знает addEventListener у MediaQueryList: без подстраховки скрипт падает раньше первой отрисовки (T-44). */
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, раскрывашки в строке и заголовки details
+   касание не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.fr-reveal), а не её триггер, —
+   иначе клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .fr-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Пожар.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31).
+   Режется вместе с trail везде, включая сборку маршрута из якоря. */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора, слот N-28 или ссылка в тексте, по которой ушли на карточку id.
+   Только среди ВИДИМЫХ элементов — панель N-28 держит в разметке тело соседней карточки, и
+   ссылка из неё существует даже в закрытой панели. Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. */
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+/* Переход к другой карточке ЭТОЙ же статьи прямо из текста (класс .card-link). */
+function goStep(id, from){ navigate(id, from); }
+
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+/* Чипы «тушить или уходить / что горит / огнетушитель» (N-17), правка после проверки 06.10.2026,
+   решение владельца. Ряд чипов и панели под ним, изначально все закрыты: открывает только нажатие.
+   Панели заполняются из STEPS при отрисовке — второй копии текста в файле нет. Раскрытие на месте
+   страницу не двигает: ряд стоит над панелями, нажатый чип не уезжает. */
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function buildChipsHTML(opts, cap){
+  let h = '<div class="fr-chips-wrap">' + (cap ? `<span class="fr-chips-cap">${cap}</span>` : '') + '<div class="chips fr-chips">';
+  opts.forEach(o => { h += `<button type="button" class="chip fr-chip" data-chip="${o.next}" aria-expanded="false">${o.label}${CHEV}</button>`; });
+  h += '</div>';
+  opts.forEach(o => { h += `<div class="fr-cpane" data-cpane="${o.next}"></div>`; });
+  return h + '</div>';
+}
+function setChip(panel, id){
+  panel.querySelectorAll('.fr-chip').forEach(c => {
+    const on = c.dataset.chip === id;
+    c.classList.toggle('is-on', on);
+    c.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+  panel.querySelectorAll('.fr-cpane').forEach(p => p.classList.toggle('is-on', p.dataset.cpane === id));
+  panel.querySelectorAll('.fr-chips-wrap').forEach(w => w.classList.toggle('is-open', !!id));
+}
+function bindChips(panel){
+  panel.querySelectorAll('.fr-cpane[data-cpane]').forEach(pane => {
+    const s = STEPS[pane.dataset.cpane];
+    if(!s) return;
+    let inner = `<p class="acc-lead">${s.title}</p>${s.body}`;
+    if(s.type === 'choice' && s.optionsMode === 'accordion') inner += buildAccordionHTML(s.options);
+    pane.innerHTML = `<div class="body">${inner}</div>`;
+  });
+  panel.querySelectorAll('.fr-chip[data-chip]').forEach(c => {
+    c.addEventListener('click', () => setChip(panel, c.classList.contains('is-on') ? null : c.dataset.chip));
+  });
+}
+/* Ссылка из текста «Огонь только начался — тушить или уходить?»: если на экране есть такой чип —
+   открывает его и подводит страницу к ряду чипов; если нет (узел открыт отдельным экраном) —
+   обычный переход на карточку. */
+function goTopic(id, from){
+  const panel = document.getElementById('panel');
+  const chip = panel.querySelector(`.fr-chip[data-chip="${id}"]`);
+  if(!chip){ navigate(id, from); return; }
+  setChip(panel, id);
+  jumpTo(Math.max(0, docTop(chip.closest('.fr-chips-wrap')) - (isNarrow() ? 8 : 16)));
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  /* Поле top — блок над заголовком (срочный выход старта) в своём .body; заголовок необязателен
+     (у «Выход отрезан — не могу выбраться» его нет) — правка после проверки 06.10.2026. */
+  if(step.top) html += `<div class="body body-top">${step.top}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      const chipOpts = step.options.filter(o => o.chip);
+      step.options.forEach((opt) => {
+        if(opt.chip){
+          /* Чипы N-17: ряд рисуется один раз, на месте первого чипа; панели — под рядом. */
+          if(opt === chipOpts[0]) html += buildChipsHTML(chipOpts, step.chipsCap);
+        } else if(opt.io){
+          /* N-28 в списке вариантов: на широком экране раскрывает карточку на месте,
+             на телефоне уводит на неё (см. bindInlineOpen). */
+          html += `<div class="io-slot">
+            <button class="opt-btn io-btn" type="button" data-open="${opt.next}" aria-expanded="false">${opt.label}${ARROW}</button>
+            <div class="io-pane" data-pane="${opt.next}"></div>
+          </div>`;
+        } else {
+          /* q — подпись-вопрос прямо над этой кнопкой (решение владельца 06.10.2026) */
+          if(opt.q) html += `<p class="opt-q">${opt.q}</p>`;
+          html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+        }
+        /* .opt-sep — пунктир между группами кнопок, ставится флагом у варианта (реестр 4.1, «Аптечка») */
+        if(opt.sepAfter){ html += '<div class="opt-sep" aria-hidden="true"></div>'; }
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Заворачивается в .body (T-14), иначе до него не дотягиваются правила .panel .body … */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  /* Большой кнопки «Позвонить 112» в действиях карточки нет — решение владельца 06.10.2026:
+     звонят по красной цифре в тексте, на телефоне — ещё кнопкой нижней панели. */
+  html += '</div>';
+
+  panel.innerHTML = html;
+  bindInlineOpen(panel);
+  bindChips(panel);
+
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> и раскрывашка в строке меняют высоту содержимого уже после того,
+     как высота панели зафиксирована в max-height, — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel .fr-reveal-t').forEach(t => {
+    t.addEventListener('click', () => {
+      const item = t.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка звонка, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  /* tel — карточка-развилка, у которой пункты списка ведут к звонку («Дверь горячая…», «Человек
+     надышался дымом», «В машине»…): кнопок «Позвонить 112» внутри пунктов больше нет (решение
+     владельца 06.10.2026), и номер на телефоне стоит здесь, внизу экрана. */
+  const canCall = (step.type === 'terminal' && step.call) || !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-28 — кнопка, раскрывающая карточку на месте. Содержимое панели подставляется
+   из STEPS, второй копии текста в файле нет. Кнопки звонка внутри панели нет намеренно:
+   панель делит экран со стартовой карточкой, и две кнопки на одну цифру запрещены (Г-16).
+   На телефоне та же кнопка уводит на карточку отдельным экраном — раскрытие на месте
+   удлиняло бы и без того длинную страницу. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('.io-pane[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(!s) return;
+    let inner = `<p class="acc-lead">${s.title}</p>${s.body}`;
+    if(s.type === 'choice' && s.options){
+      inner += (s.optionsMode === 'accordion') ? buildAccordionHTML(s.options) : '';
+    }
+    /* панель лежит в .options, вне .body карточки, — заворачивается в .body сама (тот же T-14) */
+    pane.innerHTML = `<div class="body">${inner}</div>`;
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = (slot || panel).querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      if(slot) slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* Аккордеон-список N-19 на ОБЩИХ именах acc-* (в «Укусе» живёт старая локальная версия
+   на именах .accordion-item — её трогать нельзя, см. «справочник элементов: дополнение»). */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

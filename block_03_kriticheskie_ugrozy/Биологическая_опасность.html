@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Биологическая опасность — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ============ ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ ============
+     Общий style.css не трогается. Всё ниже — либо ещё не легализованный техдолг,
+     либо элемент, у которого глобального аналога пока нет. */
+
+  /* N-21 · сноска «опасно» БЕЗ заливки — рабочий стоп-сигнал (правило Д-3).
+     В общем style.css элемента ещё нет — это задача T-1 из «Вёрстки: дефекты и техдолг».
+     Правило скопировано оттуда, включая background: он возвращает базовый фон.
+     Префикс .panel, а НЕ .panel .body: два входа N-34 из трёх стоят в afterOptions,
+     который в этой статье лежит ВНЕ контейнера .body (запись «Электротравма», 10.09.2026).
+     Вторая и третья строки — через ПРЯМОГО РЕБЁНКА (T-40, форма третья, 13.09.2026).
+     Через пробел они красили красным ЧУЖИЕ заголовки внутри раскрытого входа:
+     жёлтая сноска «Что не работает» и синяя «Одно решение» приезжали красными,
+     то есть один и тот же узел noaid выглядел по-разному на своём экране и внутри входа.
+     Замер до правки: caution и info внутри входа = rgb(255,122,86) вместо 232,193,90 и 122,179,224. */
+  .panel .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .panel .inline-callout.danger > strong{color:var(--danger);}
+  .panel .inline-callout.danger.accordion > summary{color:var(--danger);}
+
+  /* a.brn-tel (правило Г-15) — номер службы прямо в строке текста, нажимаемый.
+     Цвет НЕ задаётся: номер стоит и в красной аварийной полосе, и в белом тексте шага,
+     и в сером подвале — он берёт цвет соседа, а нажимаемость показывает подчёркивание.
+     Жёсткий красный в подвале читался бы как ошибка вёрстки. Образец — «Пожар». */
+  a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .panel .body a.brn-tel{color:inherit;}
+
+  /* .subfold / .subfold-body · подблок внутри цветной сноски (правило Д-10):
+     красный блок остаётся открытым, но подробности прячутся внутри него же.
+     Блок скопирован целиком из «Вёрстки», раздел 4б — включая пять строк с цветами. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+
+  /* Наводящие знаки — только для подблока внутри .critical (правило Д-13):
+     на красной заливке красный заголовок не читается как кнопка. Жёлтая стрелка + жёлтое слово. */
+  .panel .body .inline-callout.critical details.subfold > summary::before{color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{content:"Свернуть";}
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент:
+     общего класса под это в style.css пока нет. Скопировано из «Укуса…». */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Д-31 (дополнение 09.09.2026) · сплошная линия и стрелка ↗ — «уйдёшь отсюда».
+     Для читателя уход на другую СТАТЬЮ и уход на другую карточку — одно событие,
+     значит и выглядеть они обязаны одинаково. text-decoration:none гасит браузерное
+     подчёркивание, стрелка рисуется через ::after и потому встаёт ВНУТРИ кавычек-ёлочек.
+     Границы правила (проверены прогоном, а не глазами — в статье 32 ссылки):
+       · 16 ссылок на статьи сайта получают стрелку;
+       · 4 ссылки tel: НЕ получают — номер службы никуда не уводит, он действие,
+         а не переход, и метится подчёркиванием по Г-15; отсекаются сами,
+         потому что href не кончается на .html;
+       · 11 ссылок плашки источников отсечены по [target];
+       · 1 ссылка .art-link исключена явно — у неё свой вид кнопки-перехода.
+     Половина правила про .card-link не вставлена: переходов на карточку в статье нет.
+     Техническая часть — задача T-17 в «Вёрстке». */
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* Отступы, которых нет в общем style.css у .timeline и .step-call-цепочки (механизм 2
+     из «Вёрстки»). Селекторы узкие, за пределы этой статьи не выходят. */
+  .panel .body .timeline{margin-bottom:14px;}
+  .panel .body .kv-call + p, .panel .body .timeline + p, .panel .body .step-call + p{margin-top:14px;}
+  .panel .body .btn-call.standalone{margin-top:4px;}
+  /* внутри .expand-body у ul обнулён нижний отступ (механизм 1 из «Вёрстки»),
+     поэтому абзац после списка прилипает — возвращаем отступ точечно */
+  .panel .body details.expand .expand-body ul + p{margin-top:12px;}
+  /* цветная сноска сразу под цепочкой шагов читалась бы как её продолжение */
+  .panel .body .step-call + .inline-callout{margin-top:16px;}
+
+  /* N-23 · КНОПКА-ПОДГОТОВКА (.prep-slot / .prep-btn / .prep-stock).
+     Одна и та же кнопка во всех статьях: «Как подготовиться заранее?» у угроз,
+     «Краткий чек-лист» у статей-запасов. Отличается от обычного варианта выбора
+     СОБСТВЕННЫМ ВИДОМ, а не пунктиром сверху и снизу: полоса слева нарисована
+     внутренней тенью и не занимает ни пикселя, подложка — существующий токен.
+     Экономия против прежнего пунктирного обрамления — примерно 45 px по высоте.
+     Ширина и высота заданы слоту, а не месту вставки: кнопка выглядит одинаково
+     и внутри .body (там max-width:58ch), и снаружи. Имя .prep- в общем style.css
+     и в _styleguide.html свободно — проверено grep-ом. Кандидат в style.css как N-23. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+  /* вариант «запасы»: тот же корпус, синий токен и коробка вместо щита —
+     чтобы список вещей не путался с подготовкой навыками и действиями */
+  .panel .prep-slot .prep-btn.prep-stock{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--info);}
+  .panel .prep-slot .prep-btn.prep-stock:hover{border-color:var(--info);background:var(--info-bg);}
+  .panel .prep-slot .prep-btn.prep-stock > svg{color:var(--info);}
+  /* N-34 · АККОРДЕОН-ВХОД в готовую карточку из STEPS: красный свёрнутый вход
+     в сценарий «врача нет и не будет» (Д-11). Содержимое подставляет
+     bindInlineOpen по data-pane — второй копии текста в файле нет, узел noaid
+     остаётся в STEPS ради глубокой ссылки поиска (N-25).
+     Префикс .panel, а не .panel .body: два входа из трёх стоят в afterOptions,
+     который в этой статье лежит ВНЕ контейнера .body (задача T-14). По той же
+     причине подставляемая карточка заворачивается в собственный <div class="body">:
+     иначе до неё не дотягивается типографика статьи.
+     Сброс кегля обязателен: у .inline-callout он свой, 13.5px, и без сброса
+     карточка мельчает целиком вместе с вложенными сносками. */
+  .panel details.acc-host > .acc-card{
+    margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel details.acc-host > .acc-card > .body > *:last-child{margin-bottom:0;}
+
+  /* T-40 · СБРОС для вложенных раскрывашек внутри подставленной карточки.
+     Причина в общем style.css: правила N-06 написаны ПОТОМКОМ
+     (.inline-callout.accordion summary), поэтому достают до summary ЛЮБОГО
+     details внутри цветного аккордеона. Заголовок «Уход за тяжёлым больным»
+     приезжал моноширинным капсом с разрядкой, а его стрелка получала
+     position:absolute и уезжала в левый верхний угол коробки.
+     Замер до правки: font=IBM Plex Mono, transform=uppercase, letter-spacing=0.81px,
+     before:absolute + rotate(90deg). Канон — «Справочник элементов», подраздел 5.13.
+     Селекторы от .panel, а не от .panel .body: два входа стоят в afterOptions.
+     ГРАНИЦА СБРОСА: .subfold НЕ сбрасывается — его моноширинный капс свой
+     и намеренный, собственные правила специфичнее протекающих. Ему нужна
+     только пара transform: поворот в общем файле привязан к состоянию
+     АККОРДЕОНА-ХОЗЯИНА, а хозяин всегда раскрыт, поэтому стрелка ЗАКРЫТОГО
+     вложенного блока стояла повёрнутой (дополнение 11.09.2026). */
+  .panel .acc-card details.expand > summary{
+    font-family:inherit;text-transform:none;letter-spacing:normal;
+    display:flex;align-items:center;gap:8px;padding:11px 14px;
+    font-size:13.5px;font-weight:600;color:var(--ink);}
+  .panel .acc-card details.expand > summary::before{
+    position:static;left:auto;top:auto;flex:none;color:var(--accent);font-size:11px;transform:none;}
+  .panel .acc-card details.expand[open] > summary::before{transform:rotate(90deg);}
+  .panel .acc-card details.subfold > summary::before{transform:none;}
+  .panel .acc-card details.subfold[open] > summary::before{transform:rotate(90deg);}
+
+  /* T-13 · асимметричные отступы: у .options и .acc-list в общем style.css
+     есть margin-top и нет margin-bottom, а у .inline-callout собственный
+     margin-top:0 — поэтому первый блок из afterOptions вставал вплотную
+     к последней кнопке выбора (красный вход «Врача / лекарств нет и не будет»
+     налезал на кнопку над собой). Правило Е-2: аккордеон после кнопок —
+     отступ сверху и снизу. Префикс .panel, а НЕ .panel .body: .options
+     и .acc-list — сёстры .body, а не потомки, каркас панели плоский
+     (.badge → .body → .options → afterOptions → .panel-actions).
+     Формулировка взята дословно из реестра «Вёрстка: дефекты и техдолг». */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* Ж-1 · блок-пояснение, перенесённый из тела стартовой карточки ПОД кнопки выбора.
+     Он лежит в afterOptions, то есть вне контейнера .body карточки, и до него
+     не дотянулась бы ни типографика, ни правила details.expand. Поэтому он
+     завёрнут в собственный .body — тот же приём, которым bindInlineOpen
+     заворачивает подставляемую карточку (T-14 к этой статье намеренно не
+     применялась: правка движка сузила бы afterOptions до 58ch на всех карточках).
+     Две строки ниже возвращают ритм: 24 px сверху даёт .panel .options,
+     14 px снизу — как между соседними сносками. */
+  .panel .options + .body{margin-bottom:14px;}
+  .panel .options + .body > details.expand:first-child{margin-top:0;}
+  /* Нижняя половина того же Е-2. Своего нижнего отступа у .inline-callout
+     всего 14 px — красному входу, стоящему в afterOptions, этого мало:
+     под ним идёт либо разделитель с плашкой источников, либо панель действий.
+     Селектор дочерний, поэтому третий вход — тот, что лежит ВНУТРИ .body
+     карточки «Как подготовиться заранее», — правилом не задет и сохраняет
+     общий ритм 14 px между соседними сносками. */
+  .panel > details.acc-host{margin-bottom:24px;}
+
+  /* ---- Правка после проверки 15.10.2026 (замечание владельца) ----
+     Кнопка подготовки — в самом низу первого экрана: под входом «Врача / лекарств нет и не будет»,
+     над плашкой источников (Г-12, дополнение 30.09.2026). Поля кнопки в afterOptions не складываются
+     с соседними (.panel — flex-колонка): вход → подготовка 22 px на ПК, 14 на телефоне (ниже),
+     подготовка → источники 24 / 16 — как в «Тепловом ударе» и «Переохлаждении». */
+  .panel > details.acc-host + .prep-slot{margin:-2px 0 0;}
+  /* «Открыть «Химическая угроза»» подтянута к тексту над ней (как в «Тепловом ударе»). */
+  .panel .body .callout-body > p + a.art-link{margin-top:0;}
+  /* «На что это похоже?» — белым и с отступом сверху после жёлтого блока (слово владельца). */
+  .panel .body .inline-callout + p.lead-warn{margin-top:22px;}
+  /* T-40 у .subfold внутри цветного аккордеона: поворот стрелки в общем файле привязан
+     к состоянию аккордеона-хозяина, и у закрытого подблока стрелка стояла повёрнутой.
+     Та же пара, что у .acc-card выше. */
+  .panel .body .inline-callout.accordion details.subfold > summary::before{transform:none;}
+  .panel .body .inline-callout.accordion details.subfold[open] > summary::before{transform:rotate(90deg);}
+  /* Пункты списка «На что это похоже?» — в две строки: сверху как выглядит, ниже мелко «Возможно — …»
+     (решение владельца 15.10.2026). Локально: в статье это единственный список-аккордеон. */
+  .panel .acc-item .acc-label{align-items:flex-start;}
+  .panel .acc-item .acc-dot{margin-top:6px;}
+  .panel .acc-tx{display:flex;flex-direction:column;gap:2px;}
+  .panel .acc-sub{font-size:12.5px;line-height:1.35;color:var(--ink-soft);font-weight:400;}
+  /* Исключения из Д-27 по слову владельца (15.10.2026): жёлтое «Это не биология» в красном заголовке
+     свёрнутого блока на первом экране; две красные строки в подблоке «Почему поперёк, а не по ветру…». */
+
+  /* ---- Второй круг 15.10.2026 ----
+     «Что у вас происходит?» подтянута к кнопкам: 10 px до первой кнопки (как в «Тепловом ударе»).
+     Селектор — только подпись после свёрнутого блока (первый экран), «На что это похоже?» не задета. */
+  .panel .body > details + p.lead-warn:last-child{margin-bottom:-14px;}
+  /* Раскрывашка в строке (HEPA-фильтр) — канон .rst-reveal, нейтральная редакция («Реестр для апгрейда движка»).
+     :hover — только внутри (hover:hover) по T-52; сброс для телефона уже стоит в style.css. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  @media (hover:hover){ .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);} }
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{
+    border-bottom:none;background:rgba(var(--t-ink-rgb),.34);
+    border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Исключение из Д-27 по слову владельца (15.10.2026, вечер): жёлтый заголовок подблока
+     «Боюсь прививок…» внутри синего блока «Прививки». */
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально,
+     общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+
+     НЕ ВСТАВЛЕНО ЗА ОТСУТСТВИЕМ АДРЕСАТА (список важен не меньше вставленного):
+       · копия .urgent-exit — N-24 в статье нет, роль срочного выхода несёт
+         красный блок старта с кнопкой .art-link на «Химическую угрозу» (Ж-2);
+       · все правила .io-slot / .io-pane и их двойники .panel .options … —
+         кнопок N-28 в статье нет, вход в noaid сделан аккордеоном N-34.
+
+     ПРЕФИКС .panel, А НЕ .panel .body — у .src-fold и у правил T-38:
+     два входа N-34 из трёх и плашка источников лежат в afterOptions,
+     который в этой статье НЕ завёрнут в .body (T-14 не применялась намеренно).
+     Запись «Электротравма», 10.09.2026: правило от .panel .body до них
+     не дотягивается, и элемент молча берёт вид из общего файла.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Пунктирный разделитель и подпись плашки теперь её собственные:
+     рукописный div-разделитель снят, <b>Проверено…</b> ушёл в summary без точки
+     (справочник 5.25). */
+  .panel details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx).
+     Раскрытая часть получает нейтральную подложку (Д-29). */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: атрибут open ставит и снимает движок (applyMode), класс — метка.
+     В этой статье адресат один — плашка источников. Плоские цветные сноски
+     (div.inline-callout со strong-заголовком) в details НЕ переводятся: открытый
+     details дал бы на широком экране стрелку, отступ заголовка и другой зазор,
+     то есть сменил бы вид (запись «Переохлаждение», 13.09.2026). Цветные
+     аккордеоны карточки подготовки свёрнуты на обоих экранах по Д-8, и fold-m
+     им не ставится — иначе на ПК карточка раскрылась бы целиком. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Номер один на статью — 112 (Г-15); кнопка ставится по полю tel:true карточки. */
+  .m-bar{display:none;}
+
+  /* T-38 на ПК (финальный прогон, 26.09.2026). Свёрнутый цветной аккордеон — вход «врача нет»
+     и пункты карточки подготовки — на широком экране нажимался только по строке заголовка:
+     поля 12 px сверху и снизу стояли на коробке блока, и щелчок по ним блок не раскрывал
+     (53 точки из 75). Поля переезжают на summary ТОЛЬКО у закрытого блока, стрелка сдвигается
+     на ту же величину: высота плашки и место текста прежние, открытый вид не меняется.
+     Только выше 600 px — на телефоне своя пара 10 / 12 в медиаблоке ниже. */
+  @media (min-width:601px){
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 12px);}
+  }
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26 — маршрут доходит до четырёх шагов, и «Начать заново» уезжала за правый край. */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    /* .subfold: отступ заголовка и верх стрелки вносятся ПАРОЙ — ::before у него стоит
+       на абсолютном top в пикселях, и одна строка padding-top увела бы стрелку
+       со своей строки (T-38, записи «Землетрясение» и «Массовое отключение»). */
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .panel .body details.subfold > summary::before{top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .panel > details.acc-host + .prep-slot{margin:-10px 0 0;}
+    .panel .body .inline-callout + p.lead-warn{margin-top:16px;}
+    .panel .body > details + p.lead-warn:last-child{margin-bottom:-4px;}
+    /* T-33 — обе строки от .panel: в статье с 15.09.2026 стоит обход T-13
+       (.panel .options / .panel .acc-list, специфичность 0,2,0), и канон,
+       написанный одним классом, проиграл бы ему молча. */
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .panel .options + .body{margin-bottom:10px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{gap:8px;margin-bottom:18px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    /* Г-16 — на телефоне цифру несёт .m-bar, поэтому кнопка звонка в теле карточки
+       и внутри раскрытого пункта аккордеон-списка (.acc-call) гасится: две кнопки
+       на одну цифру читаются как два разных вызова. Нажимаемая цифра в тексте
+       шага остаётся — она a.brn-tel, а не .btn-call. */
+    .panel .btn-call{display:none;}
+    .panel .call-row{display:none;}
+    /* T-38 — отступы свёрнутой плашки переезжают с блока на summary: иначе нажимается
+       только строка заголовка, а сверху и снизу остаются мёртвые полосы по 10–13 px.
+       Высота плашки не меняется, открытому состоянию нижний отступ возвращается.
+       Стрелка ▸ стоит position:absolute от верха summary — её верх сдвигается на
+       ту же величину, иначе она уезжает выше своей строки. */
+    .panel details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel details.src-fold{margin-top:16px;padding-top:0;}
+    .panel details.src-fold > summary{padding-top:12px;padding-bottom:2px;}
+    .panel details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_03_Критические_угрозы.html">блок 03</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если человек задыхается, теряет сознание или у него слабеют мышцы — не ждите шагов ниже.</span>
+    <strong><a class="brn-tel" href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a class="brn-tel" href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'danger', badge:'Биологическая опасность',
+    body:`<div class="inline-callout critical"><strong>Признаки биологической угрозы — хватит одного</strong>
+      <ul>
+        <li>Объявили биологическую угрозу, карантин, выдачу антибиотиков или прививок.</li>
+        <li>Видели распыление: дрон, самолёт или машина пускают туман над людьми; рядом брошен баллон или распылитель.</li>
+        <li>Нашли порошок в письме, посылке или на поверхности.</li>
+        <li>Многие вокруг за день-два заболели одним и тем же, тяжело и не по сезону; рядом гибнут птицы и животные.</li>
+        <li>О вспышке молчат, но видно другое: люди в защитных костюмах; оцепление района или больницы, мойка и дезинфекция улиц и домов, раздача таблеток или уколы — всё без объяснений.</li>
+      </ul>
+      <p style="margin:8px 0 0">Ложная тревога ничего не стоит: мыло, закрытые окна и респиратор вреда не принесут.</p></div>
+
+    <details class="inline-callout danger accordion"><summary><span class="hl-caution">Это не биология</span>, если люди падают в первые секунды и минуты</summary>
+      <div class="callout-body">
+        <p>Резь в глазах, жжение в горле, судороги, пена изо рта, потеря сознания — сразу у многих людей. Это химия или газ, и действовать нужно по-другому.</p>
+        <a class="art-link danger" href="Химическая_угроза.html">Открыть «Химическая угроза»${ARROW}</a>
+        <details class="subfold"><summary>Почему химию и биологию надо различить прежде всего</summary>
+          <div class="subfold-body">
+            <p>Химическое вещество действует прямо на месте, за секунды и минуты.<br>При химии главное — за минуты уйти вверх по склону и промыть глаза.</p>
+            <p>Биологическому агенту — микробу или яду живого происхождения — нужно попасть внутрь и подействовать: на это уходят часы, дни, иногда недели.<br>При биологии главное — смыть с себя и получить лекарство или прививку <span class="kv-b">до того, как появятся симптомы</span>.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <p class="lead-warn">Что у вас происходит?</p>`,
+    options:[
+      {label:'Прямо сейчас распыляют или уже распылили: аэрозоль, дым, туман, дрон', next:'spray'},
+      {label:'Вокруг массово болеют, причина неизвестна', next:'mass'},
+      {label:'Объявили угрозу — как закрыть дом и пересидеть?', next:'shelter'},
+      {label:'Контакт уже был — как снять одежду и отмыться?', next:'decon'},
+      {label:'Был контакт или объявили угрозу — и появились симптомы', next:'sick'},
+      {label:'Нашёл/нашла порошок — в конверте, посылке или на поверхности', next:'powder'}
+    ],
+    afterOptions:`<div class="body">
+    <details class="expand"><summary>Три факта, из которых следует всё остальное</summary>
+      <div class="expand-body">
+        <ul>
+          <li><span class="kv-b">Его не видно, не слышно, и он не пахнет.</span> Биологический агент — это бактерия, вирус или токсин (яд, который производит живой организм). У него нет цвета, запаха и вкуса. Понять по ощущениям, что вы в облаке, невозможно.</li>
+          <li><span class="kv-b">Он действует с задержкой</span> — от нескольких часов до двух-трёх недель. Фраза «мне нормально» не означает «меня не задело», она означает только «время ещё есть».</li>
+          <li><span class="kv-b">Поэтому решают первые часы.</span> <span class="hl-danger">Антибиотик и прививка лучше всего работают до появления симптомов.</span> Появились симптомы — лечиться всё равно нужно, и сразу: с каждым часом лечение помогает хуже. Антитоксин от ботулизма дают уже при симптомах, как можно раньше.</li>
+        </ul>
+        <p>Как это выглядит по времени:</p>
+        <div class="timeline">
+          <span class="tl-chip"><b>минуты</b> уйти и закрыть лицо</span><span class="tl-arr">→</span>
+          <span class="tl-chip"><b>первые часы</b> смыть с себя</span><span class="tl-arr">→</span>
+          <span class="tl-chip"><b>сутки</b> лекарство до симптомов</span><span class="tl-arr">→</span>
+          <span class="tl-chip"><b>дни — недели</b> симптомы</span>
+        </div>
+      </div>
+    </details>
+    </div>
+
+    <details class="inline-callout danger accordion acc-host"><summary>Врача / лекарств нет и не будет</summary><div class="acc-card" data-pane="noaid"></div></details>
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep"><svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3.2l7 2.8v5.6c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6l7-2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.1 4-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="prep-tx">Как подготовиться заранее?</span>${ARROW}</button>
+    </div>
+      <details class="src-fold fold-m"><summary>Проверено по официальным источникам (сентябрь — ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Действия при биологической угрозе — <a href="https://www.ready.gov/biohazard" target="_blank" rel="noopener">Ready.gov, Biohazard Exposure</a>.<br>
+          Укрытие в закрытом помещении, предел по воздуху в заклеенной комнате — <a href="https://www.ready.gov/shelter" target="_blank" rel="noopener">Ready.gov, Shelter</a> · <a href="https://www.ready.gov/node/152" target="_blank" rel="noopener">Ready.gov, Evacuation: Shelter Safety for Sealed Rooms</a>.<br>
+          Сибирская язва, готовность и выдача лекарств — <a href="https://www.cdc.gov/anthrax/bioterrorism/index.html" target="_blank" rel="noopener">CDC, Bioterrorism and Anthrax</a> · <a href="https://www.cdc.gov/anthrax/prevention/index.html" target="_blank" rel="noopener">CDC, Anthrax Prevention</a> · <a href="https://www.niaid.nih.gov/research/new-anthrax-vaccine-faster-protection" target="_blank" rel="noopener">NIAID, New Anthrax Vaccine with Faster Protection, 2023</a>.<br>
+          Схемы и сроки лечения сибирской язвы — <a href="https://www.cdc.gov/mmwr/volumes/72/rr/rr7206a1.htm" target="_blank" rel="noopener">CDC MMWR, Prevention and Treatment of Anthrax, 2023</a>.<br>
+          Чума при биологическом инциденте — <a href="https://www.cdc.gov/plague/hcp/emergency-guidance/index.html" target="_blank" rel="noopener">CDC, Responding to a Plague Bioterrorism Event</a>; профилактика и лечение таблетками — <a href="https://www.cdc.gov/plague/hcp/clinical-care/" target="_blank" rel="noopener">CDC, Clinical Care of Plague</a>.<br>
+          Ципрофлоксацин и боль в сухожилиях — <a href="https://www.cdc.gov/anthrax/prevention/emergency-use-of-ciprofloxacin.html" target="_blank" rel="noopener">CDC, Emergency Use of Ciprofloxacin</a>.<br>
+          Ботулизм — <a href="https://www.cdc.gov/botulism/hcp/clinical-overview/index.html" target="_blank" rel="noopener">CDC, Clinical Overview of Botulism</a> · <a href="https://www.cdc.gov/mmwr/volumes/70/rr/rr7002a1.htm" target="_blank" rel="noopener">CDC MMWR, Botulism Guidelines, 2021</a> (антитоксин — при симптомах) · <a href="https://www.cdc.gov/botulism/prevention/home-canned-foods.html" target="_blank" rel="noopener">CDC, обезвреживание токсина нагревом</a>.<br>
+          Рицин — <a href="https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750002.html" target="_blank" rel="noopener">CDC NIOSH, Ricin: Biotoxin</a>.<br>
+          Оспа, сроки прививки после контакта — <a href="https://www.cdc.gov/smallpox/vaccines/index.html" target="_blank" rel="noopener">CDC, Smallpox Vaccine</a>; стадии сыпи — <a href="https://www.cdc.gov/smallpox/hcp/clinical-signs/index.html" target="_blank" rel="noopener">CDC, Smallpox: Clinical Signs</a>; осложнения прививки — <a href="https://www.cdc.gov/smallpox/vaccines/side-effects.html" target="_blank" rel="noopener">CDC, Smallpox Vaccine: Side Effects and Safety</a> · <a href="https://www.fda.gov/media/75792/download" target="_blank" rel="noopener">FDA, ACAM2000: инструкция</a> (воспаление сердца).<br>
+          Похороны при заразной болезни — <a href="https://www.who.int/news-room/questions-and-answers/item/ebola-disease" target="_blank" rel="noopener">ВОЗ, Ebola disease: Q&amp;A</a>; по закону — <a href="https://www.consultant.ru/document/cons_doc_LAW_8919/" target="_blank" rel="noopener">закон «О погребении и похоронном деле», статья 4</a>, <a href="https://www.consultant.ru/document/cons_doc_LAW_16758/" target="_blank" rel="noopener">закон «Об актах гражданского состояния», статья 64</a>.<br>
+          Кто заразен и как — <a href="https://www.mayoclinic.org/diseases-conditions/anthrax/symptoms-causes/syc-20356203" target="_blank" rel="noopener">Mayo Clinic, Anthrax</a> · <a href="https://www.cdc.gov/plague/causes/index.html" target="_blank" rel="noopener">CDC, How Plague Spreads</a>.<br>
+          Выплаты при вреде от прививки — <a href="https://www.consultant.ru/document/cons_doc_LAW_20315/" target="_blank" rel="noopener">закон «Об иммунопрофилактике инфекционных болезней», статьи 18–20</a> · <a href="https://www.hrsa.gov/vaccine-compensation" target="_blank" rel="noopener">HRSA, VICP</a> · <a href="https://www.hrsa.gov/cicp" target="_blank" rel="noopener">HRSA, CICP</a>.
+        </div>
+      </div></details>`
+  },
+
+  /* ===================== РАСПЫЛЕНИЕ ===================== */
+  spray: {
+    type:'choice', sev:'danger', tel:true, badge:'Распыляют или уже распылили',
+    title:'Закройте лицо и уходите поперёк ветра',
+    body:`<div class="inline-callout critical"><strong>Не вдыхайте и не бегите сквозь облако</strong>
+      <p>Закройте нос и рот респиратором FFP2 или N95. Нет его — хлопковой тканью в 2–3 слоя (футболкой, платком, полотенцем): прижмите её ладонью и дышите через неё.</p>
+      <p>Идите <span class="kv-b">быстрым шагом поперёк ветра</span>: так, чтобы ветер дул в щёку, а не в спину и не в лицо.</p>
+      <details class="subfold"><summary>Почему поперёк, а не по ветру, и почему шагом, а не бегом</summary>
+        <div class="subfold-body">
+          <p><span class="ink">Идти поперёк ветра — кратчайший выход из зоны поражения.</span><br><span class="hl-danger">Идя по ветру, вы идёте вместе с облаком и фактически остаётесь в нём.</span><br><span class="hl-danger">Идя против ветра, вы идёте к источнику.</span></p>
+          <p>Бегите, только если иначе останетесь в облаке; в остальных случаях идите быстро и ровно.<br>Бег заставляет вдыхать в несколько раз больше воздуха, чем быстрый шаг.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout caution fill"><p style="margin:0"><span class="kv-b">Вы в помещении, а распылили на улице</span> — не выходите: закройте окна, выключите вентиляцию и действуйте по кнопке «Как закрыть дом и пересидеть?» внизу.</p></div>
+
+    <div class="step-call"><span class="num">1</span><div class="tx"><b>Выйдите из облака.</b> Пройдите поперёк ветра 2–3 квартала или до ближайшего здания в стороне от облака.</div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><b>Зайдите внутрь и перекройте наружный воздух.</b> Закройте окна и двери. Выключите вентиляцию, кондиционер, вытяжку над плитой и вентилятор в санузле<span class="why"> — они затягивают воздух с улицы.</span></div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><b>Снимите одежду и вымойтесь.</b> Снимайте не через голову: футболку и свитер разрежьте ножницами. Дальше — мыло и вода.<br>Порядок целиком — в кнопке «Снять одежду и отмыться» внизу этой темы.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><b>Позвоните <a class="brn-tel" href="tel:112">112</a>.</b> Назовите: где, во сколько, что видели (баллон, распылитель, дрон, туман, оставленную технику), сколько людей было рядом. <span class="why">По этим сведениям решают, кому и что выдавать.</span></div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><b>Вымойте руки с мылом прежде,</b> чем трогать лицо, есть, пить или курить.</div></div>
+
+    <div class="inline-callout caution"><strong>Что защищает дыхание, а что нет</strong>
+      <p><span class="kv-b">Работает:</span> плотно надетый респиратор класса FFP2 или FFP3 (в американской маркировке — N95, N99; класс напечатан на самом респираторе) или противогаз, подобранный по размеру, с целым фильтром, у которого не вышел срок.</p>
+      <p><span class="kv-b">Защищает плохо:</span> неплотно надетые противогаз или респиратор — воздух идёт по краям мимо фильтра. Отсыревший или просроченный фильтр — тоже.</p>
+      <p><span class="kv-b">Мешает:</span> борода — к ней респиратор не прилегает. Есть время — побрейтесь.</p>
+      <p style="margin-bottom:0"><span class="kv-b">Если ничего нет:</span> сухая хлопковая ткань в 2–3 слоя, прижатая ладонью к носу и рту. Не мочите её: через сухую ткань дышать можно, через мокрую — трудно. Защищает она хуже респиратора, но заметно лучше, чем ничего.</p></div>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, животные</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Ребёнок старше 2 лет:</span> детский респиратор, если есть; нет — та же сложенная ткань: прижмите её ему к лицу или, если он может, пусть держит сам. Плотно всё равно не выйдет, поэтому главное — скорость: чем быстрее вы выйдете из облака, тем меньше он вдохнёт.</p>
+        <p><span class="kv-b">Ребёнок до 2 лет:</span> маску не надевайте и ткань к лицу не прижимайте — он может задохнуться. Свободно прикройте ему голову краем одежды или пелёнкой и выходите из облака как можно быстрее.</p>
+        <p><span class="kv-b">Пожилой или человек с одышкой:</span> через респиратор и ткань вдыхать труднее. Если ему стало заметно тяжелее дышать — ослабьте респиратор или замените его тканью, но лицо открытым не оставляйте, пока не вышли из облака.</p>
+        <p><span class="kv-b">Собака и кошка:</span> собаку возьмите на короткий поводок или на руки, кошку — в переноску<span class="why">: шерсть собирает частицы, и животное принесёт их в дом.</span> Животное мойте так же, как себя, — по кнопке «Снять одежду и отмыться» внизу.</p>
+      </div>
+    </details>
+
+    <details class="expand"><summary>Если вы в машине</summary>
+      <div class="expand-body">
+        <p>Закройте окна и <span class="kv-b">переключите климат на рециркуляцию</span>: в этом режиме печка гоняет воздух внутри машины и не тянет его с улицы. <span class="kv-b">Кнопка — со значком машины, внутри которого стрелка, закрученная петлёй.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Нет такой кнопки?</span><span class="rst-reveal-body">выключите вентилятор, печку и кондиционер: они тянут воздух с улицы.</span></span></p>
+        <p>Уезжайте поперёк ветра, а не вдоль дороги, по которой шло облако. Одежду и обувь после этого меняйте так же, как если бы шли пешком.</p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Снять одежду и отмыться', next:'decon'},
+      {label:'Появились симптомы — что опасно и что делать?', next:'sick'},
+      {label:'Как закрыть дом и пересидеть?', next:'shelter'}
+    ]
+  },
+
+  /* ===================== ПОРОШОК ===================== */
+  powder: {
+    type:'choice', sev:'danger', tel:true, badge:'Порошок в конверте или посылке',
+    body:`<div class="inline-callout critical"><strong>Любое движение поднимает порошок в воздух</strong>
+      <p>Не трясите конверт, не высыпайте содержимое, не нюхайте, не показывайте другим и не пытайтесь подмести или вытереть.</p>
+      <p>Накройте его тем, что рядом — пакетом, коробкой, ведром, тряпкой — и <span class="kv-b">больше не трогайте и накрытое не снимайте</span>.</p>
+      <details class="subfold"><summary>Почему уборка опаснее самого порошка</summary>
+        <div class="subfold-body">
+          <p>Опаснее всего частицы, поднятые в воздух: их легко вдохнуть. Порошок, который лежит и накрыт, почти безвреден.</p>
+          <p>Тряпка, веник, пылесос и сквозняк поднимают частицы обратно в воздух — и человек, который «прибрался», вдыхает в разы больше, чем тот, кто просто вышел из комнаты.</p>
+        </div>
+      </details>
+      <details class="subfold"><summary>Признаки подозрительного письма или посылки</summary>
+        <div class="subfold-body">
+          <ul>
+            <li>Нет обратного адреса, либо адрес не совпадает с почтовым штемпелем.</li>
+            <li>Лишний скотч, верёвка, несколько слоёв обёртки, слишком много марок.</li>
+            <li>Жирные пятна, разводы, кристаллы, посторонний запах, порошок снаружи.</li>
+            <li>Перекошенный или неровный конверт, слишком тяжёлый для своего размера.</li>
+            <li>Ошибки в имени и адресе, должность без фамилии, пометки «Лично в руки», «Конфиденциально».</li>
+            <li>Угрожающие надписи или прямое упоминание болезни на упаковке.</li>
+          </ul>
+          <p>Подавляющее большинство таких порошков оказываются безвредными. Но отличить их на глаз нельзя ни при каких условиях, поэтому реагируют одинаково на все — цена ложной тревоги здесь заметно меньше цены ошибки.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout caution"><strong>Если порошок уже на вас или на одежде</strong><p style="margin:0">Не отряхивайтесь и не сдувайте<span class="why"> — этим вы поднимаете частицы прямо себе в лицо.</span> Выйдите из комнаты по шагам 1–2, а вместо шага 3 — душ по кнопке «Снять одежду и отмыться» внизу. Шаги 4–5 остаются.</p></div>
+
+    <div class="step-call"><span class="num">1</span><div class="tx"><b>Выключите вентиляцию и вентилятор в комнате.</b> Кондиционер и вытяжку тоже выключите, приточный клапан закройте. На работе скажите, чтобы отключили общую вентиляцию здания.</div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><b>Выйдите и закройте дверь.</b> Никого туда не пускайте. Если дверь не закрывается — перегородите проход и поставьте у входа человека предупреждать остальных.</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><b>Вымойте руки с мылом и водой</b> — не меньше 20 секунд. До мытья не касайтесь лица, глаз, рта и носа.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><b>Позвоните <a class="brn-tel" href="tel:112">112</a>.</b> Скажите охране или руководителю, чтобы в это помещение никто не заходил.</div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><b>Когда позвонили — запишите всех,</b> кто был в комнате и кто трогал конверт. Список отдайте врачам и полиции<span class="why">: именно по нему решают, кому давать лекарство.</span> Не откладывайте: через час память подведёт.</div></div>
+
+    <details class="inline-callout info accordion"><summary>Хлорку, спирт и антисептик на кожу не лейте</summary>
+      <div class="callout-body"><p style="margin:0"><span class="why">Хлорка и спирт повреждают кожу, а через повреждённую кожу микробы легче попадают внутрь.</span> Антисептик для рук споры не убивает. <span class="kv-b">Мыло и проточная вода — основное средство.</span></p></div>
+    </details>`,
+    options:[
+      {label:'Снять одежду и отмыться', next:'decon'},
+      {label:'Появились симптомы — что опасно и что делать?', next:'sick'}
+    ]
+  },
+
+  /* ===================== ОДЕЖДА И КОЖА ===================== */
+  decon: {
+    type:'choice', sev:'action', tel:true, badge:'Снять одежду и отмыться',
+    body:`<div class="kv-call calm"><span class="big">Мыло и вода</span><span class="cap">основное средство — антисептик его не заменяет</span></div>
+
+    <div class="inline-callout caution fill"><p style="margin:0">Снятая одежда убирает большую часть того, что на вас попало. Мытьё убирает остальное. <span class="why">Это доступно всегда и работает против любого агента — микроба или токсина.</span></p></div>
+
+    <div class="step-call"><span class="num">1</span><div class="tx"><b>Разденьтесь, не протягивая одежду через голову.</b> Футболку, свитер, платье разрежьте ножницами и снимите вниз или в сторону. <span class="why">Через голову вы протащите частицы по глазам, носу и рту.</span></div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><b>Сложите одежду и обувь в пакет,</b> завяжите его, положите во второй пакет и завяжите тоже. Берите вещи в перчатках или через ткань, не прижимайте к себе.</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><b>Вымойтесь тёплой водой с мылом</b> — сверху вниз, 5–10 минут. Мыла нет — мойтесь просто водой, дольше и обильнее. Воды мало — протрите тело влажной тканью с мылом: сначала лицо и руки, ткань меняйте после каждого участка<span class="why"> — одной и той же вы размажете всё по телу.</span> Не трите жёстко мочалкой и щёткой<span class="why">: ссадина на коже — открытая дверь внутрь.</span> Где взять воду — в статье <a href="../block_05_avtonomnaya_zhizn/Вода.html">«Вода»</a>.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><b>Вымойте голову шампунем или мылом.</b> <span class="hl-danger">Бальзам (кондиционер для волос) не используйте</span><span class="why"> — он удерживает частицы на волосах.</span> Нет ни шампуня, ни мыла — промойте волосы просто водой, долго и обильно.</div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><b>Промойте глаза, если жжёт или мутно видно</b> — чистой водой 10–15 минут. Линзы снимите и положите в пакет с одеждой, обратно не вставляйте. Очки вымойте с мылом и наденьте; мыла нет — тщательно промойте водой.</div></div>
+    <div class="step-call"><span class="num">6</span><div class="tx"><b>Наденьте чистую одежду</b> — ту, что лежала в закрытом шкафу, а не ту, что висела в той же комнате.</div></div>
+    <div class="step-call"><span class="num">7</span><div class="tx"><b>Ещё не звонили — позвоните <a class="brn-tel" href="tel:112">112</a></b> и скажите, что был контакт, даже если чувствуете себя нормально. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему, если мне нормально?</span><span class="rst-reveal-body">Мытьё снимает то, что попало на кожу, но не то, что вы уже вдохнули. После некоторых агентов лекарство дают ещё до симптомов — так оно работает лучше всего. Врачи скажут, нужно ли оно вам и где его получить.</span></span></div></div>
+
+    <div class="inline-callout caution"><strong>Хлорка, спирт, антисептик — не для кожи</strong><p style="margin:0">Не лейте на кожу хлорку, отбеливатель или спирт для уборки. <span class="why">Они повреждают кожу, а даже маленькая ранка становится воротами для заражения.</span> Антисептик для рук мыло не заменяет: споры он не убивает. Хлорка — <span class="kv-b">только для поверхностей и полов,</span> и то в разведении.</p></div>
+
+    <div class="inline-callout special"><strong>Дети и животные — что делать и в каком порядке</strong><p style="margin:0">Сначала помогите раздеться и вымыться ребёнку, потом мойтесь сами.<br>Животное мойте в перчатках, с шампунем, отдельно промойте лапы и морду. Нет шампуня — мылом, нет и мыла — просто водой, долго и обильно. После мытья держите животное подальше от пакета с грязной одеждой.</p></div>
+
+    <details class="expand"><summary>Куда девать пакет с одеждой</summary>
+      <div class="expand-body">
+        <p>Вынесите его из жилого помещения — на балкон, в подъезд, на улицу, в сарай. Если есть чем, подпишите пакет: «Заражённая одежда — не трогать». В общий мусор не выбрасывайте: вы передадите проблему следующему человеку.</p>
+        <p>Если приедут службы — отдайте пакет им и скажите, где он лежал. Если служб не будет, проще эти вещи не сохранять вовсе. Если решите сохранить — не встряхивайте их: в перчатках и респираторе выньте вещи из пакета прямо в стиральную машину и стирайте отдельно от остального белья, на максимальной температуре, с порошком.</p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Появились симптомы — что опасно и что делать?', next:'sick'},
+      {label:'Как закрыть дом и пересидеть?', next:'shelter'}
+    ]
+  },
+
+  /* ===================== ЗАКРЫТЬ ДОМ ===================== */
+  shelter: {
+    type:'choice', sev:'caution', tel:true, badge:'Закрыть дом и пересидеть',
+    title:'Перекройте наружный воздух и держите радио включённым',
+    body:`<div class="step-call"><span class="num">1</span><div class="tx"><b>Закройте окна, форточки и двери.</b> Выключите вентиляцию, кондиционер, вытяжку над плитой и вентилятор в санузле<span class="why"> — всё, что гоняет воздух между улицей и квартирой.</span></div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><b>Соберитесь в одной комнате</b> — лучше внутренней: той, чьи окна не выходят на улицу, или вовсе без окон.</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><b>Заклейте щели, если выброс был рядом.</b> Проклейте окно и дверь по периметру малярным скотчем.<br><b>Есть газовая плита, колонка или котёл — вентиляционные решётки не закрывайте.</b> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="rst-reveal-body">Через решётки уходит угарный газ от плиты, колонки или котла. Закроете их — газ останется в квартире: он без запаха, и им отравляются, не заметив.</span></span><br>Нет — закройте их плёнкой или разрезанными мусорными пакетами.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><b>Включите воздухоочиститель с <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">HEPA-фильтром</span><span class="rst-reveal-body">(это плотный складчатый фильтр внутри прибора, на коробке пишут HEPA или класс H13, H14; он задерживает почти все частицы из воздуха, в том числе бактерии и споры)</span></span>,</b> если он есть, — в той комнате, где сидите, на полную мощность. Крышку фильтра, пока угроза не прошла, не открывайте.</div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><b>Слушайте официальные сообщения.</b> Их передают по радио, телевизору, в каналах экстренных служб. Ждите ответа на три вопроса: что распылили, где выдают лекарство, кто в группе риска. Как слушать без интернета — в статье <a href="../block_04_svyaz_orientirovanie/Радиосвязь.html">«Радиосвязь»</a>.</div></div>
+    <div class="step-call"><span class="num">6</span><div class="tx"><b>Оставайтесь внутри:</b> не выходите «посмотреть» и не собирайтесь у подъезда. <span class="why">Толпа во дворе — это и лишнее время на улице, и, если агент передаётся от человека к человеку, готовая цепочка заражения.</span></div></div>
+
+    <div class="inline-callout danger"><strong>Заклеенная комната — на 2–3 часа, а не на сутки</strong>
+      <p><span class="hl-danger">В наглухо закрытой комнате кончается воздух, и происходит это тихо.</span> Прикиньте площадь пола: если на человека приходится <span class="kv-b">около 1 м² или меньше</span>, воздуха хватит <span class="kv-b">не больше чем на 5 часов</span> — и это при условии, что все сидят спокойно. <span class="why">Ванная 4 м² на четверых — ровно этот случай.</span></p>
+      <p><span class="kv-b">Через 2–3 часа снимите скотч и плёнку с двери</span> и откройте её в остальную квартиру<span class="why">: воздуха там в разы больше.</span> Окна при этом не открывайте, вытяжку и кондиционер не включайте. <span class="why">Дольше держать комнату заклеенной незачем — наружный воздух всё равно просачивается через щели, и к этому времени герметизация почти не работает.</span></p>
+      <p>Признаки того, что воздух кончается. Любой из них — <span class="hl-caution">причина сразу открыть дверь в остальную квартиру, а не терпеть</span>:</p>
+      <ul>
+        <li>Головная боль, тяжесть в голове, сонливость, которую не объяснить усталостью.</li>
+        <li>Дышать хочется чаще и глубже, душно, не хватает воздуха даже в покое.</li>
+        <li>Головокружение, испарина, сердце бьётся чаще обычного.</li>
+        <li>Трудно соображать, всё раздражает. Опасен этот признак тем, что на себе его не замечают — следите друг за другом, а не за собой.</li>
+        <li>У маленьких детей — вялость или беспричинный плач и частое дыхание.</li>
+      </ul>
+      <p>Открыли дверь, а легче не стало — <span class="kv-b">откройте окно&nbsp;— коротко, на 5–10 минут, и сразу закройте.</span><br>Не помогло и это — <span class="kv-b">звоните <a class="brn-tel" href="tel:112">112</a></span>: возможно, это уже не духота, а болезнь.</p>
+      <details class="subfold"><summary>Как проветривать, если снаружи может быть заражено</summary>
+        <div class="subfold-body">
+          <p>Если есть воздухоочиститель с HEPA-фильтром — включите его после проветривания.</p>
+          <p>Выбор здесь не между «опасно» и «безопасно», а между двумя рисками. Задохнуться в наглухо закрытой комнате можно наверняка; вдохнуть остатки аэрозоля через несколько часов после выброса — риск, но заметно меньший. Поэтому при первых признаках нехватки воздуха открывают дверь, а если не помогло — окно.</p>
+          <p><span class="hl-danger">Ничего не жгите внутри:</span> свечи, газовая плита «для тепла», горелка, мангал, генератор в закрытом помещении съедают кислород и дают угарный газ. Это убивает быстрее любого биологического агента. Воздухоочиститель кислорода не производит — он только чистит тот воздух, что есть.</p>
+        </div>
+      </details>
+    </div>
+
+    <details class="inline-callout caution accordion"><summary>Сколько сидеть — заранее неизвестно</summary>
+      <div class="callout-body"><p>В отличие от радиации, здесь нет срока по умолчанию<span class="why">: он зависит от того, что именно распылили, и его называют официально.</span></p>
+      <p>Ориентир, если не объявили ничего: <span class="kv-b">сутки внутри.</span> Это точка отсчёта, а не гарантия — приоритет всегда за официальным сообщением, если оно есть.</p>
+      <p>Сутки внутри — это <span class="kv-b">сутки в закрытой квартире, а не сутки в заклеенной комнате</span>. Заклеенной комната остаётся только первые 2–3 часа<span class="why"> — подробнее в блоке «Заклеенная комната — на 2–3 часа, а не на сутки» выше.</span></p></div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Вода и еда, пока сидите закрытыми</summary>
+      <div class="callout-body"><p>Пейте запасённую или бутилированную воду, пока не скажут, что водопровод в порядке. Кипячение убивает бактерии и вирусы, а ботулотоксин разрушает за 10 минут — но на некоторые другие токсины действует хуже.</p>
+      <p>Открытую еду, которая стояла в комнате с порошком или у открытого окна, выбросьте. Что и сколько держать дома — в статьях <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a> и <a href="../block_05_avtonomnaya_zhizn/Вода.html">«Вода»</a>.</p></div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, животные</summary>
+      <div class="callout-body"><p style="margin:0">Животных заведите домой и не выпускайте: гулявшая кошка принесёт частицы на шерсти обратно в квартиру. Лоток, еда и вода — внутри. Ребёнку скажите заранее, что выходить нельзя и почему, — запрет без объяснения дети обходят. Лекарства человека с астмой или сердечной недостаточностью держите под рукой<span class="why">: закрытое помещение и духота ухудшают состояние.</span></p></div>
+    </details>
+
+    <details class="expand"><summary>Чем это отличается от укрытия при радиации</summary>
+      <div class="expand-body">
+        <p>При радиации защищает масса — стены, земля, вода, — и есть понятные сроки. Здесь защищает только то, что вы не вдыхаете наружный воздух: подвал сам по себе преимущества не даёт, а плохо проветриваемый подвал может быть хуже квартиры.</p>
+        <p>Сроки и логика радиационного укрытия — в статье <a href="Радиационное_заражение.html">«Радиационное заражение»</a>. Не переносите их сюда: агент другой, и по времени они не совпадают.</p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Появились симптомы — что опасно и что делать?', next:'sick'},
+      {label:'Как подготовиться заранее?', next:'prep'}
+    ]
+  },
+
+  /* ===================== СИМПТОМЫ ===================== */
+  sick: {
+    type:'choice', sev:'danger', tel:true, badge:'Появились симптомы',
+    title:'Звоните сразу: с каждым часом лечение помогает хуже',
+    body:`<div class="inline-callout critical"><strong>Был контакт или объявили угрозу — и есть хотя бы один из этих признаков</strong>
+      <ul>
+        <li>Трудно дышать, одышка в покое, боль в груди, синеют губы.</li>
+        <li>Двоится в глазах, опускаются веки, невнятная речь, трудно глотать — так начинается ботулизм: яд поражает нервы, и счёт идёт на часы.</li>
+        <li>Температура и кашель, тем более с кровью в мокроте.</li>
+        <li>Сыпь пузырями — сначала на лице и руках, потом по всему телу.</li>
+        <li>Человек путается, судороги, слабость, из-за которой невозможно встать.</li>
+      </ul>
+      <p style="margin:8px 0 0">Звоните <a class="brn-tel" href="tel:112">112</a> сразу, не дожидаясь утра.</p>
+      <details class="subfold"><summary>Почему нельзя «подождать до завтра»</summary>
+        <div class="subfold-body">
+          <p>Чума, сибирская язва и оспа начинаются как тяжёлый грипп: температура, ломота, слабость. При чуме и сибирской язве антибиотик спасает, если начат в первые сутки, а лучше — сразу после контакта. При оспе спасает прививка, если сделать её в первые 3 дня после контакта, до сыпи.</p>
+          <p>При некоторых болезнях — например, при лёгочной форме сибирской язвы — через 2–3 дня человеку может стать <span class="kv-b">заметно легче на сутки-двое</span>. Это не выздоровление, а самый опасный момент: дальше состояние резко обваливается. Без лечения такие болезни часто смертельны, и шансы тем лучше, чем раньше начато лечение.</p>
+        </div>
+      </details></div>
+
+    <p>Не было ни контакта, ни объявлений, и вокруг никто не болеет — скорее всего, это обычная болезнь.<br><span class="kv-b">Но если трудно дышать, болит грудь, синеют губы, двоится в глазах, трудно глотать или говорить, человек путается или у него судороги — всё равно звоните <a class="brn-tel" href="tel:112">112</a>.</span></p>
+
+    <div class="inline-callout caution fill"><p style="margin:0">Точный диагноз без лаборатории не поставит никто.<br>Список ниже нужен для другого: примерно понять, насколько это срочно и что вообще помогает.<br><span class="kv-b">Пока врач не назвал болезнь, держите больного в отдельной комнате, ухаживает один человек — даже если в пункте сказано, что болезнь не заразна.</span></p></div>
+
+    <p class="lead-warn">На что это похоже?</p>`,
+    optionsMode:'accordion',
+    options:[
+      {label:'🫁 Похоже на грипп, потом резкое ухудшение', sub:'Возможно — сибирская язва, лёгочная форма', next:'d_anthrax_lung'},
+      {label:'🩹 Безболезненная язвочка с чёрной серединой', sub:'Возможно — сибирская язва, кожная форма', next:'d_anthrax_skin'},
+      {label:'😷 Резкий жар, за сутки — кашель, одышка, иногда кровь в мокроте', sub:'Возможно — лёгочная чума', next:'d_plague'},
+      {label:'👁 Двоится в глазах, трудно глотать, обычно без температуры', sub:'Возможно — ботулизм', next:'d_botulism'},
+      {label:'🔴 Температура, потом сыпь с лица и рук', sub:'Возможно — оспа', next:'d_smallpox'},
+      {label:'☠️ Через несколько часов: кашель и одышка — или рвота и понос с кровью', sub:'Возможно — рицин', next:'d_ricin'},
+      {label:'❔ Не похоже ни на что из списка — правила при любой болезни', next:'d_other'}
+    ],
+    afterOptions:`<div class="options">
+      <button class="opt-btn" data-next="decon">Снять одежду и отмыться${ARROW}</button>
+    </div>
+    <details class="inline-callout danger accordion acc-host"><summary>Врача / лекарств нет и не будет</summary><div class="acc-card" data-pane="noaid"></div></details>`
+  },
+
+  d_anthrax_lung: {type:'terminal', sev:'danger', badge:'Сибирская язва, лёгочная форма',
+    title:'Похоже на грипп, потом резкое ухудшение', noLead:true,
+    body:`<ul>
+      <li><span class="kv-b">Когда:</span> обычно через 2–5 дней после вдыхания, почти всегда в пределах недели. Редко — через месяц и больше, поэтому «прошло много времени» не отменяет обращения к врачу.</li>
+      <li><span class="kv-b">Как выглядит:</span> начинается как простуда — температура, озноб, ломота, слабый кашель, дискомфорт в груди. Через 2–3 дня может стать легче на сутки-двое, а затем резко нарастают одышка, боль в груди и шок.</li>
+      <li><span class="kv-b">Заразна ли:</span> нет. От человека к человеку не передаётся — ни кашлем и разговором, ни поцелуем, ни через посуду и постель. <span class="kv-b">Но по жалобам её легко спутать с лёгочной чумой, а чума заразна. Пока врач не подтвердил сибирскую язву, держите больного в отдельной комнате.</span> <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Чем они отличаются?</span><span class="rst-reveal-body">Чума начинается резче: сразу высокий жар, и уже за сутки — кашель, одышка, иногда кровь в мокроте. Сибирская язва сначала похожа на простуду или грипп, бывает затишье на день-два, а потом резкое ухудшение. Но наверняка по жалобам их не различить — нужен анализ.</span></span> Кровь и выделения больного трогайте только в перчатках — как при любой болезни.</li>
+      <li><span class="kv-b">Что помогает:</span> антибиотики — ципрофлоксацин или доксициклин, начатые как можно раньше. Заболевшему их дают в больнице, часто капельницами: одних таблеток из официальной выдачи ему может не хватить. Весь курс антибиотика — 60 дней от начала болезни, и вдобавок могут сделать прививку. В России своя вакцина и своя схема — сколько уколов и когда, скажут врачи.</li>
+      <li><span class="hl-danger">Мнимое улучшение на второй-третий день — не повод отменять поездку к врачу.</span> <span class="why">Такое затишье — обычная часть болезни, а не выздоровление.</span></li>
+    </ul>
+    <div class="inline-callout danger"><strong>Курс не бросают на середине</strong><p style="margin:0">Споры остаются в лёгких неделями и прорастают позже. <span class="why">Именно поэтому курс такой длинный: брошенный на второй неделе антибиотик защищает не лучше, чем не начатый вовсе.</span></p></div>`},
+
+  d_anthrax_skin: {type:'terminal', sev:'caution', badge:'Сибирская язва, кожная форма',
+    title:'Безболезненная язвочка с чёрной серединой', noLead:true,
+    body:`<ul>
+      <li><span class="kv-b">Когда:</span> через 1–7 дней после того, как порошок или пыль попали на кожу — чаще на лицо, шею, руки.</li>
+      <li><span class="kv-b">Как выглядит:</span> сначала бугорок, похожий на укус насекомого, затем пузырь, затем язва с чёрной серединой и отёком вокруг.</li>
+      <li><span class="hl-caution">Главный отличительный признак — она не болит.</span> <span class="why">Обычный гнойник или фурункул болит, эта язва — нет.</span></li>
+      <li><span class="kv-b">Что делать:</span> не выдавливайте, не вскрывайте, не сдирайте корку. Накройте язву сухой чистой повязкой и покажите врачу.</li>
+      <li><span class="kv-b">Заразна ли:</span> слабо и только через язву: её саму, выделения из неё и всё, что их касалось, — повязки, бельё, полотенца. Через воздух, кашель, посуду и обычное общение не передаётся. Повязку меняйте в перчатках, старую — в пакет, руки мойте с мылом.</li>
+      <li><span class="kv-b">Что помогает:</span> антибиотики. Кожная форма лечится хорошо и смертельна редко — но только если её лечить; без лечения она может перейти в общее заражение.</li>
+    </ul>`},
+
+  d_plague: {type:'terminal', sev:'danger', badge:'Лёгочная чума',
+    title:'Температура и кашель, заразно для тех, кто рядом',
+    body:`<ul>
+      <li><span class="kv-b">Когда:</span> через 1–6 дней после вдыхания.</li>
+      <li><span class="kv-b">Как выглядит:</span> высокая температура, озноб, головная боль, резкая слабость; затем кашель, боль в груди, одышка, иногда кровь в мокроте.</li>
+      <li><span class="kv-b">Заразна ли:</span> да. Передаётся каплями при кашле, чихании и разговоре ближе <span class="kv-b">2 метров</span>, поцелуем и любым близким контактом лицом к лицу. Посуду, полотенце и бельё больного держите отдельно, платки и салфетки с мокротой — в пакет. <span class="why">Как и при оспе, изоляция больного здесь важна не меньше лечения.</span></li>
+      <li><span class="kv-b">Что делать дома:</span> переведите заболевшего в отдельную комнату. Ухаживает один человек, в респираторе FFP2 или N95 (класс напечатан на самом респираторе) и перчатках. Остальные не заходят.</li>
+      <li><span class="kv-b">Респиратор:</span> на каждый заход к больному — новый. Запаса нет — один и тот же, но только для одного человека и не больше 5 раз: снимайте за резинки, не касаясь передней части, храните в бумажном пакете; сняв, мойте руки. Намок, испачкался, порвался или через него трудно дышать — сразу в мусор.</li>
+      <li><span class="kv-b">Что помогает:</span> антибиотики, начатые в первые сутки от появления симптомов. <span class="why">Позже эффект резко падает.</span></li>
+      <li><span class="kv-b">Тем, кто был рядом с больным ближе 2 метров:</span> профилактический курс на 7 дней — доксициклин или ципрофлоксацин. Начинайте, не дожидаясь своих симптомов. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Сколько пить?</span><span class="rst-reveal-body">Взрослому — доксициклин 100 мг или ципрофлоксацин 500 мг дважды в сутки.<br>Ребёнку — ципрофлоксацин 15 мг на килограмм веса дважды в сутки, не больше 500 мг на приём, или доксициклин 2,2 мг на килограмм дважды в сутки, не больше 100 мг на приём.<br>Ребёнку от 45 кг — как взрослому.</span></span></li>
+    </ul>`},
+
+  d_botulism: {type:'terminal', sev:'danger', badge:'Ботулизм',
+    title:'Паралич идёт сверху вниз, температуры обычно нет',
+    body:`<ul>
+      <li><span class="kv-b">Когда:</span> обычно через 12–36 часов после попадания токсина (яда, который производит бактерия). Бывает и через несколько часов, и через 10 дней.</li>
+      <li><span class="hl-danger">Трудно глотать — не давайте ни еды, ни питья, ни таблеток:</span> человек может захлебнуться.</li>
+      <li><span class="kv-b">Обычно порядок такой:</span> сначала глаза и лицо — двоится, мутно видно, опускаются веки, сухо во рту, невнятная речь, трудно глотать. Потом слабеют плечи, руки, туловище, ноги.</li>
+      <li><span class="hl-danger">Температуры обычно нет, сознание ясное.</span> <span class="why">Этим ботулизм обычно и отличается от инфекции: человек всё понимает, но не может говорить и глотать.</span></li>
+      <li><span class="kv-b">Похоже на инсульт?</span> При инсульте обычно слабеет одна сторона тела, при ботулизме — обычно обе, но наверняка по этому признаку одно от другого не отличить. Звоните <a class="brn-tel" href="tel:112">112</a> сразу в обоих случаях; слабость с одной стороны — откройте статью <a href="../block_01_pervaya_pomosh/Инсульт.html">«Инсульт»</a>.</li>
+      <li><span class="kv-b">Заразен ли:</span> нет, от человека к человеку не передаётся.</li>
+      <li><span class="kv-b">Что помогает:</span> антитоксин, введённый как можно раньше. <span class="why">Он останавливает нарастание паралича, но не отменяет уже случившийся — поэтому с каждым часом промедления паралича, который лекарство уже не снимет, становится больше.</span> При параличе дыхания нужен аппарат ИВЛ (искусственной вентиляции лёгких), иногда на недели.</li>
+    </ul>
+    <div class="inline-callout danger"><strong>Антибиотик здесь не работает</strong><p style="margin:0">Пить антибиотик «на всякий случай» бессмысленно и отнимает время, за которое нужно добраться до больницы. <span class="why">Это отравление токсином, а не инфекция.</span></p></div>`},
+
+  d_smallpox: {type:'terminal', sev:'danger', badge:'Оспа',
+    title:'Температура, потом сыпь — с лица и рук',
+    body:`<ul>
+      <li><span class="kv-b">Когда:</span> через 7–17 дней после контакта, чаще всего на 12–14-й день.</li>
+      <li><span class="kv-b">Как выглядит:</span> сначала 2–4 дня высокая температура, головная и поясничная боль, иногда рвота. Затем сыпь — сначала на лице, руках и ногах, потом по всему телу.</li>
+      <li><span class="kv-b">Чем отличается от ветрянки:</span> на каждом участке кожи все пятна на одной стадии — вместе становятся бугорками, потом пузырьками, потом гнойничками, потом корками. Их больше на лице, руках и ногах, чем на туловище, и они есть на ладонях и подошвах. <span class="why">При ветрянке рядом сразу и свежие пятна, и пузырьки, и корки, а ладони и подошвы она обычно не трогает.</span></li>
+      <li><span class="kv-b">Заразна ли:</span> да — с момента, когда поднялась температура, сильнее всего в первую неделю сыпи, и до тех пор, пока не отпадёт последняя корочка.</li>
+      <li><span class="kv-b">Как передаётся:</span> каплями при долгом разговоре лицом к лицу, кашле и чихании; через жидкость из пузырьков и через корки; через постельное бельё и одежду больного. Редко — по воздуху в закрытом помещении.</li>
+      <li><span class="kv-b">Что помогает:</span> прививка в первые <span class="kv-b">3 дня</span> после контакта чаще всего предотвращает болезнь; на 4–7-й день — смягчает течение. После появления сыпи прививка уже не помогает.</li>
+      <li><span class="kv-b">Что делать дома:</span> переведите заболевшего в отдельную комнату. Ухаживает один человек, в респираторе FFP2 или N95 и перчатках. Бельё и одежду не вытряхивайте, стирайте отдельно на максимальной температуре.</li>
+    </ul>`},
+
+  d_ricin: {type:'terminal', sev:'danger', badge:'Рицин',
+    title:'Противоядия нет, но и заразности нет',
+    body:`<ul>
+      <li><span class="kv-b">Что это:</span> яд из семян клещевины, а не микроб. Он не размножается, и от человека к человеку болезнь не передаётся. Отравиться можно только самим веществом<span class="why"> — например, если оно осталось на одежде пострадавшего.</span></li>
+      <li><span class="kv-b">Если вдохнули:</span> первые признаки через 4–8 часов, иногда до суток — кашель, стеснение в груди, жар, тошнота, дальше нарастающая одышка.</li>
+      <li><span class="kv-b">Если проглотили:</span> обычно меньше чем через 10 часов — рвота и понос, часто с кровью, затем обезвоживание и падение давления.</li>
+      <li><span class="hl-danger">Противоядия не существует.</span> Лечение только поддерживающее: кислород, капельницы. Если проглотили меньше часа назад, в больнице могут дать активированный уголь — большой дозой, десятки граммов. <span class="why">Несколько таблеток из домашней аптечки здесь ничего не сделают: в одной таблетке четверть грамма.</span></li>
+      <li><span class="kv-b">Что действительно меняет исход:</span> как быстро вещество снято с кожи и одежды и как рано начата поддержка. <span class="why">Именно поэтому мытьё здесь — не гигиена, а лечение.</span></li>
+    </ul>`},
+
+  d_other: {type:'terminal', sev:'info', badge:'Не похоже ни на что из списка',
+    title:'Правила при любой болезни', noLead:true,
+    body:`<ul>
+      <li><span class="kv-b">Туляремия, лихорадка Ку, геморрагические лихорадки и другие</span> — первые действия у них общие: смыть с себя, отделиться от здоровых, добраться до медпомощи и слушать официальные сообщения о том, какое лекарство выдают.</li>
+      <li><span class="kv-b">Ведите себя так, будто это заразно, пока не сказали обратное.</span> Отдельная комната, отдельная посуда и полотенце, респиратор на том, кто болеет, а не только на здоровых. <span class="why">Окажется не заразно — вы ничего не потеряли; окажется заразно — вы не заразили семью.</span></li>
+      <li><span class="kv-b">Ведите записи:</span> когда и где был контакт, когда появился первый симптом, температура утром и вечером, что принимали. <span class="why">Если врач появится через неделю, эти записи заменят ему анализы.</span></li>
+      <li><span class="kv-b">Пейте</span> маленькими глотками, постоянно, а не залпом раз в час: при рвоте и поносе обезвоживание убивает раньше самого агента.</li>
+      <li><span class="kv-b">Если вокруг заболели многие</span> — смотрите карточку «Вокруг массово болеют» на первом экране<span class="why">: там про то, как не заразиться и не заразить.</span></li>
+    </ul>`},
+
+  /* ===================== МАССОВЫЕ ЗАБОЛЕВАНИЯ ===================== */
+  mass: {
+    type:'choice', sev:'caution', badge:'Вокруг массово болеют',
+    title:'Считайте, что это передаётся, пока не сказано обратного',
+    body:`    <div class="step-call"><span class="num">1</span><div class="tx"><b>Сократите контакты.</b> Отмените всё, что можно отменить. Держитесь подальше от очередей, а в часы пик — от транспорта и магазинов.</div></div>
+    <div class="step-call"><span class="num">2</span><div class="tx"><b>Наденьте респиратор FFP2 или N95</b> (класс напечатан на самом респираторе) там, где людно и закрыто. Одного хватает на несколько выходов: между ними храните его в бумажном пакете и не трогайте его лицевую сторону. Намок, испачкался, порвался или через него стало трудно дышать — меняйте на новый. Тканевая маска защищает хуже респиратора, но лучше, чем ничего.</div></div>
+    <div class="step-call"><span class="num">3</span><div class="tx"><b>Мойте руки с мылом</b> после улицы, до еды и после контакта с людьми. Не трогайте лицо немытыми руками.</div></div>
+    <div class="step-call"><span class="num">4</span><div class="tx"><b>Переведите заболевшего в отдельную комнату.</b> Своя посуда, своё полотенце, регулярное проветривание. Ухаживает по возможности один человек, а не вся семья по очереди — в том числе если заболел ребёнок.</div></div>
+    <div class="step-call"><span class="num">5</span><div class="tx"><b>Позвоните в поликлинику, прежде чем ехать.</b> <span class="why">Приехать «просто показаться» — значит либо принести инфекцию туда, либо забрать её оттуда.</span></div></div>
+    <div class="step-call"><span class="num">6</span><div class="tx"><b>Проверьте запас на две недели,</b> пока магазины работают: вода, еда, лекарства, которые вы принимаете постоянно. См. <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a> и <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</div></div>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, беременные, животные</summary>
+      <div class="callout-body"><p style="margin:0">Пожилых, беременных и людей с хроническими болезнями в первую очередь держите подальше от людных мест<span class="why">: у них тяжёлое течение вероятнее.</span> Ребёнку, который уже заболел, выделите отдельную комнату так же, как взрослому. Животных не пускайте гулять без нужды и не давайте их гладить посторонним<span class="why"> — часть агентов передаётся через контакт с шерстью.</span></p></div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Если это обычная эпидемия, а не выброс</summary>
+      <div class="callout-body"><p style="margin:0">Развёрнутый сценарий распространяющейся болезни — карантин, режим дня, как жить месяцами — в статье <a href="Пандемия.html">«Пандемия»</a>. Здесь только первые дни, пока непонятно, что происходит.</p></div>
+    </details>
+
+    <details class="expand"><summary>Чем атака отличается от обычной вспышки</summary>
+      <div class="expand-body">
+        <ul>
+          <li>Заболели люди, которые были в одном месте в один день, и больше ничем не связаны.</li>
+          <li>Болезнь не по сезону или не по региону — то, чего здесь и сейчас быть не должно.</li>
+          <li>Сразу много тяжёлых случаев, почти без лёгких.</li>
+          <li>Одновременно с людьми болеют или гибнут животные.</li>
+          <li>Много заболевших без обычного пути передачи: не ели общего, не контактировали друг с другом.</li>
+        </ul>
+        <p>Проверять это самому не нужно и не получится. Разница важна ровно в одном: при выбросе будут выдавать нужный антибиотик или делать прививку. Поэтому официальные сообщения слушайте внимательнее обычного — в них скажут, где и как их получить.</p>
+      </div>
+    </details>`,
+    options:[
+      {label:'Появились симптомы — что опасно и что делать?', next:'sick'},
+      {label:'Как закрыть дом и пересидеть?', next:'shelter'},
+      {label:'Как подготовиться заранее?', next:'prep'}
+    ]
+  },
+
+  /* ===================== ЗАРАНЕЕ ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее?',
+    title:'Восемь вещей, которые решают исход',
+    body:`<div class="inline-callout critical"><strong>Не начинайте пить антибиотики заранее и «на всякий случай»</strong>
+      <p>Курс, начатый до контакта, не защищает. <span class="why">Он тратит запас, даёт побочные эффекты и приучает бактерии к препарату — то есть отнимает лекарство именно в тот момент, когда оно понадобится.</span></p>
+      <p>Антибиотик начинают <span class="kv-b">после контакта</span> — и именно тот, который назовут в официальном сообщении.</p>
+      <details class="subfold"><summary>Почему «на всякий случай» не работает</summary>
+        <div class="subfold-body">
+          <p>Разным агентам нужны разные препараты и разные сроки: при сибирской язве курс 60 дней, при контакте с лёгочной чумой — 7. Угадать заранее нельзя.</p>
+          <p>Выпитая заранее половина упаковки — это отсутствие лекарства в день, когда объявят выдачу и очередь окажется на сутки. Нетронутый полный запас стоит дороже, чем спокойствие от начатого курса.</p>
+          <p>И антибиотик — не лекарство от всего. На вирусы и яды он не действует вовсе, а побочные эффекты бывают: понос, аллергия, гибель полезных бактерий в кишечнике, иногда его тяжёлое воспаление. Без нужды он даёт только вред.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion"><summary>Респиратор на каждого члена семьи</summary>
+      <div class="callout-body">
+        <p>Класс <span class="kv-b">FFP2 или FFP3</span> (американская маркировка — N95, N99); класс напечатан на самом респираторе. По 3–5 штук на человека. Одноразовый меняют, когда он намок, испачкался, порвался или через него стало трудно дышать; тот, кто ухаживает за заразным больным, тратит по одному на каждый заход — ему запас нужен больше, чем остальным.</p>
+        <p>Детям — детского размера: взрослый респиратор на детском лице не прилегает и не работает вовсе. Проверьте посадку заранее: при вдохе респиратор должен слегка втягиваться, воздух не должен идти по краям, а очки не должны запотевать. С бородой респиратор плотно не прилегает и не защищает.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Мыло, вода, перчатки, ножницы, мусорные пакеты</summary>
+      <div class="callout-body">
+        <p>Мыло — самое дешёвое и самое действенное средство из всего списка. Держите запас кускового: оно не портится. Подойдёт любое обычное: дегтярное или «антибактериальное» не лучше простого — частицы смывают пена и вода, а не добавки.</p>
+        <p>Ножницы нужны, чтобы <span class="kv-b">срезать одежду, а не тянуть её через голову.</span> Плотные мусорные пакеты — под заражённые вещи, по 2 на человека. Хозяйственные перчатки — чтобы эти вещи брать.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Аптечка: что обсудить с врачом заранее</summary>
+      <div class="callout-body">
+        <p>Если у вас есть возможность держать дома рецептурный запас — обсудите его с врачом заранее, а не в тот день, когда объявят угрозу. Не начинайте пить антибиотики сами — только по указанию врача. Но заранее узнайте, что вам нельзя. Ципрофлоксацин (например, «Ципролет») опасен людям с больными сухожилиями, с миастенией — болезнью, при которой слабеют мышцы, — и с нарушениями ритма сердца. Доксициклин (например, «Юнидокс Солютаб») в обычной жизни не дают беременным и детям младше 8 лет. Выяснять это в очереди поздно.</p>
+        <p>Что должно быть в аптечке помимо этого — в статье <a href="../block_05_avtonomnaya_zhizn/Аптечка.html">«Аптечка»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Прививки</summary>
+      <div class="callout-body">
+        <p>Не пропускайте плановые прививки. От боевых агентов они не защищают, но убирают фон: когда у половины семьи обычный грипп, тревожные симптомы разобрать невозможно.</p>
+        <p>Вакцины от сибирской язвы и оспы в аптеке не продаются. Они хранятся в государственных запасах и выдаются при объявлении угрозы — искать их заранее бессмысленно.</p>
+        <details class="subfold"><summary><span class="hl-caution">Боюсь прививок — говорят, они убивают</span></summary>
+          <div class="subfold-body">
+            <p>Опасение не на пустом месте, если прививка непроверенная: без регистрации, из неизвестного источника, «экспериментальная» за деньги. Такие не делайте.</p>
+            <p>Смертельные осложнения у зарегистрированной прививки редки. У большинства прививок это тяжёлая аллергия, <a href="../block_01_pervaya_pomosh/Анафилактический_шок.html">анафилактический шок</a>: примерно 1–2 случая на миллион прививок. Начинается он обычно в первые минуты, поэтому после укола посидите 30 минут рядом с прививочным кабинетом — так требуют российские правила, и врач там умеет его остановить.</p>
+            <p>У прививки от оспы опасных осложнений больше: в ней живой вирус — не оспа, а родственный ей и более слабый. Опасные для жизни — воспаление мозга, кожная инфекция по всему телу — бывают у 14–52 из миллиона привитых впервые, умирают 1–2 из миллиона. Чаще бывает воспаление сердца — примерно у 1 из 175 привитых впервые; обычно оно проходит. Боль в груди или одышка в первые 3 недели после укола — сразу к врачу. Сильнее рискуют те, у кого экзема или другая хроническая болезнь кожи, а также люди с ослабленным иммунитетом, — скажите об этом врачу до укола. Но если был контакт с оспой, прививку делают всё равно: оспа убивает примерно каждого третьего.</p>
+            <p>Если прививка всё же навредила, государство платит. В России по закону «Об иммунопрофилактике инфекционных болезней» — единовременное пособие при осложнении, ежемесячная выплата при стойкой утрате трудоспособности и пособие семье, если человек умер. В США — государственные программы VICP (обычные прививки) и CICP (прививки при угрозах вроде сибирской язвы и оспы).</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Воздухоочиститель, скотч, плёнка</summary>
+      <div class="callout-body">
+        <p>Воздухоочиститель с <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">HEPA-фильтром</span><span class="rst-reveal-body">(это плотный складчатый фильтр внутри прибора, на коробке пишут HEPA или класс H13, H14; он задерживает почти все частицы из воздуха, в том числе бактерии и споры)</span></span> — в комнате, где спите. Берите прибор, рассчитанный на площадь этой комнаты, и запасной фильтр. Микробы и споры в воздухе он задерживает, а от газов и химических паров не защищает.</p>
+        <p>Рулон малярного скотча и плёнка — на щели окон и вентиляционные решётки. Когда объявят угрозу, купить их уже не получится.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion"><summary>Вода, еда и радио на две недели</summary>
+      <div class="callout-body">
+        <p>Две недели — это срок, за который обычно становится понятно, что происходит, и начинает работать выдача помощи. См. <a href="../block_05_avtonomnaya_zhizn/Запасы.html">«Запасы»</a> и <a href="../block_05_avtonomnaya_zhizn/Вода.html">«Вода»</a>.</p>
+        <p>Приёмник нужен потому, что при биологической угрозе почти вся полезная информация — объявления о том, кому и где выдают лекарство. Лучше всего — приёмник на сменных батарейках и с ручной динамо-зарядкой: батарейки запасаются на годы, а встроенный аккумулятор без электричества не подзарядить. Заранее проверьте, что он работает. См. <a href="../block_04_svyaz_orientirovanie/Радиосвязь.html">«Радиосвязь»</a>.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Список семьи на одном бумажном листе</summary>
+      <div class="callout-body">
+        <p>Вес каждого ребёнка, аллергии, хронические болезни, постоянные лекарства — на всех членов семьи. При массовой выдаче лекарств спрашивают именно это, а детскую дозу считают по весу.</p>
+        <p>Держите бумажную копию: телефон может сесть, а очередь ждать не будет. Запишите на том же листе и место, где семья встречается, если телефоны не работают.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Животные</summary>
+      <div class="callout-body">
+        <p>Переноска, поводок, запас корма и воды на те же две недели, шампунь и запасные перчатки для мытья.</p>
+        <p>Решите заранее, где животное будет находиться, если придётся сидеть закрытыми: лоток, миска и место должны быть внутри той комнаты, где вы соберётесь, а не за дверью.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout danger accordion acc-host"><summary>Врача / лекарств нет и не будет</summary><div class="acc-card" data-pane="noaid"></div></details>`
+  },
+
+  /* ===================== БЕЗ ВРАЧА ===================== */
+  noaid: {
+    type:'terminal', sev:'caution', badge:'Врача / лекарств нет и не будет',
+    title:'Что реально работает без медицины — и что не работает',
+    body:`<p>Без утешений: при части агентов без больницы шансов почти нет, при части — вполне есть. Разница целиком в том, что вы сделаете в первые сутки.</p>
+
+    <span class="section-label">Что работает своими силами</span>
+    <ul>
+      <li><span class="kv-b">Смывание.</span> Снятая одежда и мытьё с мылом убирают основную часть попавшего на человека. <span class="why">Это доступно всегда, а при токсинах вроде рицина только это и решает.</span></li>
+      <li><span class="kv-b">Разделение.</span> Больного — в отдельную комнату, ухаживает один человек, остальные не заходят. Отдельная посуда, отдельное полотенце, проветривание.</li>
+      <li><span class="kv-b">Питьё.</span> <span class="why">При рвоте и поносе человек умирает от обезвоживания раньше, чем от самого агента.</span> Маленькими глотками, постоянно. Где брать воду — <a href="../block_05_avtonomnaya_zhizn/Вода.html">«Вода»</a>.</li>
+      <li><span class="kv-b">Тепло, покой, положение полусидя</span> при одышке<span class="why"> — сидя дышать легче, чем лёжа.</span></li>
+      <li><span class="kv-b">Записи.</span> Дата контакта, дата первого симптома, температура утром и вечером. <span class="why">Если помощь появится через неделю, эти записи заменят анализы.</span></li>
+    </ul>
+
+    <div class="inline-callout critical"><strong>Если антибиотик у вас есть</strong>
+      <p>Начинают его после контакта или при первых симптомах, а не заранее.</p>
+      <p><span class="kv-b">Не давайте антибиотик, на который у человека раньше была аллергия,</span> — дайте другой: доксициклин вместо ципрофлоксацина или наоборот. <span class="kv-b">Ципрофлоксацин не давайте,</span> если человек пьёт «Сирдалуд» (тизанидин), у него <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">миастения</span><span class="rst-reveal-body">(болезнь, при которой слабеют мышцы; ципрофлоксацин может усилить слабость и затруднить дыхание)</span></span>, нарушения ритма сердца или тяжёлая болезнь почек, — дайте доксициклин.</p>
+      <p><span class="kv-b">Контакт был, симптомов нет.</span> Взрослому: <span class="kv-b">доксициклин 100 мг дважды в сутки</span> или <span class="kv-b">ципрофлоксацин 500 мг дважды в сутки</span>.<br>Сколько дней: при подозрении на сибирскую язву — 60, при контакте с больным лёгочной чумой — 7.</p>
+      <p><span class="kv-b">Уже заболел.</span> Двоится в глазах и трудно глотать или пошла сыпь пузырями — антибиотик не поможет: похоже на ботулизм или оспу. Как ухаживать — в блоке «Уход за тяжёлым больным» ниже.<br><span class="kv-b">Жар, кашель, одышка — начинайте сразу.</span> Взрослому: <span class="kv-b">доксициклин — в первый раз 200 мг, дальше 100 мг дважды в сутки</span>, или <span class="kv-b">ципрофлоксацин 750 мг дважды в сутки</span>.<br>Сколько дней: 10–14, а при подозрении на сибирскую язву — 60 от начала болезни. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему таблеток может не хватить?</span><span class="rst-reveal-body">Эти дозы — схема лечения чумы. Сибирскую язву и тяжёлую чуму лечат капельницами в больнице; таблетки лучше, чем ничего, но их одних может не хватить.</span></span><br><span class="kv-b">Появится медицина, даже далёкая, — везите больного туда.</span></p>
+      <p>Курс не бросают на середине, даже если стало легче.</p>
+      <p><span class="kv-b">Заболело сухожилие на ципрофлоксацине — замените его доксициклином</span> и не нагружайте эту ногу или руку. Доксициклина нет — пейте ципрофлоксацин дальше, но держите ногу или руку в покое: сухожилие может порваться, а без лечения сибирская язва и чума смертельны.</p>
+      <details class="subfold"><summary>Дети, беременные, побочные эффекты и когда антибиотик бесполезен</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Дети и беременные.</span> В обычной жизни фторхинолоны (это ципрофлоксацин) и тетрациклины (это доксициклин) им стараются не давать. Но при реальном контакте с сибирской язвой американские рекомендации говорят прямо: риск болезни выше риска препарата, и ципрофлоксацин дают и детям, и беременным.</p>
+          <p><span class="kv-b">Ребёнку — контакт был, симптомов нет:</span> ципрофлоксацин — 15 мг на килограмм веса дважды в сутки, не больше 500 мг на приём; доксициклин — 2,2 мг на килограмм дважды в сутки, не больше 100 мг на приём.</p>
+          <p><span class="kv-b">Ребёнок заболел:</span> доксициклин — в первый раз 4,4 мг на килограмм, но не больше 200 мг, дальше 2,2 мг на килограмм дважды в сутки, не больше 100 мг на приём; ципрофлоксацин — 15 мг на килограмм дважды в сутки, не больше 750 мг на приём.</p>
+          <p><span class="kv-b">Ребёнку от 45 кг</span> — дозы взрослого.</p>
+          <p>Курс доксициклина до трёх недель зубы не портит; при 60-дневном курсе от сибирской язвы риск для зубов есть, но он меньше риска самой болезни.</p>
+          <p><span class="kv-b">Чего ждать от препарата.</span> Тошнота и понос — обычное дело. Доксициклин резко усиливает солнечные ожоги, поэтому в эти дни избегайте солнца. Ни доксициклин, ни ципрофлоксацин не принимайте вместе с <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">антацидами</span><span class="rst-reveal-body">(лекарствами от изжоги — например, «Маалокс», «Алмагель», «Ренни»)</span></span> и препаратами железа, кальция, магния или цинка — они связывают лекарство, и оно не всасывается. Доксициклин пейте за 2 часа до этих препаратов или через 2 часа после, ципрофлоксацин — за 2 часа до или через 6 часов после. Ципрофлоксацин не запивайте молоком.</p>
+          <p><span class="kv-b">Когда антибиотик бесполезен.</span> Он не действует на вирусы (оспа, геморрагические лихорадки) и на токсины (ботулизм, рицин). Пить его в этих случаях — только вредить себе и тратить запас.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="inline-callout caution"><strong>Что не работает и отнимает время</strong>
+      <ul>
+        <li>Алкоголь внутрь и протирание им кожи вместо мытья.</li>
+        <li>Чеснок, лук, прогревания, баня, «прочистка лёгких».</li>
+        <li>Антибиотик по одной таблетке в день, чтобы растянуть упаковку<span class="why">: половина дозы может не подействовать, а беспорядочный приём помогает бактериям стать устойчивыми к лекарству.</span></li>
+        <li>Аптечные противовирусные «широкого спектра»<span class="why"> — против этих агентов у них нет доказанного действия.</span></li>
+        <li>Респиратор, спущенный на подбородок или надетый поверх бороды.</li>
+      </ul>
+    </div>
+
+    <details class="expand"><summary>Уход за тяжёлым больным, когда помощи не будет</summary>
+      <div class="expand-body">
+        <p><span class="kv-b">При одышке</span> — полусидя, доступ свежего воздуха, ничего тесного на груди. Питьё маленькими глотками, если человек в состоянии глотать.</p>
+        <p><span class="kv-b">При параличе от ботулизма</span> без аппарата ИВЛ (искусственной вентиляции лёгких) помочь нечем, и говорить обратное нечестно. Что можно: приподнимите больному голову, поверните на бок, чтобы он не захлебнулся слюной; при первых трудностях с глотанием перестаньте кормить и поить, не оставляйте человека одного. Сознание при этом ясное — с ним нужно разговаривать.</p>
+        <p><span class="kv-b">Защита остальных.</span> Перчатки, стирка белья отдельно и на максимальной температуре. Поверхности — раствор бытового отбеливателя: одна часть отбеливателя примерно 5% на девять частей воды. На кожу его не наносите.</p>
+        <p><span class="kv-b">Если человек умер.</span> Сначала попробуйте вызвать службы — <a class="brn-tel" href="tel:112">112</a>.</p>
+        <p>Связи нет или службы не едут, а тело держать негде — хороните сами (по закону хоронят только на кладбище, а смерть сначала <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">оформляют</span><span class="rst-reveal-body">врач подтверждает смерть, ЗАГС выдаёт свидетельство о смерти</span></span>).</p>
+        <p>Тело не обмывайте, не переодевайте, не целуйте и не обнимайте<span class="why">: при некоторых болезнях — например, геморрагических лихорадках — умерший заразен, и на похоронах заражаются часто.</span> Работайте в перчатках, респираторе и одежде, которую потом снимете в пакет; сразу после этого вымойте руки с мылом.</p>
+        <p>Заверните тело в плотную ткань или плёнку. Похороните на кладбище, если до него можно добраться, а если нельзя — не ближе 30 метров от колодца, родника и другой воды, которую пьют. Отметьте могилу и запишите, кто похоронен, когда и где.</p>
+      </div>
+    </details>
+
+    <div class="inline-callout info"><strong>Одно решение, которое остаётся за вами</strong><p style="margin:0">Идти ли за медпомощью через опасную зону, оставить ли больного, чтобы вывести здоровых, — это выбор, который нельзя прописать заранее. <span class="why">Здесь дана фактическая часть: сколько времени есть, что помогает и чего ждать.</span> Решение — ваше.</p></div>`}
+};
+
+/* Подписи для шкалы слева — короткие (правило Г-8). Пункты аккордеона (d_anthrax_lung и т.д.)
+   сюда не входят намеренно: аккордеон разворачивается внутри карточки и в историю не попадает. */
+const RAIL_LABELS = {
+  start:'Что произошло',
+  spray:'Распыление', powder:'Порошок', decon:'Одежда и кожа', shelter:'Закрыть дом',
+  sick:'Симптомы', mass:'Массовые случаи', prep:'Заранее', noaid:'Без врача'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты. Широкий экран всегда «подробно» — там всё выглядит как раньше.
+   Переключатель живёт в нижней панели .m-bar; выбор читателя держится до перезагрузки страницы
+   (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+/* T-44 — у старых Safari (до 14) у MediaQueryList нет addEventListener: вызов бросил бы ошибку
+   раньше первой отрисовки, и карточка осталась бы пустой. Запасной путь — addListener. */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки и заголовки details касание не перехватывают.
+   Раскрывашки в строке (.rst-reveal и родня) в фильтр НЕ дописаны — их в статье нет ни одной.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .acc-trigger, .rst-reveal')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с. Помощник гасит smooth инлайновым стилем на время одного прыжка и возвращает
+   как было. Строка void root.offsetHeight обязательна: без неё браузер читает ПРЕЖНЕЕ значение
+   scroll-behavior, и прыжок остаётся полётом на широком экране. Имя 'instant' не годится —
+   браузер, который его не знает, молча читает его как 'auto', то есть возвращает плавность. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА (03.11.2026). Поиск на главной ведёт на «…/Биологическая_опасность.html#узел»,
+   и статья открывается сразу на нужной карточке, а под ней лежит стартовая — «Назад» ведёт
+   на старт, а не уводит с сайта. Неизвестный или пустой якорь молча даёт старт.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка, по которой ушли на карточку id. В этой статье опорой бывает
+   ТОЛЬКО .opt-btn[data-next] — ею же находится кнопка подготовки N-23, потому что она
+   носит data-next. Из канонического селектора убраны .io-btn[data-open] (кнопок N-28
+   в статье нет) и .card-link[data-card] (переходов из текста на карточку нет, ссылки
+   в тексте уводят в другие статьи). Двух опор на один адрес разводит near. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const list = [...panel.querySelectorAll(`.opt-btn[data-next="${id}"]`)].filter(shown);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+/* Видимость по ВСЕЙ цепочке родителей, а не по offsetParent: закрытый details Chromium
+   прячет через content-visibility, и offsetParent у его содержимого не null
+   (запись «Инфаркт», 09.09.2026), а пункт аккордеон-списка гасится max-height. */
+function shown(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    const cs = getComputedStyle(n);
+    if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    if(n.classList.contains('acc-panel') && !n.closest('.acc-item.open')) return false;
+  }
+  return true;
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки. Опора внутри свёрнутого блока подменяется
+   ближайшим видимым предком — читатель встаёт к подписи блока, который открывается касанием
+   (редакция «Отравления», 10.09.2026). */
+function anchorTarget(el){
+  let t = el;
+  while(t && !shown(t)){
+    const d = t.closest('details:not([open])');
+    const item = t.closest('.acc-panel');
+    t = d ? d.querySelector('summary') : (item ? item.closest('.acc-item').querySelector('.acc-trigger') : null);
+    if(t && !shown(t)) continue;
+  }
+  return t;
+}
+
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near) || anchorTarget(document.getElementById('panel').querySelector(`.opt-btn[data-next="${from}"]`));
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  if(step.title) html += `<h2>${step.title}</h2>`;   /* у старта заголовка нет — слово владельца 15.10.2026 */
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree, см. «образцы и паттерны: дополнение». */
+  if(step.afterOptions){
+    html += step.afterOptions;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* T-16 — переход вешается только на кнопку С АДРЕСОМ: голая .opt-btn без data-next
+     уводила бы в undefined. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  /* Обработчики аккордеона-списка вешаются ЗДЕСЬ, а не один раз на готовый DOM:
+     панель перерисовывается целиком при каждом переходе (см. «Вёрстка», реестр локальных элементов). */
+  bindInlineOpen(panel);
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Раскрывашка в строке (.rst-reveal) внутри пункта аккордеон-списка тоже меняет высоту
+     содержимого — без пересчёта раскрытый текст обрезался бы (02.11.2026, «Чем они отличаются?»).
+     Встроенный onclick слова срабатывает раньше: класс .is-open к этому моменту уже стоит. */
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(t => {
+    t.addEventListener('click', () => {
+      const item = t.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  /* Вложенный details внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, переключатель
+   режима и кнопка службы. Номер один на статью (Г-15), а решение звонить принадлежит
+   КАРТОЧКЕ: поле tel:true стоит у spray, powder и sick — там, где статья сама велит звонить.
+   Больших кнопок «Позвонить 112» в статье нет с 15.10.2026 (слово владельца): call:true снят,
+   ветки .btn-call в renderPanel и buildAccordionHTML убраны; 112 — цифрой в тексте. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  const canCall = !!step.tel;
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:112"${canCall ? '' : ' hidden'}>112${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* N-34 · заполнение аккордеонов-входов. Своей кнопки у .acc-card нет — раскрытием
+   занимается сам details, поэтому селектор голый [data-pane], а не .io-pane[data-pane].
+   Вызывается ВНУТРИ renderPanel и ДО привязки .acc-trigger: панель перерисовывается
+   целиком при каждом переходе, обработчик снаружи потерялся бы. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p><div class="body">${s.body}</div>`;
+  });
+}
+
+/* Аккордеон-список на ОБЩИХ именах acc-* (элемент N-19 из style.css),
+   а не на локальных именах «Укуса…» — новым статьям положен глобальный вариант. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.sub ? `<span class="acc-tx">${opt.label}<span class="acc-sub">${opt.sub}</span></span>` : opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          ${s.noLead ? '' : `<p class="acc-lead">${s.title}</p>`}
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+/* N-25 · смена якоря без перезагрузки (ссылка с той же страницы, правка адреса руками). */
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+render(false);
+</script>
+
+</body>
+</html>

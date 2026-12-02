@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Массовое отключение электричества — что делать — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Аккордеон-список — ГЛОБАЛЬНЫЙ элемент N-19 (.acc-list / .acc-item / .acc-trigger …) из style.css.
+     Локальных копий на bare-имени .accordion здесь нет и быть не должно: имя занято цветной
+     сноской-аккордеоном (.inline-callout.accordion). Обработчики вешаются ВНУТРИ renderPanel —
+     движок заменяет panel.innerHTML на каждом переходе. */
+
+  /* N-21 · .inline-callout.danger — красная рамка БЕЗ заливки.
+     В общий style.css пока не перенесён (задача T-1), поэтому живёт локально.
+     Нужен, потому что стоп-сигналов в карточках больше одного,
+     а залитый красным блок по Д-3 допускается только один. */
+  .panel .body .inline-callout.danger{border-color:var(--danger);}
+  .panel .body .inline-callout.danger strong{color:var(--danger);}
+  .panel .body .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* N-22 · .subfold — подблок внутри цветной сноски (правило Д-10).
+     Блок скопирован ЦЕЛИКОМ, включая три правила наводящих знаков для .critical:
+     жёлтая стрелка и жёлтое слово-подсказка через ::after. Их потеря ничем не проверяется. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger   details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution  details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info     details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm     details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special  details.subfold > summary{color:var(--special);}
+  /* Наводящие знаки — только внутри .critical (правило Д-13, селектор намеренно узкий) */
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* Кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). Локальный элемент,
+     общего класса под это в style.css пока нет. Фикс размера иконки обязателен. */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* Вход «Если врача нет и не будет» — красный свёрнутый аккордеон (Д-11); цвет рамки и заголовка
+     он берёт из правил N-21 выше. Прежние жёлтые правила этого входа сняты 27.09.2026 — не восстанавливать.
+     T-38 на ПК: у любой закрытой цветной плашки-аккордеона вертикальные отступы переезжают с коробки
+     на заголовок, чтобы нажималась вся плашка, а не одна строка (в карточке подготовки пять плашек
+     нажимались 1 точкой из 3, 27.09.2026); на телефоне то же делает общее правило медиаблока ниже.
+     Открытую плашку правило не задевает, высота закрытой не меняется — вид на ПК прежний. */
+  @media (min-width:601px){
+    .panel .body details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary{padding-top:12px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion:not([open]) > summary::before{top:calc(12px + .15em);}
+  }
+
+  /* Е-2 · внешние отступы у блоков, у которых их нет в общем style.css (задача техдолга T-3).
+     Без них следующий за блоком абзац налезает, и два блока читаются как один.
+     .pw-gap / .pw-inset — точечные утилиты для текста после списка внутри аккордеона (дефект A2). */
+  .panel .body .duo,
+  .panel .body .check-call,
+  .panel .body .chips,
+  .panel .body .timeline{margin-bottom:16px;}
+  .panel .body .duo:last-child,
+  .panel .body .check-call:last-child,
+  .panel .body .chips:last-child,
+  .panel .body .timeline:last-child{margin-bottom:0;}
+  .panel .body .step-call + p,
+  .panel .body .kv-call + p,
+  .panel .body .duo + p{margin-top:16px;}
+  .panel .body .step-call + details,
+  .panel .body .kv-call + details,
+  .panel .body p + details.plain{margin-top:16px;}
+  .panel .body a.art-link + p{margin-top:14px;}
+  .panel .body .pw-gap{margin-top:14px;}
+  .panel .body .pw-inset{margin-top:14px;margin-bottom:14px;}
+  .panel .body .callout-body > p + ul{margin-top:12px;}
+  .panel .body .pw-inset:last-child{margin-bottom:0;}
+  /* T-13 · у .options и .acc-list нет нижнего внешнего отступа в общем style.css.
+     Без него первый блок, перенесённый под кнопки по Ж-1, встаёт вплотную к последней кнопке. */
+  .panel .options{margin-top:20px;margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* a.brn-tel · телефон прямо в строке текста: цвет наследуется от соседнего текста (Г-15),
+     нажимаемость показывает подчёркивание. Элемент из реестра, в общий style.css не перенесён. */
+  .panel .body a.brn-tel{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+  .emergency-strip a, footer.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+
+  /* Раскрывающаяся справка прямо в строке текста (Б-5, Д-20) — НЕЙТРАЛЬНАЯ редакция Д-31:
+     пунктир белый, подложка раскрытой части нейтральная, наведение текст не перекрашивает.
+     Разделитель между триггером и телом — отступ, а не тире в ::after: видов триггера
+     в статье больше одного (слово-термин и фраза), и тире после фразы читается как обрыв (Б-13). */
+  .panel .body .pw-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .pw-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .pw-reveal.is-open > .pw-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .pw-reveal > .pw-reveal-body{display:none;}
+  .panel .body .pw-reveal.is-open > .pw-reveal-body{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;
+    padding:1px 0;margin-left:3px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+
+  /* Д-31 · ссылка на другую статью прямо в строке: сплошная линия и стрелка, а НЕ пунктир.
+     Из общего style.css .card-link прилетает с text-decoration:underline dotted (задача T-17) —
+     то есть ровно тем же видом, что у раскрывашки выше, и читатель уезжает на другой экран
+     там, где ждал дочитать на месте. Префикс .panel, чтобы правило доставало и до afterOptions. */
+  .panel a.card-link{
+    color:var(--accent);font-weight:600;text-decoration:none;
+    border-bottom:1px solid var(--accent);cursor:pointer;}
+  .panel a.card-link::after{content:"\2197";margin-left:2px;}
+  .panel a.card-link:hover{color:var(--ink);border-bottom-color:var(--ink);}
+
+  /* N-28 · кнопка, раскрывающая карточку прямо под собой (.io-slot / .io-btn / .io-pane).
+     Здесь ею открывается узел lift_wc из обеих веток лифта — текст один, копий в файле нет.
+     Кнопка и панель ОБЯЗАНЫ быть соседями внутри .io-slot: рамка раскрытой кнопки
+     продолжается вокруг панели, и любой элемент посередине разрывает её пополам.
+     width:100% обязателен — <button> с width:auto ужимается по содержимому. */
+  .panel .body .io-slot{margin-top:16px;}
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  .panel .body .io-slot > .io-btn{width:100%;}
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+
+  /* N-23 · кнопка-подготовка. Вариант «Как подготовиться заранее?» (фосфорный --accent, щит):
+     статья блока 02 — подготовка к ситуации, а не перечень запасов (правило Г-13).
+     Класс ставится парой: class="opt-btn prep-btn". */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий
+     style.css не тронут. Идея одна: на узком экране карточка показывает
+     СКЕЛЕТ (команда, красное, жёлтое, цифры, ссылки), а «почему» и
+     «подробности» лежат в одно нажатие. На широком экране из всего ниже
+     действует только .src-fold — плашка источников за одной строкой.
+
+     Чего здесь НЕТ и почему (копия правила без адресата не вставляется):
+     N-24 .urgent-exit — ветки «счёт идёт на секунды» в теме нет (Ж-2);
+     .panel .options .io-slot — слоты N-28 лежат в .body, а не в списке
+     вариантов, и старые правила статьи до них дотягиваются сами.
+     ====================================================================== */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже).
+     Пунктирный разделитель над плашкой — тот же, что стоял отдельным div. */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p). Пункт со спрятанным хвостом
+     помечен многоточием на месте каждого спрятанного хвоста.
+     Раскрытая часть получает нейтральную подложку (Д-29), как у раскрывашки в строке. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, чипы) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *{margin-left:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. Карточке prep
+     он не достался намеренно: там свёрнуто всё и на обоих экранах (Д-8). */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка службы ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка звонка появляется по полю tel:true — на четырёх карточках ветки лифта,
+     то есть там же, где вызов и есть действие; дубля на одной цифре нет (Г-16). */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;font-size:11px;}
+    .site-header nav{gap:12px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    /* стрелка ▸ у .subfold стоит на абсолютном top в пикселях — её верх едет вместе
+       с отступом заголовка, иначе она остаётся на 2 px ниже своей строки. */
+    .panel .body details.subfold > summary::before{top:8px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    /* .panel, а не голое имя: в статье стоит обход T-13 на .panel .options и .panel .acc-list,
+       и правило меньшей специфичности до них не доезжает (T-33). */
+    .panel .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;gap:8px;}
+    .acc-item > .acc-trigger{padding:12px 13px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body .io-slot{margin:10px 0;}
+    .panel .body .io-pane.is-open{padding:12px 12px 13px;}
+    /* T-38 — отступы свёрнутой плашки переезжают с блока на summary: иначе нажимается
+       только строка заголовка, а сверху и снизу остаются мёртвые полосы по 10–13 px.
+       Высота плашки не меняется, открытому состоянию нижний отступ возвращается.
+       Стрелка ▸ стоит position:absolute от верха summary — её верх сдвигается на
+       ту же величину, иначе она уезжает выше своей строки. */
+    .panel .body details.inline-callout.accordion{padding-top:0;padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary{padding-top:10px;padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open]{padding-bottom:12px;}
+    .panel .body details.inline-callout.accordion[open] > summary{padding-bottom:0;}
+    .panel .body details.inline-callout.accordion > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.src-fold{margin-top:16px;padding-top:0;}
+    .panel .body details.src-fold > summary{padding-top:12px;}
+    .panel .body details.src-fold > summary::before{top:calc(.15em + 12px);}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (T-24): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;
+      font-variant-numeric:tabular-nums;} /* 103 и 112 одной ширины: «Назад» не сдвигается между экранами (T-24) */
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+  }
+
+  /* На 360 px панель переливается за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+
+  /* ======================================================================
+     ПРАВКА ПОСЛЕ ПРОВЕРКИ 24.10.2026 — замечания владельца. Стоит последней,
+     чтобы перебивать правила медиаблока телефона выше.
+     ====================================================================== */
+  /* T-19 · подпись-вопрос над кнопками выбора стоит у своих кнопок: 24 px сверху, 10 до кнопок,
+     на телефоне 16 сверху. «Что у вас происходит?» на старте и «Что именно случилось?» в лифте:
+     после переноса кнопки подготовки вниз подпись — последний абзац тела карточки. */
+  .panel .body > p.lead-warn:last-child{margin:24px 0 0;}
+  .panel .body:has(> p.lead-warn:last-child) + .options,
+  .panel .body:has(> p.lead-warn:last-child) + .acc-list{margin-top:10px;}
+  /* Е-4 · кнопка «Открыть «…»» своим абзацем под текстом или списком — у текста: 6 px, на телефоне 4. */
+  .panel .body :is(p, ul):has(+ p > a.art-link:only-child){margin-bottom:0;}
+  .panel .body p > a.art-link:only-child{margin-top:6px;}
+  @media (max-width:600px){
+    .panel .body > p.lead-warn:last-child{margin-top:16px;}
+    .panel .body p > a.art-link:only-child{margin-top:4px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_02_Чрезвычайные_ситуации.html">блок 02</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Человеку плохо, оборванный провод — не читайте дальше, звоните. Пожар или дым из щитка в квартире — сначала уйдите из квартиры, потом звоните. Пахнет газом — ничего не включайте, не выключайте и не зажигайте, выйдите на улицу и звоните оттуда.</span>
+    <strong><a href="tel:112">112</a></strong>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните <a href="tel:112">112</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Два куска, общие для обеих веток лифта. Собираются здесь, а не пишутся в карточках дважды:
+   правка в одном месте, разойтись копиям нечему (В-12). */
+const SOS_LI = `<li><span class="kv-b">Стучите по двери раз в несколько минут</span> и кричите, когда услышите шаги на площадке. <span class="why">Между попытками — молчите и отдыхайте, от крика быстро садится голос.</span> Стучите не как попало, а сигналом бедствия: <span class="kv-b">три коротких удара, пауза, три долгих, пауза, три коротких</span> — и минута тишины, чтобы услышать ответ. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Чем стучать и как отбить «долгий» удар</span><span class="pw-reveal-body">Короткий — быстрый одиночный удар. Долгий — такой же удар, но с задержкой примерно на секунду перед следующим, чтобы средняя тройка звучала заметно медленнее двух крайних. В ровных тройках ударов узнают сигнал человека, а беспорядочный стук в тёмном доме принимают за шум. Стучите твёрдым — ключом, монетой, каблуком — по металлической двери или по стене шахты: так звук разносится по этажам дальше, чем от стука кулаком. Ответный стук значит, что вас услышали: ответьте той же тройкой и дальше стучите реже, экономя силы и голос.</span></span></li>`;
+
+const WC_SLOT = `<div class="io-slot">
+      <button class="opt-btn io-btn" type="button" data-open="lift_wc" aria-expanded="false">Если нужно в туалет${ARROW}</button>
+      <div class="io-pane" data-pane="lift_wc"></div>
+    </div>`;
+
+/* Вход «Если врача нет и не будет» (Г-14, Д-11): красный свёрнутый аккордеон. Один текст на два места —
+   последним блоком экрана med и последним элементом карточки подготовки. Заведён 27.09.2026 по решению владельца. */
+const NODOC = `<details class="inline-callout danger accordion"><summary>Если врача нет и не будет</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Аппарат дома заменить нечем, поэтому главное — найти для него электричество.</span> Включайте и заряжайте его у соседа с генератором, от машины, которая стоит на улице с работающим мотором, в пункте обогрева и зарядки — адреса передают по радио.</p>
+        <ul>
+          <li><span class="kv-b">Кислород.</span> Если врач заранее назвал уменьшенный поток на случай ЧС, переходите на него, а сами поток не убавляйте<span class="why">: его подбирает врач.</span> Кислород кончился — усадите человека и попросите расслабить плечи. Пусть вдыхает носом на счёт «раз-два», а выдыхает медленно, на «раз-два-три-четыре», через губы, сложенные трубочкой, как будто задувает свечу. Так дышать легче, но это не замена кислороду.</li>
+          <li><span class="kv-b">ИВЛ.</span> Аппарат встал — дышите за человека мешком Амбу: взрослому 1 раз в 6 СЕКУНД, ребёнку 1 раз в 2–3 секунды, каждый раз до подъёма груди. Если вас несколько, меняйтесь, чтобы не устать. Не останавливайтесь, пока не найдёте, где включить аппарат.</li>
+          <li><span class="kv-b">Насос для кормления через трубку.</span> Насос встал — кормите через ту же трубку шприцем без поршня: налейте смесь и дайте ей стечь самой, не быстрее чем за 15 минут на порцию. До и после промойте трубку водой. Усадите человека или поднимите изголовье на время еды и ещё на час после<span class="why">: если человек лежит, смесь может попасть в лёгкие.</span> Если трубка выведена не в желудок, а в кишку, шприцем кормить нельзя — ищите, где включить насос. <span class="why">Кишка не принимает сразу большую порцию.</span></li>
+          <li><span class="kv-b">Диализ.</span> Ограничьте жидкость до 500 мл (2 стакана) в сутки, сократите белок, уберите соль, заменители соли и продукты с калием: бананы, картофель, сухофрукты, орехи, помидоры. <span class="why">Эта диета строже обычной почечной: она замедляет накопление вредных веществ в крови.</span> Диализ она не заменяет — ищите любой работающий центр, хоть в другом городе.</li>
+          <li><span class="kv-b">Лежачий больной.</span> Поворачивайте его каждые 1–2 часа: на спину, на один бок, на другой. На боку кладите подушку между коленями и лодыжками, на спине — под икры, чтобы пятки не касались постели. Под колени подушку не кладите<span class="why">: так сильнее давит на пятки.</span> Следите, чтобы простыня и одежда были сухими и без складок.</li>
+        </ul>
+      </div>
+    </details>`;
+
+/* Как понять, что инсулин испортился. Один текст на два места — карточка med (пункт «Инсулин.»)
+   и раскрывашка в карточке back: правило не должно разойтись (перекрёстная проверка 14.11.2026). */
+const INSULIN_CHECK = `Замёрзший — выбрасывайте, он больше не действует. Если прозрачный по инструкции инсулин помутнел, изменил цвет или в нём хлопья, — тоже выбрасывайте. Мутный по инструкции перед уколом перемешайте: он должен стать ровно мутным. Остались комки, хлопья или налёт на стенках — выбрасывайте. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как узнать, какой у вас?</span><span class="pw-reveal-body">В инструкции, в строке о лекарственной форме: «раствор» — прозрачный, «суспензия» — мутный. Мутными бывают инсулины средней продолжительности действия и смеси, например «Протафан НМ», «Ринсулин НПХ», «НовоМикс 30», «Ринсулин Микс 30/70». Как перемешивать, сказано там же.</span></span>`;
+
+const STEPS = {
+
+  /* ===================== СТАРТ ===================== */
+  start: {
+    type:'choice', sev:'info', badge:'Нет электричества',
+    title:'Свет погас — с чего начать',
+    body:`<div class="inline-callout critical"><strong>В первые часы убивает не темнота, а огонь и выхлоп</strong>
+      <p><span class="kv-b">Не заносите в дом, в гараж, в подвал, на балкон, на крыльцо и под навес для машины</span> генератор, мангал, угли, туристическую горелку или керосиновый обогреватель — ни на минуту, даже при открытых окнах.</p>
+      <p><span class="kv-b">Генератор ставьте на улице не ближе 6 метров (8 шагов)</span> от окон, дверей и вентиляции, выхлопом в сторону от дома.</p>
+      <p><span class="kv-b">Не отапливайте комнату газовой плитой и духовкой.</span> <span class="why">Готовить на них можно, греться ими нельзя.</span></p>
+      <p>Всё перечисленное даёт угарный газ (CO) — газ без цвета и запаха, который убивает за минуты. <span class="why">Именно от него, а не от холода, при отключениях гибнут целыми семьями.</span></p>
+      <p>Заболела или кружится голова, тошнит, слабость или клонит в сон — у вас или у кого-то в доме, — <span class="kv-b">выводите всех на улицу, и людей, и животных</span>, не разбираясь в причине. <span class="kv-b">Двери за собой оставьте открытыми.</span> <span class="kv-b">Звоните <a class="brn-tel" href="tel:112">112</a> уже с улицы.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Зачем звонить, если на улице полегчало?</span><span class="pw-reveal-body">Угарный газ часами держится в крови и может навредить сердцу и мозгу и после того, как полегчало. Отравленного должен осмотреть врач.</span></span></p>
+      <p><span class="kv-b">Внутрь не возвращайтесь, пока не разрешат спасатели.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">А если их не дождаться?</span><span class="pw-reveal-body">Возвращайтесь, когда дом долго простоял с открытыми дверями, а то, что давало газ, уже не работает. <span class="kv-b">Чтобы открыть окна, внутрь не заходите: хватит открытых дверей, только проветриваться дом будет дольше.</span> Если есть датчик угарного газа и он замолчал, это дополнительное подтверждение, но не повод вернуться раньше: датчик замолкает и от севшей батарейки.</span></span></p>
+      <p><span class="kv-b">Светите фонарями, а не свечами.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Фонаря нет?</span><span class="pw-reveal-body">Ставьте свечу в тяжёлый несгораемый подсвечник или в банку с песком, не ближе метра к шторам и бумаге. Гасите её перед сном и когда выходите из комнаты, детям не давайте. В лифте и в тесном закрытом помещении не зажигайте её вовсе.</span></span> <span class="why">Свеча — одна из главных причин пожаров при отключении света, а воды в кране, чтобы потушить огонь, может уже не быть.</span></p>
+      <details class="subfold"><summary>Почему открытые окна не спасают и как понять, что вы уже травитесь</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Гараж с поднятыми воротами, застеклённый балкон, крыльцо, навес для машины, сарай и подъезд — это не улица.</span> Именно на этой ошибке и гибнут: человек уверен, что вынес горелку наружу.</p>
+          <p>Один переносной генератор выбрасывает столько же угарного газа, сколько сотни автомобилей. Проветривание не успевает разбавить такой поток: смертельная концентрация в гараже набирается за минуты, а держится потом часами — даже после того, как двигатель заглушили.</p>
+          <p>Угарный газ не щиплет нос и не раздражает горло — предупреждающего ощущения нет вообще. Признаки: головная боль, головокружение, слабость, тошнота, рвота, сонливость; человек не понимает, где он. Люди засыпают раньше, чем успевают понять, что происходит.</p>
+          <p><a class="art-link danger" href="../block_01_pervaya_pomosh/Отравление.html">Открыть «Отравление»${ARROW}</a></p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Что у вас происходит?</p>`,
+    options:[
+      {label:'Дома медтехника или лекарства в холоде', next:'med'},
+      {label:'Я застрял в лифте', next:'lift'},
+      {label:'Свет погас только что', next:'first'},
+      {label:'Еда в холодильнике и морозилке', next:'food'},
+      {label:'Отключение затянулось — сутки и дольше', next:'long'},
+      {label:'Я не дома: улица, транспорт, здание', next:'outside'},
+      {label:'Свет дали — что проверить', next:'back'}
+    ],
+    afterOptions:`
+    <details class="inline-callout info accordion fold-m"><summary>Авария на весь район или неисправность только у вас</summary>
+      <div class="callout-body">
+        <p>Посмотрите в окно на соседние дома и уличные фонари, потом загляните в свой щиток.</p>
+        <ul>
+          <li><span class="kv-b">Темно только у вас</span>, а в щитке опустился автомат — это домашняя неисправность, а не авария. Поднимите автомат обратно. Если он тут же выбивает снова, не поднимайте его сразу: сначала выньте все приборы из розеток, потом поднимите автомат и включайте приборы по одному, пока не найдёте виноватого. <span class="kv-b">Выбивает и без приборов — больше не поднимайте, вызывайте электрика.</span></li>
+          <li><span class="kv-b">Темно у соседей и на улице</span> — это авария или отключение. <span class="why">Дальше вся статья про него.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Когда не читать дальше, а звонить</strong>
+      <p>Пожар, человеку плохо, оборванный провод на земле, дым или запах горелой пластмассы из щитка — это не про отключение света. При пожаре или дыме из щитка в квартире сначала уйдите из квартиры, потом звоните <a class="brn-tel" href="tel:112">112</a>. В остальных случаях звоните <a class="brn-tel" href="tel:112">112</a> сразу.</p>
+      <p><span class="kv-b">Пахнет газом — свет и электроприборы не включайте и не выключайте, спички, зажигалки и свечи не зажигайте, выходите на улицу и звоните <a class="brn-tel" href="tel:112">112</a> оттуда.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему с улицы?</span><span class="pw-reveal-body">Газ взрывается от огня и искры, а выключатель или прибор искрит, когда его включают или выключают. Поэтому ничего не трогайте и уходите скорее: свет могут дать в любую секунду, и тогда включённые электроприборы заработают сами. На улице газа нет.</span></span></p>
+      <p><span class="kv-b">К упавшему проводу ближе 10 метров (13 шагов) не подходите</span> и не подпускайте других. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему так далеко?</span><span class="pw-reveal-body">Ток из провода уходит в землю и расходится вокруг. Если рядом с проводом шагнуть широко, может ударить током, даже если вы провода не касались. По виду не понять, есть в нём ток или нет, даже когда света нигде нет.</span></span></p>
+      <p>Оказались ближе — уходите мелкими шажками, ноги вместе, не отрывая их от земли. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему так?</span><span class="pw-reveal-body">Ток из провода расходится по земле, и между двумя точками земли есть напряжение — тем больше, чем дальше они друг от друга. Широкий шаг или бег ставит ноги в разные точки, и ток идёт через тело. Ноги вместе стоят почти в одной точке, и ток через тело почти не идёт.</span></span></p>
+      <p>Под ногами кочки, камни или ступени и шажками не пройти — <span class="kv-b">стойте на месте, ноги вместе, и звоните <a class="brn-tel" href="tel:112">112</a>.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не прыгать?</span><span class="pw-reveal-body">Можно упасть, а упавший касается земли руками и телом в разных точках — ток пройдёт через него.</span></span></p>
+      <p>Что делать, пока едет помощь, — в статьях <a class="card-link" href="Пожар.html">«Пожар»</a> и <a class="card-link" href="../block_01_pervaya_pomosh/Электротравма.html">«Электротравма»</a>.</p>
+    </div>
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+
+<details class="src-fold fold-m"><summary>Проверено по официальным источникам (август–ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">Отключения света в целом — <a href="https://www.ready.gov/power-outages" target="_blank" rel="noopener">Ready.gov (FEMA), Power Outages</a> · <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/power-outage.html" target="_blank" rel="noopener">American Red Cross, Power Outage Safety</a>.<br>
+          Что делать во время отключения, лекарства и вода — <a href="https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-during-a-power-outage.html" target="_blank" rel="noopener">CDC, What to Do to Protect Yourself During a Power Outage</a> · <a href="https://www.cdc.gov/natural-disasters/psa-toolkit/refrigerated-drugs.html" target="_blank" rel="noopener">CDC, Refrigerated Drugs</a>.<br>
+          Еда, сроки и что выбрасывать — <a href="https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage" target="_blank" rel="noopener">FoodSafety.gov (USDA/FDA), Food Safety During Power Outage</a> · <a href="https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" target="_blank" rel="noopener">CDC, Keep Food Safe After a Disaster</a>.<br>
+          Генератор и угарный газ — <a href="https://www.cpsc.gov/s3fs-public/468-WhattoKnowGenerators_2022.pdf" target="_blank" rel="noopener">CPSC, What to Know About Generators and CO</a>.<br>
+          Упавший провод — <a href="https://www.esfi.org/downed-power-line-electrical-safety-downed-and-dangerous/" target="_blank" rel="noopener">ESFI, Downed Power Line Safety</a>.<br>
+          Инсулин без холодильника — <a href="https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency" target="_blank" rel="noopener">FDA, Insulin Storage in an Emergency</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f6edd793-440b-40c2-96b5-c16133b7a921" target="_blank" rel="noopener">FDA, Humulin N — инструкция (2025)</a>.<br>
+          Дыхание мешком Амбу, частота вдуваний — <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support" target="_blank" rel="noopener">AHA, Part 7: Adult Basic Life Support (2025)</a>.<br>
+          Увлажнение при ИВЛ через трубку — <a href="https://www.aarc.org/wp-content/uploads/2014/08/12.05.0782.pdf" target="_blank" rel="noopener">AARC, Humidification During Invasive and Noninvasive Mechanical Ventilation (2012)</a>.<br>
+          Диализ при отключении и ручные обмены — <a href="https://www.kidney.org/news-stories/emergency-and-natural-disaster-preparedness-tips-kidney-patients" target="_blank" rel="noopener">National Kidney Foundation, Emergency Preparedness for Kidney Patients</a>.<br>
+          Если врача нет и не будет — <a href="https://www.lung.org/blog/power-outage-preparation" target="_blank" rel="noopener">American Lung Association, Preparing for a Power Outage as a Medical Device User</a> · <a href="https://www.lung.org/lung-health-diseases/wellness/breathing-exercises" target="_blank" rel="noopener">American Lung Association, Breathing Exercises for Better Lung Health</a> · <a href="https://familydoctor.org/how-to-survive-an-extended-power-outage-with-home-medical-equipment/" target="_blank" rel="noopener">familydoctor.org (AAFP), How to Survive an Extended Power Outage with Home Medical Equipment</a> · <a href="https://www.merckmanuals.com/professional/nutritional-disorders/nutritional-support/enteral-nutrition" target="_blank" rel="noopener">Merck Manual, Enteral Nutrition</a> · <a href="https://www.mskcc.org/cancer-care/patient-education/tube-feeding-using-bolus-method" target="_blank" rel="noopener">Memorial Sloan Kettering, How to Use the Bolus Method With Your Feeding Tube</a> · <a href="https://www.kidney.org/kidney-topics/emergency-meal-planning-patients-dialysis" target="_blank" rel="noopener">National Kidney Foundation, Emergency Meal Planning for Patients on Dialysis</a> · <a href="https://medlineplus.gov/ency/patientinstructions/000147.htm" target="_blank" rel="noopener">MedlinePlus, Preventing pressure injuries</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  /* ===================== МЕДТЕХНИКА И ЛЕКАРСТВА ===================== */
+  med: {
+    type:'terminal', sev:'danger', badge:'Дома медтехника или лекарства в холоде', tel:'103',
+    title:'Считайте часы сейчас, пока аппарат ещё работает',
+    body:`<div class="inline-callout critical"><strong>Аппарат жизнеобеспечения без света — угроза жизни, а не неудобство</strong>
+      <p><span class="kv-b">Узнайте прямо сейчас, сколько аппарат работает от своей батареи, и запишите на бумаге время, когда он сядет.</span> Это относится к переносному кислородному концентратору, аппарату ИВЛ, откашливателю, аспиратору, насосу для кормления через трубку. Цифра — на табличке на корпусе или в паспорте аппарата.</p>
+      <p><span class="kv-b">Если запаса меньше суток — начинайте перевозить человека туда, где есть свет</span><span class="why">, пока ходит транспорт, у тех, к кому едете, работает лифт, а у вас есть заряд на звонки. Решение об отъезде принимают на заряженной батарее, а не на севшей.</span></p>
+      <details class="subfold"><summary>Куда ехать, что взять и что сказать энергетикам</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Куда:</span> к родственникам или знакомым в район со светом, в пункт обогрева и зарядки, в гостиницу там, где есть свет, в больницу — если состояние того требует. Перед выездом позвоните и спросите, есть ли там свет.</p>
+          <p><span class="kv-b">Что взять:</span> сам аппарат и все блоки питания, автомобильный адаптер, повербанк, лекарства на несколько дней в сумке-холодильнике, список лекарств с дозировками на бумаге, документы и полис, воду.</p>
+          <p><span class="kv-b">Заправки без электричества не качают топливо</span> — выезжайте с тем баком, который есть, и не гоняйтесь за работающей колонкой.</p>
+          <p><span class="kv-b">Позвоните в <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">аварийную службу энергетиков</span><span class="pw-reveal-body">(номер есть в квитанции за свет; для большинства регионов подойдёт и общая горячая линия «Россетей» <a class="brn-tel" href="tel:88002200220">8-800-220-0-220</a>, звонок бесплатный)</span></span></span> и скажите, что в квартире человек на электрозависимом оборудовании. Свет от этого раньше не дадут — восстанавливают по масштабу аварии, а не по адресам, — но о вас будут знать.</p>
+          <p>Заряжайте аппарат от машины по дороге, а не по приезде. Не заводите машину в закрытом гараже: угарный газ (CO) без цвета и запаха убивает за минуты.</p>
+        </div>
+      </details></div>
+
+    <div class="inline-callout danger"><strong>Лекарства из холодильника</strong>
+      <ul>
+        <li><span class="kv-b">Инсулин.</span> Флаконы, картриджи и шприц-ручки — открытые и закрытые — годятся <span class="kv-b">до 28 дней, если не было жарче +30 °C</span>. <span class="why">Этот срок на случай ЧС называет FDA — американское ведомство, которое проверяет лекарства.</span> ${INSULIN_CHECK}</li>
+        <li><span class="kv-b">Все остальные лекарства из холодильника.</span> Холода не было <span class="kv-b">больше суток</span> — считайте испорченными и замените, если на упаковке прямо не написано иное.</li>
+        <li><span class="kv-b">Не переносите правило инсулина на всё подряд.</span> <span class="why">Вакцины, глазные капли после вскрытия, антибиотики в суспензии и биопрепараты портятся заметно быстрее, и по виду это не определить.</span></li>
+        <li><span class="kv-b">Исключение: если от лекарства зависит жизнь,</span> а нового взять негде, — продолжайте принимать то, что есть, пока не достанете новое.</li>
+        <li><span class="kv-b">Держите лекарства из холодильника в самом прохладном месте:</span> сумка-холодильник с аккумуляторами холода, погреб, пол у северной стены. <span class="kv-b">Не кладите прямо на лёд</span><span class="why"> — мороз портит лекарство так же, как жара.</span></li>
+      </ul>
+      <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Аптечка.html">Открыть «Аптечка»${ARROW}</a></p>
+    </div>
+
+    <div class="inline-callout caution"><strong>СИПАП и апноэ сна</strong>
+      <p>Одна ночь без аппарата СИПАП (маска с компрессором от остановок дыхания во сне) для большинства переносима, при тяжёлом апноэ — опасна. <span class="kv-b">Спите в такую ночь на боку с приподнятым изголовьем</span> и не спите один в комнате.</p>
+      <p>Многие аппараты работают от 12 В напрямую от автомобильного аккумулятора, а если выключить увлажнитель и подогрев шланга, батареи хватит в несколько раз дольше. Проверьте свой заранее, а не в темноте.</p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Как растянуть то, что есть: кислород, ИВЛ, помпа, диализ</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Кислород.</span> Узнайте прямо сейчас, на сколько часов хватит баллона. <span class="why">Без электричества не работает <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">кислородный концентратор</span><span class="pw-reveal-body">аппарат, который добывает кислород прямо из комнатного воздуха и подаёт его в носовые трубочки. Питается только от розетки: ни своей батареи, ни запаса кислорода внутри у него нет, и останавливается он в ту же секунду, когда гаснет свет</span></span>, и остаётся только баллон — а его считают в часах, а не в днях.</span> Полный покой, полусидячее положение и минимум разговоров растягивают запас, но это отсрочка, а не решение.</li>
+          <li><span class="kv-b"><span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">ИВЛ</span><span class="pw-reveal-body">аппарат искусственной вентиляции лёгких: он дышит за человека через маску на лице или через трубку в горле, сам задавая частоту и объём каждого вдоха</span></span> и <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">откашливатель</span><span class="pw-reveal-body">аппарат, который резким вдохом и выдохом вытягивает мокроту у того, кто не может откашляться сам. Без него мокрота копится в лёгких за часы, и человек начинает задыхаться</span></span>.</span> Выключите экран, а если человек дышит через маску — ещё увлажнитель и подогрев контура: так аппарат проработает на несколько часов дольше. <span class="kv-b">С трубкой в горле увлажнитель ради экономии не отключайте.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="pw-reveal-body">Через трубку воздух идёт в лёгкие мимо носа и горла, которые обычно его греют и увлажняют. Сухой воздух сгущает мокроту, и она может закупорить трубку.</span></span><br><span class="kv-b">Увлажнитель встал без света, а врач дал <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">«искусственный нос»</span><span class="pw-reveal-body">(тепловлагообменник — небольшая пластиковая насадка с фильтром между трубкой и шлангом аппарата: на выдохе задерживает тепло и влагу, на вдохе отдаёт их обратно. Работает без электричества)</span></span> — сразу наденьте эту насадку на трубку.</span><br><span class="kv-b">Всё равно ищите электричество для увлажнителя.</span><br><span class="kv-b">Увлажнитель снова работает — насадку снимите.</span> <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему?</span><span class="pw-reveal-body">Рядом с работающим увлажнителем насадка напитывается водой и может внезапно закупорить трубку.</span></span><br><span class="kv-b">Настройки аппарата не меняйте</span>, чтобы «сэкономить»<span class="why">: их подбирает врач, и на глаз их не подобрать.</span></li>
+          <li><span class="kv-b">Держите наготове <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">мешок Амбу</span><span class="pw-reveal-body">резиновая груша с маской, которой дышат за человека руками, без электричества вообще. Маску прижимают к лицу так, чтобы она накрыла и рот, и нос: большой и указательный пальцы кольцом держат маску, три остальных подтягивают нижнюю челюсть вверх, К МАСКЕ, а не давят маской вниз на лицо. Голову запрокидывают. Дальше плавно сжимают мешок 1 раз в 6 СЕКУНД взрослому и 1 раз в 2–3 секунды ребёнку. Каждое сжатие — около секунды, пока грудь заметно не поднимется, и не дольше: лишний воздух уходит в желудок и <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">может вызвать рвоту</span><span class="pw-reveal-body">— а она может попасть в лёгкие: человек, за которого дышат мешком, сам её не откашляет и может захлебнуться</span></span>. Грудь не поднимается — поправьте положение головы и прилегание маски, но не сжимайте сильнее. Если у человека трубка в горле, маска не нужна: мешок присоединяют прямо к трубке</span></span>.</span> <span class="why">Он понадобится в ту минуту, когда аппарат встанет, а учиться дышать им надо в спокойный день и лучше на курсах: с первого раза маска почти у всех пропускает воздух по краям.</span></li>
+          <li><span class="kv-b"><span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Инсулиновая помпа</span><span class="pw-reveal-body">прибор размером со спичечный коробок, который круглосуточно подаёт инсулин через тонкую трубку под кожу. Питается от своей батарейки и от отключения света не останавливается — останавливает его только севшая батарейка</span></span> и <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">датчик глюкозы</span><span class="pw-reveal-body">сенсор на плече или животе: он сам меряет сахар и передаёт цифры на телефон или на отдельный приёмник. Сам сенсор работает, но без заряженного телефона или приёмника вы его цифр не увидите</span></span>.</span> <span class="kv-b">Заряжайте их от повербанка раньше телефона.</span> Держите под рукой запасные шприц-ручки и обычный глюкометр с полосками, а схему перехода на уколы и все дозы — <span class="kv-b">записанными на бумаге</span><span class="why">: на севшем телефоне вы их не увидите, а по памяти дозы не считают.</span></li>
+          <li><span class="kv-b"><span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Диализ</span><span class="pw-reveal-body">очистка крови от того, что должны выводить отказавшие почки. Делается либо аппаратом в центре, обычно трижды в неделю по несколько часов, либо дома — через трубку в животе, куда заливают и откуда сливают раствор. Домашний бывает ручным и машинным: ночной аппарат-циклер делает обмены сам, а вручную их делают четыре-пять раз за день</span></span>.</span> Ищите, куда ехать, с первого дня: без диализа счёт идёт на дни, а не на недели. Если диализ домашний и его делает ночной аппарат-циклер, <span class="kv-b">переходите на ручные обмены</span> — электричества они не требуют вообще. Пока ищете или если ручные обмены делать некому — <span class="kv-b">резко ограничьте жидкость, соль, белок и калий</span>: никаких бананов, картофеля, сухофруктов, орехов, помидоров и особенно заменителей соли<span class="why">: в них калий.</span></li>
+          <li><span class="kv-b">Держите аппарат в тепле</span>, а запасные батареи — ближе к телу<span class="why">: на холоде аккумулятор садится заметно быстрее.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Когда бросать всё и звонить <a class="brn-tel" href="tel:103">103</a></strong>
+      <p><span class="kv-b">Есть хоть что-то из этого:</span> синеют губы или ногти; человек не понимает, где он, или его трудно добудиться; дышит чаще 30 раз в минуту в покое; боль в груди; судороги; мочи нет больше суток.</p>
+      <p><span class="kv-b">Звоните <a class="brn-tel" href="tel:103">103</a>.</span> Если больница рядом и довезти быстрее, чем дождаться скорой, — везите сами, но вдвоём: один за рулём, второй рядом с человеком.</p>
+      <p>Это не «подождём до утра». <span class="why">При долгом отключении погибают именно те, кто зависит от техники и лекарств, и происходит это тихо — не в первые часы, а когда сядут батареи и кончится запас.</span></p>
+      <p>Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — <span class="kv-b">звоните <a class="brn-tel" href="tel:103">103</a> и начинайте нажатия на грудную клетку (реанимацию).</span></p>
+      <p><a class="art-link danger" href="../block_01_pervaya_pomosh/Остановка_сердца.html">Открыть «Остановка сердца»${ARROW}</a></p>
+    </div>
+
+    ${NODOC}`
+  },
+
+  /* ===================== ЛИФТ ===================== */
+  lift: {
+    type:'choice', sev:'caution', badge:'Я застрял в лифте', tel:true,
+    title:'Ждать внутри безопаснее, чем выбираться',
+    body:`<div class="inline-callout critical"><strong>Не открывайте двери руками и не лезьте в люк на потолке</strong>
+      <p>Кабина может стоять между этажами, и шаг из неё — это падение в шахту. <span class="why">А если лифт в этот момент тронется, человека в проёме зажмёт между кабиной и стеной шахты.</span></p>
+      <p><span class="kv-b">Не зажигайте в кабине огонь</span> — ни свечу, ни зажигалку. <span class="why">Дыму в тесной кабине деться некуда.</span> Светите фонариком телефона и только когда это нужно.</p>
+      <details class="subfold"><summary>Кабина не падает, и воздух в ней не кончается</summary>
+        <div class="subfold-body">
+          <p>Кабину держат несколько тросов и отдельный механизм-ловитель, который срабатывает от превышения скорости. Бояться, что оборвутся все тросы сразу, и лезть из-за этого в люк не нужно.</p>
+          <p>Кабина не герметична: воздух проходит через щели дверей и вентиляцию шахты. Ощущение духоты — это тепло и волнение, а не нехватка воздуха.</p>
+          <p>Сядьте на пол, снимите шапку и лишнюю одежду, дышите медленно и считайте вдохи. Если рядом есть кто-то ещё — разговаривайте: в тесноте и тишине паника нарастает быстрее.</p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Что именно случилось?</p>`,
+    /* optionsMode:'accordion' — обе ветки раскрываются прямо здесь, без ухода на другой экран.
+       Открыт всегда только один пункт. Кнопки «Позвонить» в пунктах нет: звонят по цифре 112 в тексте (Г-16). */
+    optionsMode:'accordion',
+    options:[
+      {label:'Погас свет во всём доме', next:'lift_out'},
+      {label:'Свет есть, а лифт застрял', next:'lift_stuck'}
+    ]
+  },
+
+  lift_out: {
+    type:'terminal', sev:'caution', badge:'Погас свет во всём доме', tel:true,
+    title:'Помощь придёт позже обычного — готовьтесь ждать часами',
+    body:`<details class="inline-callout calm accordion fold-m"><summary>Сначала — позвать: кнопка, 112, соседи</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Нажмите кнопку вызова и держите её 3–5 секунд.</span> Говорите, даже если не слышите ответа: диспетчер может слышать вас, а вы его — нет. <span class="why">При отключении связь с диспетчерской часто работает от аккумулятора, но звук в кабину может не доходить.</span></li>
+          <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a>, если кнопка молчит.</span> Назовите адрес, номер подъезда и номер лифта — он написан внутри кабины на табличке или на стекле. Сети в кабине может не быть: поднимите телефон выше и попробуйте у щели дверей, а если не вышло — переходите к стуку по двери.</li>
+          <li><span class="kv-b">Скажите сразу</span>, если внутри ребёнок, пожилой человек, беременная, астматик без ингалятора или человеку плохо<span class="why">: таких освобождают в первую очередь.</span></li>
+          <li><span class="kv-b">Напишите в чат подъезда или дома</span>, если он есть<span class="why">: соседи дойдут до вас быстрее аварийной бригады, которая в этот час объезжает весь район.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout caution"><strong>Лифт тронется в момент подачи света, а не по вашей команде</strong>
+      <p>Пока напряжения нет, кабина стоит намертво. Но <span class="kv-b">свет дадут внезапно, и лифт поедет сам</span> — иногда после короткой паузы на самопроверку. Поэтому руки, ноги и вещи держите внутри кабины всё время ожидания, а не только сейчас.</p>
+      <p>Часть современных лифтов при пропадании напряжения сама доезжает до ближайшего этажа и открывает двери — тогда выходите. <span class="why">Если за пару минут этого не случилось, у вашего лифта такой функции нет, и это нормально.</span></p>
+    </div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Пока ждёте: заряд, стук, воздух</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Считайте на часы, а не на минуты.</span> <span class="why">При массовом отключении встают лифты во всём районе, а бригад столько же, сколько в обычный день.</span></li>
+          <li><span class="kv-b">Экономьте заряд телефона:</span> убавьте яркость до минимума, выключите фонарик и интернет. <span class="why">Заряд нужен на связь, а не на свет.</span></li>
+          ${SOS_LI}
+          <li><span class="kv-b">Сядьте на пол и снимите лишнее.</span> <span class="why">Вентилятор кабины без света не работает, и за час-два становится жарко.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    ${WC_SLOT}`
+  },
+
+  lift_stuck: {
+    type:'terminal', sev:'caution', badge:'Свет есть, а лифт застрял', tel:true,
+    title:'Кабина под напряжением и может поехать в любую секунду',
+    body:`<div class="inline-callout danger"><strong>Здесь опаснее, чем при отключении света</strong>
+      <p>При обесточенном лифте кабина стоит намертво. <span class="kv-b">Здесь питание есть, и лифт может тронуться сам</span><span class="why"> — от команды диспетчера, от перезапуска станции управления, от того, что кто-то на этаже нажал кнопку.</span></p>
+      <p>Поэтому <span class="kv-b">не раздвигайте двери руками</span>, даже если между створками появилась щель и виден этаж.</p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Сначала — позвать: кнопка, 112, диспетчерская</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Нажмите кнопку вызова и держите её 3–5 секунд.</span> <span class="why">Диспетчерская работает, и это самый быстрый путь: у неё есть адрес и номер лифта на экране.</span></li>
+          <li><span class="kv-b">Позвоните <a class="brn-tel" href="tel:112">112</a>, если кнопка молчит.</span> Назовите адрес, номер подъезда и номер лифта — он написан внутри кабины на табличке или на стекле.</li>
+          <li><span class="kv-b">Скажите сразу</span>, если внутри ребёнок, пожилой человек, беременная, астматик без ингалятора или человеку плохо.</li>
+          <li><span class="kv-b">Не жмите кнопки этажей подряд</span> и не прыгайте в кабине, чтобы «стронуть» её. <span class="why">Лифт встал, потому что сработала защита, и если его трясти, она сработает снова.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Пока ждёте: сроки, стук, воздух</summary>
+      <div class="callout-body">
+        <ul>
+          <li>По правилам освободить вас должны <span class="kv-b">в течение 30 минут после вызова</span>, но бывает и дольше. <span class="why">Полчаса ожидания не значит, что о вас забыли.</span></li>
+          ${SOS_LI}
+          <li><span class="kv-b">Сядьте на пол, снимите лишнее</span>, дышите медленно. Заряд телефона берегите<span class="why">: он нужен на связь.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    ${WC_SLOT}`
+  },
+
+  /* Общая карточка обеих веток лифта. Перехода на неё в дереве нет: она раскрывается
+     кнопкой N-28 прямо внутри lift_out и lift_stuck, текст в файле в одном экземпляре.
+     В STEPS узел оставлен, потому что по нему работает глубокая ссылка (#lift_wc). */
+  lift_wc: {
+    type:'terminal', sev:'caution', badge:'Если нужно в туалет', tel:true,
+    title:'Терпеть до приезда бригады не нужно',
+    body:`<div class="inline-callout danger"><strong>Ради туалета из кабины не выходят</strong>
+      <p><span class="why">Это самая частая причина, по которой люди начинают раздвигать двери и лезть в люк, — и именно так попадают в шахту.</span> <span class="kv-b">Ждать бригаду в мокрой одежде безопаснее, чем выбираться.</span></p>
+    </div>
+
+    <div class="inline-callout caution"><strong>Не терпите «ещё немного»</strong>
+      <p><span class="why">Ждать в лифте иногда приходится часами, а переполненный мочевой пузырь болит всерьёз и не даёт думать ни о чём другом.</span> <span class="kv-b">У пожилых мужчин с <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">аденомой простаты</span><span class="pw-reveal-body">доброкачественное разрастание предстательной железы: после 50 лет оно есть у большинства мужчин и сужает выход из мочевого пузыря</span></span> дело может дойти до острой задержки мочи</span> — когда помочиться не получается уже совсем. <span class="kv-b">Тогда вызовите скорую по <a class="brn-tel" href="tel:112">112</a>.</span></p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Как это сделать в кабине и не задохнуться от запаха</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Скажите об этом диспетчеру или в <a class="brn-tel" href="tel:112">112</a>.</span> Назовите прямо, кто в кабине: ребёнок, беременная, пожилой человек, диабетик. <span class="why">По таким подробностям решают, кого освобождать первым.</span></li>
+          <li><span class="kv-b">Найдите ёмкость:</span> бутылка с широким горлом, термос, стакан из-под кофе, любой пакет. Пакет берите двойной, а если он один — вложите внутрь всё впитывающее, что есть при себе: салфетки, бумагу, прокладку, шапку.</li>
+          <li><span class="kv-b">Завяжите пакет узлом сразу</span> и поставьте его как можно дальше от себя, к щели дверей: воздух в кабине идёт через неё. <span class="why">Закрытая ёмкость почти не пахнет, открытая пахнет на всю кабину.</span></li>
+          <li><span class="kv-b">Отойдите в дальний угол</span> и повернитесь лицом к стене, если в кабине есть кто-то ещё. Остальные — отвернитесь и говорите о чём-нибудь постороннем<span class="why">: это бытовая мелочь, а не позор, и человек, который стесняется, терпит до последнего.</span></li>
+          <li><span class="kv-b">Скажите ребёнку, что можно.</span> <span class="why">Дети стесняются сказать об этом дольше взрослых.</span></li>
+        </ul>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ПЕРВЫЕ МИНУТЫ ===================== */
+  first: {
+    type:'terminal', sev:'action', badge:'Свет погас только что',
+    title:'Сделайте это, пока вода ещё идёт и не стемнело',
+    body:`<div class="inline-callout caution"><strong>Наберите воду прямо сейчас</strong>
+      <p><span class="kv-b">Это нужно сделать первым.</span> Набирайте в ванну, вёдра, кастрюли, бутылки. <span class="kv-b">В многоэтажке воду поднимают насосы</span><span class="why">: через некоторое время её не станет ни в кране, ни в бачке унитаза, и останется только то, что стоит в трубах вашего стояка.</span></p>
+      <p>В частном доме со скважиной насос без электричества не работает вообще — там воды нет уже сейчас.</p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Дальше — по порядку: розетки, свет, холодильник, соседи</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Выньте из розеток всё, что греется:</span> электроплиту и духовку, утюг, обогреватель, фен, чайник, паяльник. <span class="why">Когда свет дадут обратно, они включатся сами — возможно, ночью, когда вы спите, или когда вас нет дома.</span></li>
+          <li><span class="kv-b">Заодно выньте из розетки дорогую технику:</span> компьютер, телевизор, котёл, стиральную машину. <span class="why">Когда свет возвращают, напряжение скачет, и техника сгорает именно в этот момент.</span></li>
+          <li><span class="kv-b">Оставьте включённой одну лампу</span> в коридоре или на кухне. <span class="why">Она сама сообщит, что свет дали, — иначе вы узнаете об этом случайно, через несколько часов.</span></li>
+          <li><span class="kv-b">Не открывайте холодильник и морозилку.</span> Закрытый холодильник держит еду около 4 часов, закрытая морозилка — сутки-двое, а каждое открывание сокращает этот запас.</li>
+          <li><span class="kv-b">Проверьте лифт в своём подъезде</span> — постучите, крикните, спросите. <span class="why">Если кнопка вызова молчит, а сети в кабине нет, застрявшего услышат только соседи.</span> Заодно позвоните тем, кто живёт один: спросите прямо про воду, лекарства, тепло и аппараты.</li>
+          <li><span class="kv-b">Не пользуйтесь лифтом сами</span>, даже если свет ненадолго вернулся. <span class="why">При повторном отключении он встанет вместе с вами внутри.</span></li>
+          <li><span class="kv-b">Телефонный фонарик оставьте на крайний случай.</span> <span class="why">Он быстро съедает заряд, который нужен на связь.</span></li>
+          <li><span class="kv-b">Включите радиоприёмник на батарейках</span> и найдите местную станцию. <span class="why">По ней передают сроки и адреса пунктов обогрева и зарядки, а интернет скоро тоже может пропасть.</span> Какой приёмник держать дома и на чём ловить местные новости — <a class="card-link" href="../block_04_svyaz_orientirovanie/Радиосвязь.html">«Радиосвязь»</a>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Не звоните 112, чтобы спросить, когда дадут свет</strong>
+      <p><span class="why">Эта линия нужна тем, у кого прямо сейчас угроза жизни, и при массовом отключении она перегружена.</span> О самом отключении сообщайте <span class="kv-b">в <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">аварийную службу энергетиков</span><span class="pw-reveal-body">(номер есть в квитанции за свет; для большинства регионов подойдёт и общая горячая линия «Россетей» <a class="brn-tel" href="tel:88002200220">8-800-220-0-220</a>, звонок бесплатный)</span></span> или диспетчерскую управляющей компании</span> — их номера полезно держать на бумаге на холодильнике.</p>
+      <p>В <a class="brn-tel" href="tel:112">112</a> звоните, если человеку плохо или на землю упал провод. В квартире пожар или дым из щитка — тоже <a class="brn-tel" href="tel:112">112</a>, но сначала уйдите из квартиры. Пахнет газом — ничего не включайте, не выключайте и не зажигайте, выйдите на улицу и звоните <a class="brn-tel" href="tel:112">112</a> оттуда.</p>
+    </div>
+
+    <p>Дальше по воде — в отдельной статье:</p>
+    <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Вода_город_деревня.html">Открыть «Вода — поиск в городе/деревне»${ARROW}</a></p>`
+  },
+
+  /* ===================== ЕДА ===================== */
+  food: {
+    type:'terminal', sev:'caution', badge:'Еда в холодильнике и морозилке',
+    title:'4 часа, сутки, двое суток — и не пробуйте на вкус',
+    body:`<div class="inline-callout danger"><strong>Не пробуйте еду на вкус, чтобы решить, испортилась ли она</strong>
+      <p>Опасные бактерии не меняют ни вкуса, ни запаха, ни вида продукта. <span class="why">Пробовать — значит проверять на себе.</span></p>
+      <p><span class="kv-b">Сомневаетесь — выбрасывайте.</span> <span class="why">Выброшенная еда обойдётся дешевле, чем кишечная инфекция без воды и без врача.</span></p>
+    </div>
+
+    <div class="kv-call info"><span class="big">4 часа</span><span class="cap">держит закрытый холодильник</span></div>
+    <p class="pw-gap"><span class="kv-b">Морозилка держит дольше, но только закрытая:</span> полная — около 48 часов, заполненная наполовину — около 24.</p>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Что выбрасывать, если света нет 4 часа и дольше</summary>
+      <div class="callout-body">
+        <ul>
+          <li>Мясо, птицу, рыбу, морепродукты, яйца и всё, что из них приготовлено.</li>
+          <li>Молоко, сметану, творог, йогурт, мягкие сыры.</li>
+          <li>Готовые блюда и остатки со стола, нарезанные фрукты и овощи, открытые салаты, вскрытые банки.</li>
+          <li>Всё, что изменило цвет, запах или стало склизким, — независимо от того, сколько часов прошло.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Что здесь легче всего перепутать</strong>
+      <p><span class="kv-b">Повторная готовка не спасает.</span> <span class="why">Токсины части бактерий не разрушаются при варке и жарке, поэтому «прокипячу подольше» тут не работает.</span></p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Что не портится и что можно заморозить снова</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Остаются годными:</span> закрытые консервы, крупы, макароны, мука, сахар, соль, растительное масло, твёрдые сыры в заводской упаковке, кетчуп, горчица, джем, арахисовая паста, хлеб и выпечка без крема.</p>
+        <ul>
+          <li>Продукт, в котором ещё есть <span class="kv-b">кристаллы льда</span> или который не теплее 4 °C, можно заморозить повторно или сразу приготовить. <span class="why">Вкус пострадает, безопасность — нет.</span></li>
+          <li>Мясо, рыбу и птицу, которые оттаяли совсем и больше 2 часов пролежали теплее 4 °C, выбрасывайте: ни готовить, ни замораживать снова их нельзя. Оттаяли совсем, а термометра нет, — тоже выбрасывайте. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Почему не на ощупь?</span><span class="pw-reveal-body">Продукт чуть теплее 4 °C на ощупь такой же холодный, как из холодильника, а бактерии в нём уже размножаются.</span></span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Как продлить холод</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Решите заранее, что достанете</span>, и достаньте всё за один раз, а не бегайте к дверце по десять раз.</li>
+          <li><span class="kv-b">Забейте пустое место в морозилке</span> бутылками с водой, пакетами или полотенцами<span class="why">: плотно набитая морозилка держит холод вдвое дольше полупустой.</span></li>
+          <li><span class="kv-b">Переложите скоропортящееся</span> в сумку-холодильник со льдом, аккумуляторами холода или замороженными бутылками.</li>
+          <li><span class="kv-b">Зимой выносите еду на холод</span>, но не в снег и не на солнечную сторону: температура там скачет, а до продуктов доберутся птицы, кошки и крысы. Лучше положите её в закрытый ящик на балконе.</li>
+          <li><span class="kv-b">Ешьте по порядку:</span> сначала то, что портится быстрее всего (готовые блюда, молочное), потом остальное из холодильника, потом из морозилки, в последнюю очередь — консервы и крупы.</li>
+        </ul>
+      </div>
+    </details>
+
+    <p>Что держать дома, чтобы этот вопрос не возникал:</p>
+    <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Еда.html">Открыть «Еда»${ARROW}</a></p>`
+  },
+
+  /* ===================== ЗАТЯНУЛОСЬ ===================== */
+  long: {
+    type:'terminal', sev:'action', badge:'Отключение затянулось — сутки и дольше',
+    title:'Главное решение здесь одно: остаться или уехать',
+    body:`<div class="inline-callout caution"><strong>Остаться или уехать</strong>
+      <p><span class="kv-b">Если есть хотя бы один пункт ниже — уезжайте туда, где есть свет:</span></p>
+      <ul>
+        <li>в квартире холоднее +10 °C и температура продолжает падать;</li>
+        <li>в квартире жарче +30 °C и ночью не остывает;</li>
+        <li>кончилась вода;</li>
+        <li>дома человек на электрозависимой технике;</li>
+        <li>дома младенец (до 1 года) или лежачий больной.</li>
+      </ul>
+      <p><span class="kv-b">Это решение принимают не позже 2–3-го дня.</span> <span class="why">Позже транспорт может не ходить, заправки без электричества не качают топливо, а телефон уже сядет.</span></p>
+      <details class="subfold"><summary>Что взять и что сделать перед выходом</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Куда:</span> к родственникам и знакомым в район со светом, в пункт обогрева или охлаждения (адреса передают по радио), в гостиницу там, где есть свет.</p>
+          <p><span class="kv-b">Что взять:</span> документы, лекарства и их список с дозировками на бумаге, воду и еду на дорогу, тёплые вещи, фонари, повербанки, наличные, корм и переноску для животных.</p>
+          <p><span class="kv-b">Перед выходом:</span> перекройте воду и <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">газовый кран</span><span class="pw-reveal-body">(в квартире — кран с ручкой-флажком на газовой трубе у плиты или там, где труба входит в квартиру: ручка вдоль трубы — газ открыт, поперёк — закрыт; в частном доме кран есть ещё и снаружи, где газовая труба, обычно жёлтая, входит в дом)</span></span>, выньте из розеток нагревательные приборы, оставьте на двери записку, куда уехали и когда. Без связи только так близкие узнают, где вас искать.</p>
+          <p><span class="kv-b">Зимой в частном доме слейте воду</span> из системы отопления и труб, иначе их разорвёт льдом. В квартире это не в вашей власти — просто перекройте вводные краны.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion fold-m"><summary>Что меняется, если остаётесь: вода, связь, деньги, двери</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Вода.</span> Считайте 4 литра на человека в сутки на питьё и гигиену, а воду на смыв унитаза — отдельно. Смывайте унитаз вручную: выливайте ведро воды прямо в чашу одним быстрым движением<span class="why">, бачок для этого не нужен.</span></li>
+          <li><span class="kv-b">Связь.</span> <span class="why">Базовые станции работают от аккумуляторов часы, а не сутки: связь пропадёт позже света и вернётся позже него.</span> Скажите близким главное, пока сеть есть, дальше — короткими СМС: они проходят там, где звонок уже не проходит. Договоритесь о времени связи (например, 9:00 и 21:00) и держите включённым один телефон на семью.</li>
+          <li><span class="kv-b">Деньги.</span> Банкоматы, терминалы и кассы не работают — нужны наличные, лучше мелкими<span class="why">: сдачи в магазинах не будет.</span></li>
+          <li><span class="kv-b">Двери и ворота.</span> Домофон, электрозамок, шлагбаум и ворота гаража не работают. У каждого из них есть ручной привод — найдите его днём, а не в темноте.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="inline-callout danger"><strong>Не грейтесь тем, что горит</strong>
+      <p>Мангал, угли, туристическая горелка, керосиновый обогреватель без дымохода, газовая плита и духовка в роли отопления дают угарный газ (CO) — газ без цвета и запаха, который убивает за минуты. Не грейтесь ими ни в доме, ни в гараже, ни на балконе.</p>
+      <p><span class="kv-b">Грейте человека, а не квартиру:</span> живите в одной небольшой комнате окнами не на ветреную сторону, наденьте несколько слоёв одежды и шапку даже в помещении, спите все вместе, пейте горячее и двигайтесь каждый час. Алкоголь не греет, а ускоряет замерзание.</p>
+    </div>
+
+    <div class="inline-callout special"><strong>Дети, пожилые, животные</strong>
+      <ul>
+        <li><span class="kv-b">Пожилым — фонарь у кровати.</span> <span class="why">Главная опасность отключения для них не холод, а падение в темноте по дороге в туалет.</span> Мёрзнут и перегреваются они быстрее молодых и часто этого не замечают: трогайте руки и шею, а не спрашивайте «вам не холодно».</li>
+        <li><span class="kv-b">Детям — свой фонарик каждому.</span> <span class="why">С фонариком в руке ребёнку не так страшно.</span> Свечу не давайте ни в каком возрасте. Скажите простыми словами, что происходит и когда примерно закончится<span class="why">: неизвестность пугает сильнее темноты.</span></li>
+        <li><span class="kv-b">Налейте животным воды во все миски сразу:</span> автопоилка без света не работает, а в жару животное обезвоживается быстрее человека. Выгуливайте только на поводке<span class="why">: без фонарей и светофоров собака теряется и попадает под машину чаще обычного.</span></li>
+        <li><span class="kv-b">Аквариум и террариум:</span> укутайте одеялом, кормите меньше обычного (меньше корма — меньше расход кислорода), перемешивайте воду ковшом несколько раз в день вместо компрессора.</li>
+        <li><span class="kv-b">Уезжаете — забирайте животных с собой.</span> <span class="why">В холодной или раскалённой квартире они могут не пережить и нескольких дней.</span></li>
+      </ul>
+    </div>
+
+    <p>По воде — отдельная статья, там это разобрано целиком:</p>
+    <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Вода.html">Открыть «Вода. Вопросы»${ARROW}</a></p>`
+  },
+
+  /* ===================== Я НЕ ДОМА ===================== */
+  outside: {
+    type:'terminal', sev:'caution', badge:'Я не дома: улица, транспорт, здание',
+    title:'Три места, где темнота опаснее всего',
+    body:`<div class="inline-callout danger"><strong>В метро, электричке и тоннеле не выходите на пути</strong>
+      <p>Контактный рельс и провод <span class="kv-b">могут оставаться под напряжением при погасшем свете</span>. Оставайтесь в вагоне и ждите персонал<span class="why">: вывод людей по тоннелю делают организованно и только после снятия напряжения.</span></p>
+      <p>В автомобильном тоннеле оставайтесь в машине, включите аварийку и ждите. Идти пешком по полосе движения нельзя.</p>
+    </div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>За рулём</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Считайте каждый перекрёсток нерегулируемым.</span> Погасший светофор означает: действуют знаки приоритета, а если знаков нет — уступают тому, кто справа. Подъезжайте на скорости пешехода и будьте готовы остановиться: без светофора любая машина рядом может затормозить неожиданно. Пешеходов пропускайте всегда.</li>
+          <li><span class="kv-b">Включите ближний свет даже днём:</span><span class="why"> без уличного освещения и вывесок машину видно хуже, чем кажется.</span></li>
+          <li><span class="kv-b">Не проезжайте под провисшими проводами</span> и по воде рядом с упавшим проводом.</li>
+          <li><span class="kv-b">Не гоняйтесь за работающей заправкой:</span><span class="why"> без электричества колонки не качают, а бензин уходит на поиски.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion fold-m"><summary>В офисе, торговом центре, высотке</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Идите на зелёные таблички «Выход»</span>, а не к тому входу, через который вошли. <span class="why">Привычный путь может упираться в турникет, который без электричества не откроется.</span></li>
+          <li><span class="kv-b">Не тяните время:</span> аварийное освещение работает от аккумуляторов примерно час, дальше здесь будет полная темнота.</li>
+          <li><span class="kv-b">Спускайтесь по лестнице</span>, держась за перила, и не бегите. Много людей — пропустите первую волну и идите следом<span class="why">: в давке на лестнице ломают ноги и рёбра, а помощь при массовом отключении едет долго.</span></li>
+          <li><span class="kv-b">Проверьте лифты своего этажа:</span> постучите, крикните, спросите. Сообщите охране или в <a class="brn-tel" href="tel:112">112</a>, где застрял лифт, но двери сами не открывайте.</li>
+          <li><span class="kv-b">В подземном паркинге ищите пешеходный выход</span>, а не выезд на машине<span class="why">: ворота без электричества не откроются.</span></li>
+        </ul>
+      </div>
+    </details>`
+  },
+
+  /* ===================== СВЕТ ДАЛИ ===================== */
+  back: {
+    type:'terminal', sev:'info', badge:'Свет дали — что проверить',
+    title:'Включайте по одному и проверьте, что могли пропустить',
+    body:`<div class="inline-callout critical"><strong>Пахнет горелым, автомат выбивает, розетка тёплая — не включайте</strong>
+      <p><span class="kv-b">Не поднимайте автомат повторно и не включайте приборы.</span> <span class="kv-b">Опустите в щитке все автоматы, даже те, что держат,</span> и вызовите электрика или аварийную службу.</p>
+      <p><span class="kv-b">Хватит одного признака:</span> запах горелой пластмассы, потемневшая розетка, тёплый на ощупь выключатель, <span class="kv-b">автомат, который выбивает, даже когда все приборы вынуты из розеток.</span> Это может быть начавшийся пожар в проводке, а не капризы техники.</p>
+      <details class="subfold"><summary>Почему опасно поднять автомат «ещё разок»</summary>
+        <div class="subfold-body">
+          <p>Автомат отключается не просто так: он срабатывает от короткого замыкания или перегрузки. Каждое повторное включение подаёт напряжение на уже повреждённый участок и разогревает его дальше.</p>
+          <p>Проводка горит внутри стены, и снаружи это видно не сразу. К моменту, когда из-под обоев пойдёт дым, тушить самим будет уже поздно — и водой проводку не тушите, пока не снято напряжение: может ударить током.</p>
+          <p><a class="art-link danger" href="Пожар.html">Открыть «Пожар»${ARROW}</a></p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout calm accordion fold-m"><summary>Порядок включения</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Подождите 10–15 минут</span> после подачи света<span class="why">: первые минуты напряжение скачет, и именно тогда сгорает техника.</span></li>
+          <li><span class="kv-b">Включайте приборы по одному</span>, с паузой в пару минут. <span class="why">Если включить всё сразу, может выбить автомат, а сеть, которую только подняли, — перегрузиться.</span></li>
+          <li><span class="kv-b">Проверьте, что выключены плита, утюг и обогреватель</span><span class="why">: они могли остаться включёнными, когда пропал свет.</span></li>
+          <li><span class="kv-b">Проверьте, что холодильник действительно заработал</span> и лампочка внутри загорелась.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion fold-m"><summary>Что проверить, кроме розеток: еда, вода, лекарства</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Еда.</span> Мясо, рыбу, птицу, яйца, молочное, готовые блюда и всё нарезанное выбрасывайте, если света не было 4 часа и дольше. Из морозилки можно заморозить снова или сразу приготовить то, в чём остались кристаллы льда. На вкус не пробуйте.</li>
+          <li><span class="kv-b">Вода.</span> Дайте воде стечь из крана несколько минут, прежде чем пить и готовить. Если объявляли <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">режим кипячения</span><span class="pw-reveal-body">его объявляют, когда при остановке насосов давление в трубах падает и внутрь через неплотности затягивает грязь снаружи</span></span> — кипятите питьевую воду минуту с начала бурного кипения, пока режим не отменят.</li>
+          <li><span class="kv-b">Лекарства из холодильника.</span> Инсулин годится до 28 дней без холодильника, если не было жарче +30 °C и он не испортился. <span class="pw-reveal"><span class="pw-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Как понять, что испортился?</span><span class="pw-reveal-body">${INSULIN_CHECK}</span></span> Остальные лекарства из холодильника после суток без холода замените новыми, если на упаковке прямо не написано иное. Если от лекарства зависит жизнь, а нового взять негде, — продолжайте принимать то, что есть, пока не достанете новое.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion fold-m"><summary>Пока не забылось: чем пополнить запас до следующего раза</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Зарядите все повербанки и телефоны,</span> замените севшие батарейки в фонарях.</li>
+          <li><span class="kv-b">Заморозьте бутылки с водой снова</span> и заполните ими пустое место в морозилке.</li>
+          <li><span class="kv-b">Снимите наличные</span> и разменяйте их на мелкие купюры.</li>
+          <li><span class="kv-b">Запишите, чего вам не хватило в этот раз.</span> <span class="why">Через неделю вы это забудете.</span></li>
+        </ul>
+      </div>
+    </details>`
+  },
+
+  /* ===================== ПОДГОТОВКА ===================== */
+  prep: {
+    type:'terminal', sev:'info', badge:'Как подготовиться заранее',
+    title:'',
+    body:`<div class="inline-callout critical"><strong>Фонарь на каждого — до, а не после</strong>
+      <p><span class="why">Свечи — одна из главных причин пожаров при отключении света, а воды в кране, чтобы потушить огонь, может уже не быть.</span> <span class="kv-b">Фонарь полностью заменяет свечу.</span></p>
+      <details class="subfold"><summary>Какие фонари и батарейки брать, чтобы они работали через два года</summary>
+        <div class="subfold-body">
+          <p><span class="kv-b">Налобный лучше ручного:</span> руки остаются свободными — нести ребёнка, воду, открывать двери. По одному на человека, включая детей.</p>
+          <p><span class="kv-b">Берите все фонари под один тип батареек</span> — например, все на AA. Тогда любая батарейка подходит к любому фонарю и не нужно держать четыре разных запаса.</p>
+          <p><span class="kv-b">Из фонаря, который лежит без дела, батарейки вынимайте.</span> Забытая внутри батарейка через год-полтора может потечь и разъесть контакты, и фонарь не включится, когда понадобится. Держите батарейки в пакете рядом с фонарём.</p>
+          <p>Раз в полгода проверяйте фонари и меняйте батарейки, даже если они не разряжены.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion"><summary>Что купить и держать в одном месте</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Повербанк на 20 000 мА·ч</span> — это примерно 3–4 полные зарядки телефона. Лучше два: один в сумке, один дома.</p>
+        <p><span class="kv-b">Повербанк стареет сам по себе, лёжа в ящике.</span> Литиевый аккумулятор теряет ёмкость, даже если им не пользоваться: за 3–5 лет — около пятой части, а в жаре (машина, чердак, гараж летом) вдвое быстрее. Держите его заряженным примерно наполовину, <span class="kv-b">раз в 3–6 месяцев подзаряжайте</span> и храните в прохладном месте. Разряженный в ноль и забытый на год повербанк чаще всего уже не оживает.</p>
+        <p><span class="kv-b">Радиоприёмник на батарейках или с ручкой-динамо.</span> Когда нет ни связи, ни интернета, это единственный источник сроков и адресов пунктов обогрева. Если он лежит на хранении — батарейки из него выньте и держите рядом в пакете, иначе они могут потечь прямо в контакты.</p>
+        <p><span class="kv-b">Автомобильная зарядка и переходник</span> — если машина есть, это ваша розетка на всё время отключения. Держите их в машине, а не дома.</p>
+        <p><span class="kv-b">Наличные мелкими купюрами.</span> Отложите столько, сколько обычно тратите за неделю: банкоматы и терминалы не работают, сдачи в магазинах не будет.</p>
+        <p><span class="kv-b">Вода:</span> 4 литра на человека в сутки на питьё и гигиену, запас минимум на 3 суток.</p>
+        <p><span class="kv-b">Еда, которая не требует ни холода, ни готовки:</span> консервы, орехи, крупы быстрого приготовления, сухофрукты, детское питание. Ручная открывалка обязательна.</p>
+        <p><span class="kv-b">Сумка-холодильник и аккумуляторы холода.</span> Они же спасут лекарства.</p>
+        <p><span class="kv-b">Тёплые вещи и одеяла — шерсть или синтетика</span> (флис, холлофайбер, синтепух). Шерсть греет даже отсыревшей, синтетика дёшева и быстро сохнет. Хлопок и вата для этого не годятся: намокнув, они вытягивают тепло из тела, а сохнут сутками. Спальник выбирайте по температуре комфорта, а не по «экстремуму» на этикетке: «экстремум» означает «выживет», а не «выспится».</p>
+        <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Запасы.html">Открыть «Запасы»${ARROW}</a></p>
+      </div>
+    </details>
+
+    <details class="inline-callout caution accordion"><summary>Что проверить и узнать в своём доме</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Найдите свой щиток</span> и попробуйте включить и выключить автомат при свете, чтобы в темноте не искать его на ощупь. Подпишите автоматы маркером.</p>
+        <p><span class="kv-b">Узнайте, что в вашем доме незаметно зависит от розетки.</span> Скважинный насос — воды не будет сразу. Газовый котёл — сам газ есть, но электроника и циркуляционный насос встанут. Канализационный насос в подвале — без него подвал может подтопить. Роутер, домофон, домашний телефон.</p>
+        <p><span class="kv-b">Найдите ручной привод</span> у ворот гаража, шлагбаума, электрозамка подъезда, автоматических дверей — и попробуйте им воспользоваться заранее.</p>
+        <p><span class="kv-b">Положите по термометру в холодильник и в морозилку.</span> После отключения они ответят на вопрос «выбрасывать или нет» вместо гадания.</p>
+        <p><span class="kv-b">Держите в морозилке бутылки с водой.</span> Они заполняют пустоту (полная морозилка держит холод вдвое дольше полупустой), потом становятся льдом для сумки-холодильника, а потом — питьевой водой.</p>
+        <p><span class="kv-b">Выберите заранее одну комнату, в которой будете жить:</span> меньшую, не угловую, окнами не на ветер.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Что записать на бумаге и с кем договориться</summary>
+      <div class="callout-body">
+        <p>Телефон аварийной службы энергетиков и диспетчерской управляющей компании.</p>
+        <p>Номера близких — те, что вы не помните наизусть.</p>
+        <p>Список лекарств с дозировками для каждого в семье.</p>
+        <p>Частота местной радиостанции.</p>
+        <p><span class="kv-b">Адрес и телефон места, куда вы поедете, если отключение затянется</span> — и договорённость с этими людьми заранее, а не в тот вечер.</p>
+        <p><span class="kv-b">Кто кого забирает из школы и садика, если связи нет</span>, и точка встречи для семьи.</p>
+        <p><span class="kv-b">Договоритесь с соседом, у которого есть машина или генератор</span>, что сможете у него зарядить телефон. Это обсуждают заранее и в спокойный день, а не стучась в дверь в темноте.</p>
+        <p>Составьте список соседей, которых надо обойти при отключении: одинокие пожилые, лежачие, семьи с младенцами (до 1 года).</p>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion"><summary>Дети, пожилые, животные</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Ребёнку — собственный фонарик</span>; покажите, как им пользоваться, ещё при свете.</p>
+        <p><span class="kv-b">Пожилому — фонарь у кровати.</span> Падение в темноте по дороге в туалет опаснее, чем холод.</p>
+        <p><span class="kv-b">Запас корма и воды для животных на 3 суток</span> и переноска там, где её видно. Аквариумный компрессор на батарейках стоит копейки, а без него рыба может погибнуть за сутки.</p>
+        <p><span class="kv-b">Ночник на батарейках для младенца</span> и термос вместо подогревателя бутылочек.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion"><summary>Если хотите своё электричество: генератор, станция, панели</summary>
+      <div class="callout-body">
+        <p>Генератор, зарядная станция, солнечная панель и электричество из машины — это отдельная тема с расчётами и с правилами безопасности, которые нельзя нарушать даже один раз.</p>
+        <p><a class="art-link" href="../block_05_avtonomnaya_zhizn/Электричество.html">Открыть «Электричество»${ARROW}</a></p>
+      </div>
+    </details>
+
+    <p>Последнее — и самое важное для тех, у кого дома техника и лекарства, зависящие от розетки:</p>
+    <div class="options" style="margin-top:14px;"><button class="opt-btn" data-next="med">Дома медтехника или лекарства в холоде${ARROW}</button></div>
+
+    ${NODOC}`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Нет света',
+  med:'Медтехника',
+  lift:'Лифт',
+  lift_out:'Свет погас',
+  lift_stuck:'Свет есть',
+  lift_wc:'Туалет',
+  first:'Первые минуты',
+  food:'Еда',
+  long:'Затянулось',
+  outside:'Я не дома',
+  back:'Свет дали',
+  prep:'Заранее'
+};
+
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопка N-28 уводит на отдельный экран. Широкий экран всегда
+   «подробно» — там всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar;
+   выбор читателя держится до перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const compact = currentMode() === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут.
+     Селектор — li и p: элемента .step-call в этой статье нет. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden','true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccordionHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, раскрывашки в строке и заголовки details касание
+   не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.pw-reveal), а не её триггер, — иначе
+   клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только innerHTML. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccordionHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .pw-reveal, .acc-trigger')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* Прыжок вместо полёта (T-30): в общем style.css стоит html{scroll-behavior:smooth}, и
+   window.scrollTo({behavior:'auto'}) наследует именно его — страница летит к новой карточке
+   около 0,4 с, и читатель это время смотрит на текст прежней. Помощник гасит smooth инлайновым
+   стилем на время одного прыжка и возвращает как было. Строка void root.offsetHeight обязательна:
+   без неё браузер читает ПРЕЖНЕЕ значение scroll-behavior, и прыжок остаётся полётом на широком
+   экране. Имя 'instant' не годится — браузер, который его не знает, молча читает его как 'auto'. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция элемента от верха документа по цепочке offsetTop. Через getBoundingClientRect
+   считать нельзя: карточка в этот момент ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+let history = ['start'];
+/* Параллельно маршруту: где стояла опора, по которой ушли на эту карточку (T-31). */
+let backAnchor = [null];
+
+/* scroll:true — переход по нажатию; страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = history[history.length-1];
+  const step = STEPS[id];
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  history.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* Опора возврата: кнопка выбора или кнопка N-28, по которой ушли на карточку id.
+   Ссылок .card-link внутрь статьи здесь нет — переходы из текста ведут в другие статьи,
+   и в селекторе их нет тоже. Опора может лежать в свёрнутом пункте аккордеон-списка или в
+   закрытой панели N-28: фильтра el.offsetParent !== null для этого мало, потому что
+   .acc-panel закрыт не display:none, а max-height. Поэтому видимость считается по всей
+   цепочке родителей, а прицел поднимается к ближайшему видимому предку — читатель встаёт
+   к подписи пункта, который открывается одним касанием. */
+function shown(el){
+  for(let n = el; n && n !== document.body; n = n.parentElement){
+    const cs = getComputedStyle(n);
+    if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if(n.tagName === 'DETAILS' && !n.open) return false;
+    if(n.classList.contains('acc-panel') && !(n.closest('.acc-item') || {classList:{contains:()=>false}}).classList.contains('open')) return false;
+    if(n.classList.contains('io-pane') && !n.classList.contains('is-open')) return false;
+  }
+  return true;
+}
+function anchorTarget(el){
+  let n = el;
+  while(n && n !== document.body && !shown(n)) n = n.parentElement;
+  return n && n !== document.body ? n : el;
+}
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)];
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return anchorTarget(list[0]);
+  const best = list.reduce((a, b) => Math.abs(docTop(anchorTarget(b)) - near) < Math.abs(docTop(anchorTarget(a)) - near) ? b : a);
+  return anchorTarget(best);
+}
+
+/* «Назад» — это ВОЗВРАТ: страница встаёт к той опоре, по которой читатель ушёл, примерно на
+   треть экрана сверху, но не выше верха карточки (T-31). Заголовок и красный блок он читал
+   минуту назад; вернулся он за своим прошлым выбором и соседними вариантами. */
+function goBack(){
+  const from = history.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  history.forEach((id, i) => {
+    const isCurrent = i === history.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => {
+        history = history.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true);
+      });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { history = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  /* заголовок рисуется только при непустом title: у карточки подготовки его нет (замечание владельца 24.10.2026) */
+  if(step.title) html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обязательная часть движка decision-tree. Через него вставлена плашка источников. */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(history.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  /* Большой кнопки «Позвонить …» нет нигде в теме (замечание владельца 24.10.2026, Г-16):
+     звонят по цифре в тексте, на телефоне — ещё кнопкой нижней панели. */
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+  /* Заполнение панелей N-28 идёт ДО навешивания остальных обработчиков:
+     вложенные <details> подставленной карточки иначе останутся без слушателя toggle. */
+  bindInlineOpen(panel);
+
+  /* Только [data-next]: без фильтра сюда попадает кнопка-раскрывашка N-28,
+     у которой data-next нет, и движок уходит на STEPS[undefined]. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+  panel.querySelectorAll('.acc-trigger').forEach(btn => {
+    btn.addEventListener('click', () => toggleAccordionItem(btn.closest('.acc-item')));
+  });
+  /* Вложенный <details> внутри пункта аккордеона меняет высоту содержимого уже после того,
+     как высота панели зафиксирована — без этого пересчёта текст обрезался бы. */
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  /* Та же ловушка у раскрывашки-фразы: она меняет высоту содержимого уже после того,
+     как maxHeight панели зафиксирован. Класс is-open вешает inline-обработчик самой фразы,
+     он срабатывает раньше этого слушателя, поэтому высота считается по уже раскрытому тексту. */
+  panel.querySelectorAll('.pw-reveal-t').forEach(t => {
+    t.addEventListener('click', () => {
+      const item = t.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад», что в .panel-actions, кнопка службы
+   по полю tel:true и переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = history.length > 1;
+  const canCall = !!step.tel;
+  /* Номер кнопки службы — по экрану: tel:'103' у экрана медтехники (скорая, решение владельца 27.09.2026),
+     tel:true — 112 (ветка лифта). */
+  const telNum = typeof step.tel === 'string' ? step.tel : '112';
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:${telNum}"${canCall ? '' : ' hidden'}>${telNum}${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-28 · кнопка раскрывает карточку из STEPS прямо под собой.
+   Панель собирается из title и body; кнопки звонка в ней нет, как и во всей теме:
+   звонят по цифре в тексте и кнопкой нижней панели телефона (Г-16).
+   Панель ищется ВНУТРИ своего .io-slot, а не по всей панели: одна и та же карточка
+   раскрывается из двух веток лифта сразу, и поиск по документу нашёл бы чужую. */
+function bindInlineOpen(panel){
+  panel.querySelectorAll('.io-pane[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`;
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      /* на телефоне раскрытие на месте удлиняло бы и без того длинную карточку —
+         та же кнопка уводит на карточку отдельным экраном */
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = slot && slot.querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      const item = btn.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccordionHeight(item);
+    });
+  });
+}
+
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccordionHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function toggleAccordionItem(item){
+  if(!item) return;
+  const group = item.parentElement;
+  const trigger = item.querySelector('.acc-trigger');
+  const isOpen = item.classList.contains('open');
+
+  group.querySelectorAll('.acc-item.open').forEach(sib => {
+    sib.classList.remove('open');
+    sib.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+    sib.querySelector('.acc-panel').style.maxHeight = '';
+  });
+
+  if(!isOpen){
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    refreshAccordionHeight(item);
+    /* На телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+       Высота .acc-panel анимируется 0,3 с, поэтому прыжок повторяется по transitionend:
+       одиночный вызов недоезжает — цели прокрутки на этот момент ещё не существует. */
+    if(isNarrow()){
+      const accPanel = item.querySelector('.acc-panel');
+      const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+      toTop();
+      accPanel.addEventListener('transitionend', toTop, {once:true});
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccordionHeight(openItem);
+});
+
+/* Вход по якорю: Массовое_отключение_электричества.html#prep открывает карточку подготовки сразу.
+   Кнопка «Назад» после такого входа возвращает на стартовый экран.
+   Внимание: имя ключа в STEPS становится частью публичного адреса —
+   переименование ключа молча ломает внешние ссылки. */
+const hashId = decodeURIComponent((location.hash || '').replace('#',''));
+if(hashId && STEPS[hashId] && hashId !== 'start'){
+  history.push(hashId);
+  backAnchor.push(null);
+}
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>

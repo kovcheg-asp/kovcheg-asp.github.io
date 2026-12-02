@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чрезвычайные ситуации — Блок 02 — КОВЧЕГ</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* лейбл-разделитель блоков внутри topic-list — использует токены из style.css */
+  .topic-group-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:28px 0 2px;
+  }
+  .topic-list > .topic-group-label:first-child{margin-top:0;}
+  /* третий статус темы: написана, но ещё не вычитана автором проекта.
+     Класс локальный, живёт только в этом файле — общий style.css не затрагивается. */
+  .status-pill.review{color:var(--info);border-color:var(--info);}
+  .status-pill.review .d{background:var(--info);}
+  /* отметки готовности темы (01.11.2026, решение владельца): готовая тема — зелёная галочка в круге вместо плашки «готово»;
+     неготовая — серое «не готово» и пустой пунктирный круг на том же месте вместо плашек «в процессе» и «недоступно».
+     Цвета — только токенами: каждая тема перекрашивает отметки сама. Поля сверху и снизу 6 px держат прежнюю высоту
+     строки (у плашки было нижнее поле 12 px) */
+  .st-ready,.st-soon{display:inline-flex;align-items:center;flex:none;margin:6px 0;}
+  .st-ready{justify-content:center;width:22px;height:22px;border-radius:50%;
+    border:1.5px solid var(--action);background:var(--action-bg);color:var(--action);}
+  .st-ready svg{width:12px;height:12px;}
+  .st-soon{gap:8px;font-size:12px;line-height:1.2;color:var(--ink-dim);white-space:nowrap;}
+  .st-soon .st-ring{width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--ink-dim);flex:none;}
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ // СПРАВОЧНИК ДЕЙСТВИЙ</span></div>
+  <nav>
+    
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Если состояние резко ухудшается — не ждите, звоните сразу.</span>
+    <strong>112</strong>
+  </div>
+</div>
+<section class="hub-hero">
+  <div class="eyebrow">блок 02</div>
+  <h1>Чрезвычайные ситуации</h1>
+  <p class="lede">Природные и техногенные происшествия — пожар, наводнение, землетрясение и другое.</p>
+</section>
+<section class="topic-list">
+  <div class="topic-group-label">Внезапная опасность</div>
+  <a class="topic-row" href="Пожар.html">
+    <div class="t-left"><span class="t-num">01</span><span class="t-title">Пожар</span></div>
+    <div class="t-right"><span class="st-ready" role="img" aria-label="готово" title="Готово"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Утечка_газа.html">
+    <div class="t-left"><span class="t-num">02</span><span class="t-title">Утечка газа</span></div>
+    <div class="t-right"><span class="st-ready" role="img" aria-label="готово" title="Готово"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Землетрясение.html">
+    <div class="t-left"><span class="t-num">03</span><span class="t-title">Землетрясение</span></div>
+    <div class="t-right"><span class="st-ready" role="img" aria-label="готово" title="Готово"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Обрушение_здания.html">
+    <div class="t-left"><span class="t-num">04</span><span class="t-title">Обрушение здания</span></div>
+    <div class="t-right"><span class="st-ready" role="img" aria-label="готово" title="Готово"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Эвакуация.html">
+    <div class="t-left"><span class="t-num">05</span><span class="t-title">Эвакуация</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="ДТП.html">
+    <div class="t-left"><span class="t-num">06</span><span class="t-title">ДТП</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Авиакатастрофа.html">
+    <div class="t-left"><span class="t-num">07</span><span class="t-title">Авиакатастрофа</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Прорыв_трубы.html">
+    <div class="t-left"><span class="t-num">08</span><span class="t-title">Прорвало трубу, заливает</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+
+  <div class="topic-group-label">Погодные катастрофы</div>
+  <a class="topic-row" href="Наводнение.html">
+    <div class="t-left"><span class="t-num">09</span><span class="t-title">Наводнение</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Ураган.html">
+    <div class="t-left"><span class="t-num">10</span><span class="t-title">Ураган</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Торнадо.html">
+    <div class="t-left"><span class="t-num">11</span><span class="t-title">Торнадо</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Гроза.html">
+    <div class="t-left"><span class="t-num">12</span><span class="t-title">Гроза застала на улице</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+
+  <div class="topic-group-label">Длительные условия</div>
+  <a class="topic-row" href="Аномальная_жара.html">
+    <div class="t-left"><span class="t-num">13</span><span class="t-title">Аномальная жара</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Экстремальный_холод.html">
+    <div class="t-left"><span class="t-num">14</span><span class="t-title">Экстремальный холод</span></div>
+    <div class="t-right"><span class="st-soon">не готово<span class="st-ring" aria-hidden="true"></span></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+  <a class="topic-row" href="Массовое_отключение_электричества.html">
+    <div class="t-left"><span class="t-num">15</span><span class="t-title">Массовое отключение электричества</span></div>
+    <div class="t-right"><span class="st-ready" role="img" aria-label="готово" title="Готово"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </a>
+</section>
+<footer class="site-footer">
+  Материалы носят справочный характер и не заменяют действия официальных служб. При угрозе жизни звоните 112.
+</footer>
+</body>
+</html>

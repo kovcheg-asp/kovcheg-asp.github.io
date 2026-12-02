@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Подавился — что делать</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* ЛОКАЛЬНЫЕ ЭЛЕМЕНТЫ ЭТОЙ СТАТЬИ — общий style.css не трогается.
+     Состав тот же, что в «Остановке сердца»: две статьи парные и правятся вместе. */
+
+  /* N-21 · сноска «опасно»: красная рамка без заливки (задача T-1). */
+  .inline-callout.danger{border-color:var(--danger);background:var(--bg-2);}
+  .inline-callout.danger strong{color:var(--danger);}
+  .inline-callout.danger.accordion summary{color:var(--danger);}
+
+  /* .art-link · кнопка-переход в ДРУГУЮ статью сайта (не шаг движка). */
+  .panel .body a.art-link{
+    display:inline-flex;align-items:center;gap:9px;margin-top:10px;
+    border:1px solid var(--line-bright);border-radius:100px;padding:9px 17px;
+    font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .panel .body a.art-link > svg{width:14px;height:14px;flex:none;color:var(--accent);}
+  .panel .body a.art-link:hover{border-color:var(--accent);color:var(--accent);}
+  .panel .body a.art-link.danger{border-color:var(--danger);color:var(--danger);}
+  .panel .body a.art-link.danger > svg{color:var(--danger);}
+  .panel .body a.art-link.danger:hover{background:var(--danger-bg);}
+
+  /* .subfold · подблок внутри цветной сноски (правило Д-10), включая наводящие знаки. */
+  .panel .body details.subfold{margin:12px 0 0;}
+  .panel .body details.subfold > summary{
+    cursor:pointer;list-style:none;position:relative;
+    padding:10px 0 0 17px;border-top:1px solid var(--line-bright);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.subfold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.subfold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:10px;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.subfold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.subfold > .subfold-body{margin-top:10px;}
+  .panel .body details.subfold > .subfold-body > p:first-child{margin-top:0;}
+  .panel .body .inline-callout.critical details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.danger details.subfold > summary{color:var(--danger);}
+  .panel .body .inline-callout.caution details.subfold > summary{color:var(--caution);}
+  .panel .body .inline-callout.info details.subfold > summary{color:var(--info);}
+  .panel .body .inline-callout.calm details.subfold > summary{color:var(--action);}
+  .panel .body .inline-callout.special details.subfold > summary{color:var(--special);}
+  .panel .body .inline-callout.critical details.subfold > summary::before{
+    color:var(--caution);}
+  .panel .body .inline-callout.critical details.subfold > summary::after{
+    content:"Подробнее";margin-left:9px;color:var(--caution);
+    border-bottom:1px dashed var(--caution);}
+  .panel .body .inline-callout.critical details.subfold[open] > summary::after{
+    content:"Свернуть";}
+
+  /* .varbox / .varpane — переключаемые панели под чипами N-17 (взрослый / ребёнок /
+     младенец и т.п.) на одной карточке, без переходов. Имена проверены на занятость. */
+  .panel .body .varbox{margin-bottom:14px;}
+  .panel .body .varbox > .chips{margin-bottom:14px;}
+  .panel .body .varpane{display:none;}
+  .panel .body .varpane.is-on{display:block;}
+
+  /* Б-5 / Д-20 · .rst-reveal — раскрывающееся слово прямо в строке. Справка длиннее
+     строки прячется под пунктир, команда и запрет остаются видимыми. Не кнопка:
+     тот же шрифт и кегль, отличается только пунктирным подчёркиванием. */
+  .panel .body .rst-reveal-t{border-bottom:1px dashed var(--ink);cursor:pointer;}
+  .panel .body .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+  .panel .body .rst-reveal.is-open > .rst-reveal-t{border-bottom:none;background:rgba(var(--t-ink-rgb),.34);border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .panel .body .rst-reveal > .rst-reveal-body{display:none;}
+  /* РАСКРЫТАЯ СПРАВКА ОБЯЗАНА ОТЛИЧАТЬСЯ ОТ ТЕКСТА ВОКРУГ. Пока она набрана тем же
+     цветом и кеглем, читатель нажимает — и не видит, ЧТО именно появилось: вставка
+     сливается с абзацем, и её приходится искать глазами. Фон акцентом отмечает и
+     начало, и конец вставки. Акцент здесь не случайный: тем же цветом помечено
+     «открыто» у .acc-item и у N-28, так что язык интерфейса один. Ни один из
+     смысловых цветов hl-* при этом не занят. box-decoration-break нужен, чтобы
+     фон не обрывался на переносе строки. */
+  .panel .body .rst-reveal.is-open > .rst-reveal-body{
+    display:inline;font-weight:400;color:var(--ink-soft);
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* Тире-разделитель ставится ЗАГОЛОВКОМ, а не первым знаком справки: внутри
+     подсветки оно давало пустую заливку перед текстом, а на переносе строки
+     сдвигало левый край. */
+  .panel .body .rst-reveal.is-open > .rst-reveal-t::after{content:" — ";}
+  .panel .body .hl-danger  .rst-reveal-t{border-bottom-color:var(--danger);}
+  .panel .body .hl-caution .rst-reveal-t{border-bottom-color:var(--caution);}
+  .panel .body .inline-callout .rst-reveal-t{border-bottom-color:var(--ink-soft);}
+  .panel .body .inline-callout .rst-reveal-t:hover{background:rgba(var(--t-ink-rgb),.06);}
+
+  /* T-11 (локально) · у .options и .acc-list в общем style.css есть margin-top:24px
+     и нет нижнего отступа — из-за этого первый блок afterOptions встаёт вплотную
+     к последней кнопке. Асимметрия отступов, а не их отсутствие.
+     ВАЖНО про селектор: .options и .acc-list — СЁСТРЫ .body, а не потомки, поэтому
+     префикс .panel .body тут не работает вообще. Правильный префикс — .panel. */
+  .panel .options{margin-bottom:24px;}
+  .panel .acc-list{margin-bottom:24px;}
+
+  /* N-27 · .co-split / .co-head — разделитель и подзаголовок внутри одной сноски,
+     когда в ней живут ДВА разных случая со своими переходами. Без разделителя
+     они читаются как один случай с вариантами, и переход внизу выглядит общим. */
+  .panel .body .inline-callout .co-split{
+    height:1px;background:currentColor;opacity:.25;margin:20px 0 14px;}
+  .panel .body .inline-callout.critical .co-split{background:var(--danger);opacity:.35;}
+  .panel .body .inline-callout .co-head{
+    display:block;font-size:11px;margin-bottom:5px;color:var(--caution);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+
+  /* N-26 · .proto-box — бесцветный контейнер для пошагового протокола.
+     Цветовой семантики не несёт намеренно (Д-1 не затрагивается): его работа —
+     собрать длинный список в один блок, чтобы он не растекался по фону панели. */
+  .panel .body .proto-box{
+    margin:0 0 14px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-2);padding:15px 18px 16px;}
+  .panel .body .proto-box > ul{margin:0;padding-left:20px;}
+  .panel .body .proto-box > ul > li + li{margin-top:9px;}
+
+  /* N-23 · КНОПКА-ПОДГОТОВКА — постоянный вход в карточку «что сделать заранее».
+     Ширина и межстрочный интервал заданы слоту, а не месту вставки: иначе вид
+     кнопки зависит от того, положили её внутрь .body или снаружи. */
+  .panel .prep-slot{max-width:58ch;margin:22px 0 24px;font-size:15px;line-height:1.5;}
+  .panel .prep-slot .prep-btn{
+    width:100%;padding:15px 18px 15px 19px;
+    border-color:var(--line-bright);background:var(--accent-bg);
+    box-shadow:inset 3px 0 0 var(--accent);}
+  .panel .prep-slot .prep-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .panel .prep-slot .prep-btn > svg{color:var(--accent);}
+  .panel .prep-slot .prep-btn > .prep-ico{width:17px;height:17px;}
+  .panel .prep-slot .prep-btn > .prep-tx{flex:1 1 auto;text-align:left;}
+
+  /* N-24 · СРОЧНЫЙ ВЫХОД — кнопка ветки, где счёт идёт на секунды.
+     Одна на статью. Стоит сразу под красным блоком, ВЫШЕ любого объяснения.
+     Заливки нет намеренно (Д-3): на экране уже есть один залитый красным блок. */
+  .panel .body .urgent-exit{margin:18px 0 6px;}
+  .panel .body .urgent-exit .ue-cap{
+    display:flex;align-items:center;gap:8px;margin-bottom:9px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1;color:var(--danger);}
+  .panel .body .urgent-exit .ue-cap::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);}
+  .panel .body .urgent-exit .opt-btn{
+    width:100%;border:1.5px solid var(--danger);border-radius:12px;
+    padding:16px 18px;font-size:15.5px;font-weight:700;line-height:1.35;}
+  .panel .body .urgent-exit .opt-btn svg{color:var(--danger);}
+  .panel .body .urgent-exit .opt-btn:hover{
+    background:var(--danger);border-color:var(--danger);color:var(--bg-2);}
+  .panel .body .urgent-exit .opt-btn:hover svg{color:var(--bg-2);}
+  .panel .body .urgent-exit .ue-sub{margin:8px 0 0;font-size:12.5px;color:var(--ink-soft);}
+
+  /* N-28 · .io-slot / .io-btn / .io-pane — кнопка, раскрывающая карточку ПРЯМО НА МЕСТЕ.
+     Нужна там, где вид кнопки менять нельзя (срочный выход N-24, отдельная
+     кнопка под списком), а уводить на другой экран незачем: текста внутри мало,
+     и читатель должен вернуться к списку одним движением, а не кнопкой «Назад».
+     Содержимое панели подставляется из STEPS в renderPanel — второй копии текста
+     в файле нет, расходиться нечему. Узел при этом остаётся в STEPS: по нему
+     работает глубокая ссылка поиска (N-25).
+
+     РАСКРЫТАЯ КНОПКА И ЕЁ ПАНЕЛЬ — ОДИН ОБЪЕКТ. Нижние углы кнопки распрямляются,
+     её рамка продолжается вокруг раскрытого текста, а стык между ними работает
+     разделителем — та же механика, что у .acc-item (N-19). Без этого читатель
+     видит, что «что-то появилось», но не видит, чему оно принадлежит: рамка
+     замкнута вокруг одной кнопки, а текст лежит голым на фоне панели. Кнопка
+     и панель обязаны быть соседями внутри .io-slot — между ними не должно
+     стоять ничего, иначе рамка разрывается пополам. */
+  .panel .body .io-pane{display:none;}
+  .panel .body .io-btn > svg{transition:transform .15s ease;}
+  .panel .body .io-btn.is-open > svg{transform:rotate(90deg);}
+  /* ШИРИНА ОБЯЗАТЕЛЬНА. <button> с width:auto ужимается по содержимому даже при
+     display:flex — это правило формы, а не флекса. В .options кнопку растягивал
+     align-items:stretch родителя; внутри .io-slot растягивать стало нечему,
+     и кнопка оказывалась уже своей же панели. */
+  .panel .body .io-slot > .io-btn{width:100%;}
+  /* ЗАЛИВКА СВЕТЛЕЕ ОБЫЧНОЙ КНОПКИ. Кнопка перехода и кнопка раскрытия выглядели
+     одинаково, и читатель жал привычную «уводящую» кнопку, а карточка открывалась
+     на месте. В другой теме сработает обратное ожидание — и это уже ступор в
+     ситуации, где думать некогда. Оттенок различает их, не делая кнопку громкой. */
+  .panel .body .io-btn{background:var(--panel-2);}
+  .panel .body .io-btn:hover{background:var(--panel-2);border-color:var(--ink-soft);}
+  /* Нижняя грань раскрытой кнопки перестаёт быть рамкой и становится разделителем:
+     тоньше и глуше, как .acc-panel-inner у аккордеона. Пока она держала полный вес
+     рамки, кнопка читалась как отдельный замкнутый объект, а не как шапка блока. */
+  .panel .body .io-btn.is-open{
+    border-color:var(--accent);border-bottom:1px solid var(--line);
+    border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .panel .body .io-pane.is-open{
+    display:block;margin-top:0;padding:15px 16px 16px;
+    border:1px solid var(--accent);border-top:none;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+  /* На наведении открытая кнопка не перекрашивается: иначе рамка кнопки и рамка
+     панели расходятся в цвете и объект снова распадается надвое. */
+  .panel .body .io-btn.is-open:hover{
+    border-color:var(--accent);border-bottom-color:var(--line);background:var(--panel-2);}
+
+  /* Срочный выход (N-24): рамка красная и толще обычной, и раскрытие её не
+     перекрашивает — красный тут опознавательный знак ветки. Селекторы ниже идут
+     ПОСЛЕ общих и с большей специфичностью, иначе фосфорная рамка перебила бы
+     красную: у .panel .body .urgent-exit .opt-btn и .panel .body .io-btn.is-open
+     специфичность одинаковая, и решал бы порядок в файле.
+     Подпись .ue-sub объясняет, ЗАЧЕМ нажимать, — после раскрытия она не нужна
+     и убирается: стоя между кнопкой и текстом, она рвала бы рамку пополам. */
+  .panel .body .urgent-exit .io-btn.is-open{
+    border-color:var(--danger);border-bottom:1px solid var(--line);}
+  .panel .body .urgent-exit .io-pane.is-open{
+    border:1.5px solid var(--danger);border-top:none;padding:15px 18px 16px;}
+  .panel .body .urgent-exit .io-btn.is-open:hover{
+    border-color:var(--danger);border-bottom-color:var(--line);
+    background:var(--panel-2);color:var(--ink);}
+  .panel .body .urgent-exit .io-btn.is-open:hover svg{color:var(--danger);}
+  .panel .body .io-slot.is-open + .ue-sub{display:none;}
+
+  /* N-34 · вход «Врача и скорой не будет» (.acc-host / .acc-card), 28.09.2026. Сброс типографики: без него
+     подставленная карточка берёт 13.5px цветной сноски и мельчает целиком. Вложенный .subfold ловится
+     общим .inline-callout.accordion[open] summary::before — стрелка закрытого подблока повернулась бы
+     как открытая (T-40, поворот стрелки); возврат — строкой ниже. */
+  .panel .body details.acc-host > .acc-card{margin-top:12px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .panel .body details.acc-host > .acc-card > .acc-lead{margin-top:0;}
+  .panel .body details.acc-host > .acc-card > :last-child{margin-bottom:0;}
+  .panel .body details.acc-host details.subfold:not([open]) > summary::before{transform:none;}
+  /* 11.11.2026: то же для подблока «Как нажимать и вдувать» внутри фиолетового «Если подавилась собака или кошка» */
+  .panel .body details.inline-callout.accordion details.subfold:not([open]) > summary::before{transform:none;}
+  /* 11.11.2026: строка «Предмет вышел и питомец дышит» стоит под этим подблоком — отделена той же линией,
+     что и заголовок подблока, иначе читается как его часть. */
+  .panel .body details.subfold + p{margin-top:12px;padding-top:10px;border-top:1px solid var(--line-bright);}
+
+  /* Номер службы ссылкой (Г-15): цвет берётся у соседнего текста. */
+  .emergency-strip .bar a, .site-footer a{color:inherit;text-decoration:underline;
+    text-underline-offset:3px;}
+
+  /* Д-31: сплошная линия и стрелка ↗ — «уйдёшь отсюда»; пунктир зарезервирован
+     за раскрывашкой в строке, которых в статье четырнадцать. text-decoration:none
+     гасит пунктир, который прилетает из общего style.css (задача T-17). Правило
+     распространено и на ссылки к другим статьям: для читателя уход на статью и уход
+     на карточку — одно событие. .art-link исключена, у неё свой вид кнопки; плашка
+     источников не попадает под правило по [target]. Взято из «Пожара» дословно. */
+  .panel .card-link,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link){
+    color:var(--accent);font-weight:600;cursor:pointer;
+    text-decoration:none;border-bottom:1px solid currentColor;}
+  .panel .card-link::after,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link)::after{
+    content:"\2197";margin-left:3px;border-bottom:none;}
+  .panel .card-link:hover,
+  .panel .body a[href$=".html"]:not([target]):not(.art-link):hover{color:var(--ink);}
+
+  /* Внешние отступы блокам, у которых их нет в style.css (задача T-3, локально). */
+  .panel .body .kv-call + .kv-call{margin-top:-2px;}
+  .panel .body .duo, .panel .body .check-call, .panel .body .timeline{margin-bottom:14px;}
+  .panel .body .edge + .step-call{margin-top:16px;}
+
+  /* ======================================================================
+     СЛОЙ ДЛЯ ТЕЛЕФОНА (N-37, N-38, N-39). Всё ниже — локально, общий style.css не тронут.
+     Идея одна: на узком экране карточка показывает СКЕЛЕТ (команда, красное,
+     жёлтое, цифры, ссылки), а «почему» и «подробности» лежат в одно нажатие.
+     На широком экране ни одно правило ниже не действует, кроме .src-fold.
+     Срочный выход N-24 у статьи уже есть (выше) и здесь не дублируется. Образец — «Пожар». */
+
+  /* .src-fold — плашка источников за одной строкой. Атрибут open ставит движок:
+     на широком экране открыта, на телефоне свёрнута (см. .fold-m ниже). */
+  .panel .body details.src-fold{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px;}
+  .panel .body details.src-fold > summary{
+    cursor:pointer;list-style:none;position:relative;padding-left:17px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;line-height:1.5;color:var(--ink-soft);}
+  .panel .body details.src-fold > summary::-webkit-details-marker{display:none;}
+  .panel .body details.src-fold > summary::before{
+    content:"\25B8";position:absolute;left:0;top:.15em;font-size:10px;
+    display:inline-block;transition:transform .15s ease;}
+  .panel .body details.src-fold[open] > summary::before{transform:rotate(90deg);}
+  .panel .body details.src-fold > .src-box{margin-top:12px;}
+
+  /* N-37 — .why: «обычный текст» по Д-17, сделанный явным. На широком экране это
+     просто текст — класс ничего не делает. На телефоне в режиме «кратко» он спрятан
+     и раскрывается касанием по своему пункту (li, p, .step-call .tx). Пункт со
+     спрятанным хвостом помечен многоточием в цвете акцента.
+     Раскрытая часть получает нейтральную подложку (Д-29), ту же, что у .rst-reveal-body. */
+  body.m-compact .why{display:none;}
+  body.m-compact .has-why{cursor:pointer;}
+  /* Многоточие стоит НА МЕСТЕ спрятанного хвоста: метку .why-mark вписывает applyMode сразу за
+     своим .why — и ТОЛЬКО в режиме «кратко»; в «подробно» меток в разметке нет вовсе, скрывать
+     нечем и нечего. Меток больше двух — ни одной на месте, одна в конце пункта (data-wg="*").
+     Каждая метка раскрывает СВОЙ хвост, а не все хвосты пункта: касание по тексту пункта вне
+     метки раскрывает и сворачивает все. Отступы у метки — площадь касания, отрицательные поля
+     возвращают строке прежнюю ширину. Имя .is-on занято (N-36, .varpane) — состояние на .why-on. */
+  .why-mark{display:none;}
+  body.m-compact .why-mark:not(.why-on){
+    display:inline;color:var(--accent);font-weight:700;letter-spacing:.08em;cursor:pointer;
+    padding:2px 5px;margin:-2px -3px;border-radius:4px;}
+  body.m-compact .why.why-on{
+    display:inline;color:var(--ink-soft);font-weight:400;
+    background:rgba(var(--t-ink-rgb),.09);border-radius:3px;padding:1px 0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  /* .why, стоящий в самом начале пункта (объяснение перед выводом), в свёрнутом виде
+     не оставляет пустого пробела перед видимым текстом. */
+  body.m-compact .has-why > .why:not(.why-on) + *:not(.why-mark){margin-left:0;}
+
+  /* 28.09.2026 разводка с «Задыхается» переехала в синий свёрнутый блок «Не уверен/а, что в горле предмет»
+     (решение владельца); правило ниже осталось без адресата в этой статье.
+     Текст разводки .edge завёрнут в <p>; отступ абзаца внутри рамки снят, чтобы вид не менялся.
+     Хвоста .why в разводке нет намеренно (решение владельца 09.09.2026): метка вставала бы вплотную
+     к ссылке на «Задыхается», и промах уводил бы из статьи. */
+  .panel .body .edge > p{margin:0;}
+
+  /* N-38 — details.fold-m: блок, открытый на широком экране и свёрнутый на телефоне.
+     CSS у него нет: это обычный цветной аккордеон, а атрибут open ставит и снимает
+     движок по режиму (applyMode). Класс — только метка для движка. */
+
+  /* N-39 — панель действий на телефоне (.m-bar): «Назад», переключатель режима и
+     кнопка звонка ВМЕСТО нижней .panel-actions, которая на телефоне спрятана.
+     Кнопка звонка в панели появляется по полю tel:true карточки (или call:true) — дубля
+     на одной цифре не возникает (Г-16). Узлов с call:true в статье нет; tel:true — только
+     у self «Вы подавились сами…» (решение владельца 28.09.2026): там 103 и в панели, и в
+     первом шаге текста. На остальных карточках номер стоит в тексте, где принято решение звонить. */
+  .m-bar{display:none;}
+
+  @media (max-width:600px){
+    /* --- шапка, полоса срочности, шкала: меньше воздуха над карточкой --- */
+    .site-header{padding:12px 14px 0;gap:10px;}
+    .site-header .mark{font-size:11px;gap:8px;white-space:nowrap;}
+    .site-header .mark .mark-sub{display:none;}
+    .site-header a.home-link{white-space:nowrap;}
+    .site-header nav{gap:12px;}
+    .site-header a.home-link{font-size:11px;}
+    .emergency-strip{margin-top:10px;padding:0 12px;}
+    .emergency-strip .bar{padding:8px 12px;font-size:12.5px;line-height:1.4;gap:10px;flex-wrap:nowrap;border-radius:9px;}
+    .layout{padding:10px 8px 96px;gap:8px;}
+    /* T-26, решение владельца 28.09.2026: лента шагов переносится на строки, «Начать заново» — у правого края */
+    .rail{gap:12px;padding-bottom:2px;font-size:12.5px;flex-wrap:wrap;overflow:visible;}
+    .rail-step{font-size:12.5px;}
+    .rail-reset{margin-top:0;font-size:12px;margin-left:auto;white-space:nowrap;}
+    footer.site-footer{padding:22px 14px 110px;margin-top:18px;font-size:11.5px;}
+
+    /* --- сама карточка --- */
+    .panel{padding:16px 13px 18px;border-radius:14px;min-height:0;}
+    .badge{margin-bottom:9px;}
+    .panel h2{font-size:21px;line-height:1.15;margin-bottom:11px;}
+    .panel .body{font-size:14.5px;line-height:1.5;}
+    .panel .body p{margin:0 0 8px;}
+    .panel .body ul{padding-left:17px;margin-bottom:10px;}
+    .panel .body li{margin-bottom:7px;}
+    .inline-callout{padding:10px 11px;margin-bottom:10px;border-radius:10px;font-size:13.5px;}
+    .inline-callout strong{margin-bottom:4px;}
+    .panel .body .inline-callout > ul{margin-top:7px;}
+    .panel .body details.subfold{margin-top:9px;}
+    .panel .body details.subfold > summary{padding-top:8px;}
+    .step-call{gap:10px;padding:9px 11px 9px 10px;margin-bottom:7px;border-radius:10px;}
+    .step-call > .num{font-size:19px;min-width:20px;padding-top:2px;}
+    .step-call > .tx{font-size:13.5px;line-height:1.5;padding-top:1px;}
+    .panel .body details.expand{margin-top:10px;margin-bottom:10px;}
+    .panel .body details.expand summary{padding:10px 12px;font-size:13px;}
+    .panel .body details.expand .expand-body{padding:10px 12px 12px;font-size:13.5px;}
+    .panel .body .proto-box{padding:12px 13px 13px;margin-bottom:12px;}
+    .panel .body .proto-box > ul > li + li{margin-top:7px;}
+    .panel .body .urgent-exit{margin:14px 0 4px;}
+    .panel .body .urgent-exit .opt-btn{padding:13px 14px;font-size:15px;}
+    .panel .prep-slot{margin:14px 0 14px;font-size:14px;}
+    .panel .prep-slot .prep-btn{padding:12px 13px 12px 14px;}
+    .options{gap:8px;margin-top:14px;margin-bottom:18px;}
+    .opt-btn{padding:12px 13px;font-size:14px;border-radius:11px;}
+    .panel .acc-list{margin-bottom:18px;}
+    .acc-panel-inner{padding:12px 12px 14px;}
+    .panel .body details.src-fold{margin-top:16px;padding-top:12px;}
+    .panel .body details.acc-host > .acc-card{font-size:14.5px;line-height:1.5;}
+    .src-box{padding:10px 11px;}
+    .src-box > .tx{font-size:12px;}
+
+    /* нижняя панель карточки заменена фиксированной .m-bar */
+    .panel-actions{display:none;}
+
+    /* Порядок кнопок (07.09.2026): переключатель слева, «Назад» по центру, служба справа —
+       через order, разметка и движок прежние. Пара «Кратко / Подробно» не разрывается. */
+    .m-bar{
+      display:flex;align-items:center;gap:8px;
+      position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:var(--paper);border-top:1px solid var(--line-bright);}
+    .m-bar .mb-back{
+      display:inline-flex;align-items:center;gap:6px;flex:none;order:2;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;
+      padding:10px 17px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+    .m-bar .mb-back svg{width:13px;height:13px;transform:scaleX(-1);color:var(--ink-soft);}
+    .m-bar .mb-back[hidden]{display:none;}
+    .m-bar .mb-mode{
+      flex:1 1 auto;display:flex;align-items:center;order:1;
+      background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;
+      font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+    .m-bar .mb-mode span{flex:1 1 50%;text-align:center;padding:7px 6px;border-radius:100px;white-space:nowrap;}
+    .m-bar .mb-mode span.on{background:var(--accent-bg);color:var(--accent);}
+    .m-bar .mb-call{
+      display:inline-flex;align-items:center;gap:7px;flex:none;order:3;
+      background:var(--danger);color:var(--bg-2);border-radius:100px;
+      padding:10px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;}
+    .m-bar .mb-call svg{width:14px;height:14px;}
+    /* Место под кнопку службы держится и на карточках без неё (visibility, не display),
+       чтобы «Назад» стояла на одном месте на всех карточках. На старте, где спрятаны обе,
+       место не держится — переключатель растягивается на всю ширину, как раньше. */
+    .m-bar .mb-call[hidden]{display:inline-flex;visibility:hidden;}
+    .m-bar .mb-back[hidden] ~ .mb-call[hidden]{display:none;}
+
+    /* T-38 (форма :not([open]), 26.09.2026): у закрытой плашки отступы блока переезжают на summary,
+       и нажимается вся плашка, а не одна строка заголовка; стрелка ▸ сдвигается на ту же величину.
+       Открытая плашка и широкий экран не тронуты. Отступы статьи: 10 / 12 у цветной плашки, 12 у .src-fold. */
+    .panel details.inline-callout.accordion:not([open]){padding-top:0;padding-bottom:0;}
+    .panel details.inline-callout.accordion:not([open]) > summary{padding:10px 0 12px 17px;}
+    .panel details.inline-callout.accordion:not([open]) > summary::before{top:calc(.15em + 10px);}
+    .panel .body details.src-fold:not([open]){padding-top:0;}
+    .panel .body details.src-fold:not([open]) > summary{padding-top:12px;}
+    .panel .body details.src-fold:not([open]) > summary::before{top:calc(.15em + 12px);}
+    /* стрелка .subfold стоит на top в пикселях: заголовок в медиаблоке поднят до 8 px — стрелка туда же */
+    .panel .body details.subfold > summary::before{top:8px;}
+  }
+
+  /* На 360 px панель переливалась за правый край на 4 px. */
+  @media (max-width:370px){
+    .m-bar{gap:6px;padding-left:8px;padding-right:8px;}
+  }
+</style>
+<link rel="stylesheet" href="../themes.css">
+<script src="../themes.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 24c3 8 9 12 12 12s9-4 12-12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M20 6v18M20 6c-4 0-7 3-7 3M20 6c4 0 7 3 7 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 20h14l-2 5H15l-2-5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>КОВЧЕГ<span class="mark-sub"> // СПРАВОЧНИК ДЕЙСТВИЙ</span></span></div>
+  <nav>
+    <a class="home-link" href="Блок_01_Первая_помощь.html">блок 01</a>
+    <a class="home-link" href="../index.html">на главную</a>
+  </nav>
+</header>
+
+<div class="emergency-strip">
+  <div class="bar">
+    <span>Пока человек громко кашляет — не трогайте его. Кашель работает лучше любых приёмов.</span>
+    <span class="kv-b"><a href="tel:103">103</a></span>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Пройденные шаги"></nav>
+  <main class="panel" id="panel"></main>
+</div>
+
+<footer class="site-footer">
+  Это не замена вызову скорой помощи. Если сомневаетесь — звоните <a href="tel:103">103</a>.
+</footer>
+
+<!-- N-39 — панель действий на телефоне. Заполняется движком при каждой отрисовке карточки. -->
+<div class="m-bar" id="mbar" aria-label="Действия"></div>
+
+<script>
+const ARROW = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STEPS = {
+
+  start: {
+    type:'choice', sev:'danger', badge:'Подавился',
+    title:'Сначала посмотрите, кашляет ли он',
+    optionsMode:'accordion',
+    body:`<div class="inline-callout critical"><strong>Пока он громко кашляет — не мешайте ему</strong>
+      <p><span class="kv-b">Стойте рядом и повторяйте: «Кашляй».</span> <span class="why">Сильный кашель выталкивает предмет лучше любых приёмов, а удар по спине в этот момент может протолкнуть его глубже.</span> <span class="hl-caution">Вмешивайтесь</span>, <span class="hl-danger">если кашель ослаб, стал беззвучным или пропал совсем</span><span class="why">, или человек не может ни говорить, ни вдохнуть, хватается руками за горло или синеет.</span> Выберите ниже, кто подавился. <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Кто и когда звонит в скорую</span><span class="rst-reveal-body"><a href="tel:103">103</a> набирает тот, кто рядом, пока вы работаете руками. Вы один — наберите <a href="tel:103">103</a>, включите громкую связь, положите телефон рядом и, не дожидаясь ответа, начинайте удары по спине и толчки; ответит диспетчер — назовите адрес, не прерывая ударов и толчков</span></span>.</p>
+      <details class="subfold">
+        <summary>Как отличить, что счёт пошёл на секунды</summary>
+        <div class="subfold-body">
+          <p>Он ещё справляется сам: кашель громкий, между приступами удаётся вдохнуть, может выговорить хотя бы слово, лицо красное. Ваша работа — стоять рядом и не мешать.</p>
+          <p>Он уже не справляется: кашель слабый, беззвучный или его нет, попытки вдохнуть дают свист или тишину, говорить не может, хватается за горло, губы и лицо синеют, в глазах паника. Отсюда до потери сознания 1–2 минуты.</p>
+          <p>Спросите прямо: «Ты подавился?» Кивок в ответ и молчание — это «да» и сигнал действовать.</p>
+        </div>
+      </details>
+
+      <!-- Решение владельца 28.09.2026: «Другой случай» свёрнут целиком, вместе со ссылкой на «Остановку сердца»,
+           — открывший тему «Подавился» обычно ещё в сознании. Ссылка на «Остановку сердца» видна в каждом варианте
+           ответа на «Кто подавился?», строка «дышит — на бок» — тоже (у «Младенца» — с 28.09.2026). -->
+      <details class="subfold">
+        <summary>Другой случай: он не реагирует</summary>
+        <div class="subfold-body">
+      <span class="co-head">Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами)</span>
+      <p><span class="kv-b">Опустите его на пол и начинайте нажатия на грудную клетку (реанимацию).</span> <span class="why">Они создают тот же толчок воздуха, что и толчки в живот, только сильнее.</span> Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать. Заглядывайте в рот перед каждым вдуванием: увидели предмет — достаньте пальцами, не видите — не лезьте вслепую.</p>
+      <p><span class="kv-b">Умеете вдувать — вдувайте.</span> Прямо сейчас — <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">вреда от вдуваний нет</span><span class="rst-reveal-body">вдувание может протолкнуть предмет в один бронх: одно лёгкое закроется, зато второе задышит, и это спасает. Предмет в бронхе опасен позже: его надо достать в больнице трубкой через рот, иначе через несколько дней в лёгком начнётся воспаление</span></span>. Грудь не поднялась — запрокиньте голову сильнее, вдуйте ещё раз и возвращайтесь к нажатиям.</p>
+      <div class="co-split"></div>
+      <p><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок и <a href="Потеря_сознания.html">откройте «Потеря сознания»</a>.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout info accordion">
+      <summary>Не уверен/а, что в горле предмет</summary>
+      <div class="callout-body"><p><span class="kv-b">Отекают лицо, губы или язык, или по всему телу пошли сыпь, крапивница</span> — <a href="Анафилактический_шок.html">откройте «Анафилактический шок»</a>: это может быть аллергия на еду, а не застрявший предмет.</p>
+        <p><span class="kv-b">Отёка и сыпи нет, а началось внезапно, во время еды или игры с мелкими предметами?</span> Считайте, что это предмет, даже если человек свистит, хрипит или может сказать слово. Оставайтесь в этой статье.</p>
+        <p><span class="kv-b">Громко кашляет — не мешайте. Кашель ослаб, стал беззвучным или пропал — удары по спине и толчки:</span> выберите ниже, кто подавился.</p>
+        <p><span class="kv-b">Ничего во рту не было, а дышать стало трудно и шумно</span> — <a href="Задыхается.html">откройте «Задыхается, хрипит, синеет»</a>: дыхательные пути сузились изнутри, и удары с толчками тут не помогут.</p></div>
+    </details>
+
+    <div class="urgent-exit">
+      <div class="ue-cap">Счёт идёт на секунды</div>
+      <div class="io-slot">
+        <button class="opt-btn io-btn" type="button" data-open="self" aria-expanded="false">Вы подавились сами, и рядом никого нет${ARROW}</button>
+        <div class="io-pane" data-pane="self"></div>
+      </div>
+    </div>
+
+    <p class="lead-warn">Кто подавился?</p>`,
+    options:[
+      {label:'Взрослый или ребёнок от 1 года', next:'adult'},
+      {label:'Младенец до 1 года', next:'baby'},
+      {label:'Беременная или очень полный человек', next:'preg'},
+      {label:'Предмет вышел — что делать дальше?', next:'after'}
+    ],
+    afterOptions:`<div class="inline-callout danger"><strong>Чего делать нельзя ни в каком случае</strong>
+      <p><span class="kv-b">Не лезьте пальцем в горло вслепую.</span> <span class="why">Предмет уйдёт глубже и застрянет намертво.</span> Доставайте только то, что видно и легко берётся.</p>
+      <p><span class="kv-b">Не держите вниз головой за ноги и не трясите — ни взрослого, ни ребёнка.</span></p>
+      <p><span class="kv-b">Не бейте по спине того, кто стоит прямо.</span> <span class="why">Без наклона вперёд выбитый предмет пойдёт обратно вниз.</span></p>
+      <p><span class="kv-b">Не пытайтесь напоить водой,</span> чтобы «протолкнуть». <span class="why">Вода в перекрытых дыхательных путях только добавит удушья.</span></p></div>
+
+    <details class="inline-callout special accordion">
+      <summary>Если подавилась собака или кошка</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Кашляет и дышит</span> — успокойте питомца и сразу везите к ветеринару.</p>
+        <p><span class="kv-b">Не может вдохнуть</span> — загляните в пасть. Видите предмет — достаньте пальцами или пинцетом, не проталкивая глубже. Берегите руки: в панике питомец может укусить.</p>
+        <p><span class="kv-b">Не получается достать или питомец упал</span> — положите его на бок и 3–4 раза резко надавите ладонью на рёбра. Повторяйте, пока предмет не выйдет или пока не доедете до ветеринара.</p>
+        <p><span class="kv-b">Предмет вышел, а питомец не реагирует и не дышит</span> — нажимайте ему на грудь: 30 нажатий, 2 вдувания в нос, и так до самой клиники.</p>
+        <!-- 11.11.2026, второй круг перекрёстной проверки, решение владельца: техника — чипами по виду животного и форме груди
+             (RECOVER 2024 BLS; American Red Cross, Dog CPR / Cat CPR). Протокол «Остановки сердца» — для человека, сюда не ссылаемся. -->
+        <details class="subfold">
+          <summary>Как нажимать и вдувать</summary>
+          <div class="subfold-body">
+            <div class="varbox">
+              <div class="chips">
+                <button type="button" class="chip is-on" data-var="small">Кошка или маленькая собака</button>
+                <button type="button" class="chip" data-var="barrel">Средняя или крупная собака, грудь бочкой</button>
+                <button type="button" class="chip" data-var="keel">Средняя или крупная собака, грудь узкая и глубокая</button>
+                <button type="button" class="chip" data-var="flat">Бульдог, мопс</button>
+              </div>
+              <div class="varpane is-on" data-var="small"><p><span class="kv-b">Положите на бок.</span> Обхватите грудь одной рукой сразу за передними лапами, на уровне локтей: большой палец — на боку, который смотрит вверх, остальные пальцы — на боку, который на полу. Сжимайте грудь между ними на треть-половину её ширины. Второй рукой придерживайте спину.</p></div>
+              <div class="varpane" data-var="barrel"><p><span class="kv-b">Положите на бок на твёрдое.</span> Обе ладони — на самое высокое место груди, то, что выпирает вверх. Давите сверху вниз прямыми руками на треть-половину ширины груди.</p></div>
+              <div class="varpane" data-var="keel"><p><span class="kv-b">Положите на бок на твёрдое.</span> Прижмите переднюю лапу к груди: куда упёрся локоть, там сердце — туда обе ладони. Давите сверху вниз прямыми руками на треть-половину ширины груди.</p></div>
+              <div class="varpane" data-var="flat"><p><span class="kv-b">Положите на спину</span> и давите прямыми руками на середину груди на четверть её глубины. Заваливается на бок — кладите на бок и давите в самое высокое место груди на треть-половину её ширины.</p></div>
+            </div>
+            <p><span class="kv-b">Нажимайте 2 раза в СЕКУНДУ</span> и давайте груди подняться обратно после каждого нажатия.</p>
+            <p><span class="kv-b">Перед вдуванием откройте пасть,</span> вытяните язык и уберите то, что видно. Потом закройте пасть рукой, вытяните шею, обхватите нос губами и выдыхайте, пока грудь не поднимется.</p>
+            <p>Не можете за 15 секунд понять, дышит ли, — всё равно начинайте нажатия.</p>
+            <p><span class="kv-b">Ожил — сразу уберите руки от пасти:</span> может укусить.</p>
+            <p>Машину пусть ведёт кто-то другой, а вы качайте в дороге. Вы один — качайте на месте, пока не задышит, и зовите людей.</p>
+          </div>
+        </details>
+        <p><span class="kv-b">Предмет вышел и питомец дышит</span> — всё равно покажите ветеринару: в лёгких может скопиться жидкость.</p>
+      </div>
+    </details>
+
+    <div class="prep-slot">
+      <button class="opt-btn prep-btn" data-next="prep">
+        <svg class="prep-ico" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.1L15 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="prep-tx">Как подготовиться заранее?</span>${ARROW}
+      </button>
+    </div>
+
+    <details class="src-fold fold-m"><summary>Проверено по официальным источникам (ноябрь 2026)</summary>
+      <div class="src-box">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="tx">
+          Взрослые и дети от года: чередование 5 ударов по спине и 5 толчков в живот до выхода предмета или потери сознания — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001369" target="_blank" rel="noopener">AHA, Part 7: Adult Basic Life Support (2025)</a>.<br>
+          Младенцы: 5 ударов по спине и 5 толчков в грудь, толчки в живот не применяются — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001370" target="_blank" rel="noopener">AHA / AAP, Part 6: Pediatric Basic Life Support (2025)</a>.<br>
+          Беременная и очень полный человек: толчки в грудь вместо живота, сдвиг матки влево при нажатиях — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001380" target="_blank" rel="noopener">AHA, Part 10: Special Circumstances of Resuscitation (2025)</a>.<br>
+          Первая помощь в целом — <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines" target="_blank" rel="noopener">AHA / American Red Cross, First Aid Guidelines 2024</a>.<br>
+          Отсасывающие устройства против удушья: следовать установленным протоколам, устройство — только вторая линия — <a href="https://www.fda.gov/medical-devices/safety-communications/update-fda-encourages-public-follow-established-choking-rescue-protocols-fda-safety-communication" target="_blank" rel="noopener">FDA Safety Communication (2026)</a>.<br>
+          Подавились в одиночку: сразу звонок, толчки кулаком или о спинку стула, край стола — не острый угол, осторожно с перилами на высоте — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking" target="_blank" rel="noopener">American Red Cross, Adult &amp; Child Choking</a>.<br>
+          Опасная для детей еда, 4 минуты без кислорода — <a href="https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Choking-Prevention.aspx" target="_blank" rel="noopener">AAP, HealthyChildren: Choking Prevention</a>.<br>
+          Отсасывающие устройства: польза и безопасность не доказаны — <a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000001369" target="_blank" rel="noopener">AHA, Part 7: Adult Basic Life Support (2025), раздел 10.3</a>.<br>
+          Подавилось животное: заглянуть в пасть, 3–4 резких нажатия ладонью на рёбра на боку, к ветеринару в любом случае — <a href="https://ebusiness.avma.org/files/productdownloads/LR_COM_ClientBroch_FirstAid_010816.pdf" target="_blank" rel="noopener">AVMA, Pet First Aid</a>; <a href="https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/choking" target="_blank" rel="noopener">American Red Cross, Dog Choking</a>.<br>
+          Питомец не дышит: на боку, место нажатий по форме груди, на треть-половину ширины груди, 100–120 в минуту, 30 нажатий и 2 вдувания в нос — <a href="https://doi.org/10.1111/vec.13387" target="_blank" rel="noopener">RECOVER 2024: Basic Life Support</a>; <a href="https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/cpr" target="_blank" rel="noopener">American Red Cross, Dog CPR</a>; <a href="https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/cat/cpr" target="_blank" rel="noopener">Cat CPR</a>.<br>
+          Без сознания: перед каждым вдуванием заглянуть в рот, видимый предмет достать, вслепую не искать — <a href="https://guidelines.redcross.org/guidelines-database/foreign-body-airway-obstruction/" target="_blank" rel="noopener">American Red Cross, Foreign Body Airway Obstruction</a>.<br>
+          Аллергия на еду: отёк губ или языка, сыпь по всему телу — <a href="https://www.foodallergy.org/media/935/download" target="_blank" rel="noopener">FARE, Food Allergy &amp; Anaphylaxis Emergency Care Plan</a>.<br>
+          Когда остановиться: человек закашлял, заплакал или заговорил; маленькому ребёнку — встать на колени позади него — <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking" target="_blank" rel="noopener">American Red Cross, Adult &amp; Child Choking</a>.<br>
+          Повреждения органов после толчков в живот, осмотр врача после помощи — <a href="https://medlineplus.gov/ency/article/000049.htm" target="_blank" rel="noopener">MedlinePlus, Choking — adult or child over 1 year</a>; <a href="https://www.ncbi.nlm.nih.gov/books/NBK531467/" target="_blank" rel="noopener">StatPearls, Abdominal Thrust Maneuver</a>.<br>
+          Скорая в экстренной форме — не больше 20 минут с вызова — <a href="https://www.consultant.ru/document/cons_doc_LAW_523638/" target="_blank" rel="noopener">Программа госгарантий на 2026 год (постановление Правительства РФ от 29.12.2025 № 2188)</a>.
+        </div>
+      </div>
+    </details>`
+  },
+
+  adult: {
+    type:'terminal', sev:'danger', badge:'Взрослый или ребёнок от 1 года',
+    title:'Пять ударов по спине, пять толчков в живот, и по кругу',
+    body:`<div class="kv-call danger"><span class="big">5 + 5</span><span class="cap">ударов по спине / толчков в живот</span></div>
+    <div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Встаньте сбоку и чуть позади и наклоните человека вперёд так, чтобы грудь была почти параллельна полу,</span> поддерживая его одной рукой под грудь. <span class="hl-danger"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Наклон обязателен</span><span class="rst-reveal-body">без него выбитый предмет пойдёт обратно вниз, в дыхательные пути</span></span>.</span></li>
+        <li><span class="kv-b">Нанесите 5 резких ударов основанием ладони между лопаток.</span> <span class="hl-caution">Бейте отрывисто и сильно, а не хлопайте.</span> Проверяйте после каждого удара, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не вышел ли предмет</span><span class="rst-reveal-body">это видно: предмет вылетел изо рта, или человек закашлял, заплакал, заговорил</span></span>. <span class="why">Пяти подряд может не понадобиться.</span></li>
+        <li>Удары не помогли — <span class="kv-b">сделайте 5 толчков в живот:</span> пусть человек выпрямится и чуть наклонится вперёд. Встаньте сзади, обхватите его руками, кулак одной руки положите между пупком и рёбрами, накройте второй ладонью и резко дёрните внутрь и вверх.</li>
+        <li><span class="kv-b">Чередуйте 5 ударов и 5 толчков</span> до тех пор, пока предмет не выйдет или человек не перестанет реагировать. <span class="kv-b">Перед ударами снова наклоняйте его вперёд.</span></li>
+        <li><span class="kv-b">Ребёнок маленький — опуститесь на колени позади него,</span> <span class="why">чтобы работать на уровне его тела,</span> а бейте и толкайте с учётом его размера: чем он меньше, тем слабее, но так же резко.</li>
+        <li><span class="kv-b">Перестал реагировать — опускайте на пол; не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию).</span> Не подхватывайте на руки и не тащите<span class="why">: время дороже, а для нажатий нужна твёрдая опора — пол.</span> Делаете вдувания — перед каждым заглядывайте в рот: увидели предмет — достаньте пальцами, не видите — не лезьте вслепую. Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright)"><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок и <a href="Потеря_сознания.html">откройте «Потеря сознания»</a>.</p>`
+  },
+
+  baby: {
+    type:'terminal', sev:'danger', badge:'Младенец до 1 года',
+    title:'Пять ударов по спине, пять толчков в грудь',
+    body:`<div class="kv-call danger"><span class="big">5 + 5</span><span class="cap">ударов по спине / толчков в грудь</span></div>
+    <div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Положите младенца лицом вниз на своё <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">предплечье</span><span class="rst-reveal-body">часть руки от локтя до кисти</span></span>,</span> головой ниже туловища, придерживая челюсть пальцами. Предплечье прижмите к бедру<span class="why"> — так у вас будет опора.</span></li>
+        <li><span class="kv-b">Нанесите 5 резких ударов основанием ладони между лопаток</span> — <span class="hl-caution">отрывисто и сильно, но с поправкой на размер ребёнка.</span> Проверяйте рот после каждого удара.</li>
+        <li><span class="kv-b">Переверните на спину</span> на второе предплечье, головой по-прежнему ниже туловища.</li>
+        <li><span class="kv-b">Сделайте 5 толчков в грудь основанием одной ладони</span> — по центру груди, чуть ниже линии сосков, на глубину около 4 см, каждый толчок резкий.</li>
+        <li><span class="kv-b">Чередуйте 5 ударов и 5 толчков</span> до тех пор, пока предмет не выйдет или младенец не перестанет реагировать.</li>
+        <li><span class="hl-danger"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Толчки в живот младенцу не делайте вообще</span><span class="rst-reveal-body">они рвут печень и другие органы, которые у младенца почти не прикрыты рёбрами</span></span>.</span> <span class="kv-b">Только удары по спине и толчки в грудь.</span></li>
+        <li><span class="kv-b">Перестал реагировать — положите его на твёрдое; не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию).</span> Делаете вдувания — перед каждым заглядывайте в рот: увидели предмет — достаньте пальцами, не видите — не лезьте вслепую. Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright)"><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок и <a href="Потеря_сознания.html">откройте «Потеря сознания»</a>.</p>`
+  },
+
+  preg: {
+    type:'terminal', sev:'danger', badge:'Беременная или очень полный человек',
+    title:'Толчки в грудь вместо живота',
+    body:`<div class="kv-call danger"><span class="big">5 + 5</span><span class="cap">ударов по спине / толчков в ГРУДЬ</span></div>
+    <div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Встаньте сбоку и чуть позади и наклоните человека вперёд так, чтобы грудь была почти параллельна полу,</span> поддерживая его одной рукой под грудь. <span class="hl-danger"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">Наклон обязателен</span><span class="rst-reveal-body">без него выбитый предмет пойдёт обратно вниз, в дыхательные пути</span></span>.</span></li>
+        <li><span class="kv-b">Нанесите 5 резких ударов основанием ладони между лопаток.</span> <span class="hl-caution">Бейте отрывисто и сильно, а не хлопайте.</span> Проверяйте после каждого удара, <span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">не вышел ли предмет</span><span class="rst-reveal-body">это видно: предмет вылетел изо рта, или человек закашлял, заговорил</span></span>.</li>
+        <li>Удары не помогли — <span class="kv-b">сделайте 5 толчков в ГРУДЬ:</span> пусть человек выпрямится. Встаньте сзади, проведите руки под мышками, кулак положите на нижнюю половину грудины — <span class="hl-caution">на кость по центру груди, а не на рёбра,</span> — накройте второй ладонью и резко дёрните на себя.</li>
+        <li><span class="hl-danger"><span class="rst-reveal"><span class="rst-reveal-t" onclick="this.parentNode.classList.toggle('is-open')">В живот не толкайте вообще</span><span class="rst-reveal-body">на большом сроке там ребёнок, а очень полного человека вы просто не обхватите — толчок уйдёт впустую и отнимет время</span></span>.</span></li>
+        <li><span class="kv-b">Чередуйте 5 ударов и 5 толчков</span> до тех пор, пока предмет не выйдет или человек не перестанет реагировать. <span class="kv-b">Перед ударами снова наклоняйте его вперёд.</span></li>
+        <li><span class="kv-b">Перестал реагировать — опускайте на пол; не дышит нормально (или дышит редкими судорожными всхлипами) — начинайте нажатия на грудную клетку (реанимацию).</span> Делаете вдувания — перед каждым заглядывайте в рот: увидели предмет — достаньте пальцами, не видите — не лезьте вслепую. Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать.</li>
+        <li><span class="kv-b">Есть второй человек — пусть он сдвинет живот беременной влево, в её левую сторону,</span> и держит обеими руками, пока вы делаете нажатия. <span class="why">Так матка перестаёт пережимать крупную вену, и кровь возвращается к сердцу.</span> Вы один — делайте нажатия как обычно: она лежит на спине на полу, во время нажатий на бок её не наклоняйте. <span class="why">Нажатия на наклонённую грудь выходят слабее.</span></li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-bright)"><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок (беременную — на левый) и <a href="Потеря_сознания.html">откройте «Потеря сознания»</a>.</p>`
+  },
+
+  self: {
+    type:'terminal', sev:'danger', badge:'Вы подавились сами, и рядом никого нет', tel:true,
+    title:'Край стола заменит вторые руки',
+    body:`<div class="kv-call danger"><span class="big">Край стола</span><span class="cap">спинка стула, перила, подоконник</span></div>
+    <div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Наберите <a href="tel:103">103</a> и не кладите трубку.</span> Можете выговорить хоть слово — назовите адрес. Дальше — громкая связь, телефон рядом.</li>
+        <li><span class="kv-b">Пока получается кашлять — кашляйте</span><span class="why">: это по-прежнему самое действенное.</span> Не задерживайте дыхание и не паникуйте<span class="why">: паника тратит остаток воздуха.</span></li>
+        <li><span class="kv-b">Навалитесь верхней частью живота на спинку стула,</span> край стола или перила (не над лестничным пролётом) и резко бросьте вес тела вниз: край должен вдавиться выше пупка, под рёбра. Об угол стола и острую кромку не наваливайтесь<span class="why"> — о них легко пораниться.</span></li>
+        <li><span class="kv-b">Повторяйте толчки,</span> пока предмет не выйдет. <span class="why">С каждым выходит ещё немного воздуха, и предмет сдвигается.</span></li>
+        <li><span class="kv-b">Не на что навалиться — сделайте себе толчок кулаком:</span> кулак между пупком и рёбрами, вторая ладонь сверху, резко внутрь и вверх.</li>
+        <li><span class="kv-b">Выйдите к людям и привлеките внимание</span> — <span class="hl-caution">стучите, топайте, бейте по стене или по батарее.</span> <span class="why">Говорить вы не сможете, но шум приведёт помощь.</span></li>
+        <li><span class="kv-b">Откройте входную дверь,</span> как только почувствуете, что можете потерять сознание<span class="why">: скорая должна попасть внутрь.</span></li>
+      </ul>
+    </div>
+    <div class="inline-callout special"><strong>Если вы беременны на большом сроке</strong>
+      <p><span class="kv-b">Наваливайтесь не животом, а нижней частью грудины.</span> Край стола или спинка стула упирается в кость по центру груди, толчок такой же резкий. Кулак ставьте туда же, а не между пупком и рёбрами.</p></div>`
+  },
+
+  after: {
+    type:'terminal', sev:'action', badge:'Предмет вышел — что делать дальше?',
+    title:'Не расходитесь сразу',
+    body:`<div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Человеку по-прежнему трудно дышать, на вдохе свист, синеют губы или он слабеет — звоните <a href="tel:103">103</a> сразу.</span> <span class="why">Кусок предмета мог остаться и снова перекрыть дыхание.</span></li>
+        <li><span class="kv-b">Кашель снова ослаб, стал беззвучным или пропал, не может вдохнуть — снова удары по спине и толчки:</span> выберите выше, кто подавился.</li>
+        <li><span class="kv-b">Дайте отдышаться и посидеть.</span> <span class="why">Кашель и сиплый голос ещё несколько минут — это нормально.</span></li>
+        <li><span class="kv-b">Покажите человека врачу, если вы делали толчки в живот или нажатия на грудную клетку.</span> <span class="hl-caution">Они иногда повреждают внутренние органы, и проявляется это не сразу, а через часы.</span></li>
+        <li><span class="kv-b">Покажите его врачу и тогда, когда что-то не проходит:</span> кашель, боль при глотании, сиплый голос, ощущение застрявшего предмета. <span class="why">Часть предмета могла остаться в дыхательных путях.</span></li>
+        <li><span class="kv-b">Ребёнка после удушья показывайте врачу всегда</span><span class="why">, даже если он уже бегает и играет как ни в чём не бывало.</span></li>
+        <li><span class="kv-b">Не давайте есть и пить</span> ближайшие полчаса. Если глотать всё ещё трудно, подождите дольше.</li>
+      </ul>
+    </div>
+    <details class="inline-callout info accordion fold-m">
+      <summary>Если предмет вышел не полностью</summary>
+      <div class="callout-body">
+        <p><span class="kv-b">Мелкий кусок может уйти глубже в бронх</span> и не перекрывать дыхание совсем. Признаки — сразу или через дни и даже недели: кашель не проходит или возвращается, дыхание с одной стороны слышно хуже, поднимается температура. Достают его только в больнице.</p>
+      </div>
+    </details>`
+  },
+
+  prep: {
+    type:'terminal', sev:'action', badge:'Как подготовиться заранее',
+    title:'Почти всё здесь делается до еды, а не во время',
+    body:`<div class="inline-callout critical"><strong>Еда, от которой дети до 4–5 лет гибнут чаще всего</strong>
+      <span class="kv-b">Не давайте: виноград и помидоры черри целиком, сырые морковь и яблоко кусками, сосиски кружками. Целые орехи и кусочки орехов, попкорн, твёрдые или липкие конфеты и жевательный мармелад не давайте вовсе.</span> У ребёнка узкие дыхательные пути и слабый кашель, а жевать коренными зубами он начинает годам к четырём.
+      <details class="subfold">
+        <summary>Как резать, чтобы кусок не перекрыл горло</summary>
+        <div class="subfold-body">
+          <p>Опасна не столько величина куска, сколько его форма: круглое и гладкое затыкает дыхательные пути как пробка. Виноград и черри режьте вдоль на четвертинки, сосиску — вдоль, а не поперёк кружками, морковь и яблоко трите или варите до мягкости.</p>
+          <p>Орехи до 4–5 лет — только перемолотыми в муку, а ореховую пасту — тонким слоем на хлебе или размешанной в каше, не комком с ложки.</p>
+        </div>
+      </details></div>
+
+    <details class="inline-callout caution accordion">
+      <summary>Правила стола, которые снимают половину случаев</summary>
+      <div class="callout-body">
+        <ul>
+          <li><span class="kv-b">Ребёнок ест сидя,</span> а не на бегу, не в машине на ходу и не лёжа.</li>
+          <li><span class="kv-b">Никто не смешит и не пугает того, кто жуёт.</span></li>
+          <li><span class="kv-b">Старшие не угощают младших</span> тем, что младшим ещё нельзя, — об этом надо договориться отдельно и вслух.</li>
+          <li><span class="kv-b">Мелкие детали игрушек, батарейки-таблетки, колпачки от ручек, монеты</span> держите вне доступа. Батарейка-таблетка опасна ещё и тем, что, застряв в пищеводе, уже за 2 часа может вызвать тяжёлый ожог.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="inline-callout special accordion">
+      <summary>Пожилые и люди с протезами — вторая по частоте группа</summary>
+      <div class="callout-body">
+        <p>Съёмный протез снижает чувствительность нёба, и человек не замечает величины куска. Добавьте сюда сухость во рту от лекарств, торопливую еду, алкоголь и перенесённый инсульт с нарушением глотания — и риск получится почти такой же, как у маленьких детей.</p>
+        <p><span class="kv-b">Что помогает:</span> протез проверять у стоматолога на посадку, мясо резать мельче, есть без спешки и не разговаривать с полным ртом, запивать глотками, а после инсульта — обязательно спросить врача про безопасную густоту пищи.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout calm accordion">
+      <summary>Навык, который стоит одного вечера</summary>
+      <div class="callout-body">
+        <p>Удары по спине и толчки в живот — единственное, что здесь работает, и осваиваются они на очном курсе первой помощи за один вечер. Движение, в отличие от прочитанного, не забывается.</p>
+        <p><span class="kv-b">Научите подростков в доме</span> — на манекене это делают уже с 12 лет. Взрослый рядом бывает не всегда, а старший ребёнок — часто.</p>
+        <p><span class="kv-b">Отработайте руками положение младенца (до 1 года) на предплечье</span> — на кукле или подушке. Когда это случится по-настоящему, вспомнить, куда девать голову и как держать челюсть, не выйдет.</p>
+      </div>
+    </details>
+
+    <details class="inline-callout info accordion">
+      <summary>Про отсасывающие устройства против удушья — честно</summary>
+      <div class="callout-body">
+        <p>Приборы вроде LifeVac и Dechoker продаются как замена приёмам. <span class="kv-b">Замена они плохая:</span> FDA призывает спасать обычными приёмами — ударами по спине и толчками, а Американская кардиологическая ассоциация (AHA) пишет, что польза и безопасность таких приборов не доказаны: удары и толчки проверены десятилетиями, а по приборам данных мало.</p>
+        <p>К марту 2026 года FDA разрешило из всех таких приборов только один — LifeVac, и то как средство ВТОРОЙ линии: на случай, когда обычные приёмы не сработали.</p>
+        <p><span class="kv-b">Вывод:</span> покупать вместо навыка — нельзя. Купить дополнительно к навыку, если в доме есть человек, которого физически трудно обхватить, — можно, но рассчитывать в первую очередь всё равно на руки.</p>
+      </div>
+    </details>
+
+    <!-- N-34 · вход «врача нет и не будет» — красный свёрнутый блок, последним в карточке (Г-14, Д-11);
+         решение владельца 28.09.2026: вместо кнопки-перехода. Содержимое подставляет bindInlineOpen из STEPS.nohelp. -->
+    <details class="inline-callout danger accordion acc-host">
+      <summary>Врача и скорой не будет — что это меняет?</summary>
+      <div class="acc-card" data-pane="nohelp"></div>
+    </details>`
+  },
+
+  nohelp: {
+    type:'terminal', sev:'danger', badge:'Врача и скорой не будет — что это меняет?',
+    title:'Меняет меньше, чем в любой другой теме',
+    body:`<div class="inline-callout danger"><strong>Здесь всё решается руками в первые две минуты</strong>
+      <p><span class="kv-b">При удушье скорая почти никогда не успевает — успевают руки того, кто рядом.</span> <span class="why">Лекарства и приборы для спасения не нужны, поэтому без врачей меняется только то, что будет после.</span></p>
+      <details class="subfold">
+        <summary>Сколько у вас есть времени</summary>
+        <div class="subfold-body">
+          <p>При полностью перекрытых дыхательных путях человек теряет сознание примерно через 1–2 минуты, а через 4 минуты без кислорода начинает гибнуть мозг. Скорая в городе по нормативу едет до 20 минут, а бывает и дольше. Это значит, что подавившегося спасает тот, кто рядом, и никто другой, — независимо от того, работает медицина в стране или нет.</p>
+          <p>Поэтому в этой теме подготовка стоит дороже, чем во всех остальных вместе взятых: в нужную минуту её ничем не заменить.</p>
+        </div>
+      </details></div>
+
+    <p class="lead-warn">Что меняется без медицины</p>
+    <div class="proto-box">
+      <ul>
+        <li><span class="kv-b">Не прекращайте попытки, пока не выйдет предмет.</span> <span class="why">Чередование ударов и толчков можно повторять сколько угодно циклов — вреда от лишнего цикла меньше, чем от остановки.</span></li>
+        <li><span class="kv-b">Не реагирует и не дышит нормально (или дышит редкими судорожными всхлипами) — переходите к нажатиям на грудную клетку (реанимации).</span> Откройте статью <a href="Остановка_сердца.html">«Остановка сердца»</a> — там расписано, куда и как нажимать. Заглядывайте в рот перед каждым вдуванием. <span class="why">Предмет часто выходит именно на нажатиях, уже после потери сознания.</span></li>
+        <li><span class="kv-b">Не реагирует, но дышит нормально</span> — нажатия не нужны: поверните его на бок и <a href="Потеря_сознания.html">откройте «Потеря сознания»</a>.</li>
+        <li><span class="kv-b">После удачного исхода наблюдайте за человеком несколько недель.</span> <span class="hl-caution">Вышел ли предмет целиком, дома не узнать: оставшийся кусок может днями и неделями ничем себя не выдавать. Признаки: кашель не проходит или вернулся, дыхание с одной стороны слышно хуже, поднимается температура.</span> <span class="kv-b">Заметили хоть один из них — ищите больницу, даже далёкую:</span> кусок в бронхе достают только там.</li>
+        <li><span class="kv-b">Толчки в живот дают внутренние повреждения</span><span class="why"> заметно чаще, чем принято думать.</span> Без врача остаётся только наблюдение: нарастающая боль в животе, твёрдый живот, бледность, холодный пот, обморок — признаки того, что что-то порвано. <span class="kv-b">Появился хоть один из этих признаков — ищите больницу, даже далёкую.</span> <span class="why">Разрыв желудка или другого органа без операции может убить.</span></li>
+        <li><span class="kv-b">Кормите подавившегося осторожно ещё несколько дней:</span> мягкое, мелко резанное, без спешки. <span class="why">В первые дни можно подавиться снова.</span></li>
+      </ul>
+    </div>
+
+    <div class="inline-callout danger"><strong>Где домашние возможности кончаются — честно</strong>
+      <p><span class="kv-b">Предмет, ушедший ниже голосовых связок в бронх,</span> руками не достаётся. <span class="why">Человек при этом дышит, но одним лёгким, и рано или поздно в закрытом лёгком начинается воспаление.</span> Такой предмет извлекают только в больнице — трубкой через рот (бронхоскопом).</p>
+      <p><span class="kv-b">Отёк гортани после травматичного извлечения</span> тоже лечится не дома. Признак — свист на вдохе, который нарастает через несколько часов после того, как всё закончилось. <span class="kv-b">Появился такой свист — ищите больницу, даже далёкую.</span></p>
+      <p>Зато в самом частом случае — предмет вышел от ударов и толчков, дыхание и голос пришли в норму — на этом обычно всё и заканчивается.</p></div>
+
+    <p class="footnote">Если человека спасти не удалось — это не значит, что вы сделали что-то не так. <span class="why">Часть случаев удушья не разрешается даже в руках бригады с оборудованием.</span></p>`
+  }
+};
+
+const RAIL_LABELS = {
+  start:'Подавился',
+  adult:'Взрослый или ребёнок', baby:'Младенец', preg:'Беременная или полный',
+  self:'Вы сами', after:'Предмет вышел', prep:'Подготовка', nohelp:'Нет помощи'
+};
+
+/* ===================== РЕЖИМ «КРАТКО / ПОДРОБНО» (N-37, N-38, N-39) =====================
+   Узкий экран (≤600 px) по умолчанию читает карточку в режиме «кратко»: хвосты .why спрятаны,
+   блоки details.fold-m свёрнуты, кнопка N-28 уводит на отдельный экран. Широкий экран всегда
+   «подробно» — там всё выглядит как раньше. Переключатель живёт в нижней панели .m-bar;
+   выбор читателя держится до перезагрузки страницы (в память браузера ничего не пишется). */
+const NARROW = window.matchMedia('(max-width:600px)');
+let modeUser = null;                       /* null — режим выбирает ширина экрана; иначе выбор читателя */
+function currentMode(){ return modeUser || (NARROW.matches ? 'compact' : 'full'); }
+function isNarrow(){ return NARROW.matches; }
+
+/* Разметка режима на уже отрисованной панели. Вызывается после каждой отрисовки и при переключении. */
+function applyMode(){
+  const mode = currentMode();
+  const compact = mode === 'compact';
+  document.body.classList.toggle('m-compact', compact);
+  document.body.classList.toggle('m-full', !compact);
+  const panel = document.getElementById('panel');
+  /* Пункты со спрятанным хвостом — метка для касания. Хвосты, стоящие подряд через один пробел, —
+     одна группа и одна метка; групп больше двух — ни одной метки на месте, одна в конце пункта
+     (data-wg="*"). Номер группы пишется и в хвост, и в метку: по нему метка раскрывает СВОЙ хвост.
+     В режиме «подробно» метки не вставляются вовсе. Раскрывашки в строке в счёт не идут. */
+  const nextElem = (n) => { let x = n.nextSibling; while(x && x.nodeType === 3 && !x.textContent.trim()) x = x.nextSibling; return x; };
+  panel.querySelectorAll('li, p, .step-call > .tx').forEach(el => {
+    el.querySelectorAll(':scope > .why-mark').forEach(m => m.remove());
+    el.classList.remove('why-open');
+    const whys = [...el.children].filter(ch => ch.classList && ch.classList.contains('why'));
+    el.classList.toggle('has-why', whys.length > 0);
+    whys.forEach(w => w.classList.remove('why-on'));
+    if(!whys.length || !compact) return;
+    const groups = [];
+    whys.forEach(w => {
+      const last = groups[groups.length-1];
+      if(last && nextElem(last[last.length-1]) === w) last.push(w); else groups.push([w]);
+    });
+    groups.forEach((g, gi) => g.forEach(w => { w.dataset.wg = String(gi); }));
+    const mk = (wg) => {
+      const m = document.createElement('span');
+      m.className = 'why-mark'; m.setAttribute('aria-hidden', 'true'); m.dataset.wg = wg; m.textContent = '\u2026';
+      return m;
+    };
+    if(groups.length > 2){ el.appendChild(mk('*')); return; }
+    groups.forEach((g, gi) => g[g.length-1].after(mk(String(gi))));
+  });
+  /* блоки, открытые на широком экране и свёрнутые на телефоне */
+  panel.querySelectorAll('details.fold-m').forEach(d => { d.open = !compact; });
+  /* открытый пункт аккордеон-списка мог сменить высоту */
+  panel.querySelectorAll('.acc-item.open').forEach(refreshAccHeight);
+  const sw = document.querySelector('#mbar .mb-mode');
+  if(sw){
+    sw.querySelector('[data-mode="compact"]').classList.toggle('on', compact);
+    sw.querySelector('[data-mode="full"]').classList.toggle('on', !compact);
+  }
+}
+
+function setMode(mode){
+  modeUser = mode;
+  /* applyMode заново собирает метки и сворачивает все хвосты: «кратко» начинается с чистого листа */
+  applyMode();
+}
+/* смена ширины возвращает режим по умолчанию: широкий экран всегда «подробно» */
+const onNarrowChange = () => { modeUser = null; applyMode(); };
+if(NARROW.addEventListener) NARROW.addEventListener('change', onNarrowChange);
+else if(NARROW.addListener) NARROW.addListener(onNarrowChange);
+
+/* Хвосты одного пункта раскрываются ПО ОТДЕЛЬНОСТИ: касание по метке открывает только её хвост,
+   касание по раскрытому хвосту сворачивает его, касание по тексту пункта вне метки раскрывает или
+   сворачивает все хвосты пункта. Ссылки, кнопки, чипы, раскрывашки в строке и заголовки details
+   касание не перехватывают; в фильтре стоит КОНТЕЙНЕР раскрывашки (.rst-reveal), а не её триггер, —
+   иначе клик по уже раскрытому телу справки считается касанием пункта.
+   Вешается ОДИН раз при старте, не в renderPanel: панель не пересоздаётся, только её
+   innerHTML, и обработчики иначе копились бы. */
+function whyGroup(unit, wg){
+  const all = [...unit.children].filter(ch => ch.classList && ch.classList.contains('why'));
+  return wg === '*' ? all : all.filter(w => w.dataset.wg === wg);
+}
+function setWhy(unit, wg, on){
+  whyGroup(unit, wg).forEach(w => w.classList.toggle('why-on', on));
+  unit.querySelectorAll(':scope > .why-mark').forEach(m => {
+    const g = whyGroup(unit, m.dataset.wg);
+    m.classList.toggle('why-on', g.length > 0 && g.every(w => w.classList.contains('why-on')));
+  });
+  unit.classList.toggle('why-open', whyGroup(unit, '*').some(w => w.classList.contains('why-on')));
+  const item = unit.closest('.acc-item.open');
+  if(item) refreshAccHeight(item);
+}
+function bindWhy(panel){
+  panel.addEventListener('click', (e) => {
+    if(currentMode() !== 'compact') return;
+    const mark = e.target.closest('.why-mark');
+    if(mark && panel.contains(mark)){
+      setWhy(mark.parentElement, mark.dataset.wg, !mark.classList.contains('why-on'));
+      return;
+    }
+    if(e.target.closest('a, button, summary, .rst-reveal, .acc-trigger, .chip')) return;
+    const openWhy = e.target.closest('.why.why-on');
+    if(openWhy && panel.contains(openWhy)){
+      setWhy(openWhy.parentElement, openWhy.dataset.wg, false);
+      return;
+    }
+    const unit = e.target.closest('.has-why');
+    if(!unit || !panel.contains(unit)) return;
+    setWhy(unit, '*', !whyGroup(unit, '*').every(w => w.classList.contains('why-on')));
+  });
+}
+
+/* N-39 — панель действий на телефоне: та же «Назад» и та же кнопка звонка, что в .panel-actions,
+   плюс переключатель «кратко / подробно». На широком экране панель скрыта CSS-ом. */
+function renderBar(step){
+  const bar = document.getElementById('mbar');
+  if(!bar) return;
+  const canBack = trail.length > 1;
+  /* кнопка службы в панели — по полю tel:true (решение владельца 28.09.2026: экран «Вы подавились сами…»);
+     call:true по-прежнему рисует и штатную кнопку внизу карточки на ПК — в статье таких узлов нет */
+  const canCall = !!step.tel || (step.type === 'terminal' && step.call);
+  bar.innerHTML =
+    `<button class="mb-back" type="button"${canBack ? '' : ' hidden'}>${ARROW}Назад</button>` +
+    `<button class="mb-mode" type="button" aria-label="Режим чтения"><span data-mode="compact">Кратко</span><span data-mode="full">Подробно</span></button>` +
+    `<a class="mb-call" href="tel:103"${canCall ? '' : ' hidden'}>103${CALL_ICON}</a>`;
+  bar.querySelector('.mb-back').addEventListener('click', goBack);
+  bar.querySelector('.mb-mode').addEventListener('click', () => {
+    setMode(currentMode() === 'compact' ? 'full' : 'compact');
+  });
+}
+
+/* N-25 · ГЛУБОКАЯ ССЫЛКА. Поиск на главной ведёт на «…/Статья.html#узел»
+   и статья открывается сразу на нужной карточке. Неизвестный или пустой якорь
+   молча даёт старт — сломанная ссылка не оставляет читателя с пустым экраном.
+   Переменная называется trail, а не history: имя history перекрывает window.history. */
+function nodeFromHash(){
+  var id = '';
+  try{ id = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); }catch(e){ id = ''; }
+  return (id && id !== 'start' && STEPS[id]) ? id : '';
+}
+
+var deepId = nodeFromHash();
+let trail = deepId ? ['start', deepId] : ['start'];
+/* Параллельно маршруту: для каждой карточки — место опоры, по которой на неё ушли.
+   Длина списка всегда равна длине trail, иначе «Назад» уводит к чужой опоре. */
+let backAnchor = deepId ? [null, null] : [null];
+
+/* Прокрутка движка — только мгновенная. В общем style.css стоит html{scroll-behavior:smooth},
+   и window.scrollTo({behavior:'auto'}) наследует именно его: страница не переставляется, а летит
+   к новой карточке ~0,4 с. Значение 'instant' не годится — браузер, который его не знает, вызов
+   не роняет, а читает как 'auto' и возвращает ту же плавную прокрутку. Строка void offsetHeight
+   обязательна: без неё браузер на момент scrollTo читает ПРЕЖНЕЕ значение scroll-behavior. */
+function jumpTo(top){
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  void root.offsetHeight;
+  window.scrollTo(0, top);
+  root.style.scrollBehavior = prev;
+}
+
+/* Позиция от верха документа по цепочке offsetTop: getBoundingClientRect в момент отрисовки
+   врёт на 4 px — карточка ещё в анимации fadeIn с translateY(4px). */
+function docTop(el){ let y = 0; for(let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+
+function cardTopPos(){
+  return isNarrow() ? Math.max(0, docTop(document.getElementById('panel')) - 8) : 0;
+}
+
+/* scroll:true — переход по нажатию: страница прокручивается к верху карточки, иначе на телефоне
+   новая карточка открывалась бы с середины, там, где стояла прокрутка прежней. */
+function render(scroll){
+  const id = trail[trail.length-1];
+  const step = STEPS[id];
+  /* адрес держим в актуальном состоянии: перезагрузка и «поделиться ссылкой»
+     возвращают на ту же карточку. replace, а не присваивание, — чтобы каждый шаг
+     не плодил запись в истории браузера. */
+  if((location.hash || '').replace(/^#/, '') !== id){
+    try{ location.replace('#' + id); }catch(e){}
+  }
+  renderRail(id);
+  renderPanel(id, step);
+  if(scroll) jumpTo(cardTopPos());
+}
+
+function navigate(id, from){
+  if(!STEPS[id]) return;
+  trail.push(id);
+  backAnchor.push(from ? docTop(from) : null);
+  render(true);
+}
+
+/* «Назад» — это ВОЗВРАТ, а не приход: страница ставится не к верху карточки, а к той кнопке или
+   ссылке, по которой читатель ушёл, примерно на треть экрана сверху. Заголовок и красный блок он
+   читал минуту назад, а вернулся за своим прошлым выбором и соседними вариантами. Опора ищется
+   среди ВИДИМЫХ элементов: панель N-28 держит в разметке тело соседней карточки. */
+function anchorFor(id, near){
+  const panel = document.getElementById('panel');
+  const sel = `.opt-btn[data-next="${id}"], .io-btn[data-open="${id}"], .card-link[data-card="${id}"]`;
+  const list = [...panel.querySelectorAll(sel)].filter(el => el.offsetParent !== null);
+  if(!list.length) return null;
+  if(near == null || list.length === 1) return list[0];
+  return list.reduce((a, b) => Math.abs(docTop(b) - near) < Math.abs(docTop(a) - near) ? b : a);
+}
+
+function goBack(){
+  const from = trail.pop();
+  const near = backAnchor.pop();
+  render(false);
+  const top = cardTopPos();
+  const el = anchorFor(from, near);
+  jumpTo(el ? Math.max(top, docTop(el) - Math.round(window.innerHeight / 3)) : top);
+}
+
+window.addEventListener('hashchange', () => {
+  const id = nodeFromHash() || 'start';
+  if(trail[trail.length-1] === id) return;
+  trail = (id === 'start') ? ['start'] : ['start', id];
+  backAnchor = (id === 'start') ? [null] : [null, null];
+  render(true);
+});
+
+function renderRail(currentId){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = '';
+  trail.forEach((id, i) => {
+    const isCurrent = i === trail.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rail-step sev-' + STEPS[id].sev + (isCurrent ? ' current' : ' done');
+    div.innerHTML = '<span class="rd"></span>' + (RAIL_LABELS[id] || id);
+    if(!isCurrent){
+      div.style.cursor='pointer';
+      div.title='Вернуться к этому шагу';
+      div.addEventListener('click', () => { trail = trail.slice(0, i+1); backAnchor = backAnchor.slice(0, i+1); render(true); });
+    }
+    rail.appendChild(div);
+  });
+  const reset = document.createElement('div');
+  reset.className = 'rail-reset';
+  reset.innerHTML = '<button type="button">Начать заново</button>';
+  reset.querySelector('button').addEventListener('click', () => { trail = ['start']; backAnchor = [null]; render(true); });
+  rail.appendChild(reset);
+}
+
+function badgeClass(sev){
+  return {danger:'badge-danger', caution:'badge-caution', action:'badge-action', info:'badge-info', special:'badge-info', neutral:'badge-neutral'}[sev] || 'badge-neutral';
+}
+
+function renderPanel(id, step){
+  const panel = document.getElementById('panel');
+  panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
+
+  let html = '';
+  html += `<div class="badge ${badgeClass(step.sev)}"><span class="d"></span>${step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="body">${step.body}</div>`;
+
+  if(step.type === 'choice'){
+    if(step.optionsMode === 'accordion'){
+      html += buildAccordionHTML(step.options);
+    } else {
+      html += '<div class="options">';
+      step.options.forEach((opt) => {
+        html += `<button class="opt-btn" data-next="${opt.next}">${opt.label}${ARROW}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Паттерн afterOptions — произвольный HTML после кнопок шага и перед панелью действий.
+     Обёртка в контейнер .body обязательна (задача T-12): без неё содержимое лежит
+     СНАРУЖИ .body, и до него не дотягивается ни одно из правил вида .panel .body …  —
+     ни типографика (кегль, интерлиньяж, ширина строки, отступы абзацев и списков), ни цвет
+     ссылок, ни локальные элементы статьи. Именно поэтому раньше пустой абзац
+     в afterOptions давал большой разрыв: там работал браузерный отступ по умолчанию. */
+  if(step.afterOptions){
+    html += `<div class="body">${step.afterOptions}</div>`;
+  }
+
+  html += '<div class="panel-actions">';
+  if(trail.length > 1){
+    html += `<button class="btn-ghost" id="backBtn">${ARROW}Назад</button>`;
+  } else {
+    html += '<span></span>';
+  }
+  if(step.type === 'auto'){
+    html += `<button class="btn-primary" id="nextBtn">${step.cta || 'Далее'}${ARROW}</button>`;
+  } else if(step.type === 'terminal' && step.call){
+    html += `<a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a>`;
+  }
+  html += '</div>';
+
+  panel.innerHTML = html;
+
+  /* Только кнопки с data-next уводят на другой шаг. Без фильтра сюда попадала бы
+     и кнопка N-28, которая раскрывает карточку на месте, — и движок уходил бы
+     на STEPS[undefined]. */
+  panel.querySelectorAll('.opt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.next, btn));
+  });
+
+  bindChips(panel);
+  bindAccordionLists(panel);
+  bindInlineOpen(panel);
+
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', () => navigate(step.next, nextBtn));
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  renderBar(step);
+  applyMode();
+}
+
+const CALL_ICON = '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11.6 21 3 12.4 3 2c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z" fill="currentColor"/></svg>';
+
+/* N-28 · раскрытие карточки прямо на месте. Содержимое панели берётся из STEPS,
+   поэтому второй копии текста в файле нет и разойтись при правке нечему.
+   Обработчик вешается ВНУТРИ renderPanel: движок заменяет panel.innerHTML
+   при каждом переходе. */
+function bindInlineOpen(panel){
+  /* голый [data-pane]: его несут и панель N-28 (.io-pane), и вход N-34 (.acc-card) — у входа своей кнопки нет */
+  panel.querySelectorAll('[data-pane]').forEach(pane => {
+    const s = STEPS[pane.dataset.pane];
+    if(s) pane.innerHTML = `<p class="acc-lead">${s.title}</p>${s.body}`;
+  });
+  panel.querySelectorAll('.io-btn[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      /* на телефоне та же кнопка уводит на карточку отдельным экраном: раскрытие на месте
+         удлиняло бы и без того длинную стартовую карточку */
+      if(isNarrow()){ navigate(btn.dataset.open, btn); return; }
+      const slot = btn.closest('.io-slot');
+      const pane = (slot || panel).querySelector('.io-pane[data-pane="' + btn.dataset.open + '"]');
+      if(!pane) return;
+      const opening = !pane.classList.contains('is-open');
+      pane.classList.toggle('is-open', opening);
+      btn.classList.toggle('is-open', opening);
+      if(slot) slot.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  });
+}
+
+/* Чипы-переключатели N-17 + локальные панели .varpane. Обработчик вешается ВНУТРИ
+   renderPanel: движок заменяет panel.innerHTML при каждом переходе. */
+function bindChips(panel){
+  panel.querySelectorAll('.varbox > .chips').forEach(group => {
+    const box = group.parentElement;
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if(!btn) return;
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-on', c === btn));
+      box.querySelectorAll('.varpane').forEach(p => p.classList.toggle('is-on', p.dataset.var === btn.dataset.var));
+    });
+  });
+}
+
+/* Аккордеон-список N-19 на общих именах .acc-*. Высота панели фиксируется в момент
+   раскрытия, поэтому вложенный <details> требует пересчёта — обработчик toggle ниже. */
+function buildAccordionHTML(options){
+  let html = '<div class="acc-list">';
+  options.forEach(opt => {
+    const s = STEPS[opt.next];
+    html += `<div class="acc-item sev-${s.sev}">
+      <button type="button" class="acc-trigger" aria-expanded="false">
+        <span class="acc-label"><span class="acc-dot"></span>${opt.label}</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="acc-panel">
+        <div class="acc-panel-inner">
+          <p class="acc-lead">${s.title}</p>
+          <div class="body">${s.body}</div>
+          ${s.call ? `<div class="acc-call"><a class="btn-call" href="tel:103">Позвонить 103${CALL_ICON}</a></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function refreshAccHeight(item){
+  const panelEl = item.querySelector('.acc-panel');
+  const inner = item.querySelector('.acc-panel-inner');
+  panelEl.style.maxHeight = inner.scrollHeight + 'px';
+}
+
+function bindAccordionLists(panel){
+  panel.querySelectorAll('.acc-list').forEach(list => {
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.acc-trigger');
+      if(!btn) return;
+      const item = btn.closest('.acc-item');
+      const opening = !item.classList.contains('open');
+      list.querySelectorAll('.acc-item.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+        o.querySelector('.acc-panel').style.maxHeight = '0px';
+      });
+      if(opening){
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        refreshAccHeight(item);
+        /* на телефоне раскрытый пункт подводится к верху экрана, чтобы его начало было видно.
+           Делается ДВАЖДЫ — сразу и по окончании анимации max-height: высота .acc-panel едет
+           ещё 0,3 с после касания, и одиночный прыжок недоезжает. */
+        if(isNarrow()){
+          const toTop = () => { jumpTo(Math.max(0, item.getBoundingClientRect().top + window.scrollY - 8)); };
+          toTop();
+          item.querySelector('.acc-panel').addEventListener('transitionend', toTop, {once:true});
+        }
+      }
+    });
+  });
+  panel.querySelectorAll('.acc-panel details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const item = d.closest('.acc-item');
+      if(item && item.classList.contains('open')) refreshAccHeight(item);
+    });
+  });
+  /* .rst-reveal внутри аккордеон-списка меняет высоту содержимого так же, как
+     <details>, но события toggle у него нет — высота пересчитывается по клику. */
+  panel.querySelectorAll('.acc-panel .rst-reveal-t').forEach(el => {
+    el.addEventListener('click', () => {
+      const item = el.closest('.acc-item');
+      if(item && item.classList.contains('open')) setTimeout(() => refreshAccHeight(item), 0);
+    });
+  });
+}
+
+window.addEventListener('resize', () => {
+  const openItem = document.querySelector('.acc-item.open');
+  if(openItem) refreshAccHeight(openItem);
+});
+
+bindWhy(document.getElementById('panel'));
+render(false);
+</script>
+
+</body>
+</html>
