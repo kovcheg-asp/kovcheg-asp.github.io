@@ -3,7 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>КОВЧЕГ — автономная система поддержки</title>
+<title>Ковчег АСП — первая помощь, выживание и действия в ЧС</title>
+<!-- Поиск и превью ссылок (06.12.2026). Людям не видно. -->
+<meta name="description" content="Ковчег АСП — бесплатный справочник: что делать при травмах, пожаре, аварии и других ЧС. Первая помощь и выживание — короткими шагами по конкретным ситуациям.">
+<link rel="canonical" href="https://kovcheg-asp.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ковчег АСП">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://kovcheg-asp.github.io/">
+<meta property="og:title" content="Ковчег АСП — первая помощь, выживание и действия в ЧС">
+<meta property="og:description" content="Ковчег АСП — бесплатный справочник: что делать при травмах, пожаре, аварии и других ЧС. Первая помощь и выживание — короткими шагами по конкретным ситуациям.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
   @media (min-width:921px){ html{overflow-y:scroll;} }
@@ -404,6 +415,16 @@
   .brand .sub-full,.brand .ver-full{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
   .brand .sub-short,.brand .ver-short{display:inline;}
 }
+/* ===== Абзац «что такое Ковчег АСП» (06.12.2026, решение владельца: вариант A — в шапке под версией).
+   Нужен поиску: название «Ковчег АСП» и обычные ссылки на шесть страниц блоков (плитки строит скрипт,
+   робот их не видит). Видим на экранах шире 560 px; на телефоне скрыт, но остаётся в коде страницы.
+   Цвет — только токенами тем, шрифт — от страницы (в теме «Лёгкий» — её шрифт). ===== */
+.ark-left{display:flex;flex-direction:column;gap:14px;max-width:520px;}
+.about{margin:0;padding-left:78px;font-family:inherit;font-size:13px;line-height:1.55;color:var(--ink-dim);}
+.about strong{color:var(--ink-soft);font-weight:600;}
+.about a{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--line-bright);text-underline-offset:3px;}
+@media (hover:hover){ .about a:hover{color:var(--accent);text-decoration-color:var(--accent);} }
+@media (max-width:560px){ .about{display:none;} }
 </style>
 <link rel="stylesheet" href="themes.css">
 <script src="themes.js"></script>
@@ -415,6 +436,7 @@
     <span class="bolt tl"></span><span class="bolt tr"></span><span class="bolt bl"></span><span class="bolt br"></span>
 
     <div class="ark-header">
+      <div class="ark-left">
       <div class="brand">
         <div class="emblem">
           <svg viewBox="0 0 40 40" fill="none">
@@ -429,6 +451,8 @@
           <div class="sub"><span class="sub-full">Автономная система поддержки</span><span class="sub-short" aria-hidden="true">АСП</span></div>
           <div class="ver"><span class="ver-full">Версия 1.0.0 // Онлайн-режим</span><span class="ver-short" aria-hidden="true">v1.0.0</span></div>
         </div>
+      </div>
+      <p class="about"><strong>Ковчег АСП</strong> — бесплатный справочник действий в экстренной ситуации: <a href="block_01_pervaya_pomosh/Блок_01_Первая_помощь.html">первая помощь</a>, <a href="block_02_chs/Блок_02_Чрезвычайные_ситуации.html">чрезвычайные ситуации</a>, <a href="block_03_kriticheskie_ugrozy/Блок_03_Критические_угрозы.html">критические угрозы</a>, <a href="block_04_svyaz_orientirovanie/Блок_04_Связь_и_ориентирование.html">связь и ориентирование</a>, <a href="block_05_avtonomnaya_zhizn/Блок_05_Автономная_жизнь.html">автономная жизнь и выживание</a>, <a href="block_06_znanie_dokumenty/Блок_06_Знание_и_документы.html">полезные знания</a>. Короткие пошаговые инструкции по конкретным ситуациям, понятные любому человеку.</p>
       </div>
 
       <!-- Плашка версий (только широкий экран). Три колонки: что сравниваем / версия 1.0, как есть / версия 2.0, план.
