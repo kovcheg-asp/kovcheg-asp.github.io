@@ -505,7 +505,7 @@
 </style>
 <!-- Текстовая версия статьи для поисковых роботов (06.12.2026) — блок #ark-static внутри <main id="panel">.
      Когда скрипты работают (то есть у любого читателя), строка ниже прячет блок с первой миллисекунды,
-     а движок при первой отрисовке заменяет содержимое <main> карточками — людям блок не виден никогда.
+     а скрипт сразу после </main> удаляет блок, так что к запуску скриптов статьи <main> пуст, как и был, — людям блок не виден никогда.
      Блок СОБРАН ПРОГРАММОЙ из карточек этой же статьи: после правки текста статьи его нужно пересобрать. -->
 <style>html.ark-js .ark-static{display:none!important;}</style>
 <script>document.documentElement.classList.add('ark-js');</script>
@@ -1174,6 +1174,8 @@
 </section>
 <!-- ark-static: конец -->
 </div></main>
+<!-- Блок #ark-static удаляется сразу после чтения: к запуску скриптов статьи <main> пуст, как раньше. -->
+<script>(function(){var s=document.getElementById('ark-static');if(s)s.parentNode.removeChild(s);})();</script>
 </div>
 
 <footer class="site-footer">
