@@ -1,0 +1,142 @@
+# robots.txt — Ковчег АСП
+# Русские имена файлов записаны в %-кодировке (так требует Яндекс). Над каждой строкой — человеческое имя.
+# Статья дописана → удалите её две строки (комментарий и Disallow) и добавьте её в sitemap.xml.
+
+User-agent: *
+
+# --- Мастерская владельца (на сайте не участвует) ---
+Disallow: /_podlozhka.html
+Disallow: /_styleguide.html
+Disallow: /start.bat
+
+# --- Заглушки «тема в разработке» — открыть, когда статья будет написана ---
+# block_01_pervaya_pomosh/Боль_в_животе.html
+Disallow: /block_01_pervaya_pomosh/%D0%91%D0%BE%D0%BB%D1%8C_%D0%B2_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%B5.html
+# block_01_pervaya_pomosh/Высокая_температура.html
+Disallow: /block_01_pervaya_pomosh/%D0%92%D1%8B%D1%81%D0%BE%D0%BA%D0%B0%D1%8F_%D1%82%D0%B5%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D0%B0.html
+# block_01_pervaya_pomosh/Зуб.html
+Disallow: /block_01_pervaya_pomosh/%D0%97%D1%83%D0%B1.html
+# block_01_pervaya_pomosh/Острый_стресс.html
+Disallow: /block_01_pervaya_pomosh/%D0%9E%D1%81%D1%82%D1%80%D1%8B%D0%B9_%D1%81%D1%82%D1%80%D0%B5%D1%81%D1%81.html
+# block_01_pervaya_pomosh/Рана_воспалилась.html
+Disallow: /block_01_pervaya_pomosh/%D0%A0%D0%B0%D0%BD%D0%B0_%D0%B2%D0%BE%D1%81%D0%BF%D0%B0%D0%BB%D0%B8%D0%BB%D0%B0%D1%81%D1%8C.html
+# block_01_pervaya_pomosh/Роды.html
+Disallow: /block_01_pervaya_pomosh/%D0%A0%D0%BE%D0%B4%D1%8B.html
+# block_01_pervaya_pomosh/Травма_глаза.html
+Disallow: /block_01_pervaya_pomosh/%D0%A2%D1%80%D0%B0%D0%B2%D0%BC%D0%B0_%D0%B3%D0%BB%D0%B0%D0%B7%D0%B0.html
+# block_02_chs/Авиакатастрофа.html
+Disallow: /block_02_chs/%D0%90%D0%B2%D0%B8%D0%B0%D0%BA%D0%B0%D1%82%D0%B0%D1%81%D1%82%D1%80%D0%BE%D1%84%D0%B0.html
+# block_02_chs/Аномальная_жара.html
+Disallow: /block_02_chs/%D0%90%D0%BD%D0%BE%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D0%B6%D0%B0%D1%80%D0%B0.html
+# block_02_chs/Гроза.html
+Disallow: /block_02_chs/%D0%93%D1%80%D0%BE%D0%B7%D0%B0.html
+# block_02_chs/ДТП.html
+Disallow: /block_02_chs/%D0%94%D0%A2%D0%9F.html
+# block_02_chs/Наводнение.html
+Disallow: /block_02_chs/%D0%9D%D0%B0%D0%B2%D0%BE%D0%B4%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5.html
+# block_02_chs/Прорыв_трубы.html
+Disallow: /block_02_chs/%D0%9F%D1%80%D0%BE%D1%80%D1%8B%D0%B2_%D1%82%D1%80%D1%83%D0%B1%D1%8B.html
+# block_02_chs/Торнадо.html
+Disallow: /block_02_chs/%D0%A2%D0%BE%D1%80%D0%BD%D0%B0%D0%B4%D0%BE.html
+# block_02_chs/Ураган.html
+Disallow: /block_02_chs/%D0%A3%D1%80%D0%B0%D0%B3%D0%B0%D0%BD.html
+# block_02_chs/Эвакуация.html
+Disallow: /block_02_chs/%D0%AD%D0%B2%D0%B0%D0%BA%D1%83%D0%B0%D1%86%D0%B8%D1%8F.html
+# block_02_chs/Экстремальный_холод.html
+Disallow: /block_02_chs/%D0%AD%D0%BA%D1%81%D1%82%D1%80%D0%B5%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%85%D0%BE%D0%BB%D0%BE%D0%B4.html
+# block_04_svyaz_orientirovanie/Mesh-сети.html
+Disallow: /block_04_svyaz_orientirovanie/Mesh-%D1%81%D0%B5%D1%82%D0%B8.html
+# block_04_svyaz_orientirovanie/Нет_GPS.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%9D%D0%B5%D1%82_GPS.html
+# block_04_svyaz_orientirovanie/Нет_интернета.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%9D%D0%B5%D1%82_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82%D0%B0.html
+# block_04_svyaz_orientirovanie/Нет_мобильной_связи.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%9D%D0%B5%D1%82_%D0%BC%D0%BE%D0%B1%D0%B8%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9_%D1%81%D0%B2%D1%8F%D0%B7%D0%B8.html
+# block_04_svyaz_orientirovanie/Оффлайн-карты.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%9E%D1%84%D1%84%D0%BB%D0%B0%D0%B9%D0%BD-%D0%BA%D0%B0%D1%80%D1%82%D1%8B.html
+# block_04_svyaz_orientirovanie/Потерялся_человек.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%9F%D0%BE%D1%82%D0%B5%D1%80%D1%8F%D0%BB%D1%81%D1%8F_%D1%87%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA.html
+# block_04_svyaz_orientirovanie/Экстренная_связь_семьи.html
+Disallow: /block_04_svyaz_orientirovanie/%D0%AD%D0%BA%D1%81%D1%82%D1%80%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D1%81%D0%B2%D1%8F%D0%B7%D1%8C_%D1%81%D0%B5%D0%BC%D1%8C%D0%B8.html
+# block_05_avtonomnaya_zhizn/Бытовая_химия.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%91%D1%8B%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D1%85%D0%B8%D0%BC%D0%B8%D1%8F.html
+# block_05_avtonomnaya_zhizn/Выращивание_пищи.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%92%D1%8B%D1%80%D0%B0%D1%89%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5_%D0%BF%D0%B8%D1%89%D0%B8.html
+# block_05_avtonomnaya_zhizn/Гигиена.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%93%D0%B8%D0%B3%D0%B8%D0%B5%D0%BD%D0%B0.html
+# block_05_avtonomnaya_zhizn/Кончаются_лекарства.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9A%D0%BE%D0%BD%D1%87%D0%B0%D1%8E%D1%82%D1%81%D1%8F_%D0%BB%D0%B5%D0%BA%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B0.html
+# block_05_avtonomnaya_zhizn/Одежда.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9E%D0%B4%D0%B5%D0%B6%D0%B4%D0%B0.html
+# block_05_avtonomnaya_zhizn/Освещение.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9E%D1%81%D0%B2%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D0%B5.html
+# block_05_avtonomnaya_zhizn/Отопление.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9E%D1%82%D0%BE%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5.html
+# block_05_avtonomnaya_zhizn/Охота.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9E%D1%85%D0%BE%D1%82%D0%B0.html
+# block_05_avtonomnaya_zhizn/Потеря_документов.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9F%D0%BE%D1%82%D0%B5%D1%80%D1%8F_%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2.html
+# block_05_avtonomnaya_zhizn/Приготовление_пищи.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9F%D1%80%D0%B8%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BF%D0%B8%D1%89%D0%B8.html
+# block_05_avtonomnaya_zhizn/Ремонт.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A0%D0%B5%D0%BC%D0%BE%D0%BD%D1%82.html
+# block_05_avtonomnaya_zhizn/Рыбная_ловля.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A0%D1%8B%D0%B1%D0%BD%D0%B0%D1%8F_%D0%BB%D0%BE%D0%B2%D0%BB%D1%8F.html
+# block_05_avtonomnaya_zhizn/Топливо.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A2%D0%BE%D0%BF%D0%BB%D0%B8%D0%B2%D0%BE.html
+# block_05_avtonomnaya_zhizn/Транспорт.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D0%BF%D0%BE%D1%80%D1%82.html
+# block_05_avtonomnaya_zhizn/Укрытие.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A3%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D0%B5.html
+# block_05_avtonomnaya_zhizn/Ягоды.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%AF%D0%B3%D0%BE%D0%B4%D1%8B.html
+# block_06_znanie_dokumenty/Боевая_защитная_экипировка.html
+Disallow: /block_06_znanie_dokumenty/%D0%91%D0%BE%D0%B5%D0%B2%D0%B0%D1%8F_%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%BD%D0%B0%D1%8F_%D1%8D%D0%BA%D0%B8%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0.html
+# block_06_znanie_dokumenty/Вопросы_по_сайту.html
+Disallow: /block_06_znanie_dokumenty/%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B_%D0%BF%D0%BE_%D1%81%D0%B0%D0%B9%D1%82%D1%83.html
+# block_06_znanie_dokumenty/Умер_человек.html
+Disallow: /block_06_znanie_dokumenty/%D0%A3%D0%BC%D0%B5%D1%80_%D1%87%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA.html
+
+# --- Статьи «в процессе» (закрыты заглушкой) — открыть, когда допишете ---
+# block_05_avtonomnaya_zhizn/Вода.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%92%D0%BE%D0%B4%D0%B0.html
+# block_05_avtonomnaya_zhizn/Вода_в_дикой_природе.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%92%D0%BE%D0%B4%D0%B0_%D0%B2_%D0%B4%D0%B8%D0%BA%D0%BE%D0%B9_%D0%BF%D1%80%D0%B8%D1%80%D0%BE%D0%B4%D0%B5.html
+# block_05_avtonomnaya_zhizn/Вода_город_деревня.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%92%D0%BE%D0%B4%D0%B0_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D1%8F.html
+# block_05_avtonomnaya_zhizn/Еда.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%95%D0%B4%D0%B0.html
+# block_05_avtonomnaya_zhizn/Запасы.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%97%D0%B0%D0%BF%D0%B0%D1%81%D1%8B.html
+# block_05_avtonomnaya_zhizn/Инструменты.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.html
+# block_05_avtonomnaya_zhizn/Консервация.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%9A%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D0%B0%D1%86%D0%B8%D1%8F.html
+# block_05_avtonomnaya_zhizn/Фильтрация_воды.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%A4%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%D0%B2%D0%BE%D0%B4%D1%8B.html
+# block_05_avtonomnaya_zhizn/Электричество.html
+Disallow: /block_05_avtonomnaya_zhizn/%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE.html
+
+# --- Старые и служебные страницы, на которые нет ссылок с сайта ---
+# block_01_pervaya_pomosh/30-B1_ae4f79d1.html
+Disallow: /block_01_pervaya_pomosh/30-B1_ae4f79d1.html
+# block_06_znanie_dokumenty/Автономность_и_навыки.html
+Disallow: /block_06_znanie_dokumenty/%D0%90%D0%B2%D1%82%D0%BE%D0%BD%D0%BE%D0%BC%D0%BD%D0%BE%D1%81%D1%82%D1%8C_%D0%B8_%D0%BD%D0%B0%D0%B2%D1%8B%D0%BA%D0%B8.html
+# block_06_znanie_dokumenty/Блок_06_Документы.html
+Disallow: /block_06_znanie_dokumenty/%D0%91%D0%BB%D0%BE%D0%BA_06_%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.html
+# block_06_znanie_dokumenty/Интернет.html
+Disallow: /block_06_znanie_dokumenty/%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82.html
+# block_06_znanie_dokumenty/Личные_документы.html
+Disallow: /block_06_znanie_dokumenty/%D0%9B%D0%B8%D1%87%D0%BD%D1%8B%D0%B5_%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.html
+# block_06_znanie_dokumenty/Личные_документы_архив.html
+Disallow: /block_06_znanie_dokumenty/%D0%9B%D0%B8%D1%87%D0%BD%D1%8B%D0%B5_%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B_%D0%B0%D1%80%D1%85%D0%B8%D0%B2.html
+# block_06_znanie_dokumenty/Медицина_и_здоровье.html
+Disallow: /block_06_znanie_dokumenty/%D0%9C%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D0%BD%D0%B0_%D0%B8_%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D1%8C%D0%B5.html
+# block_06_znanie_dokumenty/Похудение.html
+Disallow: /block_06_znanie_dokumenty/%D0%9F%D0%BE%D1%85%D1%83%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.html
+# block_06_znanie_dokumenty/Психология_и_дети.html
+Disallow: /block_06_znanie_dokumenty/%D0%9F%D1%81%D0%B8%D1%85%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F_%D0%B8_%D0%B4%D0%B5%D1%82%D0%B8.html
+# block_06_znanie_dokumenty/Радио_связь.html
+Disallow: /block_06_znanie_dokumenty/%D0%A0%D0%B0%D0%B4%D0%B8%D0%BE_%D1%81%D0%B2%D1%8F%D0%B7%D1%8C.html
+
+Sitemap: https://kovcheg-asp.github.io/sitemap.xml
